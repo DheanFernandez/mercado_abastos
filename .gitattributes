@@ -1,0 +1,9 @@
+# Finales de línea LF en el repo y en la copia de trabajo (Prettier usa LF).
+* text=auto eol=lf
+
+# Binarios: sin conversión de finales de línea ni diff de texto.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.pdf binary

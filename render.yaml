@@ -1,0 +1,49 @@
+# Blueprint de Render para la API (ver docs/despliegue.md y ADR-005).
+# Render > New > Blueprint > este repositorio. Las variables con `sync: false` se cargan a mano.
+services:
+  - type: web
+    name: mercado-api
+    runtime: node
+    region: virginia
+    plan: free
+    branch: main
+    autoDeploy: true
+    # Solo se redespliega si cambia algo que afecta a la API.
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/shared/**
+        - package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+        - tsconfig.base.json
+        - render.yaml
+    # Corepack instala el pnpm fijado en package.json (packageManager).
+    # NODE_ENV no se define en el build: con production, pnpm omitiría las devDependencies (nest build).
+    buildCommand: >-
+      corepack enable pnpm &&
+      pnpm install --frozen-lockfile &&
+      pnpm --filter @mercado/shared build &&
+      pnpm --filter api build
+    startCommand: NODE_ENV=production node apps/api/dist/main.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: COREPACK_ENABLE_DOWNLOAD_PROMPT
+        value: '0'
+      # PORT lo asigna Render; la API escucha en 0.0.0.0:$PORT.
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
