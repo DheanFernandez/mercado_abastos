@@ -7,6 +7,7 @@ solo carrito, y un repartidor verificado cobra por Yape/Plin, compra en cada pue
 Se desarrolla con SDD (Spec Kit) y Claude Code como agente principal.
 
 Antes de trabajar, lee:
+
 - Constitución (reglas no negociables): `.specify/memory/constitution.md`
 - Ficha maestra (qué se construye, reglas RB-01…RB-12): `docs/00-ficha-maestra/ficha-maestra.md`
 - Arquitectura: `docs/00-ficha-maestra/arquitectura.md`, `docs/arquitectura/` y sus ADR
@@ -15,16 +16,16 @@ Antes de trabajar, lee:
 
 ## Estructura del monorepo (pnpm workspaces)
 
-| Carpeta | Para qué |
-|---|---|
-| `apps/web` | Frontend Next.js 16 (App Router, Tailwind, PWA). Puerto 3000 |
-| `apps/api` | Backend NestJS 12. Módulos en `src/modules/<modulo>/{domain,application,infrastructure,presentation}`. Puerto 4000 |
-| `packages/shared` | `@mercado/shared`: tipos, enums de estados y esquemas de validación comunes |
-| `supabase/migrations` | Migraciones SQL versionadas (única vía para cambiar el esquema) |
-| `docs/` | Ficha maestra, arquitectura y ADR, evidencias (`docs/evidencias/NNN.md`), pruebas |
-| `tests/` | `e2e/` (Playwright), `carga/` (k6), `concurrencia/` (RB-03, RB-04) |
-| `specs/` | Una carpeta por funcionalidad, generada por Spec Kit |
-| `.specify/`, `.claude/` | Configuración de Spec Kit. No editar a mano salvo la constitución vía `/speckit-constitution` |
+| Carpeta                 | Para qué                                                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `apps/web`              | Frontend Next.js 16 (App Router, Tailwind, PWA). Puerto 3000                                                       |
+| `apps/api`              | Backend NestJS 12. Módulos en `src/modules/<modulo>/{domain,application,infrastructure,presentation}`. Puerto 4000 |
+| `packages/shared`       | `@mercado/shared`: tipos, enums de estados y esquemas de validación comunes                                        |
+| `supabase/migrations`   | Migraciones SQL versionadas (única vía para cambiar el esquema)                                                    |
+| `docs/`                 | Ficha maestra, arquitectura y ADR, evidencias (`docs/evidencias/NNN.md`), pruebas                                  |
+| `tests/`                | `e2e/` (Playwright), `carga/` (k6), `concurrencia/` (RB-03, RB-04)                                                 |
+| `specs/`                | Una carpeta por funcionalidad, generada por Spec Kit                                                               |
+| `.specify/`, `.claude/` | Configuración de Spec Kit. No editar a mano salvo la constitución vía `/speckit-constitution`                      |
 
 ## Comandos (desde la raíz)
 
@@ -35,7 +36,11 @@ pnpm lint                    # oxlint (api) y ESLint (web)
 pnpm test                    # pruebas unitarias (Vitest)
 pnpm format                  # Prettier (format:check para solo verificar)
 pnpm --filter api test:e2e   # pruebas de integración/e2e de la API
+pnpm --filter api db:generate  # Drizzle genera supabase/migrations/<timestamp>_*.sql (ADR-006)
+supabase db push             # aplica migraciones (solo Supabase CLI)
 ```
+
+Comprueba conexiones con `GET /health/ready` (PostgreSQL + Redis).
 
 ## Flujo SDD por funcionalidad
 

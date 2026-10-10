@@ -28,6 +28,7 @@ apps/api/src/modules/<modulo>/
 ```
 
 Reglas:
+
 - Las dependencias apuntan hacia adentro: presentation → application → domain.
 - Un módulo nunca lee ni escribe tablas de otro módulo. Se comunica mediante el servicio público que
   exporta (`exports` de NestJS) o mediante eventos.
@@ -35,7 +36,7 @@ Reglas:
 
 ## Alternativas consideradas
 
-- **Microservicios desde el inicio.** Se descartaron *por ahora* por estos motivos:
+- **Microservicios desde el inicio.** Se descartaron _por ahora_ por estos motivos:
   - multiplican despliegues, pipelines, configuración y costos (cada servicio necesitaría su instancia);
   - convierten transacciones locales (reservar stock + crear pedido) en consistencia distribuida
     (sagas, outbox), que es difícil de probar en 30 días;

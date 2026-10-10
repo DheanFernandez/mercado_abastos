@@ -14,16 +14,16 @@ pedido o validar un pago no pueden duplicarse.
 
 ## Decisión
 
-| Aspecto | Decisión |
-|---|---|
-| Estilo | REST versionado bajo `/api/v1/...`; recursos en plural (`/orders`, `/couriers`) |
-| Documentación | OpenAPI/Swagger generado por NestJS en `/api/docs`; las specs guardan sus contratos en `specs/NNN/contracts/` |
-| Validación | En el backend, con esquemas compartidos desde `packages/shared` (`@mercado/shared`); el frontend los reutiliza solo para usabilidad |
-| Autenticación | `Authorization: Bearer <JWT>`; permisos por rol y propiedad del recurso (403 si no autorizado) |
-| Errores | Formato uniforme `{ statusCode, code, message, details? }` |
-| Tiempo real | WebSocket (gateway NestJS) para eventos de pedido, repartidor y notificaciones; adaptador Redis entre instancias |
-| Idempotencia | Cabecera `Idempotency-Key` obligatoria en crear pedido, validar pago y confirmar entrega |
-| Servicios externos | Puertos/adaptadores para IA, correo y futuros pagos o mapas |
+| Aspecto            | Decisión                                                                                                                            |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Estilo             | REST versionado bajo `/api/v1/...`; recursos en plural (`/orders`, `/couriers`)                                                     |
+| Documentación      | OpenAPI/Swagger generado por NestJS en `/api/docs`; las specs guardan sus contratos en `specs/NNN/contracts/`                       |
+| Validación         | En el backend, con esquemas compartidos desde `packages/shared` (`@mercado/shared`); el frontend los reutiliza solo para usabilidad |
+| Autenticación      | `Authorization: Bearer <JWT>`; permisos por rol y propiedad del recurso (403 si no autorizado)                                      |
+| Errores            | Formato uniforme `{ statusCode, code, message, details? }`                                                                          |
+| Tiempo real        | WebSocket (gateway NestJS) para eventos de pedido, repartidor y notificaciones; adaptador Redis entre instancias                    |
+| Idempotencia       | Cabecera `Idempotency-Key` obligatoria en crear pedido, validar pago y confirmar entrega                                            |
+| Servicios externos | Puertos/adaptadores para IA, correo y futuros pagos o mapas                                                                         |
 
 ### Formato de error
 

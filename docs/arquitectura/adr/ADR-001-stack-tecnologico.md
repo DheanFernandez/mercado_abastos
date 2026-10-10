@@ -18,17 +18,17 @@ multivendedor desplegado, probado y utilizable desde celulares reales. Condicion
 
 ## Decisión
 
-| Elemento | Elección |
-|---|---|
-| Lenguaje | TypeScript en modo estricto en todos los paquetes |
-| Runtime y monorepo | Node.js 24, pnpm 11 con workspaces (`apps/web`, `apps/api`, `packages/shared`) |
-| Frontend | Next.js 16 (App Router) + Tailwind CSS, como PWA |
-| Backend | NestJS 12 (módulos, inyección de dependencias, guards, WebSocket, OpenAPI) |
-| Base de datos y archivos | PostgreSQL y Storage en Supabase; migraciones con Supabase CLI |
-| Caché y colas | Redis en Upstash, con BullMQ |
-| Calidad | Vitest, Supertest, Playwright (perfil móvil), k6; oxlint (api), ESLint (web), Prettier |
-| Borde y despliegue | Cloudflare; Vercel (web); Render (api); CI en GitHub Actions |
-| Pagos V1 | Yape/Plin directos al repartidor, sin pasarela |
+| Elemento                 | Elección                                                                               |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| Lenguaje                 | TypeScript en modo estricto en todos los paquetes                                      |
+| Runtime y monorepo       | Node.js 24, pnpm 11 con workspaces (`apps/web`, `apps/api`, `packages/shared`)         |
+| Frontend                 | Next.js 16 (App Router) + Tailwind CSS, como PWA                                       |
+| Backend                  | NestJS 12 (módulos, inyección de dependencias, guards, WebSocket, OpenAPI)             |
+| Base de datos y archivos | PostgreSQL y Storage en Supabase; migraciones con Supabase CLI                         |
+| Caché y colas            | Redis en Upstash, con BullMQ                                                           |
+| Calidad                  | Vitest, Supertest, Playwright (perfil móvil), k6; oxlint (api), ESLint (web), Prettier |
+| Borde y despliegue       | Cloudflare; Vercel (web); Render (api); CI en GitHub Actions                           |
+| Pagos V1                 | Yape/Plin directos al repartidor, sin pasarela                                         |
 
 ## Alternativas consideradas
 

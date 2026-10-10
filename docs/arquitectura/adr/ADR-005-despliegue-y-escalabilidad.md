@@ -15,14 +15,14 @@ Aun así, la arquitectura debe poder escalar sin reconstruirse.
 
 ## Decisión
 
-| Pieza | Servicio | Plan inicial |
-|---|---|---|
-| Web (Next.js PWA) | Vercel | Gratuito |
-| API (NestJS) | Render (web service) | Gratuito en desarrollo; plan mínimo de pago antes del piloto |
-| BD + Storage | Supabase | Free |
-| Redis | Upstash | Gratuito |
-| Dominio, DNS, HTTPS, CDN | Cloudflare | Dominio pagado; el resto gratuito |
-| CI | GitHub Actions | Lint, build y test en cada push/PR a `main` |
+| Pieza                    | Servicio             | Plan inicial                                                 |
+| ------------------------ | -------------------- | ------------------------------------------------------------ |
+| Web (Next.js PWA)        | Vercel               | Gratuito                                                     |
+| API (NestJS)             | Render (web service) | Gratuito en desarrollo; plan mínimo de pago antes del piloto |
+| BD + Storage             | Supabase             | Free                                                         |
+| Redis                    | Upstash              | Gratuito                                                     |
+| Dominio, DNS, HTTPS, CDN | Cloudflare           | Dominio pagado; el resto gratuito                            |
+| CI                       | GitHub Actions       | Lint, build y test en cada push/PR a `main`                  |
 
 Despliegue continuo desde `main`: Vercel y Render se redespliegan al fusionar; las migraciones se
 aplican con Supabase CLI.
@@ -41,23 +41,23 @@ aplican con Supabase CLI.
 Los valores son orientativos y deben revisarse en D1 y antes del piloto, porque los proveedores los
 cambian.
 
-| Servicio | Límite relevante | Riesgo |
-|---|---|---|
-| Render Free | La instancia se duerme tras ~15 min sin tráfico; arranque en frío de decenas de segundos; horas mensuales limitadas | La primera petición del día es muy lenta y el WebSocket se corta |
-| Supabase Free | BD y Storage con cupo pequeño (cientos de MB / ~1 GB); el proyecto se pausa tras ~1 semana de inactividad; sin backups gestionados con retención | Pausa o falta de espacio; pérdida de datos sin respaldo propio |
-| Upstash Free | Cupo de comandos diarios y tamaño de BD limitados | Los workers BullMQ consultan Redis de forma continua y pueden agotar el cupo |
-| Vercel Hobby | Pensado para uso no comercial; límites de ancho de banda y de ejecución | Términos de uso si el piloto se vuelve comercial |
-| Cloudflare Free | Suficiente para DNS, TLS y CDN | Bajo |
+| Servicio        | Límite relevante                                                                                                                                 | Riesgo                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Render Free     | La instancia se duerme tras ~15 min sin tráfico; arranque en frío de decenas de segundos; horas mensuales limitadas                              | La primera petición del día es muy lenta y el WebSocket se corta             |
+| Supabase Free   | BD y Storage con cupo pequeño (cientos de MB / ~1 GB); el proyecto se pausa tras ~1 semana de inactividad; sin backups gestionados con retención | Pausa o falta de espacio; pérdida de datos sin respaldo propio               |
+| Upstash Free    | Cupo de comandos diarios y tamaño de BD limitados                                                                                                | Los workers BullMQ consultan Redis de forma continua y pueden agotar el cupo |
+| Vercel Hobby    | Pensado para uso no comercial; límites de ancho de banda y de ejecución                                                                          | Términos de uso si el piloto se vuelve comercial                             |
+| Cloudflare Free | Suficiente para DNS, TLS y CDN                                                                                                                   | Bajo                                                                         |
 
 ### Cuándo pasar a pago
 
-| Disparador | Acción |
-|---|---|
-| El arranque en frío de Render afecta la demo o el piloto (medido en D1) | Plan mínimo de pago en Render **antes de D27 (piloto real)** |
-| Se agota el cupo de comandos de Upstash, o BullMQ necesita sondeo continuo | Plan de pago por uso en Upstash, o ajustar el intervalo de sondeo de los workers |
-| La BD o el Storage superan ~70 % del cupo, o hacen falta backups automáticos | Supabase Pro |
-| p95 de la API > 500 ms con CPU alta de forma sostenida (medido con k6, D26) | Instancia más grande o segunda instancia en Render |
-| Uso comercial real del piloto | Revisar términos; Vercel Pro si aplica |
+| Disparador                                                                   | Acción                                                                           |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| El arranque en frío de Render afecta la demo o el piloto (medido en D1)      | Plan mínimo de pago en Render **antes de D27 (piloto real)**                     |
+| Se agota el cupo de comandos de Upstash, o BullMQ necesita sondeo continuo   | Plan de pago por uso en Upstash, o ajustar el intervalo de sondeo de los workers |
+| La BD o el Storage superan ~70 % del cupo, o hacen falta backups automáticos | Supabase Pro                                                                     |
+| p95 de la API > 500 ms con CPU alta de forma sostenida (medido con k6, D26)  | Instancia más grande o segunda instancia en Render                               |
+| Uso comercial real del piloto                                                | Revisar términos; Vercel Pro si aplica                                           |
 
 Cada cambio de plan se registra en `docs/evidencias/` con la métrica que lo justificó.
 

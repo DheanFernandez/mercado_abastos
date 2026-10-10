@@ -1,0 +1,3 @@
+// Esquema de Drizzle (ver ADR-006). Cada spec añade aquí sus tablas, una por archivo del módulo dueño.
+// drizzle-kit lee este archivo para generar las migraciones en supabase/migrations.
+export {};
