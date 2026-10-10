@@ -44,38 +44,39 @@ Clientes (PWA, Next.js en Vercel)
 
 ## 2. Capas y componentes
 
-| Componente | Tecnología | Responsabilidad |
-|---|---|---|
-| Cliente | Next.js 16 (App Router) + Tailwind, PWA | Interfaz móvil primero; nunca escribe directo en la BD |
-| Borde | Cloudflare | DNS, HTTPS/TLS, CDN de estáticos, protección básica |
-| API | NestJS 12, TypeScript estricto | Única puerta de reglas de negocio; REST + WebSocket |
-| Datos | PostgreSQL (Supabase) | Fuente de verdad: transacciones, restricciones, auditoría |
-| Acelerador | Redis (Upstash) | Caché, reservas temporales, colas, rate limiting, pub/sub |
-| Archivos | Supabase Storage | Imágenes públicas; documentos de repartidores en bucket privado |
-| Trabajos en segundo plano | BullMQ sobre Redis | Notificaciones, IA, expiración de reservas |
-| Código compartido | `packages/shared` | Tipos, enums de estados y esquemas de validación comunes |
+| Componente                | Tecnología                              | Responsabilidad                                                 |
+| ------------------------- | --------------------------------------- | --------------------------------------------------------------- |
+| Cliente                   | Next.js 16 (App Router) + Tailwind, PWA | Interfaz móvil primero; nunca escribe directo en la BD          |
+| Borde                     | Cloudflare                              | DNS, HTTPS/TLS, CDN de estáticos, protección básica             |
+| API                       | NestJS 12, TypeScript estricto          | Única puerta de reglas de negocio; REST + WebSocket             |
+| Datos                     | PostgreSQL (Supabase)                   | Fuente de verdad: transacciones, restricciones, auditoría       |
+| Acelerador                | Redis (Upstash)                         | Caché, reservas temporales, colas, rate limiting, pub/sub       |
+| Archivos                  | Supabase Storage                        | Imágenes públicas; documentos de repartidores en bucket privado |
+| Trabajos en segundo plano | BullMQ sobre Redis                      | Notificaciones, IA, expiración de reservas                      |
+| Código compartido         | `packages/shared`                       | Tipos, enums de estados y esquemas de validación comunes        |
 
 ## 3. Monolito modular
 
 Un solo backend desplegable, dividido en módulos por contexto de negocio:
 
-| Módulo | Contexto |
-|---|---|
-| `auth` | Usuarios, login, JWT, roles, permisos, suspensión |
-| `market` | Mercado, sectores, puestos, comerciantes, trabajadores, tiendas virtuales |
-| `catalog` | Productos, categorías, precios, imágenes, promociones |
-| `inventory` | Stock físico/reservado/disponible, movimientos, alertas |
-| `orders` | Carrito, pedidos, máquina de estados, historial |
-| `couriers` | Repartidores, verificación, documentos, QR, disponibilidad, reservas |
-| `payments` | Aviso de pago, validación, ajustes de pago |
-| `delivery` | Compra por puestos, consolidación, delivery, PIN |
-| `incidents` | Cancelaciones, devoluciones, incidencias, reclamos |
-| `notifications` | Notificaciones in-app y WebSocket |
-| `ai` | Asistente de búsqueda (adaptador del proveedor) |
-| `reports` | Reportes y panel administrativo |
-| `audit` | Registro de acciones críticas |
+| Módulo          | Contexto                                                                  |
+| --------------- | ------------------------------------------------------------------------- |
+| `auth`          | Usuarios, login, JWT, roles, permisos, suspensión                         |
+| `market`        | Mercado, sectores, puestos, comerciantes, trabajadores, tiendas virtuales |
+| `catalog`       | Productos, categorías, precios, imágenes, promociones                     |
+| `inventory`     | Stock físico/reservado/disponible, movimientos, alertas                   |
+| `orders`        | Carrito, pedidos, máquina de estados, historial                           |
+| `couriers`      | Repartidores, verificación, documentos, QR, disponibilidad, reservas      |
+| `payments`      | Aviso de pago, validación, ajustes de pago                                |
+| `delivery`      | Compra por puestos, consolidación, delivery, PIN                          |
+| `incidents`     | Cancelaciones, devoluciones, incidencias, reclamos                        |
+| `notifications` | Notificaciones in-app y WebSocket                                         |
+| `ai`            | Asistente de búsqueda (adaptador del proveedor)                           |
+| `reports`       | Reportes y panel administrativo                                           |
+| `audit`         | Registro de acciones críticas                                             |
 
 **Reglas entre módulos**
+
 - Un módulo nunca lee ni escribe tablas de otro módulo; usa su servicio público o un evento.
 - Las dependencias entre módulos son explícitas (imports de NestJS), sin ciclos.
 
@@ -99,14 +100,14 @@ apps/api/src/modules/<modulo>/
 
 ## 5. PostgreSQL como fuente de verdad y Redis como acelerador
 
-| Dato | Dónde vive | Si se pierde de Redis |
-|---|---|---|
-| Usuarios, puestos, productos, stock, pedidos, pagos, auditoría | PostgreSQL | — (nunca vive solo en Redis) |
-| Catálogo del marketplace en caché | Redis | Se vuelve a leer de PostgreSQL |
-| Reserva temporal del repartidor (con expiración) | Redis + confirmación en PostgreSQL | Se vuelve a reservar |
-| Colas de notificaciones, IA y expiraciones | Redis (BullMQ) | Se reintenta |
-| Contadores de rate limiting | Redis | Se reinicia el contador |
-| Pub/sub de WebSocket entre instancias | Redis | Reconexión del cliente |
+| Dato                                                           | Dónde vive                         | Si se pierde de Redis          |
+| -------------------------------------------------------------- | ---------------------------------- | ------------------------------ |
+| Usuarios, puestos, productos, stock, pedidos, pagos, auditoría | PostgreSQL                         | — (nunca vive solo en Redis)   |
+| Catálogo del marketplace en caché                              | Redis                              | Se vuelve a leer de PostgreSQL |
+| Reserva temporal del repartidor (con expiración)               | Redis + confirmación en PostgreSQL | Se vuelve a reservar           |
+| Colas de notificaciones, IA y expiraciones                     | Redis (BullMQ)                     | Se reintenta                   |
+| Contadores de rate limiting                                    | Redis                              | Se reinicia el contador        |
+| Pub/sub de WebSocket entre instancias                          | Redis                              | Reconexión del cliente         |
 
 **Reserva atómica de stock (RB-02, RB-03):** descontar y verificar en una sola instrucción dentro de la transacción
 del pedido:
@@ -139,16 +140,16 @@ impidiendo la doble asignación.
 
 ## 7. Comunicación y contratos de API
 
-| Aspecto | Decisión |
-|---|---|
-| Estilo | REST versionado: `/api/v1/...` |
-| Documentación | OpenAPI/Swagger generado por NestJS en `/api/docs` |
-| Validación | En el backend, con esquemas compartidos desde `packages/shared` |
-| Errores | Formato uniforme: `{ statusCode, code, message, details? }` |
-| Tiempo real | WebSocket (eventos de pedido, repartidor, notificaciones) |
-| Idempotencia | Cabecera `Idempotency-Key` en crear pedido, validar pago y confirmar entrega |
-| Autenticación | `Authorization: Bearer <JWT>`; permisos por rol y propiedad del recurso |
-| Servicios externos | Adaptadores (puertos) para IA, correo y futuros pagos/mapas |
+| Aspecto            | Decisión                                                                     |
+| ------------------ | ---------------------------------------------------------------------------- |
+| Estilo             | REST versionado: `/api/v1/...`                                               |
+| Documentación      | OpenAPI/Swagger generado por NestJS en `/api/docs`                           |
+| Validación         | En el backend, con esquemas compartidos desde `packages/shared`              |
+| Errores            | Formato uniforme: `{ statusCode, code, message, details? }`                  |
+| Tiempo real        | WebSocket (eventos de pedido, repartidor, notificaciones)                    |
+| Idempotencia       | Cabecera `Idempotency-Key` en crear pedido, validar pago y confirmar entrega |
+| Autenticación      | `Authorization: Bearer <JWT>`; permisos por rol y propiedad del recurso      |
+| Servicios externos | Adaptadores (puertos) para IA, correo y futuros pagos/mapas                  |
 
 ## 8. Seguridad
 
@@ -161,14 +162,14 @@ impidiendo la doble asignación.
 
 ## 9. Despliegue
 
-| Pieza | Servicio | Plan inicial |
-|---|---|---|
-| Web | Vercel | Gratuito |
-| API | Render | Gratuito en desarrollo; plan mínimo de pago antes del piloto si el arranque en frío afecta |
-| BD + Storage | Supabase | Free |
-| Redis | Upstash | Gratuito |
-| Dominio, DNS, CDN | Cloudflare | Dominio con costo asumido; resto gratuito |
-| CI | GitHub Actions | Lint, build y test en cada push/PR a `main` |
+| Pieza             | Servicio       | Plan inicial                                                                               |
+| ----------------- | -------------- | ------------------------------------------------------------------------------------------ |
+| Web               | Vercel         | Gratuito                                                                                   |
+| API               | Render         | Gratuito en desarrollo; plan mínimo de pago antes del piloto si el arranque en frío afecta |
+| BD + Storage      | Supabase       | Free                                                                                       |
+| Redis             | Upstash        | Gratuito                                                                                   |
+| Dominio, DNS, CDN | Cloudflare     | Dominio con costo asumido; resto gratuito                                                  |
+| CI                | GitHub Actions | Lint, build y test en cada push/PR a `main`                                                |
 
 ## 10. Flujo de una petición (ejemplo: crear pedido)
 

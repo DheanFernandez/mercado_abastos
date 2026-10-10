@@ -1,1 +1,1 @@
-export type { HealthStatus } from './health.js';
+export type { DependencyCheck, HealthStatus, ReadinessStatus } from './health.js';

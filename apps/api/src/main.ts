@@ -1,10 +1,29 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
+import { ConfigValidationError, parseEnv } from './config/env.schema.js';
 
-const DEFAULT_PORT = 4000;
+// En local se cargan las variables de apps/api/.env; en Render llegan como variables de entorno.
+// loadEnvFile no sobrescribe las variables que ya existen.
+try {
+  process.loadEnvFile('.env');
+} catch {
+  // Sin archivo .env: se usan solo las variables del entorno.
+}
 
 async function bootstrap() {
+  // Falla rápido y con un mensaje claro antes de crear conexiones.
+  const config = parseEnv(process.env);
   const app = await NestFactory.create(AppModule);
-  await app.listen(process.env.PORT ?? DEFAULT_PORT);
+  app.enableShutdownHooks();
+  await app.listen(config.PORT);
 }
-await bootstrap();
+
+try {
+  await bootstrap();
+} catch (error) {
+  if (error instanceof ConfigValidationError) {
+    console.error(error.message);
+    process.exit(1);
+  }
+  throw error;
+}

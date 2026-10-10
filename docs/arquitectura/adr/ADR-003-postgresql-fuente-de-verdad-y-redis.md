@@ -7,6 +7,7 @@
 ## Contexto
 
 Las reglas más delicadas del sistema son de integridad bajo concurrencia:
+
 - RB-02 / RB-03: no se puede confirmar más stock del disponible, ni siquiera con pedidos simultáneos.
 - RB-04: un repartidor no puede quedar asignado a dos pedidos a la vez.
 
@@ -18,14 +19,14 @@ en memoria, pero sin que la corrección del sistema dependa de él.
 
 **PostgreSQL (Supabase) es la única fuente de verdad. Redis (Upstash) solo acelera.**
 
-| Dato | Dónde vive | Si se pierde de Redis |
-|---|---|---|
-| Usuarios, puestos, productos, stock, pedidos, pagos, auditoría | PostgreSQL | — (nunca vive solo en Redis) |
-| Catálogo del marketplace en caché | Redis | Se vuelve a leer de PostgreSQL |
-| Reserva temporal del repartidor (con TTL) | Redis + confirmación en PostgreSQL | Se vuelve a reservar |
-| Colas de notificaciones, IA y expiraciones (BullMQ) | Redis | Se reintenta |
-| Contadores de rate limiting | Redis | Se reinicia el contador |
-| Pub/sub del adaptador WebSocket | Redis | El cliente se reconecta |
+| Dato                                                           | Dónde vive                         | Si se pierde de Redis          |
+| -------------------------------------------------------------- | ---------------------------------- | ------------------------------ |
+| Usuarios, puestos, productos, stock, pedidos, pagos, auditoría | PostgreSQL                         | — (nunca vive solo en Redis)   |
+| Catálogo del marketplace en caché                              | Redis                              | Se vuelve a leer de PostgreSQL |
+| Reserva temporal del repartidor (con TTL)                      | Redis + confirmación en PostgreSQL | Se vuelve a reservar           |
+| Colas de notificaciones, IA y expiraciones (BullMQ)            | Redis                              | Se reintenta                   |
+| Contadores de rate limiting                                    | Redis                              | Se reinicia el contador        |
+| Pub/sub del adaptador WebSocket                                | Redis                              | El cliente se reconecta        |
 
 ### Reserva atómica de stock (RB-02, RB-03)
 

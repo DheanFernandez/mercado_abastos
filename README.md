@@ -6,7 +6,7 @@ clientes compran a varios vendedores desde un mismo lugar.
 El proyecto se desarrolla con **Spec-Driven Development (SDD)** usando
 [Spec Kit](https://github.com/github/spec-kit) (configuración en `.specify/` y `.claude/`).
 
-> Estado actual: **Día 0** — solo estructura base del monorepo, sin lógica de negocio.
+> Estado actual: **Día 1** — API conectada a PostgreSQL (Supabase) y Redis (Upstash), sin lógica de negocio.
 
 ## Stack
 
@@ -14,8 +14,8 @@ El proyecto se desarrolla con **Spec-Driven Development (SDD)** usando
 | ------------- | --------------------------------------------------------- |
 | Frontend      | Next.js (App Router) + TypeScript + Tailwind CSS + ESLint |
 | Backend       | NestJS + TypeScript + Vitest + oxlint                     |
-| Base de datos | PostgreSQL en Supabase _(pendiente)_                      |
-| Caché / colas | Redis _(pendiente)_                                       |
+| Base de datos | PostgreSQL en Supabase · Drizzle ORM + postgres.js        |
+| Caché / colas | Redis en Upstash · ioredis (BullMQ más adelante)          |
 | Monorepo      | pnpm workspaces                                           |
 | Calidad       | Prettier, TypeScript estricto, GitHub Actions             |
 
@@ -67,6 +67,32 @@ pnpm dev
 - Web: <http://localhost:3000>
 - API: <http://localhost:4000/health> → `{"status":"ok"}`
 
+Si falta o es inválida alguna variable de `apps/api/.env`, la API no arranca y lista qué variables
+revisar (nunca muestra sus valores).
+
+### Verificar la conexión a PostgreSQL y Redis
+
+`GET /health` (liveness) solo indica que el proceso responde. `GET /health/ready` (readiness) ejecuta
+`SELECT 1` en PostgreSQL y `PING` en Redis, con un timeout de 3 s cada uno:
+
+```powershell
+curl.exe -i http://localhost:4000/health/ready
+```
+
+- **200** si ambos responden:
+  `{"status":"ok","checks":{"database":{"status":"ok","latencyMs":42},"redis":{"status":"ok","latencyMs":35}}}`
+- **503** si alguno falla, con `"status":"error"` en el check afectado. El motivo (sin credenciales)
+  aparece en la consola de la API como `WARN [ReadinessService] database no disponible: ...`.
+
+### Migraciones
+
+El esquema se define con Drizzle en `apps/api/src/database/schema/` (ver ADR-006):
+
+```powershell
+pnpm --filter api db:generate   # genera supabase/migrations/<timestamp>_*.sql (sin conectarse a la BD)
+supabase db push                # aplica las migraciones pendientes al proyecto de Supabase enlazado
+```
+
 En PowerShell usa `Copy-Item` en lugar de `cp`.
 
 ## Scripts (desde la raíz)
@@ -80,7 +106,8 @@ En PowerShell usa `Copy-Item` en lugar de `cp`.
 | `pnpm format`       | Formatea el repositorio con Prettier                  |
 | `pnpm format:check` | Verifica el formato sin modificar archivos            |
 
-Pruebas e2e de la API: `pnpm --filter api test:e2e`.
+Pruebas e2e de la API: `pnpm --filter api test:e2e`. Ni las pruebas ni la CI necesitan base de datos,
+Redis ni archivo `.env`: las dependencias se simulan.
 
 ## Variables de entorno
 
