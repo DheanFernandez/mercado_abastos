@@ -21,10 +21,9 @@ services:
     # Corepack instala el pnpm fijado en package.json (packageManager).
     # NODE_ENV no se define en el build: con production, pnpm omitiría las devDependencies (nest build).
     buildCommand: >-
-      corepack enable pnpm &&
-      pnpm install --frozen-lockfile &&
-      pnpm --filter @mercado/shared build &&
-      pnpm --filter api build
+      corepack pnpm install --frozen-lockfile &&
+      corepack pnpm --filter @mercado/shared build &&
+      corepack pnpm --filter api build
     startCommand: NODE_ENV=production node apps/api/dist/main.js
     healthCheckPath: /health
     envVars:
