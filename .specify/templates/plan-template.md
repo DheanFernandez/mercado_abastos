@@ -40,7 +40,20 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+Verify each gate against `.specify/memory/constitution.md` (mark ✅ / ❌; any ❌ goes to Complexity Tracking):
+
+- [ ] I. SDD: spec.md approved; branch `NNN-nombre`; spec updated before any divergence
+- [ ] II. Modular monolith: work fits existing modules; clean layers (domain without framework); no access to other modules' tables
+- [ ] III. Backend-only gate: frontend never writes to DB; all business rules in the API
+- [ ] IV. PostgreSQL source of truth: atomic conditional updates + DB constraints for stock/courier; changes via `supabase/migrations`
+- [ ] V. Redis only accelerates: system stays correct if Redis is empty or down
+- [ ] VI. Stateless backend: JWT, no in-memory session state; heavy work in queues
+- [ ] VII. API contracts: `/api/v1`, OpenAPI, shared schemas in `packages/shared`, uniform errors, `Idempotency-Key` where required
+- [ ] VIII. State machines: transitions validated in domain and audited
+- [ ] IX. Security: role + ownership checks (403), private buckets with signed URLs, secrets in env, rate limiting
+- [ ] X. External deps behind adapters; their failure does not block the main flow
+- [ ] XI. Tests planned: unit (RB-named), integration of critical endpoints, permission tests, concurrency if stock/courier
+- [ ] XII. Mobile first: screens usable at 360–412 px
 
 ## Project Structure
 

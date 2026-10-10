@@ -1,50 +1,230 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+==================
+Cambio de versión: (plantilla sin versión) → 1.0.0
+Motivo: primera ratificación; se reemplazan todos los marcadores de la plantilla.
 
-## Core Principles
+Principios definidos (nuevos):
+  I. Desarrollo guiado por especificaciones (SDD) obligatorio
+  II. Monolito modular con arquitectura limpia
+  III. Backend como única puerta
+  IV. PostgreSQL como fuente de verdad
+  V. Redis solo como acelerador
+  VI. Backend sin estado y escalable
+  VII. Contratos de API explícitos
+  VIII. Estados explícitos y auditados
+  IX. Seguridad por defecto
+  X. Dependencias externas desacopladas
+  XI. Pruebas obligatorias
+  XII. Móvil primero
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+Secciones añadidas:
+  - Restricciones tecnológicas
+  - Flujo de desarrollo y puertas de calidad
+  - Gobernanza
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+Secciones eliminadas: ninguna.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+Plantillas:
+  ✅ .specify/templates/plan-template.md — "Constitution Check" con las puertas I–XII
+  ✅ .specify/templates/tasks-template.md — las pruebas pasan a ser obligatorias (Principio XI)
+  ✅ .specify/templates/spec-template.md — revisada; sin cambios necesarios
+  ✅ .specify/templates/commands/*.md — no existe el directorio; nada que revisar
+  ✅ CLAUDE.md — creado; remite a esta constitución
+  ✅ README.md — revisado; sin referencias a principios que actualizar
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+TODO diferidos: ninguno.
+-->
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+# Constitución de la Plataforma Multivendedor para un Mercado de Abastos
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Este documento fija las reglas permanentes del proyecto. Complementa a
+`docs/00-ficha-maestra/ficha-maestra.md` (qué se construye), `docs/00-ficha-maestra/arquitectura.md`
+(cómo se estructura) y `docs/00-ficha-maestra/plan-30-dias.md` (cuándo se construye). Ante un conflicto,
+prevalece esta constitución.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+## Principios fundamentales
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### I. Desarrollo guiado por especificaciones (SDD) obligatorio
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- Ninguna funcionalidad se implementa sin `spec.md`, `plan.md` y `tasks.md` aprobados por el usuario.
+- La especificación es la fuente de verdad. Si el código y la spec difieren, primero se corrige la
+  spec (y el plan, si aplica) y después el código; nunca se deja la diferencia sin resolver.
+- Cada spec se desarrolla en su propia rama con el formato `NNN-nombre` (ej. `004-inventario`).
+- Si durante la implementación aparece algo no previsto, el trabajo se detiene, se actualizan spec
+  y plan, y luego se continúa.
 
-## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+**Razón:** con un solo desarrollador y un agente de IA implementando, la spec es lo único que
+garantiza que el resultado coincide con lo acordado y que el contexto sobrevive entre sesiones.
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+### II. Monolito modular con arquitectura limpia
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+- El backend es un único desplegable NestJS dividido en un módulo por contexto de negocio:
+  `auth`, `market`, `catalog`, `inventory`, `orders`, `couriers`, `payments`, `delivery`,
+  `incidents`, `notifications`, `ai`, `reports`, `audit`. Un módulo nuevo requiere enmienda
+  o justificación en "Complexity Tracking" del plan.
+- Cada módulo sigue arquitectura limpia en `apps/api/src/modules/<modulo>/`:
+  - `domain/`: entidades, value objects, reglas RB y máquinas de estado. MUST NOT importar NestJS,
+    ORM, clientes de BD, Redis ni ningún framework.
+  - `application/`: casos de uso que orquestan el dominio a través de puertos (interfaces).
+  - `infrastructure/`: repositorios PostgreSQL, adaptadores Redis, Storage y servicios externos;
+    implementa los puertos.
+  - `presentation/`: controladores REST, gateways WebSocket, DTOs y validación de entrada.
+- Las dependencias apuntan hacia adentro: presentation → application → domain.
+- Los módulos se comunican solo mediante su servicio público o eventos. Un módulo MUST NOT leer ni
+  escribir tablas de otro módulo. Las dependencias entre módulos son explícitas y sin ciclos.
+
+**Razón:** microservicios no aportan valor a la escala del piloto; un módulo bien aislado puede
+extraerse como servicio cuando las métricas lo justifiquen.
+
+### III. Backend como única puerta
+
+- El frontend MUST NOT escribir directamente en la base de datos ni en Storage con credenciales
+  privilegiadas; toda operación pasa por la API.
+- Toda regla de negocio (precios, stock, estados, permisos, pagos) vive en el backend. El frontend
+  puede repetir validaciones solo como ayuda de usabilidad, nunca como única defensa.
+
+### IV. PostgreSQL como fuente de verdad
+
+- Todo dato oficial (usuarios, puestos, productos, stock, pedidos, pagos, auditoría) vive en
+  PostgreSQL (Supabase).
+- La reserva de stock se hace con una actualización atómica condicional dentro de la transacción del
+  pedido (`... WHERE disponible >= :cantidad`); 0 filas afectadas revierte la transacción. Sin
+  sobreventa (RB-02, RB-03).
+- La asignación de repartidor se confirma con una actualización condicional en PostgreSQL
+  (`WHERE estado = 'DISPONIBLE'`). Sin doble asignación (RB-04).
+- La BD actúa como red de seguridad con restricciones: `CHECK (disponible >= 0)`, claves foráneas,
+  `UNIQUE` en códigos de pedido y equivalentes.
+- Los cambios de esquema se hacen solo con migraciones versionadas en `supabase/migrations` (Supabase
+  CLI). MUST NOT hacerse cambios manuales de esquema o datos en producción.
+
+### V. Redis solo como acelerador
+
+- Redis (Upstash) se usa únicamente para: caché del catálogo, reservas temporales con expiración,
+  colas de trabajos (BullMQ), rate limiting y adaptador de WebSocket entre instancias.
+- Ningún dato oficial vive solo en Redis. Si Redis se vacía o falla, el sistema MUST seguir siendo
+  correcto (aunque más lento o con funciones degradadas): el catálogo se relee de PostgreSQL, las
+  reservas se rehacen y PostgreSQL sigue impidiendo la doble asignación.
+
+### VI. Backend sin estado y escalable
+
+- La autenticación usa JWT; MUST NOT existir sesiones ni estado de usuario en memoria del proceso.
+- Cualquier petición puede atenderse por cualquier instancia; el backend debe poder ejecutarse con N
+  instancias detrás de un balanceador.
+- El trabajo pesado (notificaciones, IA, expiraciones) se ejecuta en colas, fuera de la petición.
+- Las conexiones a PostgreSQL usan el pooler de Supabase.
+
+### VII. Contratos de API explícitos
+
+- API REST versionada bajo `/api/v1`, documentada con OpenAPI/Swagger en `/api/docs`.
+- La entrada se valida en el backend con esquemas compartidos desde `packages/shared`
+  (`@mercado/shared`), que también contiene tipos y enums de estados comunes a web y api.
+- Todos los errores usan el formato uniforme `{ statusCode, code, message, details? }`.
+- Los eventos en tiempo real (pedido, repartidor, notificaciones) se emiten por WebSocket.
+- Crear pedido, validar pago y confirmar entrega MUST ser idempotentes mediante la cabecera
+  `Idempotency-Key`; un reintento nunca duplica la operación.
+
+### VIII. Estados explícitos y auditados
+
+- Pedido, repartidor (operación) y verificación de repartidor son máquinas de estado definidas en el
+  `domain` del módulo correspondiente, con los estados de la sección 7 de la ficha maestra.
+- Toda transición se valida en el dominio; una transición no permitida se rechaza con error, nunca se
+  aplica en silencio (ej. RB-08: no hay COMPRANDO sin PAGO_VALIDADO; RB-09: no hay EN_CAMINO con
+  pendientes).
+- Toda transición y toda operación crítica se registra en auditoría con quién, qué, cuándo y sobre
+  qué entidad (RB-12).
+
+### IX. Seguridad por defecto
+
+- Los permisos se verifican en el backend por rol y por propiedad del recurso. Un comerciante solo
+  accede a sus propios puestos y productos (RB-01); un acceso no autorizado responde **403**.
+- Los documentos sensibles de repartidores (DNI, licencia, fotos de documentos) se guardan en buckets
+  privados y solo se exponen al administrador mediante URLs firmadas de corta duración; nunca son
+  públicos.
+- Contraseñas con hash seguro. Los secretos viven solo en variables de entorno; `.env` está ignorado
+  y solo se versiona `.env.example`.
+- Rate limiting obligatorio en endpoints públicos y de autenticación.
+
+### X. Dependencias externas desacopladas
+
+- IA, notificaciones (correo/push) y futuros servicios (pagos, mapas, mensajería) se consumen solo a
+  través de puertos con adaptadores en `infrastructure`.
+- El fallo de un servicio externo MUST NOT bloquear el flujo principal de pedido, inventario o pago.
+  Si la IA cae, el marketplace sigue funcionando con búsqueda y filtros convencionales.
+- La IA no tiene autoridad: MUST NOT modificar precios, stock, estados de pedido, pagos ni datos
+  administrativos. Su gasto tiene límite configurado.
+
+### XI. Pruebas obligatorias
+
+- Cada spec incluye como mínimo:
+  - pruebas unitarias (Vitest) de sus reglas de negocio y máquinas de estado, sin base de datos;
+  - pruebas de integración (Vitest + Supertest + BD de prueba) de sus endpoints críticos;
+  - pruebas de permisos que comprueben el 403 para roles o propietarios no autorizados.
+- Las specs que tocan stock o reserva de repartidor incluyen pruebas de concurrencia (RB-03, RB-04).
+- Toda prueba que cubre una regla de negocio lleva su identificador en el nombre
+  (ej. `"RB-03 no permite sobreventa con pedidos concurrentes"`).
+- Las pruebas MUST NOT debilitarse, saltarse ni borrarse para conseguir que pasen.
+- La CI (lint, build y test) MUST estar en verde para fusionar a `main`.
+
+### XII. Móvil primero
+
+- Toda pantalla MUST ser usable en celulares de 360–412 px de ancho, sin desplazamiento horizontal,
+  antes de considerarse terminada. Escritorio y tablet son adaptaciones posteriores.
+
+**Razón:** clientes y repartidores operan desde el celular dentro del mercado.
+
+## Restricciones tecnológicas
+
+| Elemento | Decisión vigente |
+|---|---|
+| Runtime y paquetes | Node.js 24, pnpm 11 con workspaces (`apps/web`, `apps/api`, `packages/shared`) |
+| Lenguaje | TypeScript en modo estricto en todos los paquetes |
+| Frontend | Next.js 16 (App Router) + Tailwind CSS, preparado como PWA |
+| Backend | NestJS 12 |
+| Calidad | Vitest; oxlint (api) y ESLint (web); Prettier |
+| Pruebas adicionales | Supertest (integración), Playwright con perfil móvil (E2E), k6 (carga) |
+| Base de datos y archivos | PostgreSQL y Storage en Supabase; migraciones con Supabase CLI |
+| Caché y colas | Redis en Upstash; BullMQ para colas |
+| Borde | Cloudflare (DNS, HTTPS/TLS, CDN) |
+| Despliegue | Vercel (web), Render (api); CI en GitHub Actions |
+| Pagos V1 | Yape/Plin directos al repartidor; sin pasarela bancaria |
+
+- Sustituir cualquier elemento de esta tabla requiere un ADR en `docs/arquitectura/adr/` y una
+  enmienda MINOR de esta constitución.
+- La infraestructura usa planes gratuitos o de bajo costo y solo escala con métricas que lo
+  justifiquen.
+
+## Flujo de desarrollo y puertas de calidad
+
+- Ciclo por spec: specify → clarify → plan → tasks → analyze → implement → test → converge →
+  evidencia. `analyze` no debe reportar problemas críticos antes de implementar.
+- La implementación avanza por fases de `tasks.md`; el agente se detiene al final de cada fase para
+  revisión. Todo diff que toque autenticación, permisos, inventario, pagos o estados se revisa
+  explícitamente.
+- Commits convencionales con número de spec: `feat(004): reserva atómica de stock`.
+- **Definición de terminado** de una spec:
+  - todos los criterios de aceptación de `spec.md` comprobados uno por uno;
+  - pruebas exigidas por el Principio XI presentes y en verde;
+  - permisos verificados (403) y acciones críticas auditadas;
+  - pantallas usables en 360–412 px;
+  - CI en verde, PR fusionado, desplegado y funcionando en la URL pública;
+  - evidencia registrada en `docs/evidencias/NNN.md`.
+
+## Gobernanza
+
+- Esta constitución prevalece sobre cualquier otra práctica, plan o instrucción de sesión. El
+  "Constitution Check" de cada `plan.md` verifica los principios I–XII; toda excepción se justifica en
+  "Complexity Tracking" del plan y la aprueba el usuario.
+- **Enmiendas:** se proponen con `/speckit-constitution`, indicando qué cambia y por qué. Las que
+  afectan a la arquitectura o al stack se acompañan de un ADR. El usuario aprueba la enmienda, se
+  actualiza el Sync Impact Report y se propagan los cambios a las plantillas de `.specify/templates/`
+  en el mismo commit (`docs: amend constitution to vX.Y.Z (...)`).
+- **Versionado semántico:**
+  - MAJOR: eliminar o redefinir un principio de forma incompatible.
+  - MINOR: añadir un principio o sección, o ampliar materialmente una guía o el stack.
+  - PATCH: aclaraciones, redacción o correcciones sin cambio de significado.
+- **Cumplimiento:** cada revisión de PR y cada `/speckit-analyze` comprueban la conformidad con esta
+  constitución. Al cerrar cada semana (domingo de convergencia) se revisa si alguna regla quedó
+  obsoleta. La guía operativa para el agente vive en `CLAUDE.md`, que debe remitir a este documento.
+
+**Versión**: 1.0.0 | **Ratificada**: 2026-10-10 | **Última enmienda**: 2026-10-10

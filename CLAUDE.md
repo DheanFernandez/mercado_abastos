@@ -1,0 +1,72 @@
+# CLAUDE.md
+
+## Proyecto
+
+Plataforma web multivendedor para un mercado de abastos. El cliente compra en varios puestos con un
+solo carrito, y un repartidor verificado cobra por Yape/Plin, compra en cada puesto y entrega el pedido.
+Se desarrolla con SDD (Spec Kit) y Claude Code como agente principal.
+
+Antes de trabajar, lee:
+- Constitución (reglas no negociables): `.specify/memory/constitution.md`
+- Ficha maestra (qué se construye, reglas RB-01…RB-12): `docs/00-ficha-maestra/ficha-maestra.md`
+- Arquitectura: `docs/00-ficha-maestra/arquitectura.md`, `docs/arquitectura/` y sus ADR
+- Plan de 30 días (cuándo y cómo): `docs/00-ficha-maestra/plan-30-dias.md`
+- La spec, el plan y las tareas de la funcionalidad en curso: `specs/NNN-nombre/`
+
+## Estructura del monorepo (pnpm workspaces)
+
+| Carpeta | Para qué |
+|---|---|
+| `apps/web` | Frontend Next.js 16 (App Router, Tailwind, PWA). Puerto 3000 |
+| `apps/api` | Backend NestJS 12. Módulos en `src/modules/<modulo>/{domain,application,infrastructure,presentation}`. Puerto 4000 |
+| `packages/shared` | `@mercado/shared`: tipos, enums de estados y esquemas de validación comunes |
+| `supabase/migrations` | Migraciones SQL versionadas (única vía para cambiar el esquema) |
+| `docs/` | Ficha maestra, arquitectura y ADR, evidencias (`docs/evidencias/NNN.md`), pruebas |
+| `tests/` | `e2e/` (Playwright), `carga/` (k6), `concurrencia/` (RB-03, RB-04) |
+| `specs/` | Una carpeta por funcionalidad, generada por Spec Kit |
+| `.specify/`, `.claude/` | Configuración de Spec Kit. No editar a mano salvo la constitución vía `/speckit-constitution` |
+
+## Comandos (desde la raíz)
+
+```powershell
+pnpm dev                     # compila shared y levanta web + api
+pnpm build                   # compila todo en orden de dependencias
+pnpm lint                    # oxlint (api) y ESLint (web)
+pnpm test                    # pruebas unitarias (Vitest)
+pnpm format                  # Prettier (format:check para solo verificar)
+pnpm --filter api test:e2e   # pruebas de integración/e2e de la API
+```
+
+## Flujo SDD por funcionalidad
+
+`/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` →
+`/speckit-implement` → pruebas → `/speckit-converge` → evidencia.
+
+- Sin spec, plan y tareas aprobados por el usuario no se escribe código.
+- Si el código y la spec difieren, se corrige primero la spec.
+- **Implementa por fases:** al terminar cada fase de `tasks.md`, detente, resume lo hecho y espera la
+  revisión del usuario antes de seguir.
+- Si aparece algo no previsto, detente y propone el cambio en spec/plan.
+
+## Reglas
+
+- Una rama por spec: `NNN-nombre` (ej. `004-inventario`).
+- Commits convencionales con número de spec: `feat(004): reserva atómica de stock`.
+- Nunca secretos en el repo: solo `.env.example`; los `.env` están ignorados.
+- Migraciones solo con Supabase CLI en `supabase/migrations`; nada de cambios manuales en producción.
+- Las pruebas no se debilitan, saltan ni borran para que pasen. Las de reglas llevan su id (`"RB-03 ..."`).
+- Cualquier cambio en autenticación, permisos, inventario, pagos o máquinas de estado se revisa
+  explícitamente con el usuario antes de darlo por bueno.
+- `domain/` no importa NestJS, BD ni Redis. Un módulo no toca tablas de otro módulo.
+- PostgreSQL es la fuente de verdad; Redis solo acelera (el sistema sigue siendo correcto sin él).
+- CI en verde para fusionar a `main`. Pantallas usables en 360–412 px.
+
+## Entorno
+
+- Windows + PowerShell (usa `Copy-Item`, `Remove-Item`, rutas con `\`; no hay `&&` en PowerShell 5.1).
+- Node 24, pnpm 11, TypeScript estricto.
+
+## Frontend
+
+Next.js 16 tiene cambios incompatibles con versiones anteriores. Antes de tocar `apps/web`, lee
+`apps/web/AGENTS.md` y la guía correspondiente en `node_modules/next/dist/docs/`.
