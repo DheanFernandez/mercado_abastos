@@ -1,17 +1,18 @@
-import type { HealthStatus } from '@mercado/shared';
-
-const expectedApiHealth: HealthStatus = { status: 'ok' };
+import { ApiStatus } from './api-status';
 
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-      <h1 className="text-3xl font-semibold">Mercado de Abastos</h1>
-      <p className="text-zinc-600 dark:text-zinc-400">
-        Plataforma multivendedor — estructura base (Día 0).
-      </p>
-      <code className="rounded bg-black/5 px-2 py-1 font-mono text-sm dark:bg-white/10">
-        GET /health → {JSON.stringify(expectedApiHealth)}
-      </code>
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-4 py-10">
+      <header className="flex flex-col gap-2">
+        <p className="text-sm font-medium uppercase tracking-wide text-zinc-500">
+          Día 1 · Despliegue
+        </p>
+        <h1 className="text-2xl font-semibold leading-tight sm:text-3xl">
+          Plataforma Multivendedor para un Mercado de Abastos
+        </h1>
+        <p className="text-zinc-600 dark:text-zinc-400">Estado de los servicios en este entorno.</p>
+      </header>
+      <ApiStatus />
     </main>
   );
 }

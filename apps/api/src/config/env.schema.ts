@@ -16,7 +16,48 @@ const urlWithProtocol = (protocols: string[], message: string) =>
     }
   }, message);
 
-export const envSchema = z.object({
+const DEV_ORIGINS = ['http://localhost:3000'];
+
+// Lista separada por comas de orígenes exactos (esquema + host + puerto), p. ej.
+// "https://mercado.vercel.app,https://mercado.pe". Se normaliza quitando la barra final.
+const corsOrigins = z.preprocess(
+  (value) => (value === '' ? undefined : value),
+  z
+    .string()
+    .optional()
+    .transform((value, ctx) => {
+      if (value === undefined) return undefined;
+      const origins = value
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean);
+      const invalid = origins.filter((origin) => {
+        try {
+          const url = new URL(origin);
+          return (
+            !['http:', 'https:'].includes(url.protocol) || url.origin !== origin.replace(/\/$/, '')
+          );
+        } catch {
+          return true;
+        }
+      });
+      if (origins.length === 0 || invalid.length > 0) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'debe ser una lista de orígenes https://dominio separados por comas, sin rutas',
+        });
+        return z.NEVER;
+      }
+      return origins.map((origin) => new URL(origin).origin);
+    }),
+);
+
+const baseSchema = z.object({
+  NODE_ENV: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.enum(['development', 'production', 'test']).default('development'),
+  ),
+  CORS_ORIGINS: corsOrigins,
   PORT: z.preprocess(
     (value) => (value === '' || value === undefined ? undefined : value),
     z.coerce.number({ error: 'debe ser un número' }).int().min(1).max(65535).default(4000),
@@ -31,6 +72,18 @@ export const envSchema = z.object({
   SUPABASE_ANON_KEY: required('falta'),
   SUPABASE_SERVICE_ROLE_KEY: required('falta'),
 });
+
+export const envSchema = baseSchema
+  .superRefine((env, ctx) => {
+    if (env.NODE_ENV === 'production' && env.CORS_ORIGINS === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['CORS_ORIGINS'],
+        message: 'falta (obligatoria en producción)',
+      });
+    }
+  })
+  .transform((env) => ({ ...env, CORS_ORIGINS: env.CORS_ORIGINS ?? DEV_ORIGINS }));
 
 export type AppConfig = z.infer<typeof envSchema>;
 
