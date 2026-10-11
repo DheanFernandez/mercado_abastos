@@ -1,0 +1,35 @@
+# Infraestructura desechable para las pruebas de integración (pnpm --filter api test:e2e).
+# Puertos poco habituales para no chocar con un PostgreSQL o Redis locales. Datos en tmpfs: se pierden al parar.
+#   pnpm test:infra:up    levanta y espera a que ambos estén sanos
+#   pnpm test:infra:down  los elimina
+name: mercado-abastos-test
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - '54329:5432'
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+    ports:
+      - '63799:6379'
+    tmpfs:
+      - /data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 3s
+      retries: 30
