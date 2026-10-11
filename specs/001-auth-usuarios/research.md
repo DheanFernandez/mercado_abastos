@@ -1,0 +1,301 @@
+# Research: 001-auth-usuarios
+
+Decisiones técnicas de la fase 0. Las decisiones 1 a 9 las fijó el usuario y aquí se concretan; las demás
+resuelven lo que la spec y el stack dejaban abierto. Formato: decisión, razón y alternativas.
+
+---
+
+## R1. Autenticación propia en NestJS
+
+- **Decisión:** módulo `auth` propio con tablas en PostgreSQL. Detalle y alternativas en
+  [ADR-008](../../docs/arquitectura/adr/ADR-008-autenticacion-propia-y-sesiones.md).
+- **Razón:** auditoría en la misma transacción (FR-038), revocación inmediata (FR-016), flujo de alta con
+  activación (FR-021) y backend como única puerta (principio III).
+- **Alternativas:** Supabase Auth, Auth.js, Auth0/Clerk, JWT sin estado con lista negra (ver ADR-008).
+
+## R2. Sesiones, JWT y refresh
+
+- **Decisión:**
+  - Access token JWT HS256 de 15 min firmado con `JWT_SECRET` (ya validado en `env.schema.ts`, ≥ 32
+    caracteres). Claims: `sub` (id del usuario), `sid` (id de sesión), `role`, `iat`, `exp`,
+    `aud: "mercado-web"`, `iss: "mercado-api"`. Librería **`jose`** (ESM nativo, sin acoplar el dominio
+    a NestJS).
+  - Refresh token opaco de 32 bytes (`base64url`), guardado como SHA-256 en `auth_refresh_tokens`, con
+    rotación en cada uso y detección de reutilización (revoca la sesión). Margen de 20 s para refrescos
+    simultáneos de dos pestañas: dentro del margen se responde `401 REFRESH_ROTADO` sin revocar.
+  - El frontend serializa los refrescos entre pestañas con la **Web Locks API** (`navigator.locks`) para
+    que el margen casi nunca se use.
+  - Guard: firma → `exp` → `GET sess:{sid}` en Redis → si no está o Redis falla, consulta en PostgreSQL y
+    vuelve a escribir la marca con TTL de 60 s.
+  - Inactividad (FR-015): `idle_timeout_seconds` se fija en la sesión al crearla según el rol (admin
+    1800 s; resto 604 800 s). `last_activity_at` se actualiza en cada refresh y en cada consulta del guard
+    a la BD (como mucho una vez por minuto por sesión). Precisión de la inactividad: ±1 min.
+  - Máximo absoluto: `absolute_expires_at = created_at + 30 días` (FR-015). El refresh nunca lo extiende.
+- **Razón:** cumple FR-013 a FR-016 sin estado en memoria (principio VI). PostgreSQL es la verdad
+  (principio IV) y Redis solo ahorra consultas (principio V).
+- **Alternativas:**
+  - Marcar en Redis las revocaciones en vez de las sesiones activas: si Redis se vacía, se aceptarían
+    sesiones revocadas. No es correcto sin Redis.
+  - Actualizar `last_activity_at` en cada petición: una escritura por petición, innecesaria a esta escala.
+  - `@nestjs/jwt`: válido, pero `jose` es más pequeño, sin dependencias y funciona igual en la web si
+    algún día hace falta.
+- **Riesgo residual:** si Redis falla justo al revocar, la marca `sess:{sid}` puede durar hasta 60 s. En
+  operación normal la revocación es inmediata (SC-005).
+
+## R3. Cookies, rewrites, CORS y Vercel
+
+- **Decisión:**
+  - **Rewrite** en `apps/web/next.config.ts`: `/api/:path*` → `${API_ORIGIN}/api/:path*`. `API_ORIGIN` es
+    una variable solo de servidor que se lee al compilar. Se ha revisado la guía de rewrites de Next.js 16
+    (`node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/rewrites.md`):
+    admite destinos externos.
+  - **Cookie de refresh:** `__Secure-mr_rt`, `HttpOnly; Secure; SameSite=Lax; Path=/api/v1/auth`, sin
+    `Domain` (cookie del dominio de la web). `Max-Age` = lo que quede hasta el vencimiento absoluto de la
+    sesión. En local (`http://localhost`) Chrome y Firefox aceptan `Secure`; si un navegador no lo hace,
+    `COOKIE_SECURE=false` solo en desarrollo, con el nombre sin prefijo.
+  - **CORS:** con el rewrite, el navegador ve un solo origen y `/api/v1` **no necesita CORS**. Se mantiene
+    `CORS_ORIGINS` para `/health` (página de estado) y para Swagger, sin `credentials`. No se habilita CORS
+    con credenciales: las cookies solo funcionan a través del rewrite.
+  - **CSRF:** `SameSite=Lax` impide enviar la cookie en POST desde otros sitios. Además, `refresh` y
+    `logout` exigen que la cabecera `Origin` coincida con `APP_WEB_URL`. Las demás rutas usan
+    `Authorization: Bearer`, que un sitio ajeno no puede añadir.
+  - **Caché de Vercel:** desde abril de 2026, Vercel respeta por defecto los `Cache-Control` de los
+    rewrites a orígenes externos en proyectos nuevos. La API responde `Cache-Control: no-store` en todo
+    `/api/v1`, y `vercel.json` añade `x-vercel-enable-rewrite-caching: 0` para `/api/:path*` como segunda
+    barrera.
+  - **IP del cliente** (auditoría y límites por IP): en una petición que llega por Vercel, la conexión que
+    ve la API es la de Vercel, y Vercel envía la IP real en `x-real-ip` / `x-forwarded-for`. Una petición
+    directa a Render podría falsificar esas cabeceras. Por eso:
+    - `apps/web/src/proxy.ts` (el `middleware` se llama `proxy` en Next.js 16; corre en Node.js y puede
+      añadir cabeceras a los destinos del rewrite) añade `x-origin-secret: ${ORIGIN_SECRET}` a `/api/*`;
+    - la API solo confía en `x-real-ip` si `x-origin-secret` coincide (comparación de tiempo constante).
+      Si no, usa la IP que entrega el proxy de Render (`trust proxy` = 1 salto).
+  - **Despliegue en Vercel:** nuevas variables `API_ORIGIN` y `ORIGIN_SECRET` (Production y Preview). Cada
+    entorno de vista previa apunta a la API de producción salvo que se configure otra. `NEXT_PUBLIC_API_URL`
+    se mantiene solo para la página de estado.
+  - **Arranque en frío:** la primera petición tras el arranque en frío de Render (decenas de segundos)
+    pasa por Vercel. Hay que medir en D3 si el proxy de Vercel corta antes. El frontend reintenta las
+    peticiones idempotentes (`GET`, `refresh`) igual que `api-status.tsx`.
+- **Razón:** Safari/iOS bloquea las cookies de terceros, y el mismo origen elimina CORS con credenciales
+  y simplifica CSRF.
+- **Alternativas:**
+  - Dominio propio con subdominios (`app.` y `api.`) y cookie del mismo sitio: es la solución definitiva
+    cuando exista el dominio (ficha §14), y el diseño actual es compatible.
+  - `routes` con `transforms` en `vercel.json` para el secreto de origen: Vercel lo documenta, pero
+    convive mal con el enrutado del framework. `proxy.ts` es la vía nativa de Next.js 16.
+  - Confiar siempre en `x-forwarded-for`: permitiría falsificar la IP y eludir el límite por IP.
+
+## R4. Contraseñas y tokens de un solo uso
+
+- **Decisión:**
+  - **argon2id** con el paquete **`@node-rs/argon2`** (binarios precompilados por plataforma vía napi-rs,
+    incluidos Windows x64 y Linux x64; no requiere compilación nativa ni `node-gyp`).
+  - Parámetros: los mínimos recomendados por OWASP para argon2id, `memoryCost=19456` (19 MiB),
+    `timeCost=2`, `parallelism=1`, **configurables por entorno** (`ARGON2_MEMORY_KIB`,
+    `ARGON2_TIME_COST`, `ARGON2_PARALLELISM`). La validación de entorno rechaza valores por debajo de
+    esos mínimos. Los hashes se guardan en formato PHC, que incluye los parámetros, así que cambiarlos no
+    invalida las contraseñas existentes (se puede rehacer el hash al iniciar sesión).
+  - Un semáforo limita a 4 los cálculos simultáneos por instancia, para no agotar los 512 MB de Render
+    Free.
+  - Para tiempos uniformes (FR-009), si el email no existe se verifica contra un hash ficticio
+    precalculado.
+  - Tokens: `crypto.randomBytes(32)` → `base64url` en el enlace; en BD se guarda `sha256` en hex. El
+    consumo es atómico:
+    `UPDATE ... SET used_at = now() WHERE token_hash = $1 AND used_at IS NULL AND invalidated_at IS NULL AND expires_at > now() RETURNING user_id`.
+  - Los enlaces llevan el token en el **fragmento** (`/restablecer#t=...`, `/activar#t=...`), que no se
+    envía al servidor ni aparece en logs ni en `Referer`. Además, esas páginas envían
+    `Referrer-Policy: no-referrer`.
+- **Razón:** argon2id es la recomendación actual de OWASP. SHA-256 basta para tokens de alta entropía
+  (no hace falta un hash lento).
+- **Alternativas:** bcrypt (límite de 72 bytes y menos resistente a GPU); el paquete `argon2`
+  (node-argon2): muy usado, pero depende de binarios nativos que en algunas plataformas obligan a
+  compilar con `node-gyp`. Queda como plan B si `@node-rs/argon2` diera problemas en Render.
+- **Riesgo (SC-009):** Render Free ofrece ~0,1 CPU. Cada argon2id con estos parámetros puede tardar
+  cientos de ms, así que 50 inicios de sesión simultáneos en menos de 2 s **no son alcanzables en el plan
+  gratuito**. SC-009 se mide con k6 (D26) en la instancia usada para el piloto (ADR-005). No se
+  bajan los parámetros por debajo del mínimo de OWASP.
+
+## R5. Bloqueo por intentos fallidos y límites por IP
+
+- **Decisión:**
+  - **Bloqueo por email (FR-010):** clave Redis `auth:fail:{sha256(email)}` con `INCR` + `PEXPIRE`
+    (script Lua atómico) y ventana de 15 min. Al llegar a 5 se crea `auth:lock:{sha256(email)}` con TTL
+    de 15 min. Un inicio de sesión correcto borra ambas claves, y un restablecimiento de contraseña
+    también (FR-019). Se aplica igual a emails que no existen.
+  - **Respaldo sin Redis:** si Redis falla, el contador se calcula con la auditoría. El módulo `audit`
+    expone `contarFallosRecientes(emailNormalizado, desde)`: fallos de login posteriores al último login
+    correcto, dentro de la ventana. FR-010 sigue cumpliéndose.
+  - **Límites por IP (FR-011):** ventana fija en Redis (`INCR` + `PEXPIRE`):
+    - registro: 5 por hora;
+    - login: 20 por 15 min;
+    - recuperación: 5 por hora;
+    - activación y restablecimiento: 10 por hora.
+      Responde `429` con `Retry-After`. **Si Redis falla, el límite por IP se desactiva** (degradación
+      aceptada: el bloqueo por email y el costo de argon2 siguen protegiendo).
+  - Todos los parámetros se leen de variables de entorno con valores por defecto.
+- **Razón:** es lo que decidió el usuario. ADR-003 ya sitúa los contadores de rate limiting en Redis, y
+  el respaldo por auditoría evita que una regla de seguridad dependa solo de Redis (principio V).
+- **Alternativas:** `@nestjs/throttler` con almacén Redis (no cubre el bloqueo por email ni el respaldo);
+  contador de fallos en la tabla `users` (escritura en cada fallo y no sirve para emails inexistentes).
+
+## R6. Auditoría inmutable y transaccional
+
+- **Decisión:**
+  - Tabla `audit_log` del módulo `audit`. La migración añade a mano, en el SQL generado (ADR-006):
+    - la función `audit_log_inmutable()`, que lanza una excepción;
+    - los triggers `BEFORE UPDATE OR DELETE ... FOR EACH ROW` y `BEFORE TRUNCATE ... FOR EACH STATEMENT`.
+  - Puerto `AuditRecorder` en `audit/application`, que el módulo `audit` exporta. Su método
+    `registrar(entrada, tx?)` recibe opcionalmente la transacción en curso. Así `auth` audita dentro de
+    su transacción **sin tocar la tabla de otro módulo** (la escritura la hace el repositorio de `audit`).
+  - Las acciones rechazadas (login fallido, 403, token inválido) se auditan fuera de transacción, porque
+    no hay cambio que revertir.
+  - Los 403 los audita un filtro de excepciones global. Un fallo al auditar un 403 se registra en el log
+    y no cambia la respuesta.
+  - `details` (jsonb) nunca incluye contraseñas, tokens, cookies ni cabeceras `Authorization`. Un test
+    recorre todos los tipos de evento y comprueba que no aparecen (FR-037).
+- **Razón:** FR-036 exige inmutabilidad en la propia BD, no solo en el código. FR-038 exige atomicidad.
+- **Alternativas:**
+  - Un rol de BD dedicado `app_api` sin `UPDATE`/`DELETE` sobre `audit_log`: es más fuerte (el
+    propietario de la tabla puede desactivar triggers). Queda como endurecimiento para el piloto (D28),
+    porque exige cambiar la conexión del pooler.
+  - Auditar por eventos asíncronos: rompe FR-038.
+- **Limitación conocida:** el usuario `postgres` de Supabase, propietario de la tabla, podría ejecutar
+  `ALTER TABLE ... DISABLE TRIGGER`. El trigger protege frente a la aplicación y a errores, no frente a
+  un administrador de la BD.
+
+## R7. Correo: puerto, cola y proveedor
+
+- **Decisión:**
+  - Puerto `EmailSender` (`enviar({ para, asunto, html, texto })`) en el módulo `notifications`, con
+    adaptadores:
+    - `ConsoleEmailSender`: desarrollo y pruebas. Escribe el correo en el log; en pruebas lo guarda en
+      memoria para leer el enlace.
+    - `BrevoEmailSender`: producción, por la API HTTP de Brevo (`POST /v3/smtp/email`) con `fetch`, sin
+      SDK.
+  - Selección con `EMAIL_PROVIDER=console|brevo`.
+  - **Cola BullMQ `email`** en el mismo proceso de la API: el caso de uso encola **después del commit**.
+    - Reintentos: 5 con espera exponencial desde 30 s.
+    - `removeOnComplete: true` y `removeOnFail: { age: 86400 }`, para que el enlace con token no quede
+      guardado en Redis más de lo necesario.
+    - Sondeo moderado (`drainDelay`) para no gastar el cupo de Upstash.
+  - Si el encolado falla (Redis caído), se registra en el log y en la auditoría
+    (`detalles.correo = "NO_ENCOLADO"`). La operación no falla: el usuario puede volver a pedir el enlace
+    y el admin puede reenviar la activación (FR-021a).
+- **Proveedor propuesto: Brevo, plan gratuito.**
+  - **300 correos/día** y correo transaccional por API incluido en el plan gratuito, según las fuentes
+    consultadas. Basta para el piloto.
+  - **Sin dominio propio:** Brevo no permite autenticar dominios de correo gratuito (`@gmail.com`).
+    Mientras no haya dominio autenticado, sustituye el remitente por una dirección suya (en
+    transaccional, del tipo `…@…t-sender-sib.com`). El correo se entrega, pero con un remitente poco
+    reconocible y más riesgo de ir a spam. Además, el plan gratuito añade la marca "Sent with Brevo".
+  - **Plan:** usar Brevo así durante el desarrollo y autenticar el dominio (SPF, DKIM, DMARC) en cuanto
+    se compre (ficha §14). Es solo configuración, no cambia el código.
+  - **Hay que verificarlo** al crear la cuenta en D3: los límites salen de páginas de comparación y de la
+    ayuda de Brevo, y los proveedores los cambian.
+- **Alternativas:**
+  - **Resend:** sin dominio verificado solo envía al email del propio titular de la cuenta (403 para
+    otros destinatarios). Gratis: 100/día y 3000/mes. Descartado hasta tener dominio, y luego
+    reconsiderable.
+  - **Mailjet:** 200/día; también exige remitente verificado y tiene restricciones similares.
+  - **SMTP de Gmail con contraseña de aplicación:** frágil, con límites no documentados para este uso, y
+    los planes gratuitos de alojamiento suelen bloquear el SMTP saliente. Se prefiere una API HTTP.
+- **Fuentes consultadas:** ayuda y comunidad de Brevo (autenticación de dominio y remitentes gratuitos),
+  documentación de Resend y comparativas de 2026 (agentdeals.dev, costbench.com, sendlayer.com).
+
+## R8. Validación compartida con zod
+
+- **Decisión:**
+  - `@mercado/shared` añade `zod` (^4, la misma versión que la API) y exporta:
+    - esquemas: `registroSchema`, `loginSchema`, `olvideSchema`, `restablecerSchema`, `activarSchema`,
+      `perfilSchema`, `cambioContrasenaSchema`, `altaUsuarioSchema`, `correccionUsuarioSchema`,
+      `cambioRolSchema`, `motivoSchema`, `filtroUsuariosSchema`;
+    - enums `Rol`, `EstadoCuenta`, `AccionAuditoria`;
+    - el catálogo `CodigoError` y los tipos de respuesta.
+  - La normalización del email (`trim` + minúsculas) está en el esquema.
+  - En la API, un `ZodValidationPipe` propio convierte los errores al formato uniforme
+    `{ statusCode: 400, code: "VALIDACION", message, details: { campos: [{ campo, mensaje }] } }` con
+    mensajes en español (FR-041).
+  - OpenAPI: `z.toJSONSchema()` (zod 4) alimenta los esquemas de `@nestjs/swagger` en `/api/docs`. El
+    contrato de referencia es `contracts/openapi.yaml`, y una prueba de integración compara las rutas
+    publicadas con él.
+- **Razón:** principio VII, con un solo origen de validación para la web y la API.
+- **Alternativas:** `class-validator` (duplicaría esquemas y no se comparte con la web); `nestjs-zod`
+  (dependencia de terceros sobre NestJS 12, aún sin verificar).
+
+## R9. Pruebas e infraestructura de pruebas
+
+- **Docker:** instalado (`Docker version 29.8.0`, `Docker Compose v5.5.1`).
+- **Decisión:**
+  - **Unitarias (Vitest, `pnpm test`):** dominio y aplicación sin BD, con puertos simulados. Los nombres
+    llevan el requisito: `"FR-010 bloquea el email tras 5 fallos seguidos"`, `"RB-12 registra la
+suspensión con motivo y actor"`.
+  - **Integración (`pnpm --filter api test:e2e`):** NestJS completo + Supertest contra **PostgreSQL 17 y
+    Redis 7 reales**.
+    - **Local:** `docker-compose.test.yml` en la raíz con `postgres:17-alpine` (puerto 54329) y
+      `redis:7-alpine` (puerto 63799), con datos en `tmpfs` para que sean desechables. Scripts:
+      `pnpm test:infra:up` / `pnpm test:infra:down`.
+    - **Esquema:** un `globalSetup` de Vitest crea una BD limpia y aplica en orden los
+      `supabase/migrations/*.sql` (los mismos archivos que aplica Supabase CLI) con postgres.js. Entre
+      archivos de prueba se vacían las tablas con `TRUNCATE ... CASCADE` (salvo `audit_log`, que se
+      recrea por base de datos de prueba, porque el trigger impide truncarla).
+    - **GitHub Actions:** un job nuevo `integracion` en `ci.yml` con `services: postgres:17-alpine` y
+      `redis:7-alpine`, `--health-cmd` y variables `DATABASE_URL`/`REDIS_URL` de prueba. Se ejecuta en
+      paralelo con el job actual y ambos son obligatorios para fusionar.
+    - **Redis caído:** las pruebas de respaldo (guard, bloqueo) usan un cliente Redis apuntando a un
+      puerto cerrado, sin parar el contenedor.
+    - **Correo:** `EMAIL_PROVIDER=console`; las pruebas leen el último correo del adaptador en memoria
+      para obtener el token.
+  - **Permisos:** una prueba parametrizada por cada endpoint y rol no permitido (SC-003).
+  - **E2E móvil (Playwright, perfil 360 px):** registro, login, recuperación y activación. Se añade en
+    `tests/e2e/`.
+- **Razón:** principio XI; las migraciones reales también se prueban en CI.
+- **Alternativas:** Testcontainers (más lento en Windows y otra dependencia); BD de Supabase para pruebas
+  (lenta, compartida y con cupo).
+
+## R10. Seguridad en Supabase: RLS en tablas expuestas
+
+- **Decisión:** todas las tablas nuevas del esquema `public` se crean con
+  `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` y **sin políticas**. Supabase publica `public` por su API
+  REST (PostgREST) a quien tenga la clave `anon`; con RLS sin políticas, los roles `anon` y
+  `authenticated` no ven nada. La API se conecta como propietario de las tablas, que no está sujeto a
+  RLS, así que no le afecta.
+- **Razón:** principio III. Sin esto, `users` y `audit_log` serían legibles con la clave pública de
+  Supabase.
+- **Alternativas:** un esquema propio no expuesto (`app`). Es válido, pero obliga a configurar
+  `search_path` y drizzle-kit, y la convención de Supabase es RLS.
+
+## R11. Script del admin inicial
+
+- **Decisión:** `pnpm --filter api db:seed-admin` lee `SEED_ADMIN_EMAIL`, `SEED_ADMIN_NAME`,
+  `SEED_ADMIN_PHONE` y `SEED_ADMIN_PASSWORD` del entorno.
+  - Crea el admin en estado `ACTIVA` con `created_via = 'SEED'` usando
+    `INSERT ... ON CONFLICT (email) DO NOTHING`. Si ya existe, no cambia nada (FR-023).
+  - Audita `USUARIO_CREADO` con `details.via = "seed"`. No imprime la contraseña.
+  - Reutiliza los casos de uso del módulo `auth` (contexto de aplicación de NestJS sin HTTP).
+- **Razón:** el admin no puede crearse desde la web, y un script versionado e idempotente no es un
+  "cambio manual" (principio IV).
+
+## R12. Prefijo, errores y cabeceras comunes
+
+- **Decisión:**
+  - `app.setGlobalPrefix('api/v1', { exclude: ['health', 'health/ready'] })`, para que el health check de
+    Render siga en `/health`.
+  - Filtro global de errores con el formato de ADR-004 y `code` de `CodigoError`.
+  - `Cache-Control: no-store` en `/api/v1`.
+  - `X-Request-Id` (generado o recibido) en los logs y en `audit_log.request_id`.
+  - Swagger en `/api/docs`.
+- **Razón:** principio VII.
+
+## R13. Frontend (Next.js 16)
+
+- **Decisión:**
+  - Rutas `app/(publico)/registro`, `ingresar`, `recuperar`, `restablecer`, `activar`;
+    `app/(cuenta)/perfil`; `app/(admin)/admin/usuarios` (listado, alta, detalle con suspensión, rol y
+    correcciones).
+  - Un `AuthProvider` cliente mantiene el access token en memoria. Al montar llama a `POST /auth/refresh`
+    para restaurar la sesión y refresca cuando expira o ante un 401.
+  - Formularios con los esquemas de `@mercado/shared`.
+  - Diseño móvil primero a 360–412 px (FR-040).
+  - Las páginas admin se ocultan a otros roles (FR-033); la protección real está en la API.
+- **Pendiente antes de implementar:** leer las guías de `node_modules/next/dist/docs/` sobre `proxy`,
+  formularios y autenticación (requisito de `apps/web/AGENTS.md`).

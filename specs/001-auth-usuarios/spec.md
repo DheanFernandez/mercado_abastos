@@ -4,7 +4,7 @@
 
 **Creada**: 2026-10-11
 
-**Estado**: Borrador
+**Estado**: Aprobada (2026-10-11)
 
 **Entrada**: descripción del usuario: "Funcionalidad 001-auth-usuarios: gestión de usuarios, autenticación,
 roles, permisos, suspensión y auditoría base (RB-12) de la plataforma multivendedor del mercado de abastos.
@@ -289,6 +289,8 @@ contraseña y comprobar que la anterior ya no sirve.
 - **Contraseña muy larga o con caracteres especiales**: se aceptan hasta 128 caracteres, incluidos espacios,
   tildes y emojis.
 - **Reintento del mismo registro** (doble toque en el celular): no crea dos cuentas.
+- **Redis no disponible**: el límite por IP se desactiva temporalmente y una sesión revocada puede seguir
+  válida hasta 60 segundos; el bloqueo por intentos fallidos sigue funcionando con la tabla de auditoría.
 
 ## Requisitos _(obligatorio)_
 
@@ -336,7 +338,8 @@ contraseña y comprobar que la anterior ya no sirve.
   aunque haya tenido actividad. Los tres valores se configuran sin cambiar el código.
 - **FR-016**: El sistema MUST poder invalidar al instante todas las sesiones de una cuenta (suspensión,
   restablecimiento de contraseña, cambio de contraseña, cambio de rol); la siguiente acción con una sesión
-  invalidada se rechaza como no autenticada.
+  invalidada se rechaza como no autenticada. Única excepción: si Redis no está disponible en el momento de la
+  invalidación, la sesión puede seguir válida hasta 60 segundos (ver "Redis no disponible" en Casos límite).
 
 **Recuperación de contraseña**
 
@@ -453,7 +456,7 @@ contraseña y comprobar que la anterior ya no sirve.
 - **SC-004**: El 100 % de las acciones auditables de FR-034 generan su registro con todos los datos de FR-035,
   y el 0 % de los intentos de modificar o borrar registros tienen éxito.
 - **SC-005**: Tras suspender una cuenta, su siguiente acción es rechazada en el 100 % de los casos, sin
-  esperar a la expiración de la sesión.
+  esperar a la expiración de la sesión (salvo la excepción de FR-016 con Redis no disponible).
 - **SC-006**: Las respuestas de login fallido y de solicitud de recuperación son idénticas para emails
   registrados y no registrados; un observador no puede distinguirlas por el contenido.
 - **SC-007**: Un usuario que olvidó su contraseña recupera el acceso en menos de 5 minutos desde que pide el
@@ -461,7 +464,7 @@ contraseña y comprobar que la anterior ya no sirve.
 - **SC-008**: Ninguna contraseña aparece en texto plano en los datos almacenados, registros de auditoría ni
   registros de errores.
 - **SC-009**: Con 50 usuarios iniciando sesión a la vez, cada uno completa el inicio de sesión en menos de 2
-  segundos.
+  segundos, medido en la instancia del servidor usada para el piloto.
 - **SC-010**: El 100 % de las pantallas de esta funcionalidad se usan sin desplazamiento horizontal a 360 y a
   412 px de ancho.
 
