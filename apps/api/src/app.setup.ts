@@ -5,6 +5,7 @@ import type { AppConfig } from './config/env.schema.js';
 import { contextoPeticionMiddleware } from './common/http/contexto-peticion.js';
 import { HttpExceptionFilter, PREFIJO_API } from './common/http/http-exception.filter.js';
 import { noStoreMiddleware } from './common/http/no-store.middleware.js';
+import { registroPeticionesMiddleware } from './common/http/registro-peticiones.middleware.js';
 import { requestIdMiddleware } from './common/http/request-id.middleware.js';
 import { AccesoDenegadoFilter } from './modules/auth/presentation/filters/acceso-denegado.filter.js';
 
@@ -18,6 +19,7 @@ export function configurarApp(app: NestExpressApplication, config: AppConfig): v
   app.use(cookieParser());
   app.use(requestIdMiddleware);
   app.use(contextoPeticionMiddleware(config.ORIGIN_SECRET));
+  app.use(registroPeticionesMiddleware);
   app.use(PREFIJO_API, noStoreMiddleware);
 
   // El health check de Render y la página de estado siguen en /health (ADR-005).

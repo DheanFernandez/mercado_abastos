@@ -1,5 +1,9 @@
 import { ACCIONES_AUDITORIA, type AccionAuditoria } from '@mercado/shared';
+import { validarDetalles } from './detalles-por-accion.js';
+import { EntradaAuditoriaInvalida } from './errores.js';
 import { sanearDetalles } from './sanear-detalles.js';
+
+export { EntradaAuditoriaInvalida } from './errores.js';
 
 export type ResultadoAuditoria = 'OK' | 'RECHAZADO';
 
@@ -27,15 +31,10 @@ export type DatosEntradaAuditoria = Pick<
 
 const RESULTADOS: readonly string[] = ['OK', 'RECHAZADO'];
 
-/** Error de programación: una entrada incompleta nunca debe llegar a la BD. */
-export class EntradaAuditoriaInvalida extends Error {
-  constructor(motivo: string) {
-    super(`Entrada de auditoría inválida: ${motivo}`);
-    this.name = 'EntradaAuditoriaInvalida';
-  }
-}
-
-/** Valida los datos obligatorios de FR-035 y elimina cualquier secreto de `detalles` (FR-037). */
+/**
+ * Valida los datos obligatorios de FR-035 y la forma de `detalles` según la acción; una clave de
+ * secreto se rechaza (FR-037). El saneo posterior es una segunda barrera.
+ */
 export function crearEntradaAuditoria(datos: DatosEntradaAuditoria): EntradaAuditoria {
   if (!(ACCIONES_AUDITORIA as readonly string[]).includes(datos.accion)) {
     throw new EntradaAuditoriaInvalida(`acción desconocida "${String(datos.accion)}"`);
@@ -52,7 +51,7 @@ export function crearEntradaAuditoria(datos: DatosEntradaAuditoria): EntradaAudi
     entidadTipo: datos.entidadTipo,
     entidadId: datos.entidadId,
     resultado: datos.resultado,
-    detalles: sanearDetalles(datos.detalles ?? {}),
+    detalles: sanearDetalles(validarDetalles(datos.accion, datos.detalles ?? {})),
     ip: datos.ip ?? null,
     requestId: datos.requestId ?? null,
   };

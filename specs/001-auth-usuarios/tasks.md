@@ -181,14 +181,14 @@ secretos en auditoría y logs.
 
 ### Pruebas (antes del código)
 
-- [ ] T062 [P] [US3] Escribir `apps/api/src/modules/audit/domain/detalles-por-accion.spec.ts`: "FR-035 cada AccionAuditoria valida la forma de sus details (motivo, rolAnterior/rolNuevo, cambios antes/después, causa, email intentado, metodo/ruta)", "FR-037 una clave de secreto en details se rechaza"
-- [ ] T063 [P] [US3] Escribir `apps/api/test/auditoria.e2e-spec.ts`: "FR-035 SC-004 REGISTRO, LOGIN_OK, LOGIN_FALLIDO y ACCESO_DENEGADO tienen actor, actor_role, acción, occurred_at, entity_type, entity_id, ip, result y request_id", "H3-2 un login fallido con email no registrado guarda el email y la IP sin actor", "FR-038 si la auditoría falla dentro de la transacción el registro de usuario se revierte" (sobrescribe `AuditRecorder` para que falle), "R3 con x-origin-secret válido se guarda x-real-ip; sin él se ignora", "H3-3 FR-036 inmutabilidad: ya cubierta por T018 (esquema.e2e-spec.ts), no se repite", "FR-037 SC-008 ni audit_log ni los logs capturados contienen las contraseñas, refresh tokens ni cabeceras Authorization usadas en la prueba"
+- [x] T062 [P] [US3] Escribir `apps/api/src/modules/audit/domain/detalles-por-accion.spec.ts`: "FR-035 cada AccionAuditoria valida la forma de sus details (motivo, rolAnterior/rolNuevo, cambios antes/después, causa, email intentado, metodo/ruta)", "FR-037 una clave de secreto en details se rechaza"
+- [x] T063 [P] [US3] Escribir `apps/api/test/auditoria.e2e-spec.ts`: "FR-035 SC-004 REGISTRO, LOGIN_OK, LOGIN_FALLIDO y ACCESO_DENEGADO tienen actor, actor_role, acción, occurred_at, entity_type, entity_id, ip, result y request_id", "H3-2 un login fallido con email no registrado guarda el email y la IP sin actor", "FR-038 si la auditoría falla dentro de la transacción el registro de usuario se revierte" (sobrescribe `AuditRecorder` para que falle), "R3 con x-origin-secret válido se guarda x-real-ip; sin él se ignora", "H3-3 FR-036 inmutabilidad: ya cubierta por T018 (esquema.e2e-spec.ts), no se repite", "FR-037 SC-008 ni audit_log ni los logs capturados contienen las contraseñas, refresh tokens ni cabeceras Authorization usadas en la prueba"
 
 ### Implementación
 
-- [ ] T064 [US3] Implementar `apps/api/src/modules/audit/domain/detalles-por-accion.ts` (esquema zod por acción) y validarlo en `AuditRecorder.registrar` (hace pasar T062)
-- [ ] T065 [US3] Ampliar `apps/api/src/common/redact.ts` y aplicarlo al logger de NestJS y a un middleware de log de peticiones con `request_id` (claves `password`, `token`, `refreshToken`, `cookie`, `authorization`, `set-cookie`)
-- [ ] T066 [US3] Revisar que `registrar`, `iniciar-sesion` y `acceso-denegado.filter` pasan `ip` (de `client-ip.ts`), `requestId` y `actor_role` a cada entrada; corregir lo que falte hasta que T063 pase
+- [x] T064 [US3] Implementar `apps/api/src/modules/audit/domain/detalles-por-accion.ts` (esquema zod por acción) y validarlo en `AuditRecorder.registrar` (hace pasar T062)
+- [x] T065 [US3] Ampliar `apps/api/src/common/redact.ts` y aplicarlo al logger de NestJS y a un middleware de log de peticiones con `request_id` (claves `password`, `token`, `refreshToken`, `cookie`, `authorization`, `set-cookie`)
+- [x] T066 [US3] Revisar que `registrar`, `iniciar-sesion` y `acceso-denegado.filter` pasan `ip` (de `client-ip.ts`), `requestId` y `actor_role` a cada entrada; corregir lo que falte hasta que T063 pase
 
 **Punto de control**: T062–T063 en verde; escenarios 16 y 17 del quickstart sobre la BD de Docker.
 **Revisión del usuario.**

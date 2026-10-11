@@ -1,11 +1,12 @@
 import type { Server } from 'node:http';
-import type { LoggerService, Type } from '@nestjs/common';
+import type { LogLevel, Type } from '@nestjs/common';
 import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Redis } from 'ioredis';
 import type { Sql } from 'postgres';
 import { AppModule } from '../../src/app.module.js';
 import { configurarApp } from '../../src/app.setup.js';
+import { LoggerSeguro } from '../../src/common/logging/logger-seguro.js';
 import { APP_CONFIG } from '../../src/config/config.module.js';
 import { parseEnv, type AppConfig } from '../../src/config/env.schema.js';
 import { DATABASE, PG_CLIENT, type Database } from '../../src/database/database.module.js';
@@ -34,33 +35,35 @@ export class RelojPrueba implements Reloj {
 }
 
 /** Logger que guarda cada mensaje (con sus parámetros) en memoria en vez de escribirlo. */
-class LoggerCaptura implements LoggerService {
-  constructor(private readonly destino: string[]) {}
-
-  private guardar(nivel: string, mensaje: unknown, parametros: unknown[]) {
-    this.destino.push(`${nivel} ${[mensaje, ...parametros].map(texto).join(' ')}`);
+/**
+ * LoggerSeguro que guarda en memoria lo que escribiría, ya redactado: las pruebas de SC-008
+ * comprueban exactamente la misma redacción que se usa en producción.
+ */
+class LoggerCaptura extends LoggerSeguro {
+  constructor(private readonly destino: string[]) {
+    super({ logLevels: ['log', 'error', 'warn', 'debug', 'verbose', 'fatal'] });
   }
 
-  log(mensaje: unknown, ...parametros: unknown[]) {
-    this.guardar('LOG', mensaje, parametros);
+  protected override escribir(
+    messages: unknown[],
+    context?: string,
+    logLevel?: LogLevel,
+    _stream?: 'stdout' | 'stderr',
+    errorStack?: unknown,
+  ): void {
+    const pila = errorStack === undefined ? [] : [errorStack];
+    this.destino.push(
+      `${(logLevel ?? 'log').toUpperCase()} [${context ?? ''}] ${[...messages, ...pila].map(texto).join(' ')}`,
+    );
   }
-  error(mensaje: unknown, ...parametros: unknown[]) {
-    this.guardar('ERROR', mensaje, parametros);
-  }
-  warn(mensaje: unknown, ...parametros: unknown[]) {
-    this.guardar('WARN', mensaje, parametros);
-  }
-  debug(mensaje: unknown, ...parametros: unknown[]) {
-    this.guardar('DEBUG', mensaje, parametros);
-  }
-  verbose(mensaje: unknown, ...parametros: unknown[]) {
-    this.guardar('VERBOSE', mensaje, parametros);
+
+  protected override escribirPila(stack: string): void {
+    if (stack) this.destino.push(`STACK ${stack}`);
   }
 }
 
 function texto(valor: unknown): string {
   if (typeof valor === 'string') return valor;
-  if (valor instanceof Error) return `${valor.message}\n${valor.stack ?? ''}`;
   try {
     return JSON.stringify(valor);
   } catch {

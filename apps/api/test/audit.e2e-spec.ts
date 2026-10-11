@@ -91,7 +91,7 @@ describe('módulo audit (integración)', () => {
       resultado: 'OK',
       ip: '181.65.10.20',
       requestId: 'req-audit-1',
-      detalles: { password: 'no-debe-guardarse', via: 'web' },
+      detalles: { sesionId: entidadId },
     });
 
     const [fila] = await t.sql`
@@ -106,12 +106,24 @@ describe('módulo audit (integración)', () => {
       result: 'OK',
       ip: '181.65.10.20',
       request_id: 'req-audit-1',
-      details: { via: 'web' },
+      details: { sesionId: entidadId },
       tipo_fecha: 'timestamp with time zone',
     });
     expect(Math.abs(new Date(fila.occurred_at as string).getTime() - Date.now())).toBeLessThan(
       60_000,
     );
+  });
+
+  it('FR-037 un registro con un secreto en details se rechaza y no se guarda', async () => {
+    const entidadId = randomUUID();
+
+    await expect(
+      auditoria.registrar({
+        ...fallo(entidadId),
+        detalles: { causa: 'CREDENCIALES', password: 'no-debe-guardarse' },
+      }),
+    ).rejects.toThrow(/secreto/);
+    expect(await t.sql`select 1 from audit_log where entity_id = ${entidadId}`).toHaveLength(0);
   });
 
   it('R5 contarFallosRecientes cuenta LOGIN_FALLIDO con causa CREDENCIALES y CONTRASENA_CAMBIADA rechazado con causa CONTRASENA_ACTUAL del email dentro de la ventana', async () => {

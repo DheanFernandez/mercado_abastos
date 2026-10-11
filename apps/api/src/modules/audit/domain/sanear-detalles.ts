@@ -10,7 +10,7 @@ const FRAGMENTOS_SECRETOS = [
   'secret',
 ];
 
-function esClaveSecreta(clave: string): boolean {
+export function esClaveSecreta(clave: string): boolean {
   const normalizada = clave.toLowerCase().replace(/[-_\s]/g, '');
   return FRAGMENTOS_SECRETOS.some((fragmento) => normalizada.includes(fragmento));
 }

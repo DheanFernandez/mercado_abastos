@@ -49,7 +49,7 @@ describe('entrada de auditoría', () => {
   it('FR-035 acepta actor vacío para un visitante', () => {
     const entrada = crearEntradaAuditoria({
       ...base,
-      detalles: { causa: 'CREDENCIALES', password: 'x' },
+      detalles: { causa: 'CREDENCIALES' },
       ip: '181.65.10.20',
       requestId: 'req-1',
     });
@@ -65,6 +65,12 @@ describe('entrada de auditoría', () => {
       ip: '181.65.10.20',
       requestId: 'req-1',
     });
+  });
+
+  it('FR-037 una entrada con un secreto en detalles se rechaza en vez de guardarse', () => {
+    expect(() =>
+      crearEntradaAuditoria({ ...base, detalles: { causa: 'CREDENCIALES', password: 'x' } }),
+    ).toThrow(/secreto: password/);
   });
 
   it('FR-035 conserva el actor y su rol cuando existen', () => {
