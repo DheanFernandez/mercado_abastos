@@ -28,6 +28,49 @@ Orden recomendado: **1) Render** (para conocer la URL de la API) → **2) Vercel
 | `NEXT_PUBLIC_API_URL`          |                  |      ✅      | URL de Render, p. ej. `https://mercado-api.onrender.com` (sin `/` final) |
 | `ENABLE_EXPERIMENTAL_COREPACK` |                  |      ✅      | `1` (para que Vercel use el pnpm 11 de `packageManager`)                 |
 
+### Variables de la spec 001 (autenticación, correo y auditoría)
+
+**Obligatoria en producción** = con `NODE_ENV=production` la API no arranca sin ella (el log de
+Render dice `VARIABLE: falta (obligatoria en producción)`). Las demás tienen un valor por defecto
+y solo hay que definirlas para cambiarlo. Detalle de cada una en `apps/api/.env.example`.
+
+> ⚠️ Antes de fusionar la spec 001 a `main`, define en Render `APP_WEB_URL` y `ORIGIN_SECRET`; si
+> no, el siguiente despliegue automático fallará al arrancar. Para que lleguen los correos,
+> define también `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY` y `EMAIL_FROM`.
+
+| Variable                      | Servicio | Obligatoria en producción          | Por defecto             | Para qué                                                                                   |
+| ----------------------------- | :------: | ---------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------ |
+| `APP_WEB_URL`                 |  Render  | ✅                                 | `http://localhost:3000` | Origen de la web: enlaces de los correos y `Origin` permitido en refresh/logout            |
+| `ORIGIN_SECRET`               |  Render  | ✅ (≥ 32 caracteres)               | —                       | Secreto compartido con la web; solo con él se confía en `x-real-ip` (IP real del cliente)  |
+| `ORIGIN_SECRET`               |  Vercel  | ✅ (mismo valor que en Render)     | —                       | `proxy.ts` lo añade a `/api/*` (desde la fase 11)                                          |
+| `API_ORIGIN`                  |  Vercel  | ✅                                 | —                       | Destino del rewrite `/api/*` → Render, p. ej. `https://mercado-api.onrender.com` (fase 11) |
+| `EMAIL_PROVIDER`              |  Render  | En la práctica sí: `brevo`         | `console`               | `console` solo escribe el correo en el log                                                 |
+| `BREVO_API_KEY`               |  Render  | ✅ si `EMAIL_PROVIDER=brevo`       | —                       | Brevo > SMTP & API > API Keys (secreta)                                                    |
+| `EMAIL_FROM`                  |  Render  | ✅ si `EMAIL_PROVIDER=brevo`       | —                       | Remitente verificado en Brevo                                                              |
+| `EMAIL_FROM_NAME`             |  Render  |                                    | `Mercado de Abastos`    | Nombre del remitente                                                                       |
+| `COOKIE_SECURE`               |  Render  | No definir (debe quedar en `true`) | `true`                  | `false` solo en desarrollo si el navegador rechaza cookies `Secure` en `http://localhost`  |
+| `ARGON2_MEMORY_KIB`           |  Render  |                                    | `19456`                 | argon2id; la API rechaza valores bajo el mínimo de OWASP                                   |
+| `ARGON2_TIME_COST`            |  Render  |                                    | `2`                     | ídem                                                                                       |
+| `ARGON2_PARALLELISM`          |  Render  |                                    | `1`                     | ídem                                                                                       |
+| `AUTH_ACCESS_TTL_SECONDS`     |  Render  |                                    | `900` (15 min)          | Validez del access token                                                                   |
+| `AUTH_IDLE_ADMIN_SECONDS`     |  Render  |                                    | `1800` (30 min)         | Inactividad máxima del admin (FR-015)                                                      |
+| `AUTH_IDLE_DEFAULT_SECONDS`   |  Render  |                                    | `604800` (7 días)       | Inactividad máxima del resto de roles                                                      |
+| `AUTH_SESSION_MAX_SECONDS`    |  Render  |                                    | `2592000` (30 días)     | Duración máxima absoluta de una sesión                                                     |
+| `AUTH_REFRESH_GRACE_SECONDS`  |  Render  |                                    | `20`                    | Margen para dos refrescos simultáneos sin revocar la sesión                                |
+| `AUTH_LOCK_MAX_FAILURES`      |  Render  |                                    | `5`                     | Fallos seguidos que bloquean un email (FR-010)                                             |
+| `AUTH_LOCK_SECONDS`           |  Render  |                                    | `900` (15 min)          | Ventana de fallos y duración del bloqueo                                                   |
+| `AUTH_ACTIVATION_TTL_SECONDS` |  Render  |                                    | `259200` (72 h)         | Validez del enlace de activación                                                           |
+| `AUTH_RECOVERY_TTL_SECONDS`   |  Render  |                                    | `1800` (30 min)         | Validez del enlace de recuperación                                                         |
+| `AUTH_RL_REGISTRO`            |  Render  |                                    | `5/3600`                | Límite por IP, `peticiones/segundos` (FR-011)                                              |
+| `AUTH_RL_LOGIN`               |  Render  |                                    | `20/900`                | ídem                                                                                       |
+| `AUTH_RL_REFRESH`             |  Render  |                                    | `120/900`               | ídem                                                                                       |
+| `AUTH_RL_LOGOUT`              |  Render  |                                    | `60/900`                | ídem                                                                                       |
+| `AUTH_RL_RECUPERACION`        |  Render  |                                    | `5/3600`                | ídem                                                                                       |
+| `AUTH_RL_TOKEN`               |  Render  |                                    | `10/3600`               | ídem, para activación y restablecimiento                                                   |
+
+`render.yaml` se actualizará en la fase 11 de la spec 001 para declarar con `sync: false` las
+variables secretas u obligatorias de esta tabla.
+
 Reglas:
 
 - Los secretos solo se escriben en los paneles de Render y Vercel; nunca en el repo.
