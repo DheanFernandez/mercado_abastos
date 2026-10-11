@@ -24,6 +24,8 @@ export const CONSULTAS_AUDITORIA = Symbol('CONSULTAS_AUDITORIA');
 // Research R5: qué cuenta como fallo y qué reinicia el recuento.
 const FALLOS: CriterioFallo[] = [
   { accion: AccionAuditoria.LOGIN_FALLIDO, causa: 'CREDENCIALES' },
+  // Las cuentas pendientes cuentan igual, para no revelar que existen (corrección de R5).
+  { accion: AccionAuditoria.LOGIN_FALLIDO, causa: 'PENDIENTE' },
   { accion: AccionAuditoria.CONTRASENA_CAMBIADA, causa: 'CONTRASENA_ACTUAL' },
 ];
 const REINICIOS: AccionAuditoria[] = [

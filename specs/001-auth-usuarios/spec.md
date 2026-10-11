@@ -277,8 +277,8 @@ contraseña y comprobar que la anterior ya no sirve.
   contraseña es correcta; con contraseña incorrecta se responde como cualquier fallo.
 - **Usuario suspendido con enlace de recuperación pendiente**: el enlace deja de servir al suspenderse la
   cuenta.
-- **Cuenta pendiente de activación**: no puede iniciar sesión (responde como cualquier fallo de credenciales)
-  y la solicitud de recuperación responde igual que siempre pero no envía enlace; el acceso se obtiene solo con
+- **Cuenta pendiente de activación**: no puede iniciar sesión (responde como cualquier fallo de credenciales,
+  y sus intentos fallidos cuentan para el bloqueo temporal igual que los de cualquier otro email) y la solicitud de recuperación responde igual que siempre pero no envía enlace; el acceso se obtiene solo con
   el enlace de activación.
 - **Último admin**: como ningún admin puede suspenderse a sí mismo, siempre queda al menos un admin activo;
   un admin sí puede suspender a otro admin.

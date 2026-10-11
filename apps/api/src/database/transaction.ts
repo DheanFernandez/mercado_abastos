@@ -7,6 +7,16 @@ export type DbTx = Parameters<Parameters<Database['transaction']>[0]>[0];
 export type Ejecutor = Database | DbTx;
 
 /**
+ * Puerto para que la capa de aplicación abra transacciones sin depender de Drizzle (y se pueda
+ * probar sin BD). Lo provee `DatabaseModule`.
+ */
+export interface Transacciones {
+  ejecutar<T>(trabajo: (tx: DbTx) => Promise<T>): Promise<T>;
+}
+
+export const TRANSACCIONES = Symbol('TRANSACCIONES');
+
+/**
  * Ejecuta `trabajo` en una transacción: si lanza, todo se revierte (incluida la auditoría,
  * FR-038). Devuelve lo que devuelva `trabajo`.
  */

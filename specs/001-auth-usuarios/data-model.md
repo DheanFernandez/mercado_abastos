@@ -182,7 +182,8 @@ idle_timeout_seconds` y el usuario está `ACTIVA`.
   `LOGIN_FALLIDO` → `{ causa: "CREDENCIALES" | "BLOQUEO" | "SUSPENDIDA" | "PENDIENTE" }`;
   `CONTRASENA_CAMBIADA` con resultado `RECHAZADO` → `{ causa: "CONTRASENA_ACTUAL" }` (entidad `EMAIL`);
   `ACCESO_DENEGADO` → `{ metodo, ruta, rolesPermitidos }`.
-- Fallos que cuentan para el bloqueo de FR-010 y eventos que lo reinician: ver research R5. El índice
+- Fallos que cuentan para el bloqueo de FR-010 (`LOGIN_FALLIDO` con causa `CREDENCIALES` o `PENDIENTE`, y
+  `CONTRASENA_CAMBIADA` rechazado con causa `CONTRASENA_ACTUAL`) y eventos que lo reinician: ver research R5. El índice
   `(action, entity_id, occurred_at DESC)` sirve para ambos recuentos.
 - `ACCESO_DENEGADO` se registra solo cuando el rol no permite la acción (guard de roles). El 403
   `CUENTA_SUSPENDIDA` del login se audita como `LOGIN_FALLIDO` (causa `SUSPENDIDA`), y el 403

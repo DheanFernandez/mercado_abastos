@@ -1,13 +1,9 @@
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
+import type { ContextoPeticion } from '../contexto.js';
 import { ipDelCliente } from './client-ip.js';
 
-/** Datos de la petición que necesitan los casos de uso para auditar (FR-035). */
-export interface ContextoPeticion {
-  ip: string | null;
-  requestId: string | null;
-  userAgent: string | null;
-}
+export type { ContextoPeticion } from '../contexto.js';
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace

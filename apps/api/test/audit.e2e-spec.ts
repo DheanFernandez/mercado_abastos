@@ -128,13 +128,15 @@ describe('módulo audit (integración)', () => {
     expect(await contador.contarFallosRecientes(email, null, new Date(0))).toBe(3);
   });
 
-  it('R5 no cuenta los rechazos por BLOQUEO, SUSPENDIDA o PENDIENTE', async () => {
+  it('R5 no cuenta los rechazos por BLOQUEO o SUSPENDIDA y sí los de una cuenta PENDIENTE', async () => {
     const email = emailNuevo();
-    for (const causa of ['BLOQUEO', 'SUSPENDIDA', 'PENDIENTE']) {
+    for (const causa of ['BLOQUEO', 'SUSPENDIDA']) {
       await auditoria.registrar(fallo(email, causa));
     }
-
     expect(await contador.contarFallosRecientes(email, null, new Date(0))).toBe(0);
+
+    await auditoria.registrar(fallo(email, 'PENDIENTE'));
+    expect(await contador.contarFallosRecientes(email, null, new Date(0))).toBe(1);
   });
 
   it('R5 FR-019 reinicia el recuento tras el último LOGIN_OK, RECUPERACION_USADA o CUENTA_ACTIVADA del usuario', async () => {

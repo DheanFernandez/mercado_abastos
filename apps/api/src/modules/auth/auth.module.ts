@@ -1,17 +1,30 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+import { APP_CONFIG } from '../../config/config.module.js';
+import type { AppConfig } from '../../config/env.schema.js';
 import { AuditModule } from '../audit/audit.module.js';
+import { AbrirSesion } from './application/abrir-sesion.js';
+import { IniciarSesionUseCase } from './application/iniciar-sesion.use-case.js';
+import { CONTADOR_FALLOS } from './application/ports/contador-fallos.js';
+import { LIMITE_IP } from './application/ports/limite-ip.js';
+import { PASSWORD_HASHER } from './application/ports/password-hasher.js';
 import { RELOJ } from './application/ports/reloj.js';
 import { SESSION_CACHE } from './application/ports/session-cache.js';
 import { SESIONES_REPOSITORY } from './application/ports/sesiones.repository.js';
 import { TOKEN_SERVICE } from './application/ports/token.service.js';
 import { USUARIOS_REPOSITORY } from './application/ports/usuarios.repository.js';
+import { RegistrarUseCase } from './application/registrar.use-case.js';
+import { Argon2PasswordHasher } from './infrastructure/argon2-password-hasher.js';
 import { DrizzleSesionesRepository } from './infrastructure/drizzle-sesiones.repository.js';
 import { DrizzleUsuariosRepository } from './infrastructure/drizzle-usuarios.repository.js';
 import { JoseTokenService } from './infrastructure/jose-token.service.js';
+import { RedisContadorFallos } from './infrastructure/redis-contador-fallos.js';
+import { RedisLimiteIp } from './infrastructure/redis-limite-ip.js';
 import { RedisSessionCache } from './infrastructure/redis-session-cache.js';
 import { RelojSistema } from './infrastructure/reloj-sistema.js';
+import { AuthController } from './presentation/auth.controller.js';
 import { JwtSessionGuard } from './presentation/guards/jwt-session.guard.js';
+import { LimiteIpGuard } from './presentation/guards/limite-ip.guard.js';
 import { RolesGuard } from './presentation/guards/roles.guard.js';
 
 /**
@@ -20,15 +33,34 @@ import { RolesGuard } from './presentation/guards/roles.guard.js';
  */
 @Module({
   imports: [AuditModule],
+  controllers: [AuthController],
   providers: [
     { provide: RELOJ, useClass: RelojSistema },
     { provide: TOKEN_SERVICE, useClass: JoseTokenService },
     { provide: USUARIOS_REPOSITORY, useClass: DrizzleUsuariosRepository },
     { provide: SESIONES_REPOSITORY, useClass: DrizzleSesionesRepository },
     { provide: SESSION_CACHE, useClass: RedisSessionCache },
+    {
+      provide: PASSWORD_HASHER,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig) => new Argon2PasswordHasher(config),
+    },
+    { provide: CONTADOR_FALLOS, useClass: RedisContadorFallos },
+    { provide: LIMITE_IP, useClass: RedisLimiteIp },
+    AbrirSesion,
+    RegistrarUseCase,
+    IniciarSesionUseCase,
+    LimiteIpGuard,
     { provide: APP_GUARD, useClass: JwtSessionGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
   ],
-  exports: [RELOJ, TOKEN_SERVICE, USUARIOS_REPOSITORY, SESIONES_REPOSITORY, SESSION_CACHE],
+  exports: [
+    RELOJ,
+    TOKEN_SERVICE,
+    USUARIOS_REPOSITORY,
+    SESIONES_REPOSITORY,
+    SESSION_CACHE,
+    PASSWORD_HASHER,
+  ],
 })
 export class AuthModule {}

@@ -1,5 +1,5 @@
 import type { Server } from 'node:http';
-import type { Type } from '@nestjs/common';
+import type { LoggerService, Type } from '@nestjs/common';
 import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Redis } from 'ioredis';
@@ -33,10 +33,47 @@ export class RelojPrueba implements Reloj {
   }
 }
 
+/** Logger que guarda cada mensaje (con sus parámetros) en memoria en vez de escribirlo. */
+class LoggerCaptura implements LoggerService {
+  constructor(private readonly destino: string[]) {}
+
+  private guardar(nivel: string, mensaje: unknown, parametros: unknown[]) {
+    this.destino.push(`${nivel} ${[mensaje, ...parametros].map(texto).join(' ')}`);
+  }
+
+  log(mensaje: unknown, ...parametros: unknown[]) {
+    this.guardar('LOG', mensaje, parametros);
+  }
+  error(mensaje: unknown, ...parametros: unknown[]) {
+    this.guardar('ERROR', mensaje, parametros);
+  }
+  warn(mensaje: unknown, ...parametros: unknown[]) {
+    this.guardar('WARN', mensaje, parametros);
+  }
+  debug(mensaje: unknown, ...parametros: unknown[]) {
+    this.guardar('DEBUG', mensaje, parametros);
+  }
+  verbose(mensaje: unknown, ...parametros: unknown[]) {
+    this.guardar('VERBOSE', mensaje, parametros);
+  }
+}
+
+function texto(valor: unknown): string {
+  if (typeof valor === 'string') return valor;
+  if (valor instanceof Error) return `${valor.message}\n${valor.stack ?? ''}`;
+  try {
+    return JSON.stringify(valor);
+  } catch {
+    return String(valor);
+  }
+}
+
 export interface OpcionesAppPrueba {
   reloj?: Reloj;
   /** Todas las conexiones Redis de la app apuntan a un puerto cerrado. */
   redisCaido?: boolean;
+  /** Guarda en `logs` todo lo que la app escribe con el Logger de NestJS (SC-008). */
+  capturarLogs?: boolean;
   /** Controladores solo de prueba (p. ej. una ruta sin decoradores para probar los guards). */
   controladores?: Type[];
   /** Sobrescrituras adicionales del módulo (p. ej. un AuditRecorder que falla). */
@@ -49,6 +86,8 @@ export interface AppPrueba {
   config: AppConfig;
   db: Database;
   sql: Sql;
+  /** Mensajes de log capturados (solo con `capturarLogs`). */
+  logs: string[];
   /** Vacía las tablas (salvo audit_log, que es de solo inserción) y el Redis de pruebas. */
   limpiar(): Promise<void>;
   /** Espera (hasta 5 s) el último correo enviado a `para` por el adaptador de consola. */
@@ -80,7 +119,10 @@ export async function crearAppPrueba(opciones: OpcionesAppPrueba = {}): Promise<
   if (opciones.ajustar) builder = opciones.ajustar(builder);
 
   const moduleRef = await builder.compile();
-  const app = moduleRef.createNestApplication<NestExpressApplication>({ logger: ['error'] });
+  const logs: string[] = [];
+  const app = moduleRef.createNestApplication<NestExpressApplication>({
+    logger: opciones.capturarLogs ? new LoggerCaptura(logs) : ['error'],
+  });
   configurarApp(app, config);
   await app.init();
 
@@ -91,6 +133,7 @@ export async function crearAppPrueba(opciones: OpcionesAppPrueba = {}): Promise<
     config,
     db: app.get<Database>(DATABASE),
     sql,
+    logs,
     async limpiar() {
       await sql.unsafe(`truncate ${TABLAS.join(', ')} cascade`);
       const redis = new Redis(process.env.REDIS_URL!, { lazyConnect: true });

@@ -124,14 +124,19 @@ resuelven lo que la spec y el stack dejaban abierto. Formato: decisión, razón 
     de 15 min. Un inicio de sesión correcto borra ambas claves, y un restablecimiento de contraseña
     también (FR-019). Se aplica igual a emails que no existen.
   - **Qué cuenta como fallo:** un login con contraseña incorrecta (`LOGIN_FALLIDO`, causa
-    `CREDENCIALES`, también para emails inexistentes) y una contraseña actual incorrecta en
+    `CREDENCIALES`, también para emails inexistentes), un login contra una cuenta pendiente de
+    activación (`LOGIN_FALLIDO`, causa `PENDIENTE`) y una contraseña actual incorrecta en
     `POST /me/password` (`CONTRASENA_CAMBIADA` con resultado `RECHAZADO` y causa `CONTRASENA_ACTUAL`,
-    FR-029). Los intentos rechazados por bloqueo, suspensión o cuenta pendiente no suman.
+    FR-029). Los intentos rechazados por bloqueo o por suspensión no suman.
+  - **Cuentas pendientes (corrección del 2026-10-11, durante la implementación):** sus fallos cuentan
+    igual que los de una cuenta activa o un email inexistente. Si no contaran, tras 5 intentos un email
+    pendiente nunca respondería 429 y uno activo sí, y un atacante podría deducir qué cuentas pendientes
+    existen (FR-009, SC-006). La causa `PENDIENTE` se mantiene en la auditoría para el admin.
   - **Qué reinicia el contador:** un login correcto (`LOGIN_OK`), un restablecimiento con enlace
     (`RECUPERACION_USADA`, FR-019) y una activación de cuenta (`CUENTA_ACTIVADA`).
   - **Respaldo sin Redis:** si Redis falla, el contador se calcula con la auditoría. El módulo `audit`
     expone `contarFallosRecientes(emailNormalizado, usuarioId | null, desde)`: cuenta las filas con
-    `entity_type = 'EMAIL'`, `entity_id = emailNormalizado` y una de las dos causas anteriores,
+    `entity_type = 'EMAIL'`, `entity_id = emailNormalizado` y una de las causas anteriores,
     posteriores al último evento de reinicio de ese usuario y dentro de la ventana. FR-010 y FR-019 siguen
     cumpliéndose sin Redis.
   - **Límites por IP (FR-011):** ventana fija en Redis (`INCR` + `PEXPIRE`):

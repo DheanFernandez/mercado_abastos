@@ -98,4 +98,19 @@ describe('Health (e2e)', () => {
     const response = await request(app.getHttpServer()).get('/api/docs').expect(200);
     expect(response.text).toContain('swagger');
   });
+
+  it('VII el documento OpenAPI publica register y login con el esquema de @mercado/shared', async () => {
+    const { body } = await request(app.getHttpServer()).get('/api/docs-json').expect(200);
+
+    const registro = body.paths['/api/v1/auth/register'].post;
+    expect(registro.operationId).toBe('registrar');
+    expect(registro.requestBody.content['application/json'].schema).toMatchObject({
+      type: 'object',
+      required: expect.arrayContaining(['name', 'email', 'phone', 'password']),
+    });
+    expect(Object.keys(registro.responses)).toEqual(
+      expect.arrayContaining(['201', '400', '409', '429']),
+    );
+    expect(body.paths['/api/v1/auth/login'].post.operationId).toBe('iniciarSesion');
+  });
 });

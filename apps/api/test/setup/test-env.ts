@@ -17,4 +17,6 @@ export const testEnv = {
   SUPABASE_SERVICE_ROLE_KEY: 'service-de-pruebas',
   EMAIL_PROVIDER: 'console',
   APP_WEB_URL: 'http://localhost:3000',
+  // Con este secreto las pruebas fijan la IP del cliente con x-real-ip (ver test/setup/ip.ts).
+  ORIGIN_SECRET: 'secreto-de-origen-de-pruebas-0123456789abcdef',
 } satisfies Record<string, string>;
