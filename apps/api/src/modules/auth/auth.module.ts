@@ -26,6 +26,10 @@ import { HISTORIAL_ESTADO_REPOSITORY } from './application/ports/historial-estad
 import { ListarUsuariosUseCase } from './application/listar-usuarios.use-case.js';
 import { VerUsuarioUseCase } from './application/ver-usuario.use-case.js';
 import { DrizzleAccountStatusLogRepository } from './infrastructure/drizzle-account-status-log.repository.js';
+import { CerrarSesionUseCase } from './application/cerrar-sesion.use-case.js';
+import { RefrescarSesionUseCase } from './application/refrescar-sesion.use-case.js';
+import { RevocarSesiones } from './application/revocar-sesiones.service.js';
+import { MismoOrigenGuard } from './presentation/guards/mismo-origen.guard.js';
 import { AuthController } from './presentation/auth.controller.js';
 import { AccesoDenegadoFilter } from './presentation/filters/acceso-denegado.filter.js';
 import { UsersController } from './presentation/users.controller.js';
@@ -59,7 +63,11 @@ import { RolesGuard } from './presentation/guards/roles.guard.js';
     IniciarSesionUseCase,
     ListarUsuariosUseCase,
     VerUsuarioUseCase,
+    RevocarSesiones,
+    RefrescarSesionUseCase,
+    CerrarSesionUseCase,
     LimiteIpGuard,
+    MismoOrigenGuard,
     AccesoDenegadoFilter,
     { provide: APP_GUARD, useClass: JwtSessionGuard },
     { provide: APP_GUARD, useClass: RolesGuard },

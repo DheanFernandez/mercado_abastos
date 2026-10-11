@@ -49,6 +49,9 @@ function preparar() {
     crear: vi.fn(),
     revocar: vi.fn(),
     revocarTodas: vi.fn(),
+    buscarPorRefresh: vi.fn(),
+    rotarRefresh: vi.fn(),
+    registrarActividad: vi.fn(),
   };
   const guard = new JwtSessionGuard(new Reflector(), tokens, cache, sesiones, {
     ahora: () => AHORA,

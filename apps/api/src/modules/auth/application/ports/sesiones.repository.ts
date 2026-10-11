@@ -16,8 +16,30 @@ export interface DatosNuevaSesion {
   userAgent: string | null;
 }
 
+/** Refresh token encontrado por su hash, con su sesión y el usuario de la sesión. */
+export interface RefreshEncontrado extends SesionConUsuario {
+  tokenId: string;
+  /** Nulo si es el token vigente de la sesión; si no, cuándo se rotó (research R2). */
+  rotadoEn: Date | null;
+}
+
 export interface SesionesRepository {
   crear(datos: DatosNuevaSesion, tx?: DbTx): Promise<void>;
+  /** Busca por el refresh token en claro (el repositorio compara su SHA-256). */
+  buscarPorRefresh(refreshToken: string): Promise<RefreshEncontrado | null>;
+  /**
+   * Rotación atómica: marca el token como rotado solo si seguía vigente
+   * (`UPDATE ... WHERE rotated_at IS NULL`) y guarda el nuevo. `false` si otro refresh se adelantó.
+   */
+  rotarRefresh(
+    tokenId: string,
+    sesionId: string,
+    nuevoRefreshToken: string,
+    ahora: Date,
+    tx: DbTx,
+  ): Promise<boolean>;
+  /** Actividad del refresh: siempre actualiza `last_activity_at` (FR-015). */
+  registrarActividad(sesionId: string, ahora: Date, tx: DbTx): Promise<void>;
   buscarConUsuario(sesionId: string): Promise<SesionConUsuario | null>;
   /** Actualiza `last_activity_at` solo si pasó al menos un minuto desde la última vez (R2). */
   tocarActividad(sesionId: string, ahora: Date): Promise<void>;

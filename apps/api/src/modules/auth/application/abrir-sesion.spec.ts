@@ -33,6 +33,9 @@ function preparar() {
     tocarActividad: vi.fn(),
     revocar: vi.fn(),
     revocarTodas: vi.fn(),
+    buscarPorRefresh: vi.fn(),
+    rotarRefresh: vi.fn(),
+    registrarActividad: vi.fn(),
   };
   const tokens = {
     firmar: vi.fn().mockResolvedValue({ token: 'jwt', expiraEnSegundos: 900 }),
