@@ -98,7 +98,8 @@ resuelven lo que la spec y el stack dejaban abierto. Formato: decisión, razón 
   - Un semáforo limita a 4 los cálculos simultáneos por instancia, para no agotar los 512 MB de Render
     Free.
   - Para tiempos uniformes (FR-009), si el email no existe se verifica contra un hash ficticio
-    precalculado.
+    precalculado. Criterio de "tiempo similar" (FR-009, FR-017, SC-006): la diferencia entre las
+    medianas de 20 respuestas de cada caso es menor del 30 %.
   - Tokens: `crypto.randomBytes(32)` → `base64url` en el enlace; en BD se guarda `sha256` en hex. El
     consumo es atómico:
     `UPDATE ... SET used_at = now() WHERE token_hash = $1 AND used_at IS NULL AND invalidated_at IS NULL AND expires_at > now() RETURNING user_id`.
@@ -122,17 +123,35 @@ resuelven lo que la spec y el stack dejaban abierto. Formato: decisión, razón 
     (script Lua atómico) y ventana de 15 min. Al llegar a 5 se crea `auth:lock:{sha256(email)}` con TTL
     de 15 min. Un inicio de sesión correcto borra ambas claves, y un restablecimiento de contraseña
     también (FR-019). Se aplica igual a emails que no existen.
+  - **Qué cuenta como fallo:** un login con contraseña incorrecta (`LOGIN_FALLIDO`, causa
+    `CREDENCIALES`, también para emails inexistentes) y una contraseña actual incorrecta en
+    `POST /me/password` (`CONTRASENA_CAMBIADA` con resultado `RECHAZADO` y causa `CONTRASENA_ACTUAL`,
+    FR-029). Los intentos rechazados por bloqueo, suspensión o cuenta pendiente no suman.
+  - **Qué reinicia el contador:** un login correcto (`LOGIN_OK`), un restablecimiento con enlace
+    (`RECUPERACION_USADA`, FR-019) y una activación de cuenta (`CUENTA_ACTIVADA`).
   - **Respaldo sin Redis:** si Redis falla, el contador se calcula con la auditoría. El módulo `audit`
-    expone `contarFallosRecientes(emailNormalizado, desde)`: fallos de login posteriores al último login
-    correcto, dentro de la ventana. FR-010 sigue cumpliéndose.
+    expone `contarFallosRecientes(emailNormalizado, usuarioId | null, desde)`: cuenta las filas con
+    `entity_type = 'EMAIL'`, `entity_id = emailNormalizado` y una de las dos causas anteriores,
+    posteriores al último evento de reinicio de ese usuario y dentro de la ventana. FR-010 y FR-019 siguen
+    cumpliéndose sin Redis.
   - **Límites por IP (FR-011):** ventana fija en Redis (`INCR` + `PEXPIRE`):
     - registro: 5 por hora;
     - login: 20 por 15 min;
+    - renovación de sesión (`refresh`): 120 por 15 min;
+    - cierre de sesión (`logout`): 60 por 15 min;
     - recuperación: 5 por hora;
     - activación y restablecimiento: 10 por hora.
-      Responde `429` con `Retry-After`. **Si Redis falla, el límite por IP se desactiva** (degradación
-      aceptada: el bloqueo por email y el costo de argon2 siguen protegiendo).
-  - Todos los parámetros se leen de variables de entorno con valores por defecto.
+      Los límites de `refresh` y `logout` son altos porque muchos celulares comparten IP pública
+      (CGNAT) y cada pestaña refresca cada 15 min. Responde `429` `DEMASIADAS_PETICIONES` con
+      `Retry-After`. **Si Redis falla, el límite por IP se desactiva** (degradación aceptada: el bloqueo
+      por email y el costo de argon2 siguen protegiendo).
+  - **Fallo rápido de Redis:** ioredis reintenta y encola los comandos mientras no hay conexión, lo que
+    colgaría las peticiones. El cliente que usan la marca de sesión, los contadores y los límites se
+    crea con `enableOfflineQueue: false`, `maxRetriesPerRequest: 1` y `commandTimeout` de 500 ms, y
+    el encolado de correo en BullMQ tiene un tiempo límite de 2 s. Así, con Redis caído, cada uso de
+    Redis falla en menos de 1 s y se aplica el respaldo.
+  - Todos los parámetros (incluidos los seis límites por IP) se leen de variables de entorno con
+    valores por defecto.
 - **Razón:** es lo que decidió el usuario. ADR-003 ya sitúa los contadores de rate limiting en Redis, y
   el respaldo por auditoría evita que una regla de seguridad dependa solo de Redis (principio V).
 - **Alternativas:** `@nestjs/throttler` con almacén Redis (no cubre el bloqueo por email ni el respaldo);

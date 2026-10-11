@@ -159,19 +159,19 @@ idle_timeout_seconds` y el usuario está `ACTIVA`.
 
 ## `audit_log` (módulo `audit`)
 
-| Columna       | Tipo          | Reglas                                                                                                             |
-| ------------- | ------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `id`          | `bigint`      | `GENERATED ALWAYS AS IDENTITY` PK                                                                                  |
-| `occurred_at` | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                           |
-| `actor_id`    | `uuid`        | Usuario que actúa; nulo si es un visitante. **Sin FK** (el registro debe sobrevivir a cualquier cambio en `users`) |
-| `actor_role`  | `text`        | Rol del actor en ese momento                                                                                       |
-| `action`      | `text`        | `NOT NULL`; `CHECK` con la lista de `AccionAuditoria`                                                              |
-| `entity_type` | `text`        | `NOT NULL` (`USUARIO`, `SESION`, `EMAIL`, `RUTA`)                                                                  |
-| `entity_id`   | `text`        | `NOT NULL` (uuid, email normalizado en `LOGIN_FALLIDO`, ruta en `ACCESO_DENEGADO`)                                 |
-| `ip`          | `inet`        | IP de origen (R3)                                                                                                  |
-| `result`      | `text`        | `CHECK (result IN ('OK', 'RECHAZADO'))`                                                                            |
-| `details`     | `jsonb`       | `NOT NULL DEFAULT '{}'`; sin secretos (FR-037)                                                                     |
-| `request_id`  | `text`        | Correlación con logs                                                                                               |
+| Columna       | Tipo          | Reglas                                                                                                                  |
+| ------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `id`          | `bigint`      | `GENERATED ALWAYS AS IDENTITY` PK                                                                                       |
+| `occurred_at` | `timestamptz` | `NOT NULL DEFAULT now()`                                                                                                |
+| `actor_id`    | `uuid`        | Usuario que actúa; nulo si es un visitante. **Sin FK** (el registro debe sobrevivir a cualquier cambio en `users`)      |
+| `actor_role`  | `text`        | Rol del actor en ese momento                                                                                            |
+| `action`      | `text`        | `NOT NULL`; `CHECK` con la lista de `AccionAuditoria`                                                                   |
+| `entity_type` | `text`        | `NOT NULL` (`USUARIO`, `SESION`, `EMAIL`, `RUTA`)                                                                       |
+| `entity_id`   | `text`        | `NOT NULL` (uuid; email normalizado en `LOGIN_FALLIDO` y en `CONTRASENA_CAMBIADA` rechazado; ruta en `ACCESO_DENEGADO`) |
+| `ip`          | `inet`        | IP de origen (R3)                                                                                                       |
+| `result`      | `text`        | `CHECK (result IN ('OK', 'RECHAZADO'))`                                                                                 |
+| `details`     | `jsonb`       | `NOT NULL DEFAULT '{}'`; sin secretos (FR-037)                                                                          |
+| `request_id`  | `text`        | Correlación con logs                                                                                                    |
 
 - Inmutable: triggers `BEFORE UPDATE OR DELETE` (por fila) y `BEFORE TRUNCATE` (por sentencia) que
   lanzan `audit_log es de solo inserción` (FR-036). Añadidos a mano en la migración (R6).
@@ -180,7 +180,13 @@ idle_timeout_seconds` y el usuario está `ACTIVA`.
 - `details` por acción (ejemplos): `CUENTA_SUSPENDIDA` → `{ motivo }`; `ROL_CAMBIADO` →
   `{ rolAnterior, rolNuevo }`; `USUARIO_CORREGIDO` → `{ cambios: { campo: { antes, despues } } }`;
   `LOGIN_FALLIDO` → `{ causa: "CREDENCIALES" | "BLOQUEO" | "SUSPENDIDA" | "PENDIENTE" }`;
+  `CONTRASENA_CAMBIADA` con resultado `RECHAZADO` → `{ causa: "CONTRASENA_ACTUAL" }` (entidad `EMAIL`);
   `ACCESO_DENEGADO` → `{ metodo, ruta, rolesPermitidos }`.
+- Fallos que cuentan para el bloqueo de FR-010 y eventos que lo reinician: ver research R5. El índice
+  `(action, entity_id, occurred_at DESC)` sirve para ambos recuentos.
+- `ACCESO_DENEGADO` se registra solo cuando el rol no permite la acción (guard de roles). El 403
+  `CUENTA_SUSPENDIDA` del login se audita como `LOGIN_FALLIDO` (causa `SUSPENDIDA`), y el 403
+  `ORIGEN_NO_PERMITIDO` de `refresh`/`logout` no se audita (no es una acción de FR-034).
 
 ---
 

@@ -68,8 +68,8 @@ móviles modernos (Safari iOS y Chrome Android como prioridad).
 - 300 correos/día en Brevo Free.
 - Sin dominio propio por ahora.
 
-**Scale/Scope**: piloto con decenas de usuarios simultáneos y cientos de cuentas. 18 endpoints, 8
-pantallas (5 públicas, perfil, 2 de admin).
+**Scale/Scope**: piloto con decenas de usuarios simultáneos y cientos de cuentas. 18 endpoints, 9
+pantallas (5 públicas, perfil y 3 de admin: listado, alta y detalle).
 
 ## Constitution Check
 
@@ -77,9 +77,8 @@ _GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
 Comprobado antes de la fase 0 y otra vez después del diseño (fase 1). No hay violaciones sin justificar.
 
-- [x] **I. SDD:** la spec está aclarada (5 preguntas) y confirmada en `cd6549f`, y se trabaja en la rama
-      `001-auth-usuarios`. ⚠ La spec aún no está **aprobada** formalmente por el usuario; se aprueba
-      junto con este plan antes de `/speckit-tasks`.
+- [x] **I. SDD:** la spec está aclarada (5 preguntas) y aprobada por el usuario (2026-10-11), y se
+      trabaja en la rama `001-auth-usuarios`.
 - [x] **II. Monolito modular:**
   - Se usan los módulos existentes `auth`, `audit` y `notifications`, sin módulos nuevos.
   - `domain/` sin NestJS, BD ni Redis.
@@ -124,7 +123,7 @@ Comprobado antes de la fase 0 y otra vez después del diseño (fase 1). No hay v
   - Matriz de permisos 403 por endpoint y rol.
   - Inmutabilidad de la auditoría y respaldo sin Redis.
   - Concurrencia: registro simultáneo con el mismo email y doble refresh. No aplica RB-03/RB-04.
-- [x] **XII. Móvil primero:** las 8 pantallas se validan a 360 y 412 px (Playwright y prueba manual en
+- [x] **XII. Móvil primero:** las 9 pantallas se validan a 360 y 412 px (Playwright y prueba manual en
       celular).
 
 ## Project Structure
@@ -222,7 +221,7 @@ del App Router.
 5. **Correo y cuentas del admin (H5, H6):** `notifications`, alta, activación, reenvío, corrección, rol,
    suspensión y reactivación.
 6. **Recuperación y perfil (H7, H8).**
-7. **Web:** rewrite, `proxy.ts`, `AuthProvider` y las 8 pantallas a 360 px; E2E con Playwright.
+7. **Web:** rewrite, `proxy.ts`, `AuthProvider` y las 9 pantallas a 360 y 412 px; E2E con Playwright.
 8. **Despliegue y evidencia:** variables en Render y Vercel, migración, semilla, quickstart §4.
 
 Al final de cada fase: parada y revisión con el usuario (CLAUDE.md). Todo el diff de esta spec toca
@@ -240,10 +239,11 @@ autenticación y permisos, así que necesita revisión explícita.
 
 ## Complexity Tracking
 
-| Tensión con la constitución                                                                                             | Por qué es necesaria                                                                                        | Alternativa más simple descartada porque                                                                  |
-| ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| **VI** — hay estado de sesión en el servidor (tabla `auth_sessions` + marca en Redis), aunque no en memoria del proceso | FR-013/FR-016/SC-005 exigen revocar en la siguiente petición y FR-015 medir inactividad                     | Un JWT solo verificado por firma no puede revocarse ni medir inactividad; ver ADR-008                     |
-| **II** — `auth` pasa su transacción al puerto `AuditRecorder` de `audit`                                                | FR-038 exige que acción y auditoría se confirmen o reviertan juntas                                         | Auditar por eventos asíncronos o después del commit permite acciones completadas sin registro             |
-| **V** — el límite por IP se desactiva si Redis cae                                                                      | Los contadores por IP no tienen valor de verdad; replicarlos en PostgreSQL añadiría escrituras por petición | El bloqueo por email (que sí tiene respaldo en BD) y el costo de argon2 cubren el riesgo durante la caída |
-| **IV** — el script semilla inserta el primer admin en producción                                                        | FR-023: el primer admin no puede crearse desde la web                                                       | Insertar a mano en Supabase está prohibido; el script es versionado, idempotente y auditado               |
-| **VII** — `/health` queda fuera de `/api/v1`                                                                            | El health check de Render y la página de estado ya usan `/health` (ADR-005)                                 | Moverlo rompería el despliegue actual sin beneficio                                                       |
+| Tensión con la constitución                                                                                             | Por qué es necesaria                                                                                                     | Alternativa más simple descartada porque                                                                                              |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **VI** — hay estado de sesión en el servidor (tabla `auth_sessions` + marca en Redis), aunque no en memoria del proceso | FR-013/FR-016/SC-005 exigen revocar en la siguiente petición y FR-015 medir inactividad                                  | Un JWT solo verificado por firma no puede revocarse ni medir inactividad; ver ADR-008                                                 |
+| **II** — `auth` pasa su transacción al puerto `AuditRecorder` de `audit`                                                | FR-038 exige que acción y auditoría se confirmen o reviertan juntas                                                      | Auditar por eventos asíncronos o después del commit permite acciones completadas sin registro                                         |
+| **V** — el límite por IP se desactiva si Redis cae                                                                      | Los contadores por IP no tienen valor de verdad; replicarlos en PostgreSQL añadiría escrituras por petición              | El bloqueo por email (que sí tiene respaldo en BD) y el costo de argon2 cubren el riesgo durante la caída                             |
+| **V** — si Redis falla justo al revocar, una sesión revocada puede seguir válida hasta 60 s (FR-016)                    | La marca `sess:{sid}` evita consultar PostgreSQL en cada petición; si no se puede borrar, caduca sola por su TTL de 60 s | Consultar PostgreSQL en cada petición añade una lectura por petición; con Redis sano la revocación es inmediata (SC-005). Ver ADR-008 |
+| **IV** — el script semilla inserta el primer admin en producción                                                        | FR-023: el primer admin no puede crearse desde la web                                                                    | Insertar a mano en Supabase está prohibido; el script es versionado, idempotente y auditado                                           |
+| **VII** — `/health` queda fuera de `/api/v1`                                                                            | El health check de Render y la página de estado ya usan `/health` (ADR-005)                                              | Moverlo rompería el despliegue actual sin beneficio                                                                                   |

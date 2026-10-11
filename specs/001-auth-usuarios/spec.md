@@ -255,8 +255,8 @@ contraseña y comprobar que la anterior ya no sirve.
 1. **Dado** un usuario con sesión, **cuando** abre su perfil, **entonces** ve su nombre, email, teléfono y rol.
 2. **Dado** un usuario, **cuando** guarda un nombre y un teléfono válidos, **entonces** los cambios se
    conservan.
-3. **Dado** un usuario, **cuando** intenta cambiar su email o su rol desde el perfil, **entonces** no es
-   posible.
+3. **Dado** un usuario, **cuando** intenta cambiar su email o su rol desde el perfil, **entonces** la
+   petición se rechaza como dato no válido y no cambia nada.
 4. **Dado** un usuario, **cuando** cambia la contraseña indicando la actual correcta y una nueva válida,
    **entonces** la contraseña cambia, su sesión actual sigue activa y las demás sesiones se cierran.
 5. **Dado** un usuario, **cuando** indica una contraseña actual incorrecta, **entonces** el cambio se rechaza
@@ -323,8 +323,10 @@ contraseña y comprobar que la anterior ya no sirve.
 - **FR-010**: Tras 5 intentos fallidos seguidos sobre un mismo email, el sistema MUST rechazar todo intento de
   inicio de sesión de ese email durante 15 minutos, aunque la contraseña sea correcta. Un inicio de sesión
   correcto reinicia el contador.
-- **FR-011**: El sistema MUST limitar la frecuencia de peticiones de registro, inicio de sesión y recuperación
-  por dirección IP, para frenar ataques automatizados contra muchos emails.
+- **FR-011**: El sistema MUST limitar la frecuencia de peticiones de registro, inicio de sesión, renovación y
+  cierre de sesión, recuperación y activación por dirección IP, para frenar ataques automatizados contra
+  muchos emails. Los límites se configuran sin cambiar el código y tienen en cuenta que muchos celulares
+  comparten IP pública.
 - **FR-012**: Una cuenta suspendida MUST NOT poder iniciar sesión.
 
 **Sesión**
