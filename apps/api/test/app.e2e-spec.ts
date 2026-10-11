@@ -2,8 +2,11 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './../src/app.module.js';
+import { configurarApp } from './../src/app.setup.js';
 import { APP_CONFIG } from './../src/config/config.module.js';
+import { parseEnv } from './../src/config/env.schema.js';
 import { DATABASE, PG_CLIENT } from './../src/database/database.module.js';
 import { REDIS } from './../src/redis/redis.module.js';
 
@@ -18,11 +21,12 @@ describe('Health (e2e)', () => {
     db.execute.mockResolvedValue([]);
     redis.ping.mockResolvedValue('PONG');
 
+    const config = parseEnv(process.env);
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     })
       .overrideProvider(APP_CONFIG)
-      .useValue({})
+      .useValue(config)
       .overrideProvider(PG_CLIENT)
       .useValue({ end: vi.fn() })
       .overrideProvider(DATABASE)
@@ -31,7 +35,8 @@ describe('Health (e2e)', () => {
       .useValue(redis)
       .compile();
 
-    app = moduleFixture.createNestApplication();
+    app = moduleFixture.createNestApplication<NestExpressApplication>();
+    configurarApp(app as NestExpressApplication, config);
     await app.init();
   });
 
@@ -58,5 +63,39 @@ describe('Health (e2e)', () => {
       checks: { database: { status: 'error' }, redis: { status: 'ok' } },
     });
     expect(JSON.stringify(response.body)).not.toContain('connection refused');
+  });
+
+  it('/health queda fuera de /api/v1', async () => {
+    await request(app.getHttpServer()).get('/api/v1/health').expect(404);
+  });
+
+  it('ADR-004 una ruta inexistente de /api/v1 responde 404 con el formato uniforme y no-store', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/v1/no-existe')
+      .set('X-Request-Id', 'prueba-123')
+      .expect(404);
+
+    expect(response.body).toEqual({
+      statusCode: 404,
+      code: 'NO_ENCONTRADO',
+      message: expect.any(String),
+    });
+    expect(response.headers['cache-control']).toBe('no-store');
+    expect(response.headers['x-request-id']).toBe('prueba-123');
+  });
+
+  it('ADR-004 un JSON mal formado en /api/v1 responde 400 VALIDACION', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/v1/no-existe')
+      .set('Content-Type', 'application/json')
+      .send('{"mal": ')
+      .expect(400);
+
+    expect(response.body).toMatchObject({ statusCode: 400, code: 'VALIDACION' });
+  });
+
+  it('VII Swagger se publica en /api/docs', async () => {
+    const response = await request(app.getHttpServer()).get('/api/docs').expect(200);
+    expect(response.text).toContain('swagger');
   });
 });
