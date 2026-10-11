@@ -2,16 +2,20 @@
 
 **Plataforma Integral Multivendedor para la Gestión Comercial y Operativa de un Mercado de Abastos**
 
-| Campo      | Valor                                                                      |
-| ---------- | -------------------------------------------------------------------------- |
-| Autor      | Dhean Jhoner Fernandez Pillman                                             |
-| Asignatura | Arquitectura de Software · 2026-II                                         |
-| Estado     | Definición funcional y arquitectónica consolidada para iniciar SDD         |
-| Versión    | 21 de septiembre de 2026 (transcripción a Markdown: 10 de octubre de 2026) |
+| Campo      | Valor                                                                                                                |
+| ---------- | -------------------------------------------------------------------------------------------------------------------- |
+| Autor      | Dhean Jhoner Fernandez Pillman                                                                                       |
+| Asignatura | Arquitectura de Software · 2026-II                                                                                   |
+| Estado     | Definición funcional y arquitectónica consolidada para iniciar SDD                                                   |
+| Versión    | 21 de septiembre de 2026 (transcripción a Markdown: 10 de octubre de 2026; revisión: 11 de octubre de 2026, ADR-007) |
 
 > **Propósito.** Respaldo oficial y resumido del proyecto. Permite reconstruir alcance, reglas de negocio,
 > arquitectura, módulos y decisiones principales sin redefinir el sistema.
 > Las decisiones de arquitectura detalladas están en `arquitectura.md` y en `docs/arquitectura/adr/`.
+>
+> **Cambio de alcance (11-10-2026, ADR-007).** Se elimina el actor "Trabajador de puesto" de la V1. Cada puesto
+> es gestionado por un único usuario con rol comerciante. Roles de la V1: cliente, comerciante, repartidor y
+> administrador. Ver `docs/arquitectura/adr/ADR-007-eliminar-trabajador-de-puesto.md`.
 
 ---
 
@@ -29,7 +33,7 @@ mediante Yape o Plin, realiza las compras en los distintos puestos, consolida lo
 | Elemento             | Definición                                                                                                  |
 | -------------------- | ----------------------------------------------------------------------------------------------------------- |
 | Tipo de solución     | Marketplace web multivendedor para un mercado de abastos                                                    |
-| Usuarios principales | Cliente, comerciante, trabajador de puesto, repartidor y administrador                                      |
+| Usuarios principales | Cliente, comerciante, repartidor y administrador                                                            |
 | Canal                | Web responsive / PWA (celular, tablet o computadora)                                                        |
 | Pago V1              | Pago directo al repartidor mediante QR de Yape o Plin; validación manual registrada en la plataforma        |
 | IA                   | Asistente de búsqueda de productos en lenguaje natural, **sin autoridad** sobre inventario, pedidos o pagos |
@@ -56,13 +60,12 @@ compra físicamente los productos y los entrega.
 
 ## 3. Actores y responsabilidades
 
-| Actor                | Responsabilidad                                                                                                       |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Cliente              | Consulta el marketplace, arma el carrito, selecciona repartidor, paga, atiende incidencias y recibe el pedido         |
-| Comerciante          | Administra su tienda, productos, precios, inventario, promociones e información de su puesto                          |
-| Trabajador de puesto | Opera funciones autorizadas del puesto según permisos definidos por el comerciante o administrador                    |
-| Repartidor           | Acepta solicitudes, valida el pago, compra en cada puesto, registra variaciones, consolida y entrega                  |
-| Administrador        | Gestiona usuarios, puestos, comerciantes, repartidores, verificaciones, parámetros, incidencias, reportes y auditoría |
+| Actor         | Responsabilidad                                                                                                       |
+| ------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Cliente       | Consulta el marketplace, arma el carrito, selecciona repartidor, paga, atiende incidencias y recibe el pedido         |
+| Comerciante   | Único usuario que gestiona su puesto: tienda, productos, precios, inventario, promociones e información del puesto    |
+| Repartidor    | Acepta solicitudes, valida el pago, compra en cada puesto, registra variaciones, consolida y entrega                  |
+| Administrador | Gestiona usuarios, puestos, comerciantes, repartidores, verificaciones, parámetros, incidencias, reportes y auditoría |
 
 ### Flujo operativo de extremo a extremo
 
@@ -86,37 +89,37 @@ Cliente arma carrito multivendedor
 
 ## 4. Módulos funcionales de la V1
 
-| #   | Módulo / proceso             | Función principal                                       | Puntos clave                                                       |
-| --- | ---------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------ |
-| 1   | Usuarios y autenticación     | Registro, login, recuperación y perfiles                | Roles, permisos, suspensión y registro de accesos                  |
-| 2   | Mercado y puestos            | Organización del mercado y ubicación física             | Sectores, códigos de puesto, estado y plano digital básico         |
-| 3   | Comerciantes                 | Administración de comerciantes y asociación con puestos | Acceso aislado a la información propia                             |
-| 4   | Tiendas virtuales            | Presencia digital de cada puesto                        | Nombre, descripción, imagen, horario y disponibilidad              |
-| 5   | Productos y categorías       | Catálogo por puesto                                     | Unidad, peso o presentación; imágenes y precios                    |
-| 6   | Inventario                   | Control de existencias                                  | Stock físico, reservado y disponible; movimientos y alertas        |
-| 7   | Marketplace                  | Catálogo general para clientes                          | Búsqueda, filtros, detalle y ubicación de puestos                  |
-| 8   | Carrito multivendedor        | Una sola compra con varios puestos                      | Subtotales por puesto, total general y validación de stock         |
-| 9   | Pedidos                      | Gestión del ciclo del pedido                            | Código único, historial de estados y trazabilidad                  |
-| 10  | Repartidores                 | Gestión operativa de repartidores                       | Disponibilidad, vehículo, medios de pago e historial               |
-| 11  | Verificación de repartidores | Control de identidad antes de operar                    | DNI, foto, placa, licencia, QR y aprobación administrativa         |
-| 12  | Selección de repartidor      | Asignación segura del servicio                          | Reserva temporal y prevención de doble asignación                  |
-| 13  | Tarifa de reparto            | Costo del servicio                                      | Se muestra separado de productos y se suma al total                |
-| 14  | Pago directo                 | Pago del cliente al repartidor                          | Yape/Plin, QR aprobado, confirmación y auditoría                   |
-| 15  | Compra por puestos           | Lista operativa para el repartidor                      | Productos agrupados por puesto y progreso de compra                |
-| 16  | Productos por peso           | Ajuste por peso real                                    | Tolerancia y aceptación del cliente cuando corresponda             |
-| 17  | Variaciones de precio        | Control de diferencias en el mercado                    | Precio original, precio real y autorización del cliente            |
-| 18  | Ajustes de pago              | Regularización de diferencias                           | Monto adicional o devolución registrada                            |
-| 19  | Consolidación                | Reunión del pedido por el repartidor                    | No inicia entrega con pendientes sin resolver                      |
-| 20  | Delivery                     | Traslado al domicilio                                   | Dirección, referencias, estado en camino y llegada                 |
-| 21  | Confirmación de entrega      | Cierre seguro de la operación                           | PIN de entrega y retorno automático del repartidor a disponible    |
-| 22  | Cancelaciones y devoluciones | Manejo de excepciones                                   | Liberación de reservas, trazabilidad y reembolsos registrados      |
-| 23  | Incidencias y reclamos       | Seguimiento de problemas                                | Producto agotado, cambio de precio, no entrega, etc.               |
-| 24  | Promociones                  | Descuentos controlados por comerciante                  | Fechas de vigencia y aislamiento por puesto                        |
-| 25  | Notificaciones               | Comunicación de eventos                                 | Solicitud, pago, compra, incidencia, en camino y entrega           |
-| 26  | IA                           | Asistente de búsqueda                                   | Lenguaje natural sobre el catálogo; no altera operaciones críticas |
-| 27  | Reportes                     | Información para toma de decisiones                     | Ventas, pedidos, inventario, productos, repartidores y entregas    |
-| 28  | Auditoría                    | Trazabilidad de acciones críticas                       | Quién, qué, cuándo y sobre qué entidad                             |
-| 29  | Administración               | Configuración global                                    | Usuarios, roles, tarifas, tolerancias, estados e incidencias       |
+| #   | Módulo / proceso             | Función principal                                       | Puntos clave                                                                                |
+| --- | ---------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 1   | Usuarios y autenticación     | Registro, login, recuperación y perfiles                | Roles (cliente, comerciante, repartidor, admin), permisos, suspensión y registro de accesos |
+| 2   | Mercado y puestos            | Organización del mercado y ubicación física             | Sectores, códigos de puesto, estado y plano digital básico                                  |
+| 3   | Comerciantes                 | Administración de comerciantes y asociación con puestos | Un único comerciante por puesto; acceso aislado a la información propia                     |
+| 4   | Tiendas virtuales            | Presencia digital de cada puesto                        | Nombre, descripción, imagen, horario y disponibilidad                                       |
+| 5   | Productos y categorías       | Catálogo por puesto                                     | Unidad, peso o presentación; imágenes y precios                                             |
+| 6   | Inventario                   | Control de existencias                                  | Stock físico, reservado y disponible; movimientos y alertas                                 |
+| 7   | Marketplace                  | Catálogo general para clientes                          | Búsqueda, filtros, detalle y ubicación de puestos                                           |
+| 8   | Carrito multivendedor        | Una sola compra con varios puestos                      | Subtotales por puesto, total general y validación de stock                                  |
+| 9   | Pedidos                      | Gestión del ciclo del pedido                            | Código único, historial de estados y trazabilidad                                           |
+| 10  | Repartidores                 | Gestión operativa de repartidores                       | Disponibilidad, vehículo, medios de pago e historial                                        |
+| 11  | Verificación de repartidores | Control de identidad antes de operar                    | DNI, foto, placa, licencia, QR y aprobación administrativa                                  |
+| 12  | Selección de repartidor      | Asignación segura del servicio                          | Reserva temporal y prevención de doble asignación                                           |
+| 13  | Tarifa de reparto            | Costo del servicio                                      | Se muestra separado de productos y se suma al total                                         |
+| 14  | Pago directo                 | Pago del cliente al repartidor                          | Yape/Plin, QR aprobado, confirmación y auditoría                                            |
+| 15  | Compra por puestos           | Lista operativa para el repartidor                      | Productos agrupados por puesto y progreso de compra                                         |
+| 16  | Productos por peso           | Ajuste por peso real                                    | Tolerancia y aceptación del cliente cuando corresponda                                      |
+| 17  | Variaciones de precio        | Control de diferencias en el mercado                    | Precio original, precio real y autorización del cliente                                     |
+| 18  | Ajustes de pago              | Regularización de diferencias                           | Monto adicional o devolución registrada                                                     |
+| 19  | Consolidación                | Reunión del pedido por el repartidor                    | No inicia entrega con pendientes sin resolver                                               |
+| 20  | Delivery                     | Traslado al domicilio                                   | Dirección, referencias, estado en camino y llegada                                          |
+| 21  | Confirmación de entrega      | Cierre seguro de la operación                           | PIN de entrega y retorno automático del repartidor a disponible                             |
+| 22  | Cancelaciones y devoluciones | Manejo de excepciones                                   | Liberación de reservas, trazabilidad y reembolsos registrados                               |
+| 23  | Incidencias y reclamos       | Seguimiento de problemas                                | Producto agotado, cambio de precio, no entrega, etc.                                        |
+| 24  | Promociones                  | Descuentos controlados por comerciante                  | Fechas de vigencia y aislamiento por puesto                                                 |
+| 25  | Notificaciones               | Comunicación de eventos                                 | Solicitud, pago, compra, incidencia, en camino y entrega                                    |
+| 26  | IA                           | Asistente de búsqueda                                   | Lenguaje natural sobre el catálogo; no altera operaciones críticas                          |
+| 27  | Reportes                     | Información para toma de decisiones                     | Ventas, pedidos, inventario, productos, repartidores y entregas                             |
+| 28  | Auditoría                    | Trazabilidad de acciones críticas                       | Quién, qué, cuándo y sobre qué entidad                                                      |
+| 29  | Administración               | Configuración global                                    | Usuarios, roles, tarifas, tolerancias, estados e incidencias                                |
 
 ## 5. Reglas de negocio críticas
 
@@ -278,6 +281,7 @@ Desarrollo de inicio a fin con **Specification-Driven Development**, usando Spec
 - Verificación automática de identidad con RENIEC u otros servicios externos.
 - Expansión inicial a otros mercados o ciudades.
 - Sistema avanzado de recomendaciones personalizadas con IA.
+- Varios usuarios por puesto (colaboradores con cuenta propia). Trabajo futuro, ver ADR-007.
 
 ## 14. Despliegue y costos
 

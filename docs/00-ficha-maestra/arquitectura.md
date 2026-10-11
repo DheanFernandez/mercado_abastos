@@ -59,21 +59,21 @@ Clientes (PWA, Next.js en Vercel)
 
 Un solo backend desplegable, dividido en módulos por contexto de negocio:
 
-| Módulo          | Contexto                                                                  |
-| --------------- | ------------------------------------------------------------------------- |
-| `auth`          | Usuarios, login, JWT, roles, permisos, suspensión                         |
-| `market`        | Mercado, sectores, puestos, comerciantes, trabajadores, tiendas virtuales |
-| `catalog`       | Productos, categorías, precios, imágenes, promociones                     |
-| `inventory`     | Stock físico/reservado/disponible, movimientos, alertas                   |
-| `orders`        | Carrito, pedidos, máquina de estados, historial                           |
-| `couriers`      | Repartidores, verificación, documentos, QR, disponibilidad, reservas      |
-| `payments`      | Aviso de pago, validación, ajustes de pago                                |
-| `delivery`      | Compra por puestos, consolidación, delivery, PIN                          |
-| `incidents`     | Cancelaciones, devoluciones, incidencias, reclamos                        |
-| `notifications` | Notificaciones in-app y WebSocket                                         |
-| `ai`            | Asistente de búsqueda (adaptador del proveedor)                           |
-| `reports`       | Reportes y panel administrativo                                           |
-| `audit`         | Registro de acciones críticas                                             |
+| Módulo          | Contexto                                                                              |
+| --------------- | ------------------------------------------------------------------------------------- |
+| `auth`          | Usuarios, login, JWT, roles, permisos, suspensión                                     |
+| `market`        | Mercado, sectores, puestos, comerciantes (uno por puesto, ADR-007), tiendas virtuales |
+| `catalog`       | Productos, categorías, precios, imágenes, promociones                                 |
+| `inventory`     | Stock físico/reservado/disponible, movimientos, alertas                               |
+| `orders`        | Carrito, pedidos, máquina de estados, historial                                       |
+| `couriers`      | Repartidores, verificación, documentos, QR, disponibilidad, reservas                  |
+| `payments`      | Aviso de pago, validación, ajustes de pago                                            |
+| `delivery`      | Compra por puestos, consolidación, delivery, PIN                                      |
+| `incidents`     | Cancelaciones, devoluciones, incidencias, reclamos                                    |
+| `notifications` | Notificaciones in-app y WebSocket                                                     |
+| `ai`            | Asistente de búsqueda (adaptador del proveedor)                                       |
+| `reports`       | Reportes y panel administrativo                                                       |
+| `audit`         | Registro de acciones críticas                                                         |
 
 **Reglas entre módulos**
 

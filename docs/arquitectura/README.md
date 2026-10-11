@@ -49,7 +49,7 @@ flowchart TB
 | Módulo          | Contexto                                                             | Reglas principales  |
 | --------------- | -------------------------------------------------------------------- | ------------------- |
 | `auth`          | Usuarios, login, JWT, roles, permisos, suspensión                    | RB-12               |
-| `market`        | Mercado, sectores, puestos, comerciantes, trabajadores, tiendas      | RB-01               |
+| `market`        | Mercado, sectores, puestos, comerciantes (uno por puesto), tiendas   | RB-01               |
 | `catalog`       | Productos, categorías, precios, imágenes, promociones                | RB-01               |
 | `inventory`     | Stock físico/reservado/disponible, movimientos, alertas              | RB-02, RB-03        |
 | `orders`        | Carrito, pedidos, máquina de estados, historial                      | RB-02, RB-08        |
@@ -125,3 +125,4 @@ sequenceDiagram
 | [ADR-004](adr/ADR-004-contratos-de-api.md)                       | Contratos de API                                         |
 | [ADR-005](adr/ADR-005-despliegue-y-escalabilidad.md)             | Despliegue y escalabilidad                               |
 | [ADR-006](adr/ADR-006-acceso-a-datos-drizzle.md)                 | Acceso a datos con Drizzle ORM y postgres.js             |
+| [ADR-007](adr/ADR-007-eliminar-trabajador-de-puesto.md)          | Eliminar el actor "Trabajador de puesto" de la V1        |
