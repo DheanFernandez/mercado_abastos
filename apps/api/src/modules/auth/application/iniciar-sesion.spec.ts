@@ -29,6 +29,7 @@ function usuario(cambios: Partial<Usuario> = {}): Usuario {
 function preparar(encontrado: Usuario | null = usuario()) {
   const usuarios = {
     buscarPorId: vi.fn(),
+    listar: vi.fn(),
     buscarPorEmail: vi.fn().mockResolvedValue(encontrado),
     insertar: vi.fn(),
   };

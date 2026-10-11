@@ -22,7 +22,13 @@ import { RedisContadorFallos } from './infrastructure/redis-contador-fallos.js';
 import { RedisLimiteIp } from './infrastructure/redis-limite-ip.js';
 import { RedisSessionCache } from './infrastructure/redis-session-cache.js';
 import { RelojSistema } from './infrastructure/reloj-sistema.js';
+import { HISTORIAL_ESTADO_REPOSITORY } from './application/ports/historial-estado.repository.js';
+import { ListarUsuariosUseCase } from './application/listar-usuarios.use-case.js';
+import { VerUsuarioUseCase } from './application/ver-usuario.use-case.js';
+import { DrizzleAccountStatusLogRepository } from './infrastructure/drizzle-account-status-log.repository.js';
 import { AuthController } from './presentation/auth.controller.js';
+import { AccesoDenegadoFilter } from './presentation/filters/acceso-denegado.filter.js';
+import { UsersController } from './presentation/users.controller.js';
 import { JwtSessionGuard } from './presentation/guards/jwt-session.guard.js';
 import { LimiteIpGuard } from './presentation/guards/limite-ip.guard.js';
 import { RolesGuard } from './presentation/guards/roles.guard.js';
@@ -33,7 +39,7 @@ import { RolesGuard } from './presentation/guards/roles.guard.js';
  */
 @Module({
   imports: [AuditModule],
-  controllers: [AuthController],
+  controllers: [AuthController, UsersController],
   providers: [
     { provide: RELOJ, useClass: RelojSistema },
     { provide: TOKEN_SERVICE, useClass: JoseTokenService },
@@ -47,10 +53,14 @@ import { RolesGuard } from './presentation/guards/roles.guard.js';
     },
     { provide: CONTADOR_FALLOS, useClass: RedisContadorFallos },
     { provide: LIMITE_IP, useClass: RedisLimiteIp },
+    { provide: HISTORIAL_ESTADO_REPOSITORY, useClass: DrizzleAccountStatusLogRepository },
     AbrirSesion,
     RegistrarUseCase,
     IniciarSesionUseCase,
+    ListarUsuariosUseCase,
+    VerUsuarioUseCase,
     LimiteIpGuard,
+    AccesoDenegadoFilter,
     { provide: APP_GUARD, useClass: JwtSessionGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
   ],

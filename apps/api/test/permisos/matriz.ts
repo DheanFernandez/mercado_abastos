@@ -1,0 +1,21 @@
+import type { Rol } from '@mercado/shared';
+
+/**
+ * Matriz de permisos (FR-030, FR-031, SC-003): cada ruta protegida con los roles que pueden usarla.
+ * Cada fase añade las filas de los endpoints que crea. Las rutas públicas (registro, login,
+ * refresh, recuperación, activación) y /auth/logout no van aquí.
+ * `{id}` se sustituye por el id de un usuario existente.
+ */
+export interface FilaMatriz {
+  metodo: 'get' | 'post' | 'put' | 'patch' | 'delete';
+  ruta: string;
+  rolesPermitidos: Rol[];
+  /** Cuerpo válido, para que un rol permitido no reciba 400 en vez de pasar. */
+  cuerpo?: Record<string, unknown>;
+}
+
+export const MATRIZ: FilaMatriz[] = [
+  // Fase 4 (H2): lectura de usuarios, solo admin (FR-025).
+  { metodo: 'get', ruta: '/users', rolesPermitidos: ['ADMIN'] },
+  { metodo: 'get', ruta: '/users/{id}', rolesPermitidos: ['ADMIN'] },
+];

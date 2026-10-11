@@ -1,6 +1,4 @@
-import { randomUUID } from 'node:crypto';
 import { Controller, Get } from '@nestjs/common';
-import type { Rol } from '@mercado/shared';
 import request from 'supertest';
 import {
   SESSION_CACHE,
@@ -10,16 +8,8 @@ import {
   SESIONES_REPOSITORY,
   type SesionesRepository,
 } from '../src/modules/auth/application/ports/sesiones.repository.js';
-import {
-  TOKEN_SERVICE,
-  type TokenService,
-} from '../src/modules/auth/application/ports/token.service.js';
-import {
-  USUARIOS_REPOSITORY,
-  type UsuariosRepository,
-} from '../src/modules/auth/application/ports/usuarios.repository.js';
-import { nuevaSesion } from '../src/modules/auth/domain/sesion.js';
 import { Roles } from '../src/modules/auth/presentation/decorators/roles.decorator.js';
+import { sesionDe } from './setup/fixtures.js';
 import { crearAppPrueba, type AppPrueba } from './setup/test-app.js';
 
 // Rutas solo de prueba: una sin decoradores y otra solo para ADMIN.
@@ -35,39 +25,6 @@ class RutasDePrueba {
   soloAdmin() {
     return { ok: true };
   }
-}
-
-const POLITICA = {
-  inactividadAdminSegundos: 1800,
-  inactividadRestoSegundos: 604800,
-  duracionMaximaSegundos: 2592000,
-};
-
-/** Crea un usuario ACTIVO con una sesión abierta y devuelve su access token. */
-async function sesionDe(t: AppPrueba, rol: Rol) {
-  const usuarios = t.app.get<UsuariosRepository>(USUARIOS_REPOSITORY);
-  const sesiones = t.app.get<SesionesRepository>(SESIONES_REPOSITORY);
-  const tokens = t.app.get<TokenService>(TOKEN_SERVICE);
-  const usuario = await usuarios.insertar({
-    email: `guard-${randomUUID()}@mail.com`,
-    nombre: 'Persona de prueba',
-    telefono: '987654321',
-    rol,
-    estado: 'ACTIVA',
-    passwordHash: '$argon2id$v=19$m=19456,t=2,p=1$x$y',
-    creadoVia: rol === 'CLIENTE' ? 'AUTORREGISTRO' : 'SEED',
-    creadoPor: null,
-  });
-  const sesion = nuevaSesion({
-    id: randomUUID(),
-    usuarioId: usuario.id,
-    rol,
-    ahora: new Date(),
-    politica: POLITICA,
-  });
-  await sesiones.crear({ sesion, refreshToken: randomUUID(), ip: null, userAgent: null });
-  const { token } = await tokens.firmar({ usuarioId: usuario.id, sesionId: sesion.id, rol });
-  return { token, sesionId: sesion.id };
 }
 
 describe.each([

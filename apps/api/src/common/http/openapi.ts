@@ -22,7 +22,7 @@ export const ESQUEMA_ERROR: SchemaObject = {
   },
 };
 
-const ESQUEMA_USUARIO: SchemaObject = {
+export const ESQUEMA_USUARIO: SchemaObject = {
   type: 'object',
   required: ['id', 'name', 'email', 'phone', 'role', 'status', 'createdAt'],
   properties: {

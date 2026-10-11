@@ -1,5 +1,15 @@
-import { randomUUID } from 'node:crypto';
-import type { EstadoCuenta, Rol } from '@mercado/shared';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { ROLES, type EstadoCuenta, type Rol } from '@mercado/shared';
+import { RELOJ, type Reloj } from '../../src/modules/auth/application/ports/reloj.js';
+import {
+  SESIONES_REPOSITORY,
+  type SesionesRepository,
+} from '../../src/modules/auth/application/ports/sesiones.repository.js';
+import {
+  TOKEN_SERVICE,
+  type TokenService,
+} from '../../src/modules/auth/application/ports/token.service.js';
+import { nuevaSesion } from '../../src/modules/auth/domain/sesion.js';
 import {
   PASSWORD_HASHER,
   type PasswordHasher,
@@ -45,4 +55,72 @@ export async function crearUsuario(
     creadoPor: null,
     activadoEn: estado === 'PENDIENTE_ACTIVACION' ? null : new Date(),
   });
+}
+
+const POLITICA = {
+  inactividadAdminSegundos: 1800,
+  inactividadRestoSegundos: 604800,
+  duracionMaximaSegundos: 2592000,
+};
+
+export interface SesionDePrueba {
+  usuario: Usuario;
+  token: string;
+  sesionId: string;
+  /** Cabecera lista para `.set(...)`. */
+  auth: { Authorization: string };
+}
+
+/**
+ * Usuario del rol pedido con una sesión abierta y su access token, creados directamente con los
+ * repositorios (sin pasar por el login, para no gastar límites ni auditoría).
+ */
+export async function sesionDe(
+  t: AppPrueba,
+  rol: Rol,
+  datos: { estado?: EstadoCuenta } = {},
+): Promise<SesionDePrueba> {
+  const usuario = await crearUsuario(t, { rol, estado: datos.estado });
+  const ahora = t.app.get<Reloj>(RELOJ).ahora();
+  const sesion = nuevaSesion({
+    id: randomUUID(),
+    usuarioId: usuario.id,
+    rol,
+    ahora,
+    politica: POLITICA,
+  });
+  await t.app.get<SesionesRepository>(SESIONES_REPOSITORY).crear({
+    sesion,
+    refreshToken: randomBytes(32).toString('base64url'),
+    ip: null,
+    userAgent: null,
+  });
+  const { token } = await t.app
+    .get<TokenService>(TOKEN_SERVICE)
+    .firmar({ usuarioId: usuario.id, sesionId: sesion.id, rol });
+  return { usuario, token, sesionId: sesion.id, auth: { Authorization: `Bearer ${token}` } };
+}
+
+/** Una sesión de cada rol. */
+export async function sesionesPorRol(t: AppPrueba): Promise<Record<Rol, SesionDePrueba>> {
+  const [CLIENTE, COMERCIANTE, REPARTIDOR, ADMIN] = await Promise.all(
+    ROLES.map((rol) => sesionDe(t, rol)),
+  );
+  return { CLIENTE: CLIENTE!, COMERCIANTE: COMERCIANTE!, REPARTIDOR: REPARTIDOR!, ADMIN: ADMIN! };
+}
+
+/**
+ * Huella de los datos de negocio (todo salvo audit_log y la actividad de las sesiones), para
+ * comprobar que una petición rechazada no cambió nada (FR-030).
+ */
+export async function huellaDelSistema(t: AppPrueba): Promise<string> {
+  const [fila] = await t.sql<{ huella: string }[]>`
+    select md5(concat_ws('|',
+      (select string_agg(row_to_json(u)::text, ',' order by u.id) from users u),
+      (select string_agg(concat(s.id, s.revoked_at, s.revoke_reason), ',' order by s.id) from auth_sessions s),
+      (select string_agg(row_to_json(r)::text, ',' order by r.id) from auth_refresh_tokens r),
+      (select string_agg(row_to_json(o)::text, ',' order by o.id) from auth_one_time_tokens o),
+      (select string_agg(row_to_json(l)::text, ',' order by l.id) from account_status_log l)
+    )) as huella`;
+  return fila!.huella;
 }

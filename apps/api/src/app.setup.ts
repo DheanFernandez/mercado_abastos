@@ -6,6 +6,7 @@ import { contextoPeticionMiddleware } from './common/http/contexto-peticion.js';
 import { HttpExceptionFilter, PREFIJO_API } from './common/http/http-exception.filter.js';
 import { noStoreMiddleware } from './common/http/no-store.middleware.js';
 import { requestIdMiddleware } from './common/http/request-id.middleware.js';
+import { AccesoDenegadoFilter } from './modules/auth/presentation/filters/acceso-denegado.filter.js';
 
 /**
  * Configuración HTTP común de la API (research R3 y R12). La usan `main.ts` y las pruebas de
@@ -21,7 +22,9 @@ export function configurarApp(app: NestExpressApplication, config: AppConfig): v
 
   // El health check de Render y la página de estado siguen en /health (ADR-005).
   app.setGlobalPrefix(PREFIJO_API.slice(1), { exclude: ['health', 'health/ready'] });
-  app.useGlobalFilters(new HttpExceptionFilter());
+  // Nest elige el último filtro global registrado que encaja con la excepción. Por eso el filtro
+  // específico de 403 por rol (que audita, FR-032) va después del general.
+  app.useGlobalFilters(new HttpExceptionFilter(), app.get(AccesoDenegadoFilter));
 
   // /api/v1 se consume por el rewrite de la web (mismo origen). CORS solo para /health y Swagger,
   // sin credenciales: las cookies nunca viajan entre orígenes.

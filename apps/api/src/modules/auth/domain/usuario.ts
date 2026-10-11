@@ -18,6 +18,14 @@ export interface Usuario {
   contrasenaCambiadaEn: Date | null;
 }
 
+/** Usuario sin el hash de la contraseña: lo único que sale de los casos de uso de lectura (FR-025). */
+export type UsuarioPublico = Omit<Usuario, 'passwordHash'>;
+
+export function sinContrasena(usuario: Usuario): UsuarioPublico {
+  const { passwordHash: _omitido, ...publico } = usuario;
+  return publico;
+}
+
 /** Datos para insertar una cuenta nueva; el id y las fechas los pone la BD. */
 export type NuevoUsuario = Pick<
   Usuario,
