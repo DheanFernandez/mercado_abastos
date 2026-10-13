@@ -17,6 +17,11 @@ function preparar() {
   const insertados: Usuario[] = [];
   const usuarios = {
     buscarPorId: vi.fn(),
+    buscarPorIdParaActualizar: vi.fn(),
+    insertarSiNoExiste: vi.fn(),
+    activar: vi.fn(),
+    corregir: vi.fn(),
+    cambiarRol: vi.fn(),
     listar: vi.fn(),
     buscarPorEmail: vi.fn(),
     insertar: vi.fn(async (nuevo): Promise<Usuario> => {

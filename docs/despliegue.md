@@ -130,6 +130,37 @@ Notas:
 3. Recarga la web desde el celular. Si la API responde pero la página dice que no puede contactarla,
    revisa `CORS_ORIGINS`: el origen debe coincidir exactamente (esquema, dominio y puerto).
 
+## 4. Admin inicial en Supabase (una sola vez)
+
+El primer admin no se crea desde la web (FR-023): lo crea el script `db:seed-admin` desde tu equipo,
+contra la base de datos de Supabase. Es idempotente: si ya existe una cuenta con ese email, no la
+duplica ni cambia su contraseña. Deja un registro `USUARIO_CREADO` (`details.via = "seed"`) en
+`audit_log` y nunca escribe la contraseña en la salida ni en los logs.
+
+1. Aplica antes las migraciones: `supabase db push`.
+2. En PowerShell, desde la raíz del repo, define las variables **solo en esa terminal** (tienen
+   prioridad sobre `apps/api/.env`, que no se modifica):
+
+   ```powershell
+   $env:DATABASE_URL = 'postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres'
+   $env:SEED_ADMIN_EMAIL = 'admin@tu-dominio.pe'
+   $env:SEED_ADMIN_NAME = 'Nombre del admin'
+   $env:SEED_ADMIN_PHONE = '987654321'
+   $env:SEED_ADMIN_PASSWORD = Read-Host 'Contraseña del admin (8 a 128 caracteres)'
+   pnpm db:seed-admin
+   Remove-Item Env:SEED_ADMIN_PASSWORD, Env:DATABASE_URL
+   ```
+
+   `DATABASE_URL` es la del **Session pooler** (la misma que en Render). El script valida también el
+   resto de variables de la API (`REDIS_URL`, `JWT_SECRET`, `SUPABASE_*`), que toma de
+   `apps/api/.env`; no se conecta a Redis.
+
+3. Salida esperada: `Admin inicial creado: admin@tu-dominio.pe (id ...)`. Si lo ejecutas otra vez:
+   `El admin ... ya existía: no se cambió nada.` Si falta o es inválida alguna `SEED_ADMIN_*`, el
+   script termina con código 1 y nombra la variable, sin mostrar su valor.
+4. Inicia sesión en la web con ese email y contraseña. Los demás admins, comerciantes y repartidores
+   se crean desde la web con su enlace de activación.
+
 ## Verificación local equivalente
 
 ```powershell

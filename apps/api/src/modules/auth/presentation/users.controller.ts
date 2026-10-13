@@ -1,6 +1,7 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiOperation,
   ApiParam,
   ApiQuery,
@@ -8,16 +9,30 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import {
+  altaUsuarioSchema,
+  cambioRolSchema,
+  correccionUsuarioSchema,
   filtroUsuariosSchema,
+  type AltaUsuarioInput,
+  type CambioRolInput,
+  type CorreccionUsuarioInput,
   type FiltroUsuariosInput,
+  type Mensaje,
   type PaginaUsuarios,
+  type Usuario,
   type UsuarioDetalle,
 } from '@mercado/shared';
-import { ESQUEMA_ERROR, ESQUEMA_USUARIO } from '../../../common/http/openapi.js';
+import { Contexto, type ContextoPeticion } from '../../../common/http/contexto-peticion.js';
+import { ESQUEMA_ERROR, ESQUEMA_USUARIO, esquemaOpenApi } from '../../../common/http/openapi.js';
 import { ZodValidationPipe } from '../../../common/validation/zod.pipe.js';
+import { CambiarRolUseCase } from '../application/cambiar-rol.use-case.js';
+import { CorregirUsuarioUseCase } from '../application/corregir-usuario.use-case.js';
+import { CrearUsuarioUseCase } from '../application/crear-usuario.use-case.js';
 import { ListarUsuariosUseCase } from '../application/listar-usuarios.use-case.js';
+import { ReenviarActivacionUseCase } from '../application/reenviar-activacion.use-case.js';
 import { VerUsuarioUseCase } from '../application/ver-usuario.use-case.js';
 import { Roles } from './decorators/roles.decorator.js';
+import { UsuarioActual, type UsuarioAutenticado } from './decorators/usuario-actual.decorator.js';
 import { aUsuarioDetalleDto, aUsuarioDto } from './usuario.dto.js';
 
 /** Gestión de usuarios: solo ADMIN (FR-031). */
@@ -35,6 +50,10 @@ export class UsersController {
   constructor(
     private readonly listarUsuarios: ListarUsuariosUseCase,
     private readonly verUsuario: VerUsuarioUseCase,
+    private readonly crearUsuario: CrearUsuarioUseCase,
+    private readonly corregirUsuario: CorregirUsuarioUseCase,
+    private readonly cambiarRolUsuario: CambiarRolUseCase,
+    private readonly reenviarActivacion: ReenviarActivacionUseCase,
   ) {}
 
   @Get()
@@ -87,5 +106,103 @@ export class UsersController {
   @ApiResponse({ status: 404, description: '`NO_ENCONTRADO`', schema: ESQUEMA_ERROR })
   async ver(@Param('id') id: string): Promise<UsuarioDetalle> {
     return aUsuarioDetalleDto(await this.verUsuario.ejecutar(id));
+  }
+
+  @Post()
+  @HttpCode(201)
+  @ApiOperation({
+    operationId: 'crearUsuario',
+    summary: 'Alta de comerciante, repartidor o admin (FR-021, FR-022)',
+    description: 'Crea la cuenta en PENDIENTE_ACTIVACION y encola el correo con el enlace de 72 h.',
+  })
+  @ApiBody({ schema: esquemaOpenApi(altaUsuarioSchema) })
+  @ApiResponse({ status: 201, description: 'Usuario creado', schema: ESQUEMA_USUARIO })
+  @ApiResponse({ status: 400, description: '`VALIDACION`', schema: ESQUEMA_ERROR })
+  @ApiResponse({ status: 409, description: '`EMAIL_EN_USO`', schema: ESQUEMA_ERROR })
+  async crear(
+    @Body(new ZodValidationPipe(altaUsuarioSchema)) body: AltaUsuarioInput,
+    @UsuarioActual() actor: UsuarioAutenticado,
+    @Contexto() ctx: ContextoPeticion,
+  ): Promise<Usuario> {
+    return aUsuarioDto(await this.crearUsuario.ejecutar(body, actor, ctx));
+  }
+
+  @Patch(':id')
+  @ApiOperation({
+    operationId: 'corregirUsuario',
+    summary: 'Corrige nombre, teléfono o (solo si está pendiente) email (FR-025a)',
+    description:
+      'Cambiar el email invalida el enlace anterior y envía uno nuevo al email corregido.',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiBody({ schema: esquemaOpenApi(correccionUsuarioSchema) })
+  @ApiResponse({ status: 200, description: 'Usuario corregido', schema: ESQUEMA_USUARIO })
+  @ApiResponse({ status: 400, description: '`VALIDACION`', schema: ESQUEMA_ERROR })
+  @ApiResponse({ status: 404, description: '`NO_ENCONTRADO`', schema: ESQUEMA_ERROR })
+  @ApiResponse({
+    status: 409,
+    description: '`EMAIL_EN_USO` o `EMAIL_NO_EDITABLE` (la cuenta ya no está pendiente)',
+    schema: ESQUEMA_ERROR,
+  })
+  async corregir(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(correccionUsuarioSchema)) body: CorreccionUsuarioInput,
+    @UsuarioActual() actor: UsuarioAutenticado,
+    @Contexto() ctx: ContextoPeticion,
+  ): Promise<Usuario> {
+    return aUsuarioDto(await this.corregirUsuario.ejecutar(id, body, actor, ctx));
+  }
+
+  @Put(':id/role')
+  @ApiOperation({
+    operationId: 'cambiarRol',
+    summary: 'Cambia el rol entre COMERCIANTE, REPARTIDOR y ADMIN (FR-024)',
+    description: 'Revoca todas las sesiones del usuario.',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiBody({ schema: esquemaOpenApi(cambioRolSchema) })
+  @ApiResponse({ status: 200, description: 'Rol cambiado', schema: ESQUEMA_USUARIO })
+  @ApiResponse({ status: 400, description: '`VALIDACION`', schema: ESQUEMA_ERROR })
+  @ApiResponse({ status: 404, description: '`NO_ENCONTRADO`', schema: ESQUEMA_ERROR })
+  @ApiResponse({
+    status: 409,
+    description: '`OPERACION_NO_PERMITIDA` (propio rol, o usuario CLIENTE)',
+    schema: ESQUEMA_ERROR,
+  })
+  async cambiarRol(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(cambioRolSchema)) body: CambioRolInput,
+    @UsuarioActual() actor: UsuarioAutenticado,
+    @Contexto() ctx: ContextoPeticion,
+  ): Promise<Usuario> {
+    return aUsuarioDto(await this.cambiarRolUsuario.ejecutar(id, body.role, actor, ctx));
+  }
+
+  @Post(':id/activation-link')
+  @HttpCode(202)
+  @ApiOperation({
+    operationId: 'reenviarActivacion',
+    summary: 'Reenvía el enlace de activación (FR-021a)',
+    description: 'Solo si la cuenta está PENDIENTE_ACTIVACION. Invalida el enlace anterior.',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({
+    status: 202,
+    description: 'Enlace reenviado (encolado)',
+    schema: { type: 'object', required: ['message'], properties: { message: { type: 'string' } } },
+  })
+  @ApiResponse({ status: 404, description: '`NO_ENCONTRADO`', schema: ESQUEMA_ERROR })
+  @ApiResponse({
+    status: 409,
+    description: '`TRANSICION_INVALIDA` (la cuenta no está pendiente)',
+    schema: ESQUEMA_ERROR,
+  })
+  async reenviar(
+    @Param('id') id: string,
+    @UsuarioActual() actor: UsuarioAutenticado,
+    @Contexto() ctx: ContextoPeticion,
+  ): Promise<Mensaje> {
+    await this.reenviarActivacion.ejecutar(id, actor, ctx);
+    return { message: 'Enviamos un nuevo enlace de activación al email de la cuenta.' };
   }
 }

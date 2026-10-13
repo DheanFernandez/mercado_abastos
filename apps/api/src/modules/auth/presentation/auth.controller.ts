@@ -8,8 +8,10 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import {
+  activarSchema,
   loginSchema,
   registroSchema,
+  type ActivarInput,
   type LoginInput,
   type RegistroInput,
   type SesionResponse,
@@ -22,6 +24,7 @@ import { ZodValidationPipe } from '../../../common/validation/zod.pipe.js';
 import { APP_CONFIG } from '../../../config/config.module.js';
 import type { AppConfig } from '../../../config/env.schema.js';
 import type { SesionAbierta } from '../application/abrir-sesion.js';
+import { ActivarCuentaUseCase } from '../application/activar-cuenta.use-case.js';
 import { IniciarSesionUseCase } from '../application/iniciar-sesion.use-case.js';
 import { RELOJ, type Reloj } from '../application/ports/reloj.js';
 import { CerrarSesionUseCase } from '../application/cerrar-sesion.use-case.js';
@@ -45,6 +48,7 @@ export class AuthController {
     private readonly iniciarSesion: IniciarSesionUseCase,
     private readonly refrescarSesion: RefrescarSesionUseCase,
     private readonly cerrarSesion: CerrarSesionUseCase,
+    private readonly activarCuenta: ActivarCuentaUseCase,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     @Inject(RELOJ) private readonly reloj: Reloj,
   ) {}
@@ -160,6 +164,36 @@ export class AuthController {
     const accessToken = /^Bearer (\S+)$/.exec(req.headers.authorization ?? '')?.[1];
     await this.cerrarSesion.ejecutar({ refreshToken: this.cookieRefresh(req), accessToken }, ctx);
     borrarCookieRefresh(res, this.config);
+  }
+
+  @Post('activate')
+  @Publico()
+  @LimitePorIp('token')
+  @HttpCode(200)
+  @ApiOperation({
+    operationId: 'activarCuenta',
+    summary: 'Activa una cuenta creada por el admin (FR-021)',
+    description: 'Define la contraseña, pasa la cuenta a ACTIVA e inicia sesión.',
+  })
+  @ApiBody({ schema: esquemaOpenApi(activarSchema) })
+  @ApiResponse({
+    status: 200,
+    description: 'Cuenta activada y sesión iniciada',
+    schema: ESQUEMA_SESION,
+    headers: { 'Set-Cookie': { description: COOKIE, schema: { type: 'string' } } },
+  })
+  @ApiResponse({
+    status: 400,
+    description: '`VALIDACION` o `TOKEN_INVALIDO`',
+    schema: ESQUEMA_ERROR,
+  })
+  @ApiResponse({ status: 429, description: '`DEMASIADAS_PETICIONES`', schema: ESQUEMA_ERROR })
+  async activate(
+    @Body(new ZodValidationPipe(activarSchema)) body: ActivarInput,
+    @Contexto() ctx: ContextoPeticion,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<SesionResponse> {
+    return this.responder(res, await this.activarCuenta.ejecutar(body, ctx));
   }
 
   private cookieRefresh(req: Request): string | undefined {

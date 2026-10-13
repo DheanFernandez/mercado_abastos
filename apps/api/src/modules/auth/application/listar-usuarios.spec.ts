@@ -22,6 +22,11 @@ const usuario = (id: string): Usuario => ({
 function repositorio() {
   return {
     buscarPorId: vi.fn(),
+    buscarPorIdParaActualizar: vi.fn(),
+    insertarSiNoExiste: vi.fn(),
+    activar: vi.fn(),
+    corregir: vi.fn(),
+    cambiarRol: vi.fn(),
     buscarPorEmail: vi.fn(),
     insertar: vi.fn(),
     listar: vi.fn().mockResolvedValue({ items: [usuario('u1'), usuario('u2')], total: 42 }),

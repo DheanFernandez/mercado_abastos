@@ -103,6 +103,14 @@ describe('esquemas de auth', () => {
     ).toBe(false);
   });
 
+  it('FR-021 el alta por el admin rechaza un campo password (el admin nunca fija la contraseña)', () => {
+    const alta = { name: 'Rosa Quispe', email: 'rosa@mail.com', phone: '987654321', role: 'ADMIN' };
+    expect(altaUsuarioSchema.safeParse(alta).success).toBe(true);
+    expect(campos(altaUsuarioSchema, { ...alta, password: 'clave-del-admin' })).toEqual([
+      { campo: 'password', mensaje: expect.stringContaining('password') },
+    ]);
+  });
+
   it('FR-006 el registro descarta un rol enviado', () => {
     expect(registroSchema.parse({ ...registroValido, role: 'ADMIN' })).not.toHaveProperty('role');
   });

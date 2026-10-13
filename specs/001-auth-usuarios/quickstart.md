@@ -37,7 +37,7 @@ Resultado esperado: todo en verde, incluidas las pruebas con nombre de requisito
 ```powershell
 pnpm test:infra:up                # o usar Supabase/Upstash de desarrollo
 supabase migration up             # o: el script de pruebas aplica las migraciones a la BD de Docker
-pnpm --filter api db:seed-admin   # crea el admin inicial (idempotente)
+pnpm db:seed-admin               # crea el admin inicial (idempotente; variables SEED_ADMIN_*)
 pnpm dev                          # web :3000 (rewrite /api → :4000) + api :4000
 ```
 
@@ -70,7 +70,8 @@ Swagger: `http://localhost:4000/api/docs`.
 
 1. Configurar las variables nuevas en Render (`render.yaml`, `sync: false`) y en Vercel
    (`API_ORIGIN`, `ORIGIN_SECRET`).
-2. `supabase db push` y `pnpm --filter api db:seed-admin` con las variables del admin.
+2. `supabase db push` y `pnpm db:seed-admin` con las variables del admin (ver
+   [docs/despliegue.md](../../docs/despliegue.md), "Admin inicial en Supabase").
 3. Repetir los escenarios 1, 5, 8, 9, 11 y 13 desde un iPhone (Safari) y un Android.
 4. Comprobar que las respuestas de `/api/v1` llegan con `Cache-Control: no-store` y que Vercel no las
    cachea (cabecera `x-vercel-cache` distinta de `HIT`).

@@ -668,6 +668,8 @@ components:
         phone: { $ref: '#/components/schemas/Telefono' }
     AltaUsuarioRequest:
       type: object
+      description: El admin nunca fija la contraseña (FR-021); un campo `password` u otro desconocido responde 400.
+      additionalProperties: false
       required: [name, email, phone, role]
       properties:
         name: { $ref: '#/components/schemas/Nombre' }

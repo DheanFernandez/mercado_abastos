@@ -10,7 +10,7 @@ import type {
 } from '../application/ports/sesiones.repository.js';
 import type { MotivoRevocacion } from '../domain/catalogos.js';
 import { INTERVALO_ACTIVIDAD_MS, type Sesion } from '../domain/sesion.js';
-import { sha256Hex } from './hash-token.js';
+import { sha256Hex } from '../domain/hash-token.js';
 import { authRefreshTokens, authSessions, users } from './schema.js';
 
 function aSesion(fila: typeof authSessions.$inferSelect): Sesion {

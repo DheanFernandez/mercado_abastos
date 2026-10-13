@@ -3,6 +3,15 @@ import { APP_GUARD } from '@nestjs/core';
 import { APP_CONFIG } from '../../config/config.module.js';
 import type { AppConfig } from '../../config/env.schema.js';
 import { AuditModule } from '../audit/audit.module.js';
+import { NotificationsModule } from '../notifications/notifications.module.js';
+import { ActivarCuentaUseCase } from './application/activar-cuenta.use-case.js';
+import { CambiarRolUseCase } from './application/cambiar-rol.use-case.js';
+import { CorregirUsuarioUseCase } from './application/corregir-usuario.use-case.js';
+import { CrearUsuarioUseCase } from './application/crear-usuario.use-case.js';
+import { EnlacesActivacion } from './application/enlaces-activacion.service.js';
+import { TOKENS_UN_USO_REPOSITORY } from './application/ports/tokens-un-uso.repository.js';
+import { ReenviarActivacionUseCase } from './application/reenviar-activacion.use-case.js';
+import { DrizzleTokensUnUsoRepository } from './infrastructure/drizzle-tokens-un-uso.repository.js';
 import { AbrirSesion } from './application/abrir-sesion.js';
 import { IniciarSesionUseCase } from './application/iniciar-sesion.use-case.js';
 import { CONTADOR_FALLOS } from './application/ports/contador-fallos.js';
@@ -42,7 +51,7 @@ import { RolesGuard } from './presentation/guards/roles.guard.js';
  * sesión (401) y después el rol (403). Toda ruta de la API pasa por ellos.
  */
 @Module({
-  imports: [AuditModule],
+  imports: [AuditModule, NotificationsModule],
   controllers: [AuthController, UsersController],
   providers: [
     { provide: RELOJ, useClass: RelojSistema },
@@ -58,6 +67,7 @@ import { RolesGuard } from './presentation/guards/roles.guard.js';
     { provide: CONTADOR_FALLOS, useClass: RedisContadorFallos },
     { provide: LIMITE_IP, useClass: RedisLimiteIp },
     { provide: HISTORIAL_ESTADO_REPOSITORY, useClass: DrizzleAccountStatusLogRepository },
+    { provide: TOKENS_UN_USO_REPOSITORY, useClass: DrizzleTokensUnUsoRepository },
     AbrirSesion,
     RegistrarUseCase,
     IniciarSesionUseCase,
@@ -66,6 +76,12 @@ import { RolesGuard } from './presentation/guards/roles.guard.js';
     RevocarSesiones,
     RefrescarSesionUseCase,
     CerrarSesionUseCase,
+    EnlacesActivacion,
+    CrearUsuarioUseCase,
+    ActivarCuentaUseCase,
+    ReenviarActivacionUseCase,
+    CorregirUsuarioUseCase,
+    CambiarRolUseCase,
     LimiteIpGuard,
     MismoOrigenGuard,
     AccesoDenegadoFilter,

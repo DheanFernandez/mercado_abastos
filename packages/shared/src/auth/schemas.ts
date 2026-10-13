@@ -70,15 +70,22 @@ const CUERPO_INVALIDO = 'Los datos enviados no son válidos.';
 const objeto = <T extends z.ZodRawShape>(forma: T) => z.object(forma, { error: CUERPO_INVALIDO });
 
 /**
- * Objeto de edición: rechaza campos no editables (p. ej. `email` en el perfil) y exige al menos uno.
+ * Objeto que rechaza campos desconocidos (p. ej. `password` en el alta por el admin, FR-021).
  * Los campos desconocidos se informan uno a uno en `aCamposDeError`.
  */
+const objetoEstricto = <T extends z.ZodRawShape>(forma: T) =>
+  z.strictObject(forma, {
+    error: (issue) => (issue.code === 'unrecognized_keys' ? undefined : CUERPO_INVALIDO),
+  });
+
+/**
+ * Objeto de edición: rechaza campos no editables (p. ej. `email` en el perfil) y exige al menos uno.
+ */
 const objetoEdicion = <T extends z.ZodRawShape>(forma: T) =>
-  z
-    .strictObject(forma, {
-      error: (issue) => (issue.code === 'unrecognized_keys' ? undefined : CUERPO_INVALIDO),
-    })
-    .refine((valor) => Object.keys(valor).length > 0, 'Indica al menos un dato a modificar.');
+  objetoEstricto(forma).refine(
+    (valor) => Object.keys(valor).length > 0,
+    'Indica al menos un dato a modificar.',
+  );
 
 export const registroSchema = objeto({
   name: nombreSchema,
@@ -108,7 +115,8 @@ export const cambioContrasenaSchema = objeto({
   newPassword: contrasenaSchema,
 });
 
-export const altaUsuarioSchema = objeto({
+/** El admin nunca fija la contraseña (FR-021): un campo `password` (o cualquier otro) se rechaza. */
+export const altaUsuarioSchema = objetoEstricto({
   name: nombreSchema,
   email: emailSchema,
   phone: telefonoSchema,

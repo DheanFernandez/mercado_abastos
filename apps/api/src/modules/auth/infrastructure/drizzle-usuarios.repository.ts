@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, desc, eq, ilike, or, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, or, sql, type SQL } from 'drizzle-orm';
+import { EstadoCuenta, type Rol } from '@mercado/shared';
 import { ErrorDominio } from '../../../common/domain/error-dominio.js';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import { esViolacionUnica } from '../../../database/errores.js';
@@ -72,28 +73,93 @@ export class DrizzleUsuariosRepository implements UsuariosRepository {
     return fila ? aUsuario(fila) : null;
   }
 
+  async buscarPorIdParaActualizar(id: string, tx: DbTx): Promise<Usuario | null> {
+    if (!UUID.test(id)) return null;
+    const [fila] = await tx.select().from(users).where(eq(users.id, id)).for('update');
+    return fila ? aUsuario(fila) : null;
+  }
+
   async insertar(usuario: NuevoUsuario, tx?: DbTx): Promise<Usuario> {
     try {
-      const [fila] = await (tx ?? this.db)
-        .insert(users)
-        .values({
-          email: usuario.email,
-          name: usuario.nombre,
-          phone: usuario.telefono,
-          role: usuario.rol,
-          status: usuario.estado,
-          passwordHash: usuario.passwordHash,
-          createdVia: usuario.creadoVia,
-          createdBy: usuario.creadoPor,
-          activatedAt: usuario.activadoEn ?? null,
+      const [fila] = await (tx ?? this.db).insert(users).values(aFila(usuario)).returning();
+      return aUsuario(fila!);
+    } catch (error) {
+      throw traducirEmailEnUso(error);
+    }
+  }
+
+  async insertarSiNoExiste(usuario: NuevoUsuario, tx: DbTx): Promise<Usuario | null> {
+    const [fila] = await tx
+      .insert(users)
+      .values(aFila(usuario))
+      .onConflictDoNothing({ target: users.email })
+      .returning();
+    return fila ? aUsuario(fila) : null;
+  }
+
+  async activar(id: string, passwordHash: string, ahora: Date, tx: DbTx): Promise<Usuario | null> {
+    const [fila] = await tx
+      .update(users)
+      .set({
+        status: EstadoCuenta.ACTIVA,
+        passwordHash,
+        activatedAt: ahora,
+        updatedAt: sql`now()`,
+      })
+      .where(and(eq(users.id, id), eq(users.status, EstadoCuenta.PENDIENTE_ACTIVACION)))
+      .returning();
+    return fila ? aUsuario(fila) : null;
+  }
+
+  async corregir(
+    id: string,
+    campos: Partial<Pick<Usuario, 'nombre' | 'telefono' | 'email'>>,
+    tx: DbTx,
+  ): Promise<Usuario> {
+    try {
+      const [fila] = await tx
+        .update(users)
+        .set({
+          name: campos.nombre,
+          phone: campos.telefono,
+          email: campos.email,
+          updatedAt: sql`now()`,
         })
+        .where(eq(users.id, id))
         .returning();
       return aUsuario(fila!);
     } catch (error) {
-      if (esViolacionUnica(error, 'users_email_unique')) {
-        throw new ErrorDominio('EMAIL_EN_USO', 'Este email ya está registrado.');
-      }
-      throw error;
+      throw traducirEmailEnUso(error);
     }
   }
+
+  async cambiarRol(id: string, rol: Rol, tx: DbTx): Promise<Usuario> {
+    const [fila] = await tx
+      .update(users)
+      .set({ role: rol, updatedAt: sql`now()` })
+      .where(eq(users.id, id))
+      .returning();
+    return aUsuario(fila!);
+  }
+}
+
+function aFila(usuario: NuevoUsuario): typeof users.$inferInsert {
+  return {
+    email: usuario.email,
+    name: usuario.nombre,
+    phone: usuario.telefono,
+    role: usuario.rol,
+    status: usuario.estado,
+    passwordHash: usuario.passwordHash,
+    createdVia: usuario.creadoVia,
+    createdBy: usuario.creadoPor,
+    activatedAt: usuario.activadoEn ?? null,
+  };
+}
+
+/** UNIQUE(email) → EMAIL_EN_USO (FR-003); cualquier otro error se propaga tal cual. */
+function traducirEmailEnUso(error: unknown): unknown {
+  return esViolacionUnica(error, 'users_email_unique')
+    ? new ErrorDominio('EMAIL_EN_USO', 'Este email ya está registrado.')
+    : error;
 }

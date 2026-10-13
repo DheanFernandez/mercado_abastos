@@ -18,4 +18,29 @@ export const MATRIZ: FilaMatriz[] = [
   // Fase 4 (H2): lectura de usuarios, solo admin (FR-025).
   { metodo: 'get', ruta: '/users', rolesPermitidos: ['ADMIN'] },
   { metodo: 'get', ruta: '/users/{id}', rolesPermitidos: ['ADMIN'] },
+  // Fase 7 (H5): alta, corrección, cambio de rol y reenvío de activación, solo admin (FR-031).
+  {
+    metodo: 'post',
+    ruta: '/users',
+    rolesPermitidos: ['ADMIN'],
+    cuerpo: {
+      name: 'Alta de la matriz',
+      email: 'alta-matriz@mail.com',
+      phone: '987654321',
+      role: 'COMERCIANTE',
+    },
+  },
+  {
+    metodo: 'patch',
+    ruta: '/users/{id}',
+    rolesPermitidos: ['ADMIN'],
+    cuerpo: { name: 'Nombre corregido' },
+  },
+  {
+    metodo: 'put',
+    ruta: '/users/{id}/role',
+    rolesPermitidos: ['ADMIN'],
+    cuerpo: { role: 'REPARTIDOR' },
+  },
+  { metodo: 'post', ruta: '/users/{id}/activation-link', rolesPermitidos: ['ADMIN'] },
 ];

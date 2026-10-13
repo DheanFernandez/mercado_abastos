@@ -17,8 +17,27 @@ export interface UsuariosRepository {
   buscarPorId(id: string, tx?: DbTx): Promise<Usuario | null>;
   /** `email` ya normalizado. */
   buscarPorEmail(email: string, tx?: DbTx): Promise<Usuario | null>;
+  /**
+   * Bloquea la fila (`SELECT ... FOR UPDATE`) hasta el fin de la transacción, para que dos cambios
+   * del admin sobre la misma cuenta no se pisen.
+   */
+  buscarPorIdParaActualizar(id: string, tx: DbTx): Promise<Usuario | null>;
   /** Lanza `EMAIL_EN_USO` si el email ya existe (UNIQUE de la BD, FR-003). */
   insertar(usuario: NuevoUsuario, tx?: DbTx): Promise<Usuario>;
+  /** `INSERT ... ON CONFLICT (email) DO NOTHING`: `null` si el email ya existía (FR-023). */
+  insertarSiNoExiste(usuario: NuevoUsuario, tx: DbTx): Promise<Usuario | null>;
+  /**
+   * PENDIENTE_ACTIVACION → ACTIVA con la contraseña (FR-021). Condicional sobre el estado: `null` si
+   * la cuenta ya no estaba pendiente.
+   */
+  activar(id: string, passwordHash: string, ahora: Date, tx: DbTx): Promise<Usuario | null>;
+  /** Corrige nombre, teléfono o email (FR-025a). Lanza `EMAIL_EN_USO` si el email ya existe. */
+  corregir(
+    id: string,
+    campos: Partial<Pick<Usuario, 'nombre' | 'telefono' | 'email'>>,
+    tx: DbTx,
+  ): Promise<Usuario>;
+  cambiarRol(id: string, rol: Rol, tx: DbTx): Promise<Usuario>;
 }
 
 export const USUARIOS_REPOSITORY = Symbol('USUARIOS_REPOSITORY');

@@ -14,7 +14,7 @@ export function aCamposDeError(error: z.ZodError): CampoInvalido[] {
     if (issue.code === 'unrecognized_keys') {
       for (const clave of issue.keys) {
         const campo = [...issue.path, clave].join('.');
-        if (!campos.has(campo)) campos.set(campo, `El campo ${clave} no se puede modificar.`);
+        if (!campos.has(campo)) campos.set(campo, `El campo ${clave} no está permitido.`);
       }
       continue;
     }
