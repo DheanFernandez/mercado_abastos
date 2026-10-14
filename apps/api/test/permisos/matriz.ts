@@ -43,4 +43,17 @@ export const MATRIZ: FilaMatriz[] = [
     cuerpo: { role: 'REPARTIDOR' },
   },
   { metodo: 'post', ruta: '/users/{id}/activation-link', rolesPermitidos: ['ADMIN'] },
+  // Fase 8 (H6): suspensión y reactivación, solo admin (FR-026, FR-031).
+  {
+    metodo: 'post',
+    ruta: '/users/{id}/suspension',
+    rolesPermitidos: ['ADMIN'],
+    cuerpo: { reason: 'Motivo de la matriz' },
+  },
+  {
+    metodo: 'post',
+    ruta: '/users/{id}/reactivation',
+    rolesPermitidos: ['ADMIN'],
+    cuerpo: { reason: 'Motivo de la matriz' },
+  },
 ];

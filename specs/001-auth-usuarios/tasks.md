@@ -264,15 +264,15 @@ invalida los enlaces pendientes.
 
 ### Pruebas (antes del código)
 
-- [ ] T087 [P] [US6] Escribir `apps/api/src/modules/auth/application/suspender.spec.ts` y `reactivar.spec.ts`: "FR-026 exige un motivo de 5 a 500 caracteres", "FR-026 un admin no puede suspenderse a sí mismo", "FR-027 suspender revoca todas las sesiones (SUSPENSION) e invalida los enlaces de activación y recuperación pendientes", "VIII reactivar devuelve a ACTIVA si tiene contraseña y a PENDIENTE_ACTIVACION si no", "RB-12 audita CUENTA_SUSPENDIDA y CUENTA_REACTIVADA con el motivo y registra account_status_log"
-- [ ] T088 [P] [US6] Escribir `apps/api/test/users-suspension.e2e-spec.ts`: "FR-016 SC-005 H6-1 tras la suspensión la siguiente petición del usuario recibe 401", "FR-012 H6-2 un suspendido con la contraseña correcta recibe CUENTA_SUSPENDIDA; con una incorrecta, CREDENCIALES_INVALIDAS", "FR-026 H6-3 sin motivo responde 400", "FR-026 H6-4 suspenderse a sí mismo responde OPERACION_NO_PERMITIDA", "H6-5 reactivar con motivo permite iniciar sesión con la contraseña de siempre", "un admin puede suspender a otro admin", "FR-027 el enlace de activación de una cuenta pendiente suspendida deja de servir", "VIII suspender una cuenta ya suspendida responde TRANSICION_INVALIDA"
-- [ ] T089 [US6] Añadir a `apps/api/test/permisos/matriz.ts` las filas de `POST /users/{id}/suspension` y `POST /users/{id}/reactivation` (solo ADMIN)
+- [x] T087 [P] [US6] Escribir `apps/api/src/modules/auth/application/suspender.spec.ts` y `reactivar.spec.ts`: "FR-026 exige un motivo de 5 a 500 caracteres", "FR-026 un admin no puede suspenderse a sí mismo", "FR-027 suspender revoca todas las sesiones (SUSPENSION) e invalida los enlaces de activación y recuperación pendientes", "VIII reactivar devuelve a ACTIVA si tiene contraseña y a PENDIENTE_ACTIVACION si no", "RB-12 audita CUENTA_SUSPENDIDA y CUENTA_REACTIVADA con el motivo y registra account_status_log"
+- [x] T088 [P] [US6] Escribir `apps/api/test/users-suspension.e2e-spec.ts`: "FR-016 SC-005 H6-1 tras la suspensión la siguiente petición del usuario recibe 401", "FR-012 H6-2 un suspendido con la contraseña correcta recibe CUENTA_SUSPENDIDA; con una incorrecta, CREDENCIALES_INVALIDAS", "FR-026 H6-3 sin motivo responde 400", "FR-026 H6-4 suspenderse a sí mismo responde OPERACION_NO_PERMITIDA", "H6-5 reactivar con motivo permite iniciar sesión con la contraseña de siempre", "un admin puede suspender a otro admin", "FR-027 el enlace de activación de una cuenta pendiente suspendida deja de servir", "VIII suspender una cuenta ya suspendida responde TRANSICION_INVALIDA"
+- [x] T089 [US6] Añadir a `apps/api/test/permisos/matriz.ts` las filas de `POST /users/{id}/suspension` y `POST /users/{id}/reactivation` (solo ADMIN)
 
 ### Implementación
 
-- [ ] T090 [US6] Añadir `registrar(entrada, tx)` a `apps/api/src/modules/auth/infrastructure/drizzle-account-status-log.repository.ts` (creado en T060)
-- [ ] T091 [US6] Implementar `apps/api/src/modules/auth/application/suspender.use-case.ts` y `reactivar.use-case.ts` (usan `revocar-sesiones.service.ts` y `tokens-un-uso.repository.ts`) (hace pasar T087)
-- [ ] T092 [US6] Añadir `POST /users/:id/suspension` y `POST /users/:id/reactivation` a `apps/api/src/modules/auth/presentation/users.controller.ts` (hace pasar T088 y T089)
+- [x] T090 [US6] Añadir `registrar(entrada, tx)` a `apps/api/src/modules/auth/infrastructure/drizzle-account-status-log.repository.ts` (creado en T060)
+- [x] T091 [US6] Implementar `apps/api/src/modules/auth/application/suspender.use-case.ts` y `reactivar.use-case.ts` (usan `revocar-sesiones.service.ts` y `tokens-un-uso.repository.ts`) (hace pasar T087)
+- [x] T092 [US6] Añadir `POST /users/:id/suspension` y `POST /users/:id/reactivation` a `apps/api/src/modules/auth/presentation/users.controller.ts` (hace pasar T088 y T089)
 
 **Punto de control**: T087–T089 en verde; escenarios 11 y 12 del quickstart por API. **Revisión del
 usuario.**

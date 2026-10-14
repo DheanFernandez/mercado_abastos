@@ -38,6 +38,15 @@ export interface UsuariosRepository {
     tx: DbTx,
   ): Promise<Usuario>;
   cambiarRol(id: string, rol: Rol, tx: DbTx): Promise<Usuario>;
+  /** Suspensión y reactivación (FR-026); la transición ya la validó el dominio. */
+  cambiarEstado(id: string, estado: EstadoCuenta, tx: DbTx): Promise<Usuario>;
+  /**
+   * Bloqueo transaccional común a todas las suspensiones (research R11b): las serializa para que dos
+   * admins no se suspendan mutuamente a la vez. Se toma antes de bloquear la fila del usuario.
+   */
+  bloquearGestionDeEstados(tx: DbTx): Promise<void>;
+  /** Admins ACTIVA distintos de `excluirId` (FR-026: nunca quedarse sin admins activos). */
+  contarAdminsActivos(excluirId: string, tx: DbTx): Promise<number>;
 }
 
 export const USUARIOS_REPOSITORY = Symbol('USUARIOS_REPOSITORY');

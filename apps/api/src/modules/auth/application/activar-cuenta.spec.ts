@@ -33,6 +33,9 @@ function preparar() {
     buscarPorEmail: vi.fn(),
     insertar: vi.fn(),
     insertarSiNoExiste: vi.fn(),
+    cambiarEstado: vi.fn(),
+    bloquearGestionDeEstados: vi.fn(),
+    contarAdminsActivos: vi.fn(),
     activar: vi.fn(
       async (_id: string, passwordHash: string, ahora: Date): Promise<Usuario | null> => ({
         ...pendiente,

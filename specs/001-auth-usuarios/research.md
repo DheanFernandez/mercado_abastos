@@ -312,6 +312,22 @@ suspensión con motivo y actor"`.
 - **Razón:** el admin no puede crearse desde la web, y un script versionado e idempotente no es un
   "cambio manual" (principio IV).
 
+## R11b. Suspensión de admins sin quedarse sin admins activos
+
+- **Decisión:** la suspensión toma un bloqueo transaccional `pg_advisory_xact_lock` común a todas las
+  suspensiones **antes** de bloquear la fila del usuario, y si el suspendido es un admin activo cuenta,
+  dentro de la misma transacción, los demás admins activos; si no queda ninguno, responde
+  `OPERACION_NO_PERMITIDA` (FR-026).
+- **Razón:** "nadie se suspende a sí mismo" no basta: dos admins pueden suspenderse mutuamente a la vez,
+  cada transacción ve al otro activo y ambas confirman. El bloqueo serializa las suspensiones y, al
+  tomarse siempre primero, no produce interbloqueos con el `SELECT ... FOR UPDATE` de la fila. A esta
+  escala, serializar suspensiones no tiene costo apreciable.
+- **Alternativas:** `SELECT ... FOR UPDATE` de todos los admins activos (interbloqueo con el bloqueo de la
+  fila del suspendido, según el orden); aislamiento `SERIALIZABLE` (obliga a reintentar fallos de
+  serialización).
+- **Pendiente:** el cambio de rol (H5) tiene la misma carrera si dos admins se degradan mutuamente; se
+  propondrá aplicarle el mismo bloqueo.
+
 ## R12. Prefijo, errores y cabeceras comunes
 
 - **Decisión:**

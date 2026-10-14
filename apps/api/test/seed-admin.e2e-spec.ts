@@ -128,7 +128,7 @@ describe('script semilla del admin inicial (db:seed-admin)', () => {
 
   it('FR-023 solo exige DATABASE_URL y SEED_ADMIN_*: sin DATABASE_URL falla nombrándola', async () => {
     await expect(sembrar({ DATABASE_URL: undefined })).rejects.toThrow(/DATABASE_URL/);
-    const error = await sembrar({ DATABASE_URL: undefined }).catch((e: unknown) => e as Error);
+    const error = (await sembrar({ DATABASE_URL: undefined }).catch((e: unknown) => e)) as Error;
     expect(error.message).not.toMatch(/REDIS_URL|JWT_SECRET|SUPABASE/);
   });
 
@@ -137,9 +137,9 @@ describe('script semilla del admin inicial (db:seed-admin)', () => {
     const antes = await t.sql`select * from users where id = ${comerciante.id}`;
     const auditoriaAntes = await t.sql`select count(*)::int as n from audit_log`;
 
-    const error = await sembrar({ SEED_ADMIN_EMAIL: comerciante.email }).catch(
-      (e: unknown) => e as Error,
-    );
+    const error = (await sembrar({ SEED_ADMIN_EMAIL: comerciante.email }).catch(
+      (e: unknown) => e,
+    )) as Error;
 
     expect(error).toBeInstanceOf(Error);
     expect(error.name).toBe('ErrorSemilla');

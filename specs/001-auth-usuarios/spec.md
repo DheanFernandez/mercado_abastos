@@ -280,8 +280,9 @@ contraseña y comprobar que la anterior ya no sirve.
 - **Cuenta pendiente de activación**: no puede iniciar sesión (responde como cualquier fallo de credenciales,
   y sus intentos fallidos cuentan para el bloqueo temporal igual que los de cualquier otro email) y la solicitud de recuperación responde igual que siempre pero no envía enlace; el acceso se obtiene solo con
   el enlace de activación.
-- **Último admin**: como ningún admin puede suspenderse a sí mismo, siempre queda al menos un admin activo;
-  un admin sí puede suspender a otro admin.
+- **Último admin**: ningún admin puede suspenderse a sí mismo y un admin sí puede suspender a otro admin.
+  Si dos admins se suspenden mutuamente a la vez, solo se aplica una de las dos suspensiones: el sistema
+  nunca se queda sin un admin activo (FR-026).
 - **Cambio de rol de un admin a sí mismo**: un admin no puede cambiar su propio rol.
 - **Servicio de correo caído**: la solicitud de recuperación responde igual al usuario y el alta de usuario
   se completa igualmente; el fallo de envío se registra para reintento, no bloquea al resto del sistema y el
@@ -378,7 +379,8 @@ contraseña y comprobar que la anterior ya no sirve.
   al hacerlo se invalidan los enlaces de activación anteriores y se envía uno nuevo al email corregido, que
   debe cumplir la unicidad de FR-003. El email de una cuenta activa o suspendida MUST NOT poder cambiarse.
 - **FR-026**: El admin MUST poder suspender y reactivar cuentas indicando obligatoriamente un motivo (de 5 a
-  500 caracteres). Un admin MUST NOT poder suspenderse a sí mismo.
+  500 caracteres). Un admin MUST NOT poder suspenderse a sí mismo. Una suspensión MUST NOT dejar el
+  sistema sin ningún admin activo, tampoco con suspensiones simultáneas.
 - **FR-027**: Al suspender una cuenta, el sistema MUST invalidar todas sus sesiones y sus enlaces de
   recuperación o activación pendientes.
 

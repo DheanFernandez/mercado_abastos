@@ -10,7 +10,9 @@ import { CorregirUsuarioUseCase } from './application/corregir-usuario.use-case.
 import { CrearUsuarioUseCase } from './application/crear-usuario.use-case.js';
 import { EnlacesActivacion } from './application/enlaces-activacion.service.js';
 import { TOKENS_UN_USO_REPOSITORY } from './application/ports/tokens-un-uso.repository.js';
+import { ReactivarUseCase } from './application/reactivar.use-case.js';
 import { ReenviarActivacionUseCase } from './application/reenviar-activacion.use-case.js';
+import { SuspenderUseCase } from './application/suspender.use-case.js';
 import { DrizzleTokensUnUsoRepository } from './infrastructure/drizzle-tokens-un-uso.repository.js';
 import { AbrirSesion } from './application/abrir-sesion.js';
 import { IniciarSesionUseCase } from './application/iniciar-sesion.use-case.js';
@@ -82,6 +84,8 @@ import { RolesGuard } from './presentation/guards/roles.guard.js';
     ReenviarActivacionUseCase,
     CorregirUsuarioUseCase,
     CambiarRolUseCase,
+    SuspenderUseCase,
+    ReactivarUseCase,
     LimiteIpGuard,
     MismoOrigenGuard,
     AccesoDenegadoFilter,

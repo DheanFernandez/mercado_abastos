@@ -24,6 +24,9 @@ function repositorio() {
     buscarPorId: vi.fn(),
     buscarPorIdParaActualizar: vi.fn(),
     insertarSiNoExiste: vi.fn(),
+    cambiarEstado: vi.fn(),
+    bloquearGestionDeEstados: vi.fn(),
+    contarAdminsActivos: vi.fn(),
     activar: vi.fn(),
     corregir: vi.fn(),
     cambiarRol: vi.fn(),
@@ -73,7 +76,7 @@ describe('ListarUsuariosUseCase', () => {
 });
 
 describe('VerUsuarioUseCase', () => {
-  const historial = { listarPorUsuario: vi.fn() };
+  const historial = { listarPorUsuario: vi.fn(), registrar: vi.fn() };
 
   it('FR-026 el detalle incluye el historial de suspensiones y reactivaciones (vacío si no hay)', async () => {
     const usuarios = repositorio();

@@ -458,7 +458,7 @@ paths:
         '403': { $ref: '#/components/responses/AccesoDenegado' }
         '404': { $ref: '#/components/responses/NoEncontrado' }
         '409':
-          description: '`OPERACION_NO_PERMITIDA` (a sí mismo) o `TRANSICION_INVALIDA` (ya suspendida)'
+          description: '`OPERACION_NO_PERMITIDA` (a sí mismo o al último admin activo) o `TRANSICION_INVALIDA` (ya suspendida)'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }

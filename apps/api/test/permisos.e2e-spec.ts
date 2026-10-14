@@ -9,6 +9,7 @@ import {
   type SesionDePrueba,
 } from './setup/fixtures.js';
 import { desdeIp, ipAleatoria } from './setup/ip.js';
+import type { Usuario } from '../src/modules/auth/domain/usuario.js';
 import { MATRIZ, type FilaMatriz } from './permisos/matriz.js';
 import { crearAppPrueba, type AppPrueba } from './setup/test-app.js';
 
@@ -30,11 +31,15 @@ const casosPermitidos = MATRIZ.flatMap((fila) =>
 describe('matriz de permisos', () => {
   let t: AppPrueba;
   let sesiones: Record<Rol, SesionDePrueba>;
+  // Usuario sobre el que actúan las rutas con {id}: así las filas permitidas (p. ej. suspender) no
+  // afectan a las sesiones con las que se prueban los demás casos.
+  let objetivo: Usuario;
 
   beforeAll(async () => {
     t = await crearAppPrueba();
     await t.limpiar();
     sesiones = await sesionesPorRol(t);
+    objetivo = await crearUsuario(t, { rol: 'CLIENTE' });
   });
 
   afterAll(async () => {
@@ -51,7 +56,7 @@ describe('matriz de permisos', () => {
     async (caso) => {
       const antes = await huellaDelSistema(t);
 
-      const respuesta = await peticion(t, caso, sesiones.CLIENTE.usuario.id)
+      const respuesta = await peticion(t, caso, objetivo.id)
         .set(sesiones[caso.rol].auth)
         .expect(403);
 
@@ -65,16 +70,14 @@ describe('matriz de permisos', () => {
   );
 
   it.each(MATRIZ)('FR-030 sin sesión recibe 401 NO_AUTENTICADO en $metodo $ruta', async (fila) => {
-    const respuesta = await peticion(t, fila, sesiones.CLIENTE.usuario.id).expect(401);
+    const respuesta = await peticion(t, fila, objetivo.id).expect(401);
     expect(respuesta.body.code).toBe('NO_AUTENTICADO');
   });
 
   it.each(casosPermitidos)(
     'FR-030 un rol permitido ($rol) no recibe 401 ni 403 en $metodo $ruta',
     async (caso) => {
-      const respuesta = await peticion(t, caso, sesiones.CLIENTE.usuario.id).set(
-        sesiones[caso.rol].auth,
-      );
+      const respuesta = await peticion(t, caso, objetivo.id).set(sesiones[caso.rol].auth);
       expect([401, 403]).not.toContain(respuesta.status);
     },
   );
@@ -83,7 +86,7 @@ describe('matriz de permisos', () => {
     for (const caso of casosDenegados) {
       const sesion = sesiones[caso.rol];
       const ip = ipAleatoria();
-      const ruta = `${PREFIJO}${caso.ruta.replace('{id}', sesiones.CLIENTE.usuario.id)}`;
+      const ruta = `${PREFIJO}${caso.ruta.replace('{id}', objetivo.id)}`;
       const respuesta = await request(t.http)
         [caso.metodo](`${ruta}?page=1`)
         .set(desdeIp(ip))

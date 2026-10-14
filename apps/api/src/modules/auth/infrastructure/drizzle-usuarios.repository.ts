@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, desc, eq, ilike, or, sql, type SQL } from 'drizzle-orm';
-import { EstadoCuenta, type Rol } from '@mercado/shared';
+import { and, asc, count, desc, eq, ilike, ne, or, sql, type SQL } from 'drizzle-orm';
+import { EstadoCuenta, Rol } from '@mercado/shared';
 import { ErrorDominio } from '../../../common/domain/error-dominio.js';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import { esViolacionUnica } from '../../../database/errores.js';
@@ -13,6 +13,9 @@ import type { NuevoUsuario, Usuario } from '../domain/usuario.js';
 import { users } from './schema.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Clave del bloqueo consultivo que serializa las suspensiones (research R11b). */
+const CLAVE_BLOQUEO_ESTADOS = 'auth:gestion-estados-cuenta';
 
 type FilaUsuario = typeof users.$inferSelect;
 
@@ -140,6 +143,34 @@ export class DrizzleUsuariosRepository implements UsuariosRepository {
       .where(eq(users.id, id))
       .returning();
     return aUsuario(fila!);
+  }
+
+  async cambiarEstado(id: string, estado: EstadoCuenta, tx: DbTx): Promise<Usuario> {
+    const [fila] = await tx
+      .update(users)
+      .set({ status: estado, updatedAt: sql`now()` })
+      .where(eq(users.id, id))
+      .returning();
+    return aUsuario(fila!);
+  }
+
+  async bloquearGestionDeEstados(tx: DbTx): Promise<void> {
+    // Se libera solo al terminar la transacción (commit o rollback).
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${CLAVE_BLOQUEO_ESTADOS}))`);
+  }
+
+  async contarAdminsActivos(excluirId: string, tx: DbTx): Promise<number> {
+    const [fila] = await tx
+      .select({ total: count() })
+      .from(users)
+      .where(
+        and(
+          eq(users.role, Rol.ADMIN),
+          eq(users.status, EstadoCuenta.ACTIVA),
+          ne(users.id, excluirId),
+        ),
+      );
+    return fila?.total ?? 0;
   }
 }
 

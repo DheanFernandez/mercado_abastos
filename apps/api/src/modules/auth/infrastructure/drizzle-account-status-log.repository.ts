@@ -1,7 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { asc, eq } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
-import type { HistorialEstadoRepository } from '../application/ports/historial-estado.repository.js';
+import type { DbTx } from '../../../database/transaction.js';
+import type {
+  HistorialEstadoRepository,
+  NuevaEntradaHistorial,
+} from '../application/ports/historial-estado.repository.js';
 import type { EntradaHistorialEstado } from '../domain/historial-estado.js';
 import { accountStatusLog } from './schema.js';
 
@@ -21,5 +25,14 @@ export class DrizzleAccountStatusLogRepository implements HistorialEstadoReposit
       adminId: fila.adminId,
       fecha: fila.createdAt,
     }));
+  }
+
+  async registrar(entrada: NuevaEntradaHistorial, tx: DbTx): Promise<void> {
+    await tx.insert(accountStatusLog).values({
+      userId: entrada.usuarioId,
+      action: entrada.accion,
+      reason: entrada.motivo,
+      adminId: entrada.adminId,
+    });
   }
 }
