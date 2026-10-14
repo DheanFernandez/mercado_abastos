@@ -11,10 +11,16 @@ import { Argon2PasswordHasher } from './infrastructure/argon2-password-hasher.js
 import { DrizzleUsuariosRepository } from './infrastructure/drizzle-usuarios.repository.js';
 import { RelojSistema } from './infrastructure/reloj-sistema.js';
 
-/** Configuración ya validada, disponible para DatabaseModule y los proveedores de la semilla. */
+/** Lo único de la configuración que usan los proveedores de la semilla. */
+export type ConfigSemillaAdmin = Pick<
+  AppConfig,
+  'DATABASE_URL' | 'ARGON2_MEMORY_KIB' | 'ARGON2_TIME_COST' | 'ARGON2_PARALLELISM'
+>;
+
+/** Configuración de la semilla bajo APP_CONFIG: DatabaseModule solo lee DATABASE_URL. */
 @Module({})
 class ConfigSemillaModule {
-  static con(config: AppConfig): DynamicModule {
+  static con(config: ConfigSemillaAdmin): DynamicModule {
     return {
       module: ConfigSemillaModule,
       global: true,
@@ -30,7 +36,7 @@ class ConfigSemillaModule {
  */
 @Module({})
 export class SemillaAdminModule {
-  static con(config: AppConfig): DynamicModule {
+  static con(config: ConfigSemillaAdmin): DynamicModule {
     return {
       module: SemillaAdminModule,
       imports: [ConfigSemillaModule.con(config), DatabaseModule, AuditModule],

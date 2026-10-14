@@ -151,13 +151,15 @@ duplica ni cambia su contraseña. Deja un registro `USUARIO_CREADO` (`details.vi
    Remove-Item Env:SEED_ADMIN_PASSWORD, Env:DATABASE_URL
    ```
 
-   `DATABASE_URL` es la del **Session pooler** (la misma que en Render). El script valida también el
-   resto de variables de la API (`REDIS_URL`, `JWT_SECRET`, `SUPABASE_*`), que toma de
-   `apps/api/.env`; no se conecta a Redis.
+   `DATABASE_URL` es la del **Session pooler** (la misma que en Render). El script solo usa
+   `DATABASE_URL`, las `SEED_ADMIN_*` y, si las defines, `ARGON2_*` (por defecto, los mínimos de
+   OWASP); no exige `REDIS_URL`, `JWT_SECRET` ni las demás variables de la API, y no se conecta a
+   Redis.
 
 3. Salida esperada: `Admin inicial creado: admin@tu-dominio.pe (id ...)`. Si lo ejecutas otra vez:
-   `El admin ... ya existía: no se cambió nada.` Si falta o es inválida alguna `SEED_ADMIN_*`, el
-   script termina con código 1 y nombra la variable, sin mostrar su valor.
+   `El admin ... ya existía: no se cambió nada.` Termina con código 1, sin modificar nada, si falta o
+   es inválida alguna variable (la nombra sin mostrar su valor) o si el email ya pertenece a una
+   cuenta con otro rol (usa otro `SEED_ADMIN_EMAIL`).
 4. Inicia sesión en la web con ese email y contraseña. Los demás admins, comerciantes y repartidores
    se crean desde la web con su enlace de activación.
 

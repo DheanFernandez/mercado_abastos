@@ -94,6 +94,14 @@ describe('CorregirUsuarioUseCase', () => {
       expect.objectContaining({ para: 'rosa@mail.com' }),
     );
     expect(eventos).toEqual(['commit', 'encolar']);
+    // RB-12: el cambio de email queda en USUARIO_CORREGIDO (en la transacción), sin el token.
+    expect(auditoria.registrar).toHaveBeenCalledWith(
+      expect.objectContaining({
+        accion: 'USUARIO_CORREGIDO',
+        detalles: { cambios: { email: { antes: 'rosa@mal.com', despues: 'rosa@mail.com' } } },
+      }),
+      TX,
+    );
     expect(auditoria.registrar).toHaveBeenCalledWith(
       expect.objectContaining({
         accion: 'ACTIVACION_REENVIADA',

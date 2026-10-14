@@ -243,7 +243,7 @@ leer el enlace en la consola, activar la cuenta y comprobar que el comerciante e
 ### Implementación
 
 - [x] T081 [US5] Implementar `apps/api/src/modules/auth/domain/politica-rol.ts` y `politica-correccion.ts` (hace pasar T074)
-- [x] T082 [US5] Implementar `apps/api/src/modules/auth/infrastructure/drizzle-tokens-un-uso.repository.ts`: `emitir` (invalida el vigente e inserta el nuevo en la misma transacción) y `consumir` (`UPDATE ... SET used_at = now() WHERE token_hash = $1 AND used_at IS NULL AND invalidated_at IS NULL AND expires_at > now() RETURNING user_id`)
+- [x] T082 [US5] Implementar `apps/api/src/modules/auth/infrastructure/drizzle-tokens-un-uso.repository.ts`: `emitir` (invalida el vigente e inserta el nuevo en la misma transacción) y `consumir` (`UPDATE ... SET used_at = :ahora WHERE token_hash = $1 AND used_at IS NULL AND invalidated_at IS NULL AND expires_at > :ahora RETURNING user_id`, con `:ahora` del puerto `Reloj`; research R4)
 - [x] T083 [US5] Implementar `apps/api/src/modules/auth/application/crear-usuario.use-case.ts` y `activar-cuenta.use-case.ts` (hace pasar T075)
 - [x] T084 [US5] Implementar `apps/api/src/modules/auth/application/reenviar-activacion.use-case.ts`, `corregir-usuario.use-case.ts` y `cambiar-rol.use-case.ts` (hace pasar T076)
 - [x] T085 [US5] Añadir `POST /users`, `PATCH /users/:id`, `PUT /users/:id/role` y `POST /users/:id/activation-link` a `apps/api/src/modules/auth/presentation/users.controller.ts`, y `POST /auth/activate` (`@Publico`, `@LimitePorIp('activacion')`) a `auth.controller.ts` (hace pasar T077, T078 y T080)

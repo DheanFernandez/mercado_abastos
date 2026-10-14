@@ -418,7 +418,8 @@ contraseña y comprobar que la anterior ya no sirve.
 - **FR-037**: Los registros de auditoría MUST NOT contener contraseñas, enlaces de recuperación o activación
   ni credenciales de sesión.
 - **FR-038**: Si una acción auditable se completa, su registro de auditoría MUST quedar guardado; no puede
-  existir una acción crítica completada sin su registro.
+  existir una acción crítica completada sin su registro. El envío de un enlace de activación se audita
+  después de confirmar la acción, porque registra si el correo quedó encolado (research R6 y R7).
 
 **Seguridad y usabilidad**
 

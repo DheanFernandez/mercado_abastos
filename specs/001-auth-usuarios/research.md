@@ -102,7 +102,10 @@ resuelven lo que la spec y el stack dejaban abierto. Formato: decisión, razón 
     medianas de 20 respuestas de cada caso es menor del 30 %.
   - Tokens: `crypto.randomBytes(32)` → `base64url` en el enlace; en BD se guarda `sha256` en hex. El
     consumo es atómico:
-    `UPDATE ... SET used_at = now() WHERE token_hash = $1 AND used_at IS NULL AND invalidated_at IS NULL AND expires_at > now() RETURNING user_id`.
+    `UPDATE ... SET used_at = :ahora WHERE token_hash = $1 AND used_at IS NULL AND invalidated_at IS NULL AND expires_at > :ahora RETURNING user_id`.
+    `:ahora` es la hora del puerto `Reloj` de la aplicación, no `now()` de la BD: la emisión
+    (`created_at`, `expires_at`) y el consumo usan la misma fuente de tiempo, y las pruebas pueden
+    avanzar el reloj para comprobar la caducidad de 72 h y 30 min.
   - Los enlaces llevan el token en el **fragmento** (`/restablecer#t=...`, `/activar#t=...`), que no se
     envía al servidor ni aparece en logs ni en `Referer`. Además, esas páginas envían
     `Referrer-Policy: no-referrer`.
@@ -173,6 +176,13 @@ resuelven lo que la spec y el stack dejaban abierto. Formato: decisión, razón 
     su transacción **sin tocar la tabla de otro módulo** (la escritura la hace el repositorio de `audit`).
   - Las acciones rechazadas (login fallido, 403, token inválido) se auditan fuera de transacción, porque
     no hay cambio que revertir.
+  - Excepción: `ACTIVACION_ENVIADA` y `ACTIVACION_REENVIADA` se auditan **después del commit**, fuera
+    de la transacción, porque registran el resultado del encolado del correo (`ENCOLADO` o
+    `NO_ENCOLADO`), y el correo se encola después del commit (R7). La acción crítica (crear la cuenta,
+    corregirla o emitir el enlace) sí queda auditada dentro de su transacción (`USUARIO_CREADO`,
+    `USUARIO_CORREGIDO`); en el reenvío, el enlace emitido queda en `auth_one_time_tokens` aunque falle
+    la auditoría posterior. Si esa auditoría falla, se registra en el log y la respuesta no cambia,
+    porque la operación ya está confirmada.
   - Los 403 los audita un filtro de excepciones global. Un fallo al auditar un 403 se registra en el log
     y no cambia la respuesta.
   - `details` (jsonb) nunca incluye contraseñas, tokens, cookies ni cabeceras `Authorization`. Un test
@@ -295,6 +305,9 @@ suspensión con motivo y actor"`.
   - Crea el admin en estado `ACTIVA` con `created_via = 'SEED'` usando
     `INSERT ... ON CONFLICT (email) DO NOTHING`. Si ya existe, no cambia nada (FR-023).
   - Audita `USUARIO_CREADO` con `details.via = "seed"`. No imprime la contraseña.
+  - Valida con su propio esquema solo lo que usa: `DATABASE_URL`, `SEED_ADMIN_*` y, opcionales,
+    `ARGON2_*`. No exige `REDIS_URL`, `JWT_SECRET` ni las demás variables de la API.
+  - Si el email ya pertenece a una cuenta con otro rol, no la modifica y termina con código 1.
   - Reutiliza los casos de uso del módulo `auth` (contexto de aplicación de NestJS sin HTTP).
 - **Razón:** el admin no puede crearse desde la web, y un script versionado e idempotente no es un
   "cambio manual" (principio IV).

@@ -97,7 +97,7 @@ const origen = (message: string) =>
 // Mínimos de OWASP para argon2id (research R4).
 const OWASP_ARGON2 = { memoryKib: 19456, timeCost: 2, parallelism: 1 };
 
-const baseSchema = z.object({
+export const baseSchema = z.object({
   NODE_ENV: z.preprocess(
     (value) => (value === '' ? undefined : value),
     z.enum(['development', 'production', 'test']).default('development'),

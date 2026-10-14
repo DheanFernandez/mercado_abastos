@@ -1,27 +1,34 @@
 import type { LoggerService } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { emailSchema, contrasenaSchema, nombreSchema, telefonoSchema } from '@mercado/shared';
-import { z } from 'zod';
 import { LoggerSeguro } from '../common/logging/logger-seguro.js';
-import { parseEnv } from '../config/env.schema.js';
+import { baseSchema } from '../config/env.schema.js';
 import { SembrarAdminUseCase } from '../modules/auth/application/sembrar-admin.use-case.js';
 import { SemillaAdminModule } from '../modules/auth/semilla-admin.module.js';
 
-/** Datos del admin inicial (FR-023, research R11), con las validaciones de FR-005. */
-const variablesSemilla = z.object({
-  SEED_ADMIN_EMAIL: emailSchema,
-  SEED_ADMIN_NAME: nombreSchema,
-  SEED_ADMIN_PHONE: telefonoSchema,
-  SEED_ADMIN_PASSWORD: contrasenaSchema,
-});
+/**
+ * Variables que usa la semilla, y solo esas (FR-023, research R11): la conexión a PostgreSQL, los
+ * parámetros de argon2id (opcionales, con los mínimos de OWASP por defecto) y los datos del admin,
+ * con las validaciones de FR-005. No exige REDIS_URL, JWT_SECRET ni las demás de la API.
+ */
+const variablesSemilla = baseSchema
+  .pick({
+    DATABASE_URL: true,
+    ARGON2_MEMORY_KIB: true,
+    ARGON2_TIME_COST: true,
+    ARGON2_PARALLELISM: true,
+  })
+  .extend({
+    SEED_ADMIN_EMAIL: emailSchema,
+    SEED_ADMIN_NAME: nombreSchema,
+    SEED_ADMIN_PHONE: telefonoSchema,
+    SEED_ADMIN_PASSWORD: contrasenaSchema,
+  });
 
-/** Error de las variables SEED_ADMIN_*. Su mensaje solo nombra variables, nunca sus valores. */
+/** Error de la semilla. Su mensaje solo nombra variables y emails, nunca contraseñas. */
 export class ErrorSemilla extends Error {
-  constructor(problemas: string[]) {
-    super(
-      'Variables del admin inicial inválidas:\n' +
-        problemas.map((problema) => `  - ${problema}`).join('\n'),
-    );
+  constructor(mensaje: string) {
+    super(mensaje);
     this.name = 'ErrorSemilla';
   }
 }
@@ -35,36 +42,38 @@ export interface OpcionesSemilla {
 }
 
 /**
- * Crea el admin inicial si no existe (FR-023). Lee las variables SEED_ADMIN_* y la configuración de
- * la API (DATABASE_URL, ARGON2_*). Nunca escribe la contraseña: ni en la salida, ni en los logs,
- * ni en la auditoría (SC-008).
+ * Crea el admin inicial si no existe (FR-023). Si el email ya es de un admin, no hace nada; si es de
+ * una cuenta con otro rol, tampoco la modifica, pero falla (`ErrorSemilla`) para que el script
+ * termine con código 1. Nunca escribe la contraseña: ni en la salida, ni en los logs, ni en la
+ * auditoría (SC-008).
  */
 export async function sembrarAdmin(opciones: OpcionesSemilla): Promise<'CREADO' | 'EXISTENTE'> {
   const variables = variablesSemilla.safeParse(opciones.env);
   if (!variables.success) {
     // Solo la variable y el mensaje; `issue.input` contendría el valor.
-    throw new ErrorSemilla(
-      variables.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`),
+    const problemas = variables.error.issues.map(
+      (issue) => `  - ${issue.path.join('.')}: ${issue.message}`,
     );
+    throw new ErrorSemilla(`Variables de la semilla inválidas:\n${problemas.join('\n')}`);
   }
-  const config = parseEnv(opciones.env);
+  const config = variables.data;
 
   const app = await NestFactory.createApplicationContext(SemillaAdminModule.con(config), {
     logger: opciones.logger ?? new LoggerSeguro({ logLevels: ['error', 'warn'] }),
   });
   try {
     const { resultado, usuario } = await app.get(SembrarAdminUseCase).ejecutar({
-      email: variables.data.SEED_ADMIN_EMAIL,
-      nombre: variables.data.SEED_ADMIN_NAME,
-      telefono: variables.data.SEED_ADMIN_PHONE,
-      contrasena: variables.data.SEED_ADMIN_PASSWORD,
+      email: config.SEED_ADMIN_EMAIL,
+      nombre: config.SEED_ADMIN_NAME,
+      telefono: config.SEED_ADMIN_PHONE,
+      contrasena: config.SEED_ADMIN_PASSWORD,
     });
     if (resultado === 'CREADO') {
       opciones.salida(`Admin inicial creado: ${usuario.email} (id ${usuario.id}).`);
     } else if (usuario.rol === 'ADMIN') {
       opciones.salida(`El admin ${usuario.email} ya existía: no se cambió nada.`);
     } else {
-      opciones.salida(
+      throw new ErrorSemilla(
         `Ya existe una cuenta ${usuario.rol} con el email ${usuario.email}: no se cambió nada. ` +
           'Usa otro SEED_ADMIN_EMAIL.',
       );

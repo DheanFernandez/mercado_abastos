@@ -1,6 +1,7 @@
 import { ConsoleLogger } from '@nestjs/common';
 import request from 'supertest';
 import { sembrarAdmin } from '../src/scripts/sembrar-admin.js';
+import { crearUsuario } from './setup/fixtures.js';
 import { desdeIp, ipAleatoria } from './setup/ip.js';
 import { rutasRegistradas } from './setup/rutas.js';
 import { crearAppPrueba, type AppPrueba } from './setup/test-app.js';
@@ -30,7 +31,8 @@ describe('script semilla del admin inicial (db:seed-admin)', () => {
 
   const sembrar = (extra: Record<string, string | undefined> = {}) =>
     sembrarAdmin({
-      env: { ...process.env, ...SEMILLA, ...extra },
+      // Solo la BD y SEED_ADMIN_*: sin REDIS_URL, JWT_SECRET ni las demás variables de la API.
+      env: { DATABASE_URL: process.env.DATABASE_URL, ...SEMILLA, ...extra },
       salida: (linea) => salida.push(linea),
       logger: new LoggerCaptura(salida),
     });
@@ -122,6 +124,29 @@ describe('script semilla del admin inicial (db:seed-admin)', () => {
     expect((error as Error).message).not.toContain('corta');
 
     expect(await t.sql`select id from users`).toEqual(usuariosAntes);
+  });
+
+  it('FR-023 solo exige DATABASE_URL y SEED_ADMIN_*: sin DATABASE_URL falla nombrándola', async () => {
+    await expect(sembrar({ DATABASE_URL: undefined })).rejects.toThrow(/DATABASE_URL/);
+    const error = await sembrar({ DATABASE_URL: undefined }).catch((e: unknown) => e as Error);
+    expect(error.message).not.toMatch(/REDIS_URL|JWT_SECRET|SUPABASE/);
+  });
+
+  it('FR-023 si el email es de una cuenta con otro rol falla (código 1 en el script) sin modificarla', async () => {
+    const comerciante = await crearUsuario(t, { rol: 'COMERCIANTE' });
+    const antes = await t.sql`select * from users where id = ${comerciante.id}`;
+    const auditoriaAntes = await t.sql`select count(*)::int as n from audit_log`;
+
+    const error = await sembrar({ SEED_ADMIN_EMAIL: comerciante.email }).catch(
+      (e: unknown) => e as Error,
+    );
+
+    expect(error).toBeInstanceOf(Error);
+    expect(error.name).toBe('ErrorSemilla');
+    expect(error.message).toContain('COMERCIANTE');
+    expect(error.message).not.toContain(SEMILLA.SEED_ADMIN_PASSWORD);
+    expect(await t.sql`select * from users where id = ${comerciante.id}`).toEqual(antes);
+    expect(await t.sql`select count(*)::int as n from audit_log`).toEqual(auditoriaAntes);
   });
 
   it('SC-008 la salida del script no contiene la contraseña', async () => {
