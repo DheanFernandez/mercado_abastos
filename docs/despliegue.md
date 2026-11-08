@@ -80,6 +80,44 @@ Reglas:
   _preview_ de Vercel no están incluidas, así que en ellas la página mostrará que no puede contactar
   con la API.
 
+## 0. Desarrollo local (Docker, sin tocar la nube)
+
+`pnpm dev` usa solo el Docker de `docker-compose.dev.yml`: PostgreSQL 17 en `127.0.0.1:54320` (BD
+`mercado_dev`) y Redis 7 en `127.0.0.1:63790`, con volúmenes persistentes. Es independiente del
+Docker de las pruebas (`docker-compose.test.yml`, puertos 54329/63799, datos desechables). El
+`apps/api/.env` local **no** lleva credenciales de Supabase ni Upstash: esas solo están en Render.
+
+La primera vez, copia los ejemplos y pon un `JWT_SECRET` propio en `apps/api/.env`:
+
+```powershell
+Copy-Item appspi\.env.example appspi\.env
+Copy-Item apps\web\.env.example apps\web\.env.local
+```
+
+Arranque (desde la raíz):
+
+```powershell
+pnpm install
+pnpm dev:infra:up        # PostgreSQL + Redis locales, espera a que estén sanos
+pnpm dev:db:migrate      # aplica supabase/migrations pendientes (idempotente)
+pnpm dev:seed-admin      # admin@mercado.local / admin-local-123 (idempotente)
+pnpm dev                 # API en 127.0.0.1:4000 y web en 127.0.0.1:3000
+```
+
+Comprueba `http://127.0.0.1:4000/health/ready`: debe responder `ok` con `database` y `redis` en
+`up`. Usa `127.0.0.1` y no `localhost` en Windows (evita que se intente IPv6 primero).
+
+- `pnpm dev:infra:down` para los contenedores y **conserva** los datos. Para empezar de cero:
+  `docker compose -f docker-compose.dev.yml down -v`.
+- `dev:db:migrate` usa el mismo código que el `globalSetup` de las e2e y registra lo aplicado en
+  `supabase_migrations.schema_migrations`, como Supabase CLI. Tras añadir una migración, vuelve a
+  ejecutarlo.
+- `dev:db:migrate` y `dev:seed-admin` **se niegan a ejecutarse** si `DATABASE_URL` no apunta a
+  `127.0.0.1`/`localhost`. Contra Supabase se usan `supabase db push` y `pnpm db:seed-admin`
+  (sección 4).
+- Los correos de activación y recuperación se escriben en el log de la API (`EMAIL_PROVIDER=console`).
+- `dev:seed-admin` acepta `SEED_ADMIN_*` en la terminal para otro email o contraseña.
+
 ## 1. API en Render
 
 1. Render > **New** > **Blueprint** > conecta el repositorio de GitHub. Render lee `render.yaml` y
@@ -139,7 +177,8 @@ duplica ni cambia su contraseña. Deja un registro `USUARIO_CREADO` (`details.vi
 
 1. Aplica antes las migraciones: `supabase db push`.
 2. En PowerShell, desde la raíz del repo, define las variables **solo en esa terminal** (tienen
-   prioridad sobre `apps/api/.env`, que no se modifica):
+   prioridad sobre `apps/api/.env`, que no se modifica y sigue apuntando al Docker local). Abre una
+   terminal nueva para esto y ciérrala al terminar; no ejecutes `pnpm dev` en ella:
 
    ```powershell
    $env:DATABASE_URL = 'postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres'
@@ -151,7 +190,10 @@ duplica ni cambia su contraseña. Deja un registro `USUARIO_CREADO` (`details.vi
    Remove-Item Env:SEED_ADMIN_PASSWORD, Env:DATABASE_URL
    ```
 
-   `DATABASE_URL` es la del **Session pooler** (la misma que en Render). El script solo usa
+   `DATABASE_URL` es la del **Session pooler** (la misma que en Render): sustituye `<...>` completo y
+   codifica los caracteres especiales de la contraseña (`@` → `%40`, `#` → `%23`, `/` → `%2F`,
+   `:` → `%3A`). Como el `.env` local no define `SEED_ADMIN_*`, si olvidas alguna el script falla
+   sin tocar nada en vez de usar un valor local. El script solo usa
    `DATABASE_URL`, las `SEED_ADMIN_*` y, si las defines, `ARGON2_*` (por defecto, los mínimos de
    OWASP); no exige `REDIS_URL`, `JWT_SECRET` ni las demás variables de la API, y no se conecta a
    Redis.

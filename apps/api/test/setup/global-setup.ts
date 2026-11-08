@@ -1,6 +1,6 @@
-import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import postgres from 'postgres';
+import { aplicarMigraciones } from '../../src/database/migraciones.js';
 import { PG_ADMIN_URL, TEST_DB_NAME, testEnv } from './test-env.js';
 
 const MIGRATIONS_DIR = fileURLToPath(new URL('../../../../supabase/migrations/', import.meta.url));
@@ -27,17 +27,10 @@ export default async function globalSetup(): Promise<void> {
     await admin.end();
   }
 
-  const files = (await readdir(MIGRATIONS_DIR)).filter((file) => file.endsWith('.sql')).sort();
+  // El mismo código que `pnpm dev:db:migrate` aplica al Docker de desarrollo.
   const db = postgres(testEnv.DATABASE_URL, { max: 1, onnotice: () => {} });
   try {
-    for (const file of files) {
-      const content = await readFile(`${MIGRATIONS_DIR}${file}`, 'utf8');
-      try {
-        await db.unsafe(content);
-      } catch (error) {
-        throw new Error(`Falló la migración ${file}: ${(error as Error).message}`);
-      }
-    }
+    await aplicarMigraciones(db, MIGRATIONS_DIR);
   } finally {
     await db.end();
   }
