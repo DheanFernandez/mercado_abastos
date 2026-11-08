@@ -1,0 +1,42 @@
+name: Keepalive
+
+# Una vez al día despierta la API de Render (plan free) y comprueba PostgreSQL y Redis con
+# GET /health/ready. Falla si no recibe 200 tras los reintentos. No usa secretos.
+on:
+  schedule:
+    - cron: '17 12 * * *' # 07:17 en Lima (UTC-5)
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    name: GET /health/ready
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      URL: https://mercado-api-iyt8.onrender.com/health/ready
+      INTENTOS: '4'
+      TIMEOUT_S: '90' # Render free puede tardar en despertar
+      ESPERA_S: '20'
+    steps:
+      - name: Comprobar la API
+        run: |
+          for i in $(seq 1 "$INTENTOS"); do
+            rm -f respuesta.json
+            codigo=$(curl --silent --show-error --output respuesta.json \
+              --write-out '%{http_code}' --max-time "$TIMEOUT_S" "$URL") || codigo="000"
+            echo "Intento $i/$INTENTOS: HTTP $codigo"
+            if [ "$codigo" = "200" ]; then
+              cat respuesta.json; echo
+              exit 0
+            fi
+            [ -s respuesta.json ] && { cat respuesta.json; echo; }
+            [ "$i" -lt "$INTENTOS" ] && sleep "$ESPERA_S"
+          done
+          echo "::error::$URL no respondió 200 tras $INTENTOS intentos"
+          exit 1
