@@ -277,6 +277,10 @@ invalida los enlaces pendientes.
 **Punto de control**: T087–T089 en verde; escenarios 11 y 12 del quickstart por API. **Revisión del
 usuario.**
 
+### Corrección R11b: cambio de rol sin quedarse sin admins activos (aclaración 2026-11-07)
+
+- [x] T126 [US5] FR-024 / research R11b. **Primero las pruebas, en rojo:** en `apps/api/src/modules/auth/domain/politica-rol.spec.ts`, "FR-024 quitar el rol ADMIN a un admin ACTIVA exige otro admin activo"; en `apps/api/src/modules/auth/application/cambiar-rol.spec.ts`, "FR-024 degradar al último admin activo responde OPERACION_NO_PERMITIDA sin cambiar nada ni auditar" y "FR-024 toma el bloqueo común de R11b antes del bloqueo de la fila y solo cuenta admins si se degrada a un admin ACTIVA"; en `apps/api/test/users-admin.e2e-spec.ts`, "FR-024 H5-12 si los dos únicos admins se degradan mutuamente a la vez, solo se aplica uno y queda un admin activo" y "FR-024 FR-026 si un admin suspende al otro mientras este lo degrada, queda un admin activo". **Después**, en `cambiar-rol.use-case.ts`, tomar `bloquearGestionDeEstados` antes de `buscarPorIdParaActualizar` y validar con `contarAdminsActivos` en la misma transacción (hace pasar las pruebas)
+
 ---
 
 ## Phase 9: Historia 7 — Recuperación de contraseña (P2)

@@ -1,6 +1,6 @@
 import { ROLES, type Rol } from '@mercado/shared';
 import { ErrorDominio } from '../../../common/domain/error-dominio.js';
-import { validarCambioRol } from './politica-rol.js';
+import { quitaAdminActivo, validarCambioRol } from './politica-rol.js';
 
 const GESTIONABLES: Rol[] = ['COMERCIANTE', 'REPARTIDOR', 'ADMIN'];
 
@@ -62,5 +62,29 @@ describe('política de cambio de rol', () => {
     );
     expect(error.codigo).toBe('OPERACION_NO_PERMITIDA');
     expect(error.message).toMatch(/propio rol/);
+  });
+
+  it('FR-024 quitar el rol ADMIN a un admin ACTIVA exige otro admin activo', () => {
+    // Solo degradar a un admin ACTIVA reduce los admins activos (research R11b).
+    expect(quitaAdminActivo({ rol: 'ADMIN', estado: 'ACTIVA' }, 'COMERCIANTE')).toBe(true);
+    expect(quitaAdminActivo({ rol: 'ADMIN', estado: 'ACTIVA' }, 'REPARTIDOR')).toBe(true);
+    expect(quitaAdminActivo({ rol: 'ADMIN', estado: 'ACTIVA' }, 'ADMIN')).toBe(false);
+    expect(quitaAdminActivo({ rol: 'ADMIN', estado: 'SUSPENDIDA' }, 'COMERCIANTE')).toBe(false);
+    expect(quitaAdminActivo({ rol: 'ADMIN', estado: 'PENDIENTE_ACTIVACION' }, 'REPARTIDOR')).toBe(
+      false,
+    );
+    expect(quitaAdminActivo({ rol: 'COMERCIANTE', estado: 'ACTIVA' }, 'ADMIN')).toBe(false);
+
+    const datos = {
+      actorId: 'admin',
+      usuarioId: 'u1',
+      rolActual: 'ADMIN',
+      rolNuevo: 'COMERCIANTE',
+    } as const;
+    const error = errorDe(() => validarCambioRol({ ...datos, otrosAdminsActivos: 0 }));
+    expect(error.codigo).toBe('OPERACION_NO_PERMITIDA');
+    expect(error.message).toMatch(/último admin activo/);
+    expect(validarCambioRol({ ...datos, otrosAdminsActivos: 1 })).toEqual({ cambia: true });
+    expect(validarCambioRol({ ...datos, otrosAdminsActivos: null })).toEqual({ cambia: true });
   });
 });

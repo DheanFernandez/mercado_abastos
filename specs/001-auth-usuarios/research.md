@@ -312,21 +312,24 @@ suspensión con motivo y actor"`.
 - **Razón:** el admin no puede crearse desde la web, y un script versionado e idempotente no es un
   "cambio manual" (principio IV).
 
-## R11b. Suspensión de admins sin quedarse sin admins activos
+## R11b. Suspensión y cambio de rol de admins sin quedarse sin admins activos
 
-- **Decisión:** la suspensión toma un bloqueo transaccional `pg_advisory_xact_lock` común a todas las
-  suspensiones **antes** de bloquear la fila del usuario, y si el suspendido es un admin activo cuenta,
-  dentro de la misma transacción, los demás admins activos; si no queda ninguno, responde
-  `OPERACION_NO_PERMITIDA` (FR-026).
-- **Razón:** "nadie se suspende a sí mismo" no basta: dos admins pueden suspenderse mutuamente a la vez,
-  cada transacción ve al otro activo y ambas confirman. El bloqueo serializa las suspensiones y, al
-  tomarse siempre primero, no produce interbloqueos con el `SELECT ... FOR UPDATE` de la fila. A esta
-  escala, serializar suspensiones no tiene costo apreciable.
+- **Decisión:** la suspensión (FR-026) y el cambio de rol (FR-024) toman el mismo bloqueo transaccional
+  `pg_advisory_xact_lock` **antes** de bloquear la fila del usuario. Si la operación quita un admin
+  activo, cuenta los demás admins activos dentro de la misma transacción, y si no queda ninguno responde
+  `OPERACION_NO_PERMITIDA`. Quita un admin activo suspender a un admin `ACTIVA`, o cambiar el rol de un
+  admin `ACTIVA` a `COMERCIANTE` o `REPARTIDOR`. Degradar a un admin pendiente o suspendido no
+  quita admins activos, así que no hace falta contarlos. Un rechazo no escribe en `audit_log`, igual que
+  el resto de rechazos de negocio de estos casos de uso: la transacción se revierte entera.
+- **Razón:** "nadie se suspende ni se cambia el rol a sí mismo" no basta. Dos admins pueden suspenderse
+  o degradarse mutuamente a la vez (o uno suspender al otro mientras este lo degrada): cada transacción
+  bloquea una fila distinta, ve al otro admin activo y ambas confirman. Un único bloqueo común serializa
+  todas estas operaciones, y la segunda cuenta ya con el resultado de la primera. Como se toma siempre
+  primero, no produce interbloqueos con el `SELECT ... FOR UPDATE` de la fila. A esta escala, serializar
+  suspensiones y cambios de rol no tiene un costo apreciable.
 - **Alternativas:** `SELECT ... FOR UPDATE` de todos los admins activos (interbloqueo con el bloqueo de la
-  fila del suspendido, según el orden); aislamiento `SERIALIZABLE` (obliga a reintentar fallos de
-  serialización).
-- **Pendiente:** el cambio de rol (H5) tiene la misma carrera si dos admins se degradan mutuamente; se
-  propondrá aplicarle el mismo bloqueo.
+  fila del afectado, según el orden); aislamiento `SERIALIZABLE` (obliga a reintentar los fallos de
+  serialización); dos bloqueos distintos para suspensión y rol (no cubre el caso mixto).
 
 ## R12. Prefijo, errores y cabeceras comunes
 

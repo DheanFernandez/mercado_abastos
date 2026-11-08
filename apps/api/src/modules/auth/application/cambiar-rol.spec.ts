@@ -1,4 +1,4 @@
-import type { Rol } from '@mercado/shared';
+import type { EstadoCuenta, Rol } from '@mercado/shared';
 import type { Usuario } from '../domain/usuario.js';
 import { CambiarRolUseCase } from './cambiar-rol.use-case.js';
 
@@ -7,13 +7,13 @@ const TX = { soy: 'la transacción' } as never;
 const ctx = { ip: '181.65.10.20', requestId: 'req-1', userAgent: 'Firefox' };
 const actor = { id: 'admin-1', rol: 'ADMIN' as const };
 
-const usuarioCon = (rol: Rol, id = 'u1'): Usuario => ({
+const usuarioCon = (rol: Rol, id = 'u1', estado: EstadoCuenta = 'ACTIVA'): Usuario => ({
   id,
   email: 'rosa@mail.com',
   nombre: 'Rosa Quispe',
   telefono: '987654321',
   rol,
-  estado: 'ACTIVA',
+  estado,
   passwordHash: '$argon2id$hash',
   creadoVia: rol === 'CLIENTE' ? 'AUTORREGISTRO' : 'ADMIN',
   creadoPor: null,
@@ -22,21 +22,26 @@ const usuarioCon = (rol: Rol, id = 'u1'): Usuario => ({
   contrasenaCambiadaEn: null,
 });
 
-function preparar(rolActual: Rol = 'COMERCIANTE', id = 'u1') {
+function preparar(rolActual: Rol = 'COMERCIANTE', id = 'u1', estado: EstadoCuenta = 'ACTIVA') {
   const eventos: string[] = [];
   const usuarios = {
     buscarPorId: vi.fn(),
-    buscarPorIdParaActualizar: vi.fn().mockResolvedValue(usuarioCon(rolActual, id)),
+    buscarPorIdParaActualizar: vi.fn(async () => {
+      eventos.push('fila');
+      return usuarioCon(rolActual, id, estado);
+    }),
     listar: vi.fn(),
     buscarPorEmail: vi.fn(),
     insertar: vi.fn(),
     insertarSiNoExiste: vi.fn(),
     cambiarEstado: vi.fn(),
-    bloquearGestionDeEstados: vi.fn(),
-    contarAdminsActivos: vi.fn(),
+    bloquearGestionDeEstados: vi.fn(async () => {
+      eventos.push('bloqueo');
+    }),
+    contarAdminsActivos: vi.fn().mockResolvedValue(1),
     activar: vi.fn(),
     corregir: vi.fn(),
-    cambiarRol: vi.fn(async (_id: string, rol: Rol) => usuarioCon(rol, id)),
+    cambiarRol: vi.fn(async (_id: string, rol: Rol) => usuarioCon(rol, id, estado)),
   };
   const revocar = {
     revocarTodas: vi.fn().mockResolvedValue(['s1', 's2']),
@@ -86,7 +91,7 @@ describe('CambiarRolUseCase', () => {
     );
     // Las marcas sess:{sid} se borran después del commit.
     expect(revocar.limpiarMarcas).toHaveBeenCalledWith(['s1', 's2']);
-    expect(eventos).toEqual(['commit', 'limpiar']);
+    expect(eventos).toEqual(['bloqueo', 'fila', 'commit', 'limpiar']);
     expect(resultado).toMatchObject({ id: 'u1', rol: 'REPARTIDOR' });
     expect(resultado).not.toHaveProperty('passwordHash');
   });
@@ -122,10 +127,50 @@ describe('CambiarRolUseCase', () => {
 
   it('FR-024 un usuario inexistente responde NO_ENCONTRADO', async () => {
     const { casoDeUso, usuarios } = preparar();
-    usuarios.buscarPorIdParaActualizar.mockResolvedValueOnce(null);
+    usuarios.buscarPorIdParaActualizar.mockResolvedValueOnce(null as never);
 
     await expect(casoDeUso.ejecutar('nadie', 'ADMIN', actor, ctx)).rejects.toMatchObject({
       codigo: 'NO_ENCONTRADO',
     });
+  });
+
+  it('FR-024 degradar al último admin activo responde OPERACION_NO_PERMITIDA sin cambiar nada ni auditar', async () => {
+    for (const rolNuevo of ['COMERCIANTE', 'REPARTIDOR'] as const) {
+      const { casoDeUso, usuarios, revocar, auditoria } = preparar('ADMIN');
+      usuarios.contarAdminsActivos.mockResolvedValueOnce(0);
+
+      await expect(casoDeUso.ejecutar('u1', rolNuevo, actor, ctx), rolNuevo).rejects.toMatchObject({
+        codigo: 'OPERACION_NO_PERMITIDA',
+        message: expect.stringMatching(/último admin activo/),
+      });
+      expect(usuarios.contarAdminsActivos).toHaveBeenCalledWith('u1', TX);
+      expect(usuarios.cambiarRol).not.toHaveBeenCalled();
+      expect(revocar.revocarTodas).not.toHaveBeenCalled();
+      expect(revocar.limpiarMarcas).not.toHaveBeenCalled();
+      expect(auditoria.registrar).not.toHaveBeenCalled();
+    }
+  });
+
+  it('FR-024 toma el bloqueo común de R11b antes del bloqueo de la fila y solo cuenta admins si se degrada a un admin ACTIVA', async () => {
+    const casos = [
+      { rolActual: 'ADMIN', estado: 'ACTIVA', rolNuevo: 'COMERCIANTE', cuenta: true },
+      { rolActual: 'ADMIN', estado: 'ACTIVA', rolNuevo: 'REPARTIDOR', cuenta: true },
+      { rolActual: 'ADMIN', estado: 'SUSPENDIDA', rolNuevo: 'COMERCIANTE', cuenta: false },
+      { rolActual: 'ADMIN', estado: 'PENDIENTE_ACTIVACION', rolNuevo: 'REPARTIDOR', cuenta: false },
+      { rolActual: 'COMERCIANTE', estado: 'ACTIVA', rolNuevo: 'ADMIN', cuenta: false },
+      { rolActual: 'REPARTIDOR', estado: 'ACTIVA', rolNuevo: 'COMERCIANTE', cuenta: false },
+      { rolActual: 'ADMIN', estado: 'ACTIVA', rolNuevo: 'ADMIN', cuenta: false },
+    ] as const;
+    for (const caso of casos) {
+      const { casoDeUso, usuarios, eventos } = preparar(caso.rolActual, 'u1', caso.estado);
+
+      await casoDeUso.ejecutar('u1', caso.rolNuevo, actor, ctx);
+
+      expect(usuarios.bloquearGestionDeEstados, JSON.stringify(caso)).toHaveBeenCalledWith(TX);
+      expect(eventos.slice(0, 2), JSON.stringify(caso)).toEqual(['bloqueo', 'fila']);
+      expect(usuarios.contarAdminsActivos.mock.calls.length, JSON.stringify(caso)).toBe(
+        caso.cuenta ? 1 : 0,
+      );
+    }
   });
 });

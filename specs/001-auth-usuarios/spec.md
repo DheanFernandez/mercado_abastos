@@ -30,6 +30,14 @@ historias, requisitos no funcionales y exclusiones en el mensaje original de `/s
 - Q: ¿Tiene la sesión una duración máxima aunque haya actividad? → A: Sí, 30 días desde el inicio de sesión
   (configurable); al cumplirse, el usuario debe iniciar sesión de nuevo.
 
+### Session 2026-11-07
+
+- Q: ¿Puede un cambio de rol dejar el sistema sin admins activos, por ejemplo si los dos únicos admins se
+  degradan mutuamente a la vez? → A: No. El invariante "siempre queda al menos un admin ACTIVO" de FR-026
+  vale también para FR-024: quitar el rol de admin a un admin activo se rechaza si no queda otro admin
+  activo, también con cambios de rol y suspensiones simultáneos. Se rechaza con `OPERACION_NO_PERMITIDA`
+  y no se cambia nada.
+
 ## Escenarios de usuario y pruebas _(obligatorio)_
 
 ### Historia 1 - Registro e inicio de sesión de un cliente (Prioridad: P1)
@@ -180,6 +188,9 @@ comerciante y comprobar que el comerciante puede acceder con el rol correcto.
     anterior queda libre.
 11. **Dado** una cuenta activa o suspendida, **cuando** el admin intenta cambiar su email, **entonces** la
     operación se rechaza; sí puede corregir su nombre y teléfono.
+12. **Dado** que solo hay dos admins activos, **cuando** cada uno cambia a la vez el rol del otro a
+    comerciante o repartidor, **entonces** solo se aplica uno de los dos cambios y el sistema sigue teniendo
+    un admin activo (FR-024).
 
 ---
 
@@ -284,6 +295,9 @@ contraseña y comprobar que la anterior ya no sirve.
   Si dos admins se suspenden mutuamente a la vez, solo se aplica una de las dos suspensiones: el sistema
   nunca se queda sin un admin activo (FR-026).
 - **Cambio de rol de un admin a sí mismo**: un admin no puede cambiar su propio rol.
+- **Degradar al último admin activo**: quitar el rol de admin a un admin activo se rechaza si no queda
+  ningún otro admin activo. Si dos admins se degradan mutuamente a la vez, o uno suspende al otro mientras
+  este lo degrada, solo se aplica una de las dos operaciones (FR-024, FR-026).
 - **Servicio de correo caído**: la solicitud de recuperación responde igual al usuario y el alta de usuario
   se completa igualmente; el fallo de envío se registra para reintento, no bloquea al resto del sistema y el
   admin puede reenviar el enlace de activación.
@@ -370,8 +384,10 @@ contraseña y comprobar que la anterior ya no sirve.
   configuración del entorno; el script es idempotente y no existe ninguna vía web para crear el primer admin.
 - **FR-024**: El admin MUST poder cambiar el rol de un usuario existente solo entre comerciante, repartidor y
   admin; MUST NOT poder cambiar un rol desde o hacia cliente. Un admin MUST NOT poder cambiar su propio rol.
-  Al cambiar el rol se cierran todas las sesiones del usuario (FR-016). Las specs posteriores pueden añadir
-  condiciones previas (por ejemplo, un comerciante con puestos asignados en la spec 002).
+  Al cambiar el rol se cierran todas las sesiones del usuario (FR-016). Igual que en FR-026, un cambio de
+  rol MUST NOT dejar el sistema sin ningún admin activo, tampoco con cambios de rol o suspensiones
+  simultáneos. Las specs posteriores pueden añadir condiciones previas (por ejemplo, un comerciante con
+  puestos asignados en la spec 002).
 - **FR-025**: El admin MUST poder listar y buscar usuarios por nombre, email, rol y estado, para localizar la
   cuenta a suspender, reactivar o cambiar de rol.
 - **FR-025a**: El admin MUST poder corregir el nombre y el teléfono de cualquier usuario, con las
@@ -380,7 +396,7 @@ contraseña y comprobar que la anterior ya no sirve.
   debe cumplir la unicidad de FR-003. El email de una cuenta activa o suspendida MUST NOT poder cambiarse.
 - **FR-026**: El admin MUST poder suspender y reactivar cuentas indicando obligatoriamente un motivo (de 5 a
   500 caracteres). Un admin MUST NOT poder suspenderse a sí mismo. Una suspensión MUST NOT dejar el
-  sistema sin ningún admin activo, tampoco con suspensiones simultáneas.
+  sistema sin ningún admin activo, tampoco con suspensiones o cambios de rol simultáneos (FR-024).
 - **FR-027**: Al suspender una cuenta, el sistema MUST invalidar todas sus sesiones y sus enlaces de
   recuperación o activación pendientes.
 

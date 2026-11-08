@@ -428,7 +428,7 @@ paths:
         '403': { $ref: '#/components/responses/AccesoDenegado' }
         '404': { $ref: '#/components/responses/NoEncontrado' }
         '409':
-          description: '`OPERACION_NO_PERMITIDA` (propio rol, o usuario CLIENTE)'
+          description: '`OPERACION_NO_PERMITIDA` (propio rol, usuario CLIENTE, o quitar el rol al último admin activo)'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }

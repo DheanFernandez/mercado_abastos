@@ -87,6 +87,8 @@ Restricciones adicionales:
 
 - Cambio de rol solo entre `COMERCIANTE`, `REPARTIDOR` y `ADMIN`; nunca desde ni hacia `CLIENTE`; nunca el
   propio (FR-024). Revoca todas las sesiones del usuario (FR-016).
+- Quitar el rol `ADMIN` a un admin `ACTIVA` exige que quede otro admin `ACTIVA`, con el mismo bloqueo común
+  que la suspensión (FR-024, research R11b).
 - Corrección del email solo en `PENDIENTE_ACTIVACION` (FR-025a).
 
 ---

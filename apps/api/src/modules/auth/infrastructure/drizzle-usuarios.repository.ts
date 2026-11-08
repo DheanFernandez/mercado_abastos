@@ -14,7 +14,7 @@ import { users } from './schema.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Clave del bloqueo consultivo que serializa las suspensiones (research R11b). */
+/** Clave del bloqueo consultivo que serializa suspensiones y cambios de rol (research R11b). */
 const CLAVE_BLOQUEO_ESTADOS = 'auth:gestion-estados-cuenta';
 
 type FilaUsuario = typeof users.$inferSelect;

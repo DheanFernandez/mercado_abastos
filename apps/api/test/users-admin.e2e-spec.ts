@@ -289,3 +289,77 @@ describe('alta y gestión de usuarios por el admin (H5)', () => {
     expect(rechazo.body.code).toBe('TRANSICION_INVALIDA');
   });
 });
+
+describe('cambios de rol simultáneos entre admins (FR-024, research R11b)', () => {
+  let t: AppPrueba;
+
+  beforeAll(async () => {
+    t = await crearAppPrueba();
+  });
+
+  afterAll(async () => {
+    await t.cerrar();
+  });
+
+  const degradar = (como: SesionDePrueba, objetivo: SesionDePrueba, role: string) =>
+    request(t.http).put(`${USERS}/${objetivo.usuario.id}/role`).set(como.auth).send({ role });
+  const suspender = (como: SesionDePrueba, objetivo: SesionDePrueba) =>
+    request(t.http)
+      .post(`${USERS}/${objetivo.usuario.id}/suspension`)
+      .set(como.auth)
+      .send({ reason: 'Incidencia grave con un pedido' });
+  const adminsActivos = async () => {
+    const [{ n }] = (await t.sql`
+      select count(*)::int as n from users where role = 'ADMIN' and status = 'ACTIVA'`) as [
+      { n: number },
+    ];
+    return n;
+  };
+
+  /** Una de las dos se aplica (200); la otra llega con la sesión ya revocada (401) o la rechaza el recuento (409). */
+  function comprobarUnaAplicada(respuestas: request.Response[], ronda: number) {
+    const estados = respuestas.map((r) => r.status).sort((x, y) => x - y);
+    expect(
+      estados.filter((s) => s === 200),
+      `ronda ${ronda}: ${estados.join(', ')}`,
+    ).toHaveLength(1);
+    const rechazo = respuestas.find((r) => r.status !== 200)!;
+    expect(['SESION_INVALIDA', 'OPERACION_NO_PERMITIDA'], `ronda ${ronda}`).toContain(
+      rechazo.body.code,
+    );
+  }
+
+  it('FR-024 H5-12 si los dos únicos admins se degradan mutuamente a la vez, solo se aplica uno y queda un admin activo', async () => {
+    for (let ronda = 0; ronda < 5; ronda++) {
+      await t.limpiar();
+      const [a, b] = await Promise.all([sesionDe(t, 'ADMIN'), sesionDe(t, 'ADMIN')]);
+
+      const respuestas = await Promise.all([
+        degradar(a, b, 'COMERCIANTE'),
+        degradar(b, a, ronda % 2 === 0 ? 'REPARTIDOR' : 'COMERCIANTE'),
+      ]);
+
+      comprobarUnaAplicada(respuestas, ronda);
+      expect(await adminsActivos(), `ronda ${ronda}`).toBe(1);
+      // Solo el cambio aplicado queda auditado.
+      const [{ n }] = (await t.sql`
+        select count(*)::int as n from audit_log
+        where action = 'ROL_CAMBIADO' and entity_id in (${a.usuario.id}, ${b.usuario.id})`) as [
+        { n: number },
+      ];
+      expect(n, `ronda ${ronda}`).toBe(1);
+    }
+  });
+
+  it('FR-024 FR-026 si un admin suspende al otro mientras este lo degrada, queda un admin activo', async () => {
+    for (let ronda = 0; ronda < 5; ronda++) {
+      await t.limpiar();
+      const [a, b] = await Promise.all([sesionDe(t, 'ADMIN'), sesionDe(t, 'ADMIN')]);
+
+      const respuestas = await Promise.all([suspender(a, b), degradar(b, a, 'COMERCIANTE')]);
+
+      comprobarUnaAplicada(respuestas, ronda);
+      expect(await adminsActivos(), `ronda ${ronda}`).toBe(1);
+    }
+  });
+});
