@@ -8,3 +8,11 @@ allowBuilds:
   msgpackr-extract: false
   sharp: false
   unrs-resolver: false
+
+# Parches de seguridad de dependencias transitivas (ver PR chore/seguridad-deps).
+# express@5.3.0 (vía @nestjs/platform-express@12.4.0, la última) admite body-parser ^2.3.0 y
+# qs ^6.16.0, así que ninguna dependencia directa obliga a usar las versiones corregidas.
+# Retirar cuando express exija body-parser >= 2.4.0 y qs >= 6.16.1.
+overrides:
+  'body-parser@>=2.0.0 <2.4.0': ^2.4.0 # GHSA-27r3-jxmh-p828 (alta)
+  'qs@>=6.7.0 <=6.16.0': ^6.16.1 # GHSA-6pq8-jhm2-2vcw (moderada)
