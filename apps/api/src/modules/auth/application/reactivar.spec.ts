@@ -33,6 +33,7 @@ function preparar(objetivo: Usuario = usuarioCon('SUSPENDIDA', '$argon2id$hash')
     insertarSiNoExiste: vi.fn(),
     activar: vi.fn(),
     corregir: vi.fn(),
+    restablecerContrasena: vi.fn(),
     cambiarRol: vi.fn(),
     cambiarEstado: vi.fn(async (_id: string, estado: EstadoCuenta) => ({ ...objetivo, estado })),
     bloquearGestionDeEstados: vi.fn().mockResolvedValue(undefined),

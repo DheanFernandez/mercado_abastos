@@ -25,6 +25,8 @@ import { SESIONES_REPOSITORY } from './application/ports/sesiones.repository.js'
 import { TOKEN_SERVICE } from './application/ports/token.service.js';
 import { USUARIOS_REPOSITORY } from './application/ports/usuarios.repository.js';
 import { RegistrarUseCase } from './application/registrar.use-case.js';
+import { RestablecerContrasenaUseCase } from './application/restablecer-contrasena.use-case.js';
+import { SolicitarRecuperacionUseCase } from './application/solicitar-recuperacion.use-case.js';
 import { Argon2PasswordHasher } from './infrastructure/argon2-password-hasher.js';
 import { DrizzleSesionesRepository } from './infrastructure/drizzle-sesiones.repository.js';
 import { DrizzleUsuariosRepository } from './infrastructure/drizzle-usuarios.repository.js';
@@ -81,6 +83,8 @@ import { RolesGuard } from './presentation/guards/roles.guard.js';
     EnlacesActivacion,
     CrearUsuarioUseCase,
     ActivarCuentaUseCase,
+    SolicitarRecuperacionUseCase,
+    RestablecerContrasenaUseCase,
     ReenviarActivacionUseCase,
     CorregirUsuarioUseCase,
     CambiarRolUseCase,

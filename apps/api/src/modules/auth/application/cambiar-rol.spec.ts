@@ -41,6 +41,7 @@ function preparar(rolActual: Rol = 'COMERCIANTE', id = 'u1', estado: EstadoCuent
     contarAdminsActivos: vi.fn().mockResolvedValue(1),
     activar: vi.fn(),
     corregir: vi.fn(),
+    restablecerContrasena: vi.fn(),
     cambiarRol: vi.fn(async (_id: string, rol: Rol) => usuarioCon(rol, id, estado)),
   };
   const revocar = {

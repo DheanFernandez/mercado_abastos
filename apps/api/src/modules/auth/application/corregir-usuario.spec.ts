@@ -43,6 +43,7 @@ function preparar(estado: EstadoCuenta = 'PENDIENTE_ACTIVACION') {
         ...campos,
       }),
     ),
+    restablecerContrasena: vi.fn(),
     cambiarRol: vi.fn(),
   };
   const tokens = {

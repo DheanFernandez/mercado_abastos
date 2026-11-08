@@ -10,10 +10,14 @@ import {
 import {
   activarSchema,
   loginSchema,
+  olvideSchema,
   registroSchema,
+  restablecerSchema,
   type ActivarInput,
   type LoginInput,
+  type OlvideInput,
   type RegistroInput,
+  type RestablecerInput,
   type SesionResponse,
 } from '@mercado/shared';
 import type { Request, Response } from 'express';
@@ -30,11 +34,16 @@ import { RELOJ, type Reloj } from '../application/ports/reloj.js';
 import { CerrarSesionUseCase } from '../application/cerrar-sesion.use-case.js';
 import { RefrescarSesionUseCase } from '../application/refrescar-sesion.use-case.js';
 import { RegistrarUseCase } from '../application/registrar.use-case.js';
+import { RestablecerContrasenaUseCase } from '../application/restablecer-contrasena.use-case.js';
+import { SolicitarRecuperacionUseCase } from '../application/solicitar-recuperacion.use-case.js';
 import { borrarCookieRefresh, nombreCookieRefresh, ponerCookieRefresh } from './cookies.js';
 import { Publico } from './decorators/publico.decorator.js';
 import { LimitePorIp } from './guards/limite-ip.guard.js';
 import { MismoOrigen } from './guards/mismo-origen.guard.js';
 import { aUsuarioDto } from './usuario.dto.js';
+
+// FR-017: la misma respuesta exista o no el email y esté como esté la cuenta.
+const RESPUESTA_RECUPERACION = { message: 'Si el email está registrado, recibirás un enlace.' };
 
 const COOKIE =
   '`__Secure-mr_rt=<token>; HttpOnly; Secure; SameSite=Lax; Path=/api/v1/auth; Max-Age=<hasta el vencimiento absoluto>`';
@@ -49,6 +58,8 @@ export class AuthController {
     private readonly refrescarSesion: RefrescarSesionUseCase,
     private readonly cerrarSesion: CerrarSesionUseCase,
     private readonly activarCuenta: ActivarCuentaUseCase,
+    private readonly solicitarRecuperacion: SolicitarRecuperacionUseCase,
+    private readonly restablecerContrasena: RestablecerContrasenaUseCase,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     @Inject(RELOJ) private readonly reloj: Reloj,
   ) {}
@@ -164,6 +175,61 @@ export class AuthController {
     const accessToken = /^Bearer (\S+)$/.exec(req.headers.authorization ?? '')?.[1];
     await this.cerrarSesion.ejecutar({ refreshToken: this.cookieRefresh(req), accessToken }, ctx);
     borrarCookieRefresh(res, this.config);
+  }
+
+  @Post('password/forgot')
+  @Publico()
+  @LimitePorIp('recuperacion')
+  @HttpCode(202)
+  @ApiOperation({
+    operationId: 'solicitarRecuperacion',
+    summary: 'Solicita enlace de recuperación (FR-017, FR-018)',
+    description:
+      'Siempre 202 con el mismo cuerpo, exista o no el email y esté o no activa la cuenta. Solo las cuentas ACTIVA reciben correo (enlace de 30 min, invalida los anteriores).',
+  })
+  @ApiBody({ schema: esquemaOpenApi(olvideSchema) })
+  @ApiResponse({
+    status: 202,
+    description: 'Respuesta única',
+    schema: { type: 'object', properties: { message: { type: 'string' } } },
+  })
+  @ApiResponse({ status: 400, description: '`VALIDACION`', schema: ESQUEMA_ERROR })
+  @ApiResponse({ status: 429, description: '`DEMASIADAS_PETICIONES`', schema: ESQUEMA_ERROR })
+  forgot(
+    @Body(new ZodValidationPipe(olvideSchema)) body: OlvideInput,
+    @Contexto() ctx: ContextoPeticion,
+  ): typeof RESPUESTA_RECUPERACION {
+    // Responde antes de buscar la cuenta: ni el cuerpo ni el tiempo dependen del email.
+    this.solicitarRecuperacion.solicitar(body.email, ctx);
+    return RESPUESTA_RECUPERACION;
+  }
+
+  @Post('password/reset')
+  @Publico()
+  @LimitePorIp('token')
+  @HttpCode(204)
+  @ApiOperation({
+    operationId: 'restablecerContrasena',
+    summary: 'Restablece la contraseña con el enlace (FR-019)',
+    description:
+      'Cambia la contraseña, invalida el enlace, cierra todas las sesiones y levanta el bloqueo.',
+  })
+  @ApiBody({ schema: esquemaOpenApi(restablecerSchema) })
+  @ApiResponse({
+    status: 204,
+    description: 'Contraseña restablecida; el usuario debe iniciar sesión',
+  })
+  @ApiResponse({
+    status: 400,
+    description: '`VALIDACION` o `TOKEN_INVALIDO` (usado, caducado, sustituido o cuenta no activa)',
+    schema: ESQUEMA_ERROR,
+  })
+  @ApiResponse({ status: 429, description: '`DEMASIADAS_PETICIONES`', schema: ESQUEMA_ERROR })
+  async reset(
+    @Body(new ZodValidationPipe(restablecerSchema)) body: RestablecerInput,
+    @Contexto() ctx: ContextoPeticion,
+  ): Promise<void> {
+    await this.restablecerContrasena.ejecutar(body, ctx);
   }
 
   @Post('activate')

@@ -100,6 +100,14 @@ resuelven lo que la spec y el stack dejaban abierto. Formato: decisión, razón 
   - Para tiempos uniformes (FR-009), si el email no existe se verifica contra un hash ficticio
     precalculado. Criterio de "tiempo similar" (FR-009, FR-017, SC-006): la diferencia entre las
     medianas de 20 respuestas de cada caso es menor del 30 %.
+  - **Solicitud de recuperación (FR-017, corrección del 2026-11-08, durante la implementación):**
+    `POST /auth/password/forgot` responde 202 **antes** de buscar la cuenta; la búsqueda, el enlace,
+    el encolado del correo y la auditoría siguen en segundo plano. A diferencia del login, aquí no
+    hay un argon2 que domine el tiempo: emitir el enlace y encolar el correo solo para las cuentas
+    ACTIVA haría la respuesta medible y revelaría qué emails existen. Así la respuesta es la misma y
+    tarda lo mismo en todos los casos. El caso de uso espera a las solicitudes en curso antes de
+    cerrar la BD y Redis (`beforeApplicationShutdown`). Un fallo en segundo plano solo queda en el
+    log, sin el email ni el token; el usuario puede volver a pedir el enlace.
   - Tokens: `crypto.randomBytes(32)` → `base64url` en el enlace; en BD se guarda `sha256` en hex. El
     consumo es atómico:
     `UPDATE ... SET used_at = :ahora WHERE token_hash = $1 AND used_at IS NULL AND invalidated_at IS NULL AND expires_at > :ahora RETURNING user_id`.

@@ -114,6 +114,20 @@ export class DrizzleUsuariosRepository implements UsuariosRepository {
     return fila ? aUsuario(fila) : null;
   }
 
+  async restablecerContrasena(
+    id: string,
+    passwordHash: string,
+    ahora: Date,
+    tx: DbTx,
+  ): Promise<Usuario | null> {
+    const [fila] = await tx
+      .update(users)
+      .set({ passwordHash, passwordChangedAt: ahora, updatedAt: sql`now()` })
+      .where(and(eq(users.id, id), eq(users.status, EstadoCuenta.ACTIVA)))
+      .returning();
+    return fila ? aUsuario(fila) : null;
+  }
+
   async corregir(
     id: string,
     campos: Partial<Pick<Usuario, 'nombre' | 'telefono' | 'email'>>,

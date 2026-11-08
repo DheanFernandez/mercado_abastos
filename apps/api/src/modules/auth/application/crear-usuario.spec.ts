@@ -36,6 +36,7 @@ function preparar() {
     contarAdminsActivos: vi.fn(),
     activar: vi.fn(),
     corregir: vi.fn(),
+    restablecerContrasena: vi.fn(),
     cambiarRol: vi.fn(),
   };
   const tokens = {

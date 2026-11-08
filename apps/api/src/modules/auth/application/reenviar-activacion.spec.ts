@@ -38,6 +38,7 @@ function preparar(estado: EstadoCuenta = 'PENDIENTE_ACTIVACION') {
     contarAdminsActivos: vi.fn(),
     activar: vi.fn(),
     corregir: vi.fn(),
+    restablecerContrasena: vi.fn(),
     cambiarRol: vi.fn(),
   };
   const tokens = {

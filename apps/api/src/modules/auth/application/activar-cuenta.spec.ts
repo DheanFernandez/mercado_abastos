@@ -45,6 +45,7 @@ function preparar() {
       }),
     ),
     corregir: vi.fn(),
+    restablecerContrasena: vi.fn(),
     cambiarRol: vi.fn(),
   };
   const tokens = {

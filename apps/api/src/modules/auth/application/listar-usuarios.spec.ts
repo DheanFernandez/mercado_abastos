@@ -29,6 +29,7 @@ function repositorio() {
     contarAdminsActivos: vi.fn(),
     activar: vi.fn(),
     corregir: vi.fn(),
+    restablecerContrasena: vi.fn(),
     cambiarRol: vi.fn(),
     buscarPorEmail: vi.fn(),
     insertar: vi.fn(),

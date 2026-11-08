@@ -31,6 +31,16 @@ export interface UsuariosRepository {
    * la cuenta ya no estaba pendiente.
    */
   activar(id: string, passwordHash: string, ahora: Date, tx: DbTx): Promise<Usuario | null>;
+  /**
+   * Nueva contraseña por un enlace de recuperación (FR-019). Condicional: solo si la cuenta sigue
+   * ACTIVA; si no, `null`.
+   */
+  restablecerContrasena(
+    id: string,
+    passwordHash: string,
+    ahora: Date,
+    tx: DbTx,
+  ): Promise<Usuario | null>;
   /** Corrige nombre, teléfono o email (FR-025a). Lanza `EMAIL_EN_USO` si el email ya existe. */
   corregir(
     id: string,

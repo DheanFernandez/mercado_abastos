@@ -36,6 +36,7 @@ function preparar(encontrado: Usuario | null = usuario()) {
     contarAdminsActivos: vi.fn(),
     activar: vi.fn(),
     corregir: vi.fn(),
+    restablecerContrasena: vi.fn(),
     cambiarRol: vi.fn(),
     listar: vi.fn(),
     buscarPorEmail: vi.fn().mockResolvedValue(encontrado),
