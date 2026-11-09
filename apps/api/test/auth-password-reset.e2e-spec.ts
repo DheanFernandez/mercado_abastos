@@ -74,23 +74,31 @@ describe('recuperación de contraseña (H7)', () => {
   });
 
   it('FR-017 SC-006 H7-1 mismo cuerpo, estado (202) y tiempo similar (criterio de research R4) para emails registrados y no registrados', async () => {
-    const registrados = await Promise.all(Array.from({ length: 20 }, () => crearUsuario(t)));
+    // 3 rondas de calentamiento descartadas (conexiones, JIT) y 30 muestras por grupo; se comparan
+    // las medianas con el umbral del 30 % de research R4.
+    const CALENTAMIENTO = 3;
+    const MUESTRAS = 30;
+    const registrados = await Promise.all(
+      Array.from({ length: CALENTAMIENTO + MUESTRAS }, () => crearUsuario(t)),
+    );
     const tiempos = { registrado: [] as number[], noRegistrado: [] as number[] };
     const respuestas = new Set<string>();
 
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < CALENTAMIENTO + MUESTRAS; i++) {
       for (const caso of ['registrado', 'noRegistrado'] as const) {
         const email = caso === 'registrado' ? registrados[i]!.email : emailUnico('nadie');
         const inicio = performance.now();
         const respuesta = await olvide(t, email);
-        tiempos[caso].push(performance.now() - inicio);
+        if (i >= CALENTAMIENTO) tiempos[caso].push(performance.now() - inicio);
         respuestas.add(JSON.stringify({ status: respuesta.status, body: respuesta.body }));
+        // Fuera de la medición: que el worker de esta solicitud no compita por CPU con la siguiente.
+        await terminarSolicitudes(t);
       }
-      // Que el trabajo de una ronda no se mezcle con la medición de la siguiente.
-      await terminarSolicitudes(t);
     }
 
     expect([...respuestas]).toEqual([JSON.stringify({ status: 202, body: RESPUESTA_UNICA })]);
+    expect(tiempos.registrado).toHaveLength(MUESTRAS);
+    expect(tiempos.noRegistrado).toHaveLength(MUESTRAS);
     const [a, b] = [mediana(tiempos.registrado), mediana(tiempos.noRegistrado)];
     expect(Math.abs(a - b) / Math.max(a, b)).toBeLessThan(0.3);
   });

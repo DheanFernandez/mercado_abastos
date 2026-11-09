@@ -506,7 +506,9 @@ contraseña y comprobar que la anterior ya no sirve.
 - **SC-005**: Tras suspender una cuenta, su siguiente acción es rechazada en el 100 % de los casos, sin
   esperar a la expiración de la sesión (salvo la excepción de FR-016 con Redis no disponible).
 - **SC-006**: Las respuestas de login fallido y de solicitud de recuperación son idénticas para emails
-  registrados y no registrados; un observador no puede distinguirlas por el contenido.
+  registrados y no registrados; un observador no puede distinguirlas por el contenido, y tardan lo mismo: la
+  mediana de los tiempos de respuesta de cada caso (30 muestras por caso tras descartar 3 de calentamiento)
+  difiere menos del 30 % entre ambos (criterio de research R4).
 - **SC-007**: Un usuario que olvidó su contraseña recupera el acceso en menos de 5 minutos desde que pide el
   enlace (con el correo entregado).
 - **SC-008**: Ninguna contraseña aparece en texto plano en los datos almacenados, registros de auditoría ni
