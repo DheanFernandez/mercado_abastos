@@ -419,9 +419,23 @@ Huecos de la spec que se resolvieron con la opción más simple y segura:
     cada petición. Verificado en local: registro, refresh con cookie y `Referrer-Policy: no-referrer`.
   - `cacheComponents` está activo: las pantallas son componentes cliente (la sesión vive en memoria) y
     el detalle `[id]` usa `useParams` dentro de `Suspense`.
-- **Pruebas de la web:** la web no tiene framework de pruebas y no se añadió en esta fase (T110/T111,
-  Playwright, quedan pendientes). La validación de los formularios usa los esquemas de
-  `@mercado/shared`, ya probados.
+- **Pruebas de la web (Playwright mínimo, versión reducida de T110/T111):** `apps/web/e2e/auth.spec.ts`
+  con perfil móvil de 375 px: alta por el admin → enlace del buzón `apps/api/.correos` → activación →
+  ingreso; "olvidé mi contraseña" → enlace del buzón → restablecer → ingreso con la nueva; sin
+  desplazamiento horizontal en ingresar y perfil. Script `pnpm test:web:e2e`.
+  - **No está en el CI:** no levanta nada (sin `webServer`); necesita `pnpm dev:infra:up`,
+    `dev:db:migrate`, `dev:seed-admin` y `pnpm dev` en marcha, con `EMAIL_PROVIDER=console` y
+    `NODE_ENV=development` para que exista el buzón. Pendiente para el CI: `webServer` con API y web
+    contra el Docker de pruebas y los proyectos de 360 y 412 px de T110.
+  - Los resultados se escriben en el temporal del sistema: Turbopack vigila todo el monorepo y, si se
+    escriben dentro, `next dev` recarga la página en bucle.
+  - Las pruebas descartan los avisos `restart` del HMR de `next dev` (un servidor de desarrollo de larga
+    duración puede emitirlos sin parar y recargar la página a mitad de prueba).
+  - Las pantallas anteriores pueden seguir montadas pero ocultas (`cacheComponents`), por eso los
+    campos se buscan con `filter({ visible: true })`.
+- **Token del enlace (corrección):** `useTokenFragmento` lee el fragmento una sola vez y lo guarda en un
+  ref antes de borrarlo de la URL. En Strict Mode el efecto se ejecutaba dos veces y la segunda ya no
+  encontraba `#t=`, por lo que activar y restablecer mostraban "El enlace no es válido".
 - **Protección de rutas:** `RutaProtegida` (cuenta: cualquier rol; admin: solo `ADMIN`, otro rol ve la
   pantalla 403). Es ayuda de usabilidad; la API decide.
 - **Variable retirada:** `NEXT_PUBLIC_API_URL` ya no se usa (se eliminó la pantalla de estado del día 1).
