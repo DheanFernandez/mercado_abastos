@@ -49,6 +49,10 @@ import { MismoOrigenGuard } from './presentation/guards/mismo-origen.guard.js';
 import { AuthController } from './presentation/auth.controller.js';
 import { AccesoDenegadoFilter } from './presentation/filters/acceso-denegado.filter.js';
 import { UsersController } from './presentation/users.controller.js';
+import { MeController } from './presentation/me.controller.js';
+import { CambiarContrasenaUseCase } from './application/cambiar-contrasena.use-case.js';
+import { EditarPerfilUseCase } from './application/editar-perfil.use-case.js';
+import { VerPerfilUseCase } from './application/ver-perfil.use-case.js';
 import { JwtSessionGuard } from './presentation/guards/jwt-session.guard.js';
 import { LimiteIpGuard } from './presentation/guards/limite-ip.guard.js';
 import { RolesGuard } from './presentation/guards/roles.guard.js';
@@ -59,7 +63,7 @@ import { RolesGuard } from './presentation/guards/roles.guard.js';
  */
 @Module({
   imports: [AuditModule, NotificationsModule],
-  controllers: [AuthController, UsersController],
+  controllers: [AuthController, UsersController, MeController],
   providers: [
     { provide: RELOJ, useClass: RelojSistema },
     { provide: TOKEN_SERVICE, useClass: JoseTokenService },
@@ -100,6 +104,9 @@ import { RolesGuard } from './presentation/guards/roles.guard.js';
     CambiarRolUseCase,
     SuspenderUseCase,
     ReactivarUseCase,
+    VerPerfilUseCase,
+    EditarPerfilUseCase,
+    CambiarContrasenaUseCase,
     LimiteIpGuard,
     MismoOrigenGuard,
     AccesoDenegadoFilter,

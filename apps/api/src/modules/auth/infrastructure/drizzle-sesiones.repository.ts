@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, isNull, lte } from 'drizzle-orm';
+import { and, eq, isNull, lte, ne } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import type { DbTx } from '../../../database/transaction.js';
 import type {
@@ -151,11 +151,18 @@ export class DrizzleSesionesRepository implements SesionesRepository {
     motivo: MotivoRevocacion,
     ahora: Date,
     tx?: DbTx,
+    exceptoSesionId?: string,
   ): Promise<string[]> {
     const filas = await (tx ?? this.db)
       .update(authSessions)
       .set({ revokedAt: ahora, revokeReason: motivo })
-      .where(and(eq(authSessions.userId, usuarioId), isNull(authSessions.revokedAt)))
+      .where(
+        and(
+          eq(authSessions.userId, usuarioId),
+          isNull(authSessions.revokedAt),
+          exceptoSesionId ? ne(authSessions.id, exceptoSesionId) : undefined,
+        ),
+      )
       .returning({ id: authSessions.id });
     return filas.map((fila) => fila.id);
   }

@@ -324,14 +324,14 @@ contraseña anterior deje de servir y cierra las otras sesiones.
 
 ### Pruebas (antes del código)
 
-- [ ] T098 [P] [US8] Escribir `apps/api/src/modules/auth/application/editar-perfil.spec.ts` y `cambiar-contrasena.spec.ts`: "FR-028 edita nombre y teléfono con las validaciones de FR-005", "FR-028 rechaza email o rol en la entrada (esquema estricto)", "FR-029 mantiene la sesión actual y revoca las demás (CAMBIO_CONTRASENA)", "FR-029 una contraseña actual incorrecta responde CONTRASENA_ACTUAL_INCORRECTA, audita CONTRASENA_CAMBIADA rechazado con causa CONTRASENA_ACTUAL y suma al contador de FR-010", "RB-12 audita CONTRASENA_CAMBIADA"
-- [ ] T099 [P] [US8] Escribir `apps/api/test/me.e2e-spec.ts`: "FR-028 H8-1 GET /me devuelve nombre, email, teléfono y rol", "FR-028 H8-2 los cambios de nombre y teléfono se conservan", "FR-028 H8-3 enviar email o rol en PATCH /me responde 400 VALIDACION y no cambia nada", "FR-029 H8-4 la contraseña nueva funciona, la anterior no, la sesión actual sigue y la otra recibe 401", "FR-029 H8-5 con la contraseña actual incorrecta responde 400 CONTRASENA_ACTUAL_INCORRECTA y tras 5 fallos tanto /me/password como el login responden 429 CUENTA_BLOQUEADA_TEMPORALMENTE"
-- [ ] T100 [US8] Añadir a `apps/api/test/permisos/matriz.ts` las filas de `GET /me`, `PATCH /me` y `POST /me/password` (cualquier rol; solo 401 sin sesión)
+- [x] T098 [P] [US8] Escribir `apps/api/src/modules/auth/application/editar-perfil.spec.ts` y `cambiar-contrasena.spec.ts`: "FR-028 edita nombre y teléfono con las validaciones de FR-005", "FR-028 rechaza email o rol en la entrada (esquema estricto)", "FR-029 mantiene la sesión actual y revoca las demás (CAMBIO_CONTRASENA)", "FR-029 una contraseña actual incorrecta responde CONTRASENA_ACTUAL_INCORRECTA, audita CONTRASENA_CAMBIADA rechazado con causa CONTRASENA_ACTUAL y suma al contador de FR-010", "RB-12 audita CONTRASENA_CAMBIADA"
+- [x] T099 [P] [US8] Escribir `apps/api/test/me.e2e-spec.ts`: "FR-028 H8-1 GET /me devuelve nombre, email, teléfono y rol", "FR-028 H8-2 los cambios de nombre y teléfono se conservan", "FR-028 H8-3 enviar email o rol en PATCH /me responde 400 VALIDACION y no cambia nada", "FR-029 H8-4 la contraseña nueva funciona, la anterior no, la sesión actual sigue y la otra recibe 401", "FR-029 H8-5 con la contraseña actual incorrecta responde 400 CONTRASENA_ACTUAL_INCORRECTA y tras 5 fallos tanto /me/password como el login responden 429 CUENTA_BLOQUEADA_TEMPORALMENTE"
+- [x] T100 [US8] Añadir a `apps/api/test/permisos/matriz.ts` las filas de `GET /me`, `PATCH /me` y `POST /me/password` (cualquier rol; solo 401 sin sesión)
 
 ### Implementación
 
-- [ ] T101 [US8] Implementar `apps/api/src/modules/auth/application/ver-perfil.use-case.ts`, `editar-perfil.use-case.ts` y `cambiar-contrasena.use-case.ts` (hace pasar T098)
-- [ ] T102 [US8] Implementar `apps/api/src/modules/auth/presentation/me.controller.ts` con `GET /me`, `PATCH /me` y `POST /me/password` (hace pasar T099 y T100)
+- [x] T101 [US8] Implementar `apps/api/src/modules/auth/application/ver-perfil.use-case.ts`, `editar-perfil.use-case.ts` y `cambiar-contrasena.use-case.ts` (hace pasar T098)
+- [x] T102 [US8] Implementar `apps/api/src/modules/auth/presentation/me.controller.ts` con `GET /me`, `PATCH /me` y `POST /me/password` (hace pasar T099 y T100)
 
 **Punto de control**: T098–T100 en verde; los 18 endpoints del contrato existen. Escenario 15 por API.
 **Revisión del usuario.**

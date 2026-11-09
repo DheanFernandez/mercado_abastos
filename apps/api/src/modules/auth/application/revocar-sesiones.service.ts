@@ -27,8 +27,17 @@ export class RevocarSesiones {
     return revocada ? [sesionId] : [];
   }
 
-  revocarTodas(usuarioId: string, motivo: MotivoRevocacion, tx: DbTx): Promise<string[]> {
-    return this.sesiones.revocarTodas(usuarioId, motivo, this.reloj.ahora(), tx);
+  /** Con `exceptoSesionId`, esa sesión sigue abierta (cambio de contraseña, FR-029). */
+  revocarTodas(
+    usuarioId: string,
+    motivo: MotivoRevocacion,
+    tx: DbTx,
+    exceptoSesionId?: string,
+  ): Promise<string[]> {
+    const ahora = this.reloj.ahora();
+    return exceptoSesionId === undefined
+      ? this.sesiones.revocarTodas(usuarioId, motivo, ahora, tx)
+      : this.sesiones.revocarTodas(usuarioId, motivo, ahora, tx, exceptoSesionId);
   }
 
   /** Después del commit. Nunca lanza. */

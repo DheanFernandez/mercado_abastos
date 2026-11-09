@@ -45,12 +45,16 @@ export interface SesionesRepository {
   tocarActividad(sesionId: string, ahora: Date): Promise<void>;
   /** `true` si la sesión estaba abierta y se cerró ahora. */
   revocar(sesionId: string, motivo: MotivoRevocacion, ahora: Date, tx?: DbTx): Promise<boolean>;
-  /** Cierra todas las sesiones abiertas del usuario y devuelve sus ids (FR-016). */
+  /**
+   * Cierra todas las sesiones abiertas del usuario y devuelve sus ids (FR-016). Con `exceptoSesionId`
+   * deja abierta esa sesión (cambio de contraseña, FR-029).
+   */
   revocarTodas(
     usuarioId: string,
     motivo: MotivoRevocacion,
     ahora: Date,
     tx?: DbTx,
+    exceptoSesionId?: string,
   ): Promise<string[]>;
 }
 

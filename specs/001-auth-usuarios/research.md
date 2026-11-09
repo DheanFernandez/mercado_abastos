@@ -383,6 +383,23 @@ suspensión con motivo y actor"`.
   - Swagger en `/api/docs`.
 - **Razón:** principio VII.
 
+## R14. Perfil y cambio de contraseña (H8): decisiones de la implementación
+
+Huecos de la spec que se resolvieron con la opción más simple y segura:
+
+- **Sin id en las rutas:** `GET/PATCH /me` y `POST /me/password` operan siempre sobre el usuario de la sesión
+  (`sub` del token). Ninguna ruta ni cuerpo recibe un id, así que nadie lee ni edita el perfil de otro; `/me/{id}`
+  no existe (404).
+- **Auditoría de la edición del perfil:** FR-034 no la lista, pero se audita como `USUARIO_CORREGIDO` con el propio
+  usuario como actor y los cambios antes/después, en la misma transacción. No añade una acción nueva.
+- **Cambio de contraseña correcto:** no reinicia el contador de fallos (R5 solo lo reinicia el login correcto, el
+  restablecimiento y la activación). Cierra las demás sesiones (`CAMBIO_CONTRASENA`) y deja abierta la actual.
+- **Bloqueo:** con la cuenta bloqueada por intentos fallidos responde 429 sin verificar la contraseña y sin auditar
+  (solo el login audita los rechazos por bloqueo, FR-034).
+- **Misma contraseña:** una nueva igual a la actual se acepta; la spec no lo prohíbe.
+- **Reutilización:** el cambio usa `restablecerContrasena` del repositorio (misma actualización condicional a
+  cuenta ACTIVA) y `RevocarSesiones.revocarTodas` con la sesión excluida; la edición usa `calcularCorreccion`.
+
 ## R13. Frontend (Next.js 16)
 
 - **Decisión:**

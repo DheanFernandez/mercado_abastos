@@ -56,4 +56,22 @@ export const MATRIZ: FilaMatriz[] = [
     rolesPermitidos: ['ADMIN'],
     cuerpo: { reason: 'Motivo de la matriz' },
   },
+  // Fase 10 (H8): perfil y cambio de contraseña, cualquier usuario autenticado (FR-031): solo 401 sin sesión.
+  {
+    metodo: 'get',
+    ruta: '/me',
+    rolesPermitidos: ['CLIENTE', 'COMERCIANTE', 'REPARTIDOR', 'ADMIN'],
+  },
+  {
+    metodo: 'patch',
+    ruta: '/me',
+    rolesPermitidos: ['CLIENTE', 'COMERCIANTE', 'REPARTIDOR', 'ADMIN'],
+    cuerpo: { name: 'Nombre de la matriz' },
+  },
+  {
+    metodo: 'post',
+    ruta: '/me/password',
+    rolesPermitidos: ['CLIENTE', 'COMERCIANTE', 'REPARTIDOR', 'ADMIN'],
+    cuerpo: { currentPassword: 'clave-de-prueba-123', newPassword: 'otra-clave-de-prueba-1' },
+  },
 ];
