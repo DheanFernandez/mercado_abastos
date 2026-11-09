@@ -4,7 +4,7 @@ API en **Render** (`render.yaml`) y web en **Vercel** (`apps/web/vercel.json`). 
 límites de los planes gratuitos están en [ADR-005](arquitectura/adr/ADR-005-despliegue-y-escalabilidad.md).
 
 ```
-Navegador ──► Vercel (apps/web, Next.js) ──NEXT_PUBLIC_API_URL──► Render (mercado-api, NestJS)
+Navegador ──► Vercel (apps/web, Next.js) ──/api/* (proxy.ts, API_ORIGIN)──► Render (mercado-api, NestJS)
                                                                   ├─► Supabase (PostgreSQL)
                                                                   └─► Upstash (Redis)
 ```
@@ -25,7 +25,8 @@ Orden recomendado: **1) Render** (para conocer la URL de la API) → **2) Vercel
 | `CORS_ORIGINS`                 |        ✅        |              | URL de producción de Vercel, p. ej. `https://mercado-abastos.vercel.app` |
 | `NODE_VERSION`                 | ya en Blueprint  |              | `24`                                                                     |
 | `PORT`                         | la asigna Render |              | No la definas                                                            |
-| `NEXT_PUBLIC_API_URL`          |                  |      ✅      | URL de Render, p. ej. `https://mercado-api.onrender.com` (sin `/` final) |
+| `API_ORIGIN`                   |                  |      ✅      | URL de Render, p. ej. `https://mercado-api.onrender.com` (sin `/` final) |
+| `ORIGIN_SECRET`                |        ✅        |      ✅      | El MISMO valor en ambos (ver «Cierre 001»)                               |
 | `ENABLE_EXPERIMENTAL_COREPACK` |                  |      ✅      | `1` (para que Vercel use el pnpm 11 de `packageManager`)                 |
 
 ### Variables de la spec 001 (autenticación, correo y auditoría)
@@ -38,47 +39,50 @@ y solo hay que definirlas para cambiarlo. Detalle de cada una en `apps/api/.env.
 > no, el siguiente despliegue automático fallará al arrancar. Para que lleguen los correos,
 > define también `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY` y `EMAIL_FROM`.
 
-| Variable                      | Servicio | Obligatoria en producción          | Por defecto             | Para qué                                                                                   |
-| ----------------------------- | :------: | ---------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------ |
-| `APP_WEB_URL`                 |  Render  | ✅                                 | `http://localhost:3000` | Origen de la web: enlaces de los correos y `Origin` permitido en refresh/logout            |
-| `ORIGIN_SECRET`               |  Render  | ✅ (≥ 32 caracteres)               | —                       | Secreto compartido con la web; solo con él se confía en `x-real-ip` (IP real del cliente)  |
-| `ORIGIN_SECRET`               |  Vercel  | ✅ (mismo valor que en Render)     | —                       | `proxy.ts` lo añade a `/api/*` (desde la fase 11)                                          |
-| `API_ORIGIN`                  |  Vercel  | ✅                                 | —                       | Destino del rewrite `/api/*` → Render, p. ej. `https://mercado-api.onrender.com` (fase 11) |
-| `EMAIL_PROVIDER`              |  Render  | En la práctica sí: `brevo`         | `console`               | `console` solo escribe el correo en el log                                                 |
-| `BREVO_API_KEY`               |  Render  | ✅ si `EMAIL_PROVIDER=brevo`       | —                       | Brevo > SMTP & API > API Keys (secreta)                                                    |
-| `EMAIL_FROM`                  |  Render  | ✅ si `EMAIL_PROVIDER=brevo`       | —                       | Remitente verificado en Brevo                                                              |
-| `EMAIL_FROM_NAME`             |  Render  |                                    | `Mercado de Abastos`    | Nombre del remitente                                                                       |
-| `COOKIE_SECURE`               |  Render  | No definir (debe quedar en `true`) | `true`                  | `false` solo en desarrollo si el navegador rechaza cookies `Secure` en `http://localhost`  |
-| `ARGON2_MEMORY_KIB`           |  Render  |                                    | `19456`                 | argon2id; la API rechaza valores bajo el mínimo de OWASP                                   |
-| `ARGON2_TIME_COST`            |  Render  |                                    | `2`                     | ídem                                                                                       |
-| `ARGON2_PARALLELISM`          |  Render  |                                    | `1`                     | ídem                                                                                       |
-| `AUTH_ACCESS_TTL_SECONDS`     |  Render  |                                    | `900` (15 min)          | Validez del access token                                                                   |
-| `AUTH_IDLE_ADMIN_SECONDS`     |  Render  |                                    | `1800` (30 min)         | Inactividad máxima del admin (FR-015)                                                      |
-| `AUTH_IDLE_DEFAULT_SECONDS`   |  Render  |                                    | `604800` (7 días)       | Inactividad máxima del resto de roles                                                      |
-| `AUTH_SESSION_MAX_SECONDS`    |  Render  |                                    | `2592000` (30 días)     | Duración máxima absoluta de una sesión                                                     |
-| `AUTH_REFRESH_GRACE_SECONDS`  |  Render  |                                    | `20`                    | Margen para dos refrescos simultáneos sin revocar la sesión                                |
-| `AUTH_LOCK_MAX_FAILURES`      |  Render  |                                    | `5`                     | Fallos seguidos que bloquean un email (FR-010)                                             |
-| `AUTH_LOCK_SECONDS`           |  Render  |                                    | `900` (15 min)          | Ventana de fallos y duración del bloqueo                                                   |
-| `AUTH_ACTIVATION_TTL_SECONDS` |  Render  |                                    | `259200` (72 h)         | Validez del enlace de activación                                                           |
-| `AUTH_RECOVERY_TTL_SECONDS`   |  Render  |                                    | `1800` (30 min)         | Validez del enlace de recuperación                                                         |
-| `AUTH_RL_REGISTRO`            |  Render  |                                    | `5/3600`                | Límite por IP, `peticiones/segundos` (FR-011)                                              |
-| `AUTH_RL_LOGIN`               |  Render  |                                    | `20/900`                | ídem                                                                                       |
-| `AUTH_RL_REFRESH`             |  Render  |                                    | `120/900`               | ídem                                                                                       |
-| `AUTH_RL_LOGOUT`              |  Render  |                                    | `60/900`                | ídem                                                                                       |
-| `AUTH_RL_RECUPERACION`        |  Render  |                                    | `5/3600`                | ídem                                                                                       |
-| `AUTH_RL_TOKEN`               |  Render  |                                    | `10/3600`               | ídem, para activación y restablecimiento                                                   |
+| Variable                      | Servicio | Obligatoria en producción          | Por defecto             | Para qué                                                                                  |
+| ----------------------------- | :------: | ---------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------- |
+| `APP_WEB_URL`                 |  Render  | ✅                                 | `http://localhost:3000` | Origen de la web: enlaces de los correos y `Origin` permitido en refresh/logout           |
+| `ORIGIN_SECRET`               |  Render  | ✅ (≥ 32 caracteres)               | —                       | Secreto compartido con la web; solo con él se confía en `x-real-ip` (IP real del cliente) |
+| `ORIGIN_SECRET`               |  Vercel  | ✅ (mismo valor que en Render)     | —                       | `src/proxy.ts` lo añade a las peticiones `/api/*`                                         |
+| `API_ORIGIN`                  |  Vercel  | ✅                                 | `http://127.0.0.1:4000` | Destino de `/api/*` → Render, p. ej. `https://mercado-api.onrender.com`                   |
+| `EMAIL_PROVIDER`              |  Render  | En la práctica sí: `brevo`         | `console`               | `console` solo escribe el correo en el log                                                |
+| `BREVO_API_KEY`               |  Render  | ✅ si `EMAIL_PROVIDER=brevo`       | —                       | Brevo > SMTP & API > API Keys (secreta)                                                   |
+| `EMAIL_FROM`                  |  Render  | ✅ si `EMAIL_PROVIDER=brevo`       | —                       | Remitente verificado en Brevo                                                             |
+| `EMAIL_FROM_NAME`             |  Render  |                                    | `Mercado de Abastos`    | Nombre del remitente                                                                      |
+| `COOKIE_SECURE`               |  Render  | No definir (debe quedar en `true`) | `true`                  | `false` solo en desarrollo si el navegador rechaza cookies `Secure` en `http://localhost` |
+| `ARGON2_MEMORY_KIB`           |  Render  |                                    | `19456`                 | argon2id; la API rechaza valores bajo el mínimo de OWASP                                  |
+| `ARGON2_TIME_COST`            |  Render  |                                    | `2`                     | ídem                                                                                      |
+| `ARGON2_PARALLELISM`          |  Render  |                                    | `1`                     | ídem                                                                                      |
+| `AUTH_ACCESS_TTL_SECONDS`     |  Render  |                                    | `900` (15 min)          | Validez del access token                                                                  |
+| `AUTH_IDLE_ADMIN_SECONDS`     |  Render  |                                    | `1800` (30 min)         | Inactividad máxima del admin (FR-015)                                                     |
+| `AUTH_IDLE_DEFAULT_SECONDS`   |  Render  |                                    | `604800` (7 días)       | Inactividad máxima del resto de roles                                                     |
+| `AUTH_SESSION_MAX_SECONDS`    |  Render  |                                    | `2592000` (30 días)     | Duración máxima absoluta de una sesión                                                    |
+| `AUTH_REFRESH_GRACE_SECONDS`  |  Render  |                                    | `20`                    | Margen para dos refrescos simultáneos sin revocar la sesión                               |
+| `AUTH_LOCK_MAX_FAILURES`      |  Render  |                                    | `5`                     | Fallos seguidos que bloquean un email (FR-010)                                            |
+| `AUTH_LOCK_SECONDS`           |  Render  |                                    | `900` (15 min)          | Ventana de fallos y duración del bloqueo                                                  |
+| `AUTH_ACTIVATION_TTL_SECONDS` |  Render  |                                    | `259200` (72 h)         | Validez del enlace de activación                                                          |
+| `AUTH_RECOVERY_TTL_SECONDS`   |  Render  |                                    | `1800` (30 min)         | Validez del enlace de recuperación                                                        |
+| `AUTH_RL_REGISTRO`            |  Render  |                                    | `5/3600`                | Límite por IP, `peticiones/segundos` (FR-011)                                             |
+| `AUTH_RL_LOGIN`               |  Render  |                                    | `20/900`                | ídem                                                                                      |
+| `AUTH_RL_REFRESH`             |  Render  |                                    | `120/900`               | ídem                                                                                      |
+| `AUTH_RL_LOGOUT`              |  Render  |                                    | `60/900`                | ídem                                                                                      |
+| `AUTH_RL_RECUPERACION`        |  Render  |                                    | `5/3600`                | ídem                                                                                      |
+| `AUTH_RL_TOKEN`               |  Render  |                                    | `10/3600`               | ídem, para activación y restablecimiento                                                  |
 
-`render.yaml` se actualizará en la fase 11 de la spec 001 para declarar con `sync: false` las
-variables secretas u obligatorias de esta tabla.
+`render.yaml` declara estas variables: las secretas u obligatorias con `sync: false` (se cargan a mano
+en el panel) y `EMAIL_PROVIDER=brevo`, `EMAIL_FROM_NAME` y `COOKIE_SECURE=true` con valor fijo. Los
+`AUTH_*` y `ARGON2_*` no se declaran: rigen los valores por defecto.
 
 Reglas:
 
 - Los secretos solo se escriben en los paneles de Render y Vercel; nunca en el repo.
-- `NEXT_PUBLIC_API_URL` se incrusta en el JavaScript **al compilar**: si la cambias, hay que
-  redesplegar la web.
-- `CORS_ORIGINS` admite varios orígenes separados por comas, sin ruta ni `/` final. Las URLs de
-  _preview_ de Vercel no están incluidas, así que en ellas la página mostrará que no puede contactar
-  con la API.
+- La web ya no usa `NEXT_PUBLIC_API_URL`: el navegador solo llama a su propio origen (`/api/*`) y
+  `src/proxy.ts` reenvía a `API_ORIGIN` en cada petición, así que cambiarla no exige recompilar.
+- `CORS_ORIGINS` admite varios orígenes separados por comas, sin ruta ni `/` final. Con el proxy `/api/*`
+  el navegador ya no hace llamadas entre orígenes; la variable sigue siendo obligatoria en producción.
+  Las cookies de sesión y el `Origin` de refresh/logout dependen de `APP_WEB_URL`, que debe ser
+  exactamente el dominio desde el que se usa la web (las URLs de _preview_ de Vercel no sirven para
+  iniciar sesión).
 
 ## 0. Desarrollo local (Docker, sin tocar la nube)
 
@@ -90,7 +94,7 @@ Docker de las pruebas (`docker-compose.test.yml`, puertos 54329/63799, datos des
 La primera vez, copia los ejemplos y pon un `JWT_SECRET` propio en `apps/api/.env`:
 
 ```powershell
-Copy-Item appspi\.env.example appspi\.env
+Copy-Item apps\api\.env.example apps\api\.env
 Copy-Item apps\web\.env.example apps\web\.env.local
 ```
 
@@ -152,21 +156,23 @@ Notas:
 2. **Root Directory:** `apps/web`. Framework: Next.js (se detecta). Deja activada la opción
    _Include files outside the root directory in the Build Step_ (viene por defecto): la web necesita
    `packages/shared`, `tsconfig.base.json` y el `pnpm-lock.yaml` de la raíz.
-3. **Environment Variables** (Production, y también Preview si quieres):
-   `NEXT_PUBLIC_API_URL` y `ENABLE_EXPERIMENTAL_COREPACK=1`.
+3. **Environment Variables** (Production y Preview): `API_ORIGIN`, `ORIGIN_SECRET` y
+   `ENABLE_EXPERIMENTAL_COREPACK=1`.
 4. **Deploy**. Los comandos vienen de `apps/web/vercel.json`:
    - install: `pnpm install --frozen-lockfile` (pnpm detecta el workspace y lo instala completo);
    - build: `pnpm --filter @mercado/shared build && pnpm build` (compila los tipos compartidos antes
      de `next build`).
-5. Abre la URL de producción: debe mostrar API, base de datos y Redis en verde con su latencia.
+5. Abre la URL de producción: debe mostrar el inicio con «Ingresar» y «Crear cuenta de cliente».
+   Comprueba el enlace con la API: `POST https://<web>.vercel.app/api/v1/auth/refresh` responde 401
+   `SESION_INVALIDA`.
 
 ## 3. Cerrar el círculo (CORS)
 
 1. Copia el dominio de producción de Vercel (p. ej. `https://mercado-abastos.vercel.app`).
-2. Render > `mercado-api` > **Environment** > `CORS_ORIGINS` = ese dominio (y el dominio propio
-   cuando exista, separado por coma) > **Save, rebuild and deploy**.
-3. Recarga la web desde el celular. Si la API responde pero la página dice que no puede contactarla,
-   revisa `CORS_ORIGINS`: el origen debe coincidir exactamente (esquema, dominio y puerto).
+2. Render > `mercado-api` > **Environment** > `CORS_ORIGINS` y `APP_WEB_URL` = ese dominio (el dominio
+   propio, cuando exista, se añade solo a `CORS_ORIGINS`, separado por coma) > **Save, rebuild and deploy**.
+3. Prueba iniciar sesión desde el celular. Si el refresh falla con 403 `ORIGEN_NO_PERMITIDO`, revisa
+   `APP_WEB_URL`: debe coincidir exactamente (esquema, dominio y puerto).
 
 ## 4. Admin inicial en Supabase (una sola vez)
 
@@ -215,3 +221,25 @@ $env:NODE_ENV='production'; $env:CORS_ORIGINS='http://localhost:3000'; node apps
 # Igual que Vercel (desde apps/web)
 pnpm --filter @mercado/shared build; pnpm build
 ```
+
+## Cierre 001 (autenticación y usuarios)
+
+Pasos manuales para llevar la spec 001 a producción. Orden obligatorio: así la API no se queda caída
+(con `NODE_ENV=production` no arranca sin `APP_WEB_URL` ni `ORIGIN_SECRET`).
+
+1. **Brevo:** cuenta, `BREVO_API_KEY` y remitente verificado (`EMAIL_FROM`). Anota los límites reales del
+   plan gratuito en `research.md` R7.
+2. **Secreto compartido:** genera `ORIGIN_SECRET` una vez (≥ 32 caracteres):
+   ```powershell
+   node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+   ```
+3. **Render (antes de fusionar):** carga `APP_WEB_URL`, `ORIGIN_SECRET`, `BREVO_API_KEY` y `EMAIL_FROM`.
+   El Blueprint añade `EMAIL_PROVIDER=brevo`, `EMAIL_FROM_NAME` y `COOKIE_SECURE=true`.
+4. **Vercel (Production y Preview):** `API_ORIGIN` (URL de Render) y `ORIGIN_SECRET` (el mismo valor).
+5. **Base de datos:** `supabase link` y `supabase db push` (la migración de la spec 001) **antes** de
+   fusionar: la API nueva espera las tablas nuevas.
+6. **Fusionar** el PR con CI en verde y esperar los despliegues de Render y Vercel.
+7. **Comprobar:** `GET <render>/health/ready` → `ok`, y que `POST <vercel>/api/v1/auth/refresh` responde
+   401 `SESION_INVALIDA`.
+8. **Admin semilla** contra producción (sección 4) y comprobar que inicia sesión.
+9. Recorrer la sección 4 del quickstart desde un celular y redactar `docs/evidencias/001.md`.

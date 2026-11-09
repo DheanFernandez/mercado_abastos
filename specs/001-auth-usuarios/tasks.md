@@ -350,11 +350,11 @@ semilla en producción y evidencia.
 
 ### 11.2 Web: base (leer antes `apps/web/AGENTS.md`)
 
-- [ ] T105 Leer en `apps/web/node_modules/next/dist/docs/` las guías de `proxy`, `rewrites`, `headers`, formularios y autenticación de Next.js 16 y anotar en research.md R13 cualquier diferencia con lo planeado
-- [ ] T106 Añadir el rewrite `/api/:path*` → `${API_ORIGIN}/api/:path*` y la cabecera `Referrer-Policy: no-referrer` para `/restablecer` y `/activar` en `apps/web/next.config.ts`; añadir `x-vercel-enable-rewrite-caching: 0` para `/api/:path*` en `apps/web/vercel.json`; crear `apps/web/.env.example` con `API_ORIGIN` y `ORIGIN_SECRET`
-- [ ] T107 [P] Crear `apps/web/src/proxy.ts`: añade `x-origin-secret` a las peticiones `/api/*`
-- [ ] T108 Crear `apps/web/src/lib/auth/api-client.ts` (Bearer, errores `ErrorResponse`, reintento de peticiones idempotentes ante arranque en frío, refresh ante 401), `apps/web/src/lib/auth/auth-provider.tsx` (access token solo en memoria, refresh al montar serializado con `navigator.locks`) y `apps/web/src/lib/auth/use-auth.ts`
-- [ ] T109 [P] Crear los componentes de formulario móviles en `apps/web/src/components/form/` (campo con error por campo en español, botón con estado de envío que evita el doble toque) usando los esquemas de `@mercado/shared`
+- [x] T105 Leer en `apps/web/node_modules/next/dist/docs/` las guías de `proxy`, `rewrites`, `headers`, formularios y autenticación de Next.js 16 y anotar en research.md R13 cualquier diferencia con lo planeado
+- [x] T106 Añadir el rewrite `/api/:path*` → `${API_ORIGIN}/api/:path*` y la cabecera `Referrer-Policy: no-referrer` para `/restablecer` y `/activar` en `apps/web/next.config.ts`; añadir `x-vercel-enable-rewrite-caching: 0` para `/api/:path*` en `apps/web/vercel.json`; crear `apps/web/.env.example` con `API_ORIGIN` y `ORIGIN_SECRET`
+- [x] T107 [P] Crear `apps/web/src/proxy.ts`: añade `x-origin-secret` a las peticiones `/api/*`
+- [x] T108 Crear `apps/web/src/lib/auth/api-client.ts` (Bearer, errores `ErrorResponse`, reintento de peticiones idempotentes ante arranque en frío, refresh ante 401), `apps/web/src/lib/auth/auth-provider.tsx` (access token solo en memoria, refresh al montar serializado con `navigator.locks`) y `apps/web/src/lib/auth/use-auth.ts`
+- [x] T109 [P] Crear los componentes de formulario móviles en `apps/web/src/components/form/` (campo con error por campo en español, botón con estado de envío que evita el doble toque) usando los esquemas de `@mercado/shared`
 
 ### 11.3 Web: pruebas E2E (antes de las pantallas)
 
@@ -363,16 +363,16 @@ semilla en producción y evidencia.
 
 ### 11.4 Web: pantallas (360–412 px)
 
-- [ ] T112 [P] Crear `apps/web/src/app/(publico)/registro/page.tsx` e `apps/web/src/app/(publico)/ingresar/page.tsx`
-- [ ] T113 [P] Crear `apps/web/src/app/(publico)/recuperar/page.tsx` y `apps/web/src/app/(publico)/restablecer/page.tsx` (lee el token del fragmento `#t=` y lo borra de la URL)
-- [ ] T114 [P] Crear `apps/web/src/app/(publico)/activar/page.tsx` (lee el token del fragmento)
-- [ ] T115 [P] Crear `apps/web/src/app/(cuenta)/perfil/page.tsx` con edición de datos, cambio de contraseña y cierre de sesión
-- [ ] T116 [P] Crear `apps/web/src/app/(admin)/admin/usuarios/page.tsx` (búsqueda por texto, rol y estado), `apps/web/src/app/(admin)/admin/usuarios/nuevo/page.tsx` y `apps/web/src/app/(admin)/admin/usuarios/[id]/page.tsx` (corrección, reenvío, rol, suspensión y reactivación con motivo; fechas del historial en hora de Lima, `America/Lima`)
-- [ ] T117 Crear la navegación según el rol en `apps/web/src/app/layout.tsx` (o un componente `apps/web/src/components/nav-rol.tsx`) y redirigir a `/ingresar` las rutas de cuenta y admin sin sesión (FR-033; solo ayuda de usabilidad) (hace pasar T111)
+- [x] T112 [P] Crear `apps/web/src/app/(publico)/registro/page.tsx` e `apps/web/src/app/(publico)/ingresar/page.tsx`
+- [x] T113 [P] Crear `apps/web/src/app/(publico)/recuperar/page.tsx` y `apps/web/src/app/(publico)/restablecer/page.tsx` (lee el token del fragmento `#t=` y lo borra de la URL)
+- [x] T114 [P] Crear `apps/web/src/app/(publico)/activar/page.tsx` (lee el token del fragmento)
+- [x] T115 [P] Crear `apps/web/src/app/(cuenta)/perfil/page.tsx` con edición de datos, cambio de contraseña y cierre de sesión
+- [x] T116 [P] Crear `apps/web/src/app/(admin)/admin/usuarios/page.tsx` (búsqueda por texto, rol y estado), `apps/web/src/app/(admin)/admin/usuarios/nuevo/page.tsx` y `apps/web/src/app/(admin)/admin/usuarios/[id]/page.tsx` (corrección, reenvío, rol, suspensión y reactivación con motivo; fechas del historial en hora de Lima, `America/Lima`)
+- [x] T117 Crear la navegación según el rol en `apps/web/src/app/layout.tsx` (o un componente `apps/web/src/components/nav-rol.tsx`) y redirigir a `/ingresar` las rutas de cuenta y admin sin sesión (FR-033; solo ayuda de usabilidad) (hace pasar T111)
 
 ### 11.5 Variables de entorno y despliegue
 
-- [ ] T118 [P] Añadir a `render.yaml` las variables nuevas con `sync: false` (`APP_WEB_URL`, `ORIGIN_SECRET`, `EMAIL_PROVIDER`, `BREVO_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `COOKIE_SECURE`) y los `AUTH_*`/`ARGON2_*` que difieran de los valores por defecto; actualizar `docs/despliegue.md` con la tabla de variables de Render y Vercel y el procedimiento de la semilla
+- [x] T118 [P] Añadir a `render.yaml` las variables nuevas con `sync: false` (`APP_WEB_URL`, `ORIGIN_SECRET`, `EMAIL_PROVIDER`, `BREVO_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `COOKIE_SECURE`) y los `AUTH_*`/`ARGON2_*` que difieran de los valores por defecto; actualizar `docs/despliegue.md` con la tabla de variables de Render y Vercel y el procedimiento de la semilla
 - [ ] T119 Crear la cuenta de Brevo, comprobar los límites reales del plan gratuito y el remitente, y anotarlo en research.md R7
 - [ ] T120 Cargar las variables en Render (incluido un `ORIGIN_SECRET` nuevo de ≥ 32 caracteres) y en Vercel (`API_ORIGIN`, `ORIGIN_SECRET` en Production y Preview), sin copiarlas en ningún archivo del repositorio
 - [ ] T121 Con CI en verde (jobs `ci` e `integracion`), fusionar el PR de `001-auth-usuarios` a `main`, aplicar la migración en Supabase con `supabase db push` y comprobar el despliegue de Render (`GET /health/ready`) y de Vercel

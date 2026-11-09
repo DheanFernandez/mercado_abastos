@@ -411,5 +411,17 @@ Huecos de la spec que se resolvieron con la opción más simple y segura:
   - Formularios con los esquemas de `@mercado/shared`.
   - Diseño móvil primero a 360–412 px (FR-040).
   - Las páginas admin se ocultan a otros roles (FR-033); la protección real está en la API.
-- **Pendiente antes de implementar:** leer las guías de `node_modules/next/dist/docs/` sobre `proxy`,
-  formularios y autenticación (requisito de `apps/web/AGENTS.md`).
+- **Guías leídas** (`proxy.md` de Next 16.4.5, T105). Diferencias con lo planeado:
+  - `middleware` pasó a llamarse `proxy` (`src/proxy.ts`, función `proxy`), con `matcher: '/api/:path*'`.
+  - El reenvío a la API se hace **en el proxy** con `NextResponse.rewrite(destino, { request: { headers } })`
+    y no con `rewrites` de `next.config.ts` (T106): así se añade `x-origin-secret` en el mismo paso y no
+    se depende de que Next propague las cabeceras del proxy a un rewrite externo. `API_ORIGIN` se lee en
+    cada petición. Verificado en local: registro, refresh con cookie y `Referrer-Policy: no-referrer`.
+  - `cacheComponents` está activo: las pantallas son componentes cliente (la sesión vive en memoria) y
+    el detalle `[id]` usa `useParams` dentro de `Suspense`.
+- **Pruebas de la web:** la web no tiene framework de pruebas y no se añadió en esta fase (T110/T111,
+  Playwright, quedan pendientes). La validación de los formularios usa los esquemas de
+  `@mercado/shared`, ya probados.
+- **Protección de rutas:** `RutaProtegida` (cuenta: cualquier rol; admin: solo `ADMIN`, otro rol ve la
+  pantalla 403). Es ayuda de usabilidad; la API decide.
+- **Variable retirada:** `NEXT_PUBLIC_API_URL` ya no se usa (se eliminó la pantalla de estado del día 1).
