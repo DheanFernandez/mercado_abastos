@@ -3,6 +3,7 @@ import { TIEMPO_LIMITE_ENCOLADO_MS } from '../../notifications/application/encol
 import { SolicitarRecuperacionUseCase } from './solicitar-recuperacion.use-case.js';
 
 const EMAIL = 'rosa@mail.com';
+const ctx = { ip: '181.65.10.20', requestId: 'req-1', userAgent: 'Firefox' };
 
 describe('SolicitarRecuperacionUseCase', () => {
   afterEach(() => {
@@ -10,16 +11,19 @@ describe('SolicitarRecuperacionUseCase', () => {
     vi.restoreAllMocks();
   });
 
-  it('FR-017 solicitar encola siempre un trabajo con solo el email, exista o no la cuenta', async () => {
+  it('FR-017 solicitar encola siempre un trabajo con email, ip y requestId, exista o no la cuenta', async () => {
     const cola = { agregar: vi.fn().mockResolvedValue(undefined) };
     const casoDeUso = new SolicitarRecuperacionUseCase(cola);
 
     // El caso de uso no conoce a los usuarios: para cualquier email hace exactamente lo mismo.
     for (const email of [EMAIL, 'nadie@mail.com']) {
-      await expect(casoDeUso.solicitar(email)).resolves.toBeUndefined();
+      await expect(casoDeUso.solicitar(email, ctx)).resolves.toBeUndefined();
     }
 
-    expect(cola.agregar.mock.calls).toEqual([[EMAIL], ['nadie@mail.com']]);
+    expect(cola.agregar.mock.calls).toEqual([
+      [{ email: EMAIL, ip: '181.65.10.20', requestId: 'req-1' }],
+      [{ email: 'nadie@mail.com', ip: '181.65.10.20', requestId: 'req-1' }],
+    ]);
   });
 
   it('Principio VI la solicitud no deja trabajo en el proceso', async () => {
@@ -28,7 +32,7 @@ describe('SolicitarRecuperacionUseCase', () => {
     const casoDeUso = new SolicitarRecuperacionUseCase(cola);
 
     let resuelta = false;
-    const solicitud = casoDeUso.solicitar(EMAIL).then(() => (resuelta = true));
+    const solicitud = casoDeUso.solicitar(EMAIL, ctx).then(() => (resuelta = true));
     await Promise.resolve();
     expect(resuelta).toBe(false);
     terminar();
@@ -46,7 +50,9 @@ describe('SolicitarRecuperacionUseCase', () => {
     const casoDeUso = new SolicitarRecuperacionUseCase(cola);
 
     const rechazos = await Promise.all(
-      [EMAIL, 'nadie@mail.com'].map((email) => casoDeUso.solicitar(email).catch((e: unknown) => e)),
+      [EMAIL, 'nadie@mail.com'].map((email) =>
+        casoDeUso.solicitar(email, ctx).catch((e: unknown) => e),
+      ),
     );
 
     // El mismo error para cualquier email: no revela si la cuenta existe.
@@ -63,7 +69,7 @@ describe('SolicitarRecuperacionUseCase', () => {
     vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
     const cola = { agregar: vi.fn().mockReturnValue(new Promise(() => {})) };
     const resultado = new SolicitarRecuperacionUseCase(cola)
-      .solicitar(EMAIL)
+      .solicitar(EMAIL, ctx)
       .catch((e: unknown) => e);
 
     await vi.advanceTimersByTimeAsync(TIEMPO_LIMITE_ENCOLADO_MS);

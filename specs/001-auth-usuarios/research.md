@@ -109,15 +109,19 @@ resuelven lo que la spec y el stack dejaban abierto. Formato: decisión, razón 
     otra procesar el trabajo.
     - **Orden en la petición:** primero el límite por IP (429, guard `@LimitePorIp('recuperacion')`) y
       después el encolado. Una petición limitada no encola nada.
-    - **Trabajo:** `{ email }` con el email ya normalizado, y nada más (ni token, ni IP, ni nombre).
+    - **Trabajo:** `{ email, ip, requestId }`: el email ya normalizado y la IP y el `request_id` de la
+      petición, para que el worker audite con ellos (FR-035). Nada más: ni token, ni nombre ni datos de la
+      cuenta.
       Opciones: 5 intentos con espera exponencial desde 30 s, `removeOnComplete: { age: 3600 }` y
-      `removeOnFail: { age: 86400 }`, para que los emails no se acumulen en Redis. Consecuencia: la
-      auditoría `RECUPERACION_SOLICITADA` no guarda IP ni `request_id` (spec FR-035, excepción).
+      `removeOnFail: { age: 86400 }`, para que los emails no se acumulen en Redis.
     - **Worker (en el módulo `auth`, mismo proceso, `drainDelay` alto):** busca la cuenta; si no existe
       o no está ACTIVA, solo audita y termina, sin efectos visibles. Si está ACTIVA, emite el enlace
       (solo su SHA-256, FR-020), lo envía con `EncolarCorreo`, la misma cola de correo de R7 (no se
       duplica la lógica de envío), y audita sin el token. Si el correo no puede encolarse, el trabajo
       falla y se reintenta; cada reintento emite un enlace nuevo, que invalida el anterior.
+    - **Cierre del worker:** forzado (`close(true)`), igual que la cola de correo, porque un cierre ordenado
+      se cuelga si Redis no responde. Un trabajo en curso se recupera como estancado y se repite; repetirlo es
+      seguro (idempotente): emite un enlace nuevo, que invalida el anterior, y el último correo es el válido.
     - **Sin Redis:** si el encolado falla o tarda más de 2 s, responde **503 `SERVICIO_NO_DISPONIBLE`
       a todas las peticiones por igual** (no revela si la cuenta existe) y registra el error con
       `LoggerSeguro`, sin el email. El usuario puede volver a pedirlo. Es una excepción más del

@@ -255,15 +255,24 @@ describe('recuperación de contraseña (H7)', () => {
     expect(t.app.get<ConsoleEmailSender>(EMAIL_SENDER).ultimoPara(nadie)).toBeUndefined();
   });
 
-  it('FR-017 FR-018 el trabajo encolado lleva solo el email y se descarta pronto', async () => {
+  it('FR-017 FR-018 el trabajo encolado lleva solo email, ip y requestId, y la auditoría guarda esa IP', async () => {
     const usuario = await crearUsuario(t);
-    const token = await pedirEnlace(t, usuario.email);
+    const ip = ipAleatoria();
+    await olvide(t, usuario.email, ip).expect(202);
+    const token = await tokenRecuperacion(t, usuario.email);
     await terminarSolicitudes(t);
 
     const trabajos = await trabajosDeRecuperacion();
 
     expect(trabajos).toHaveLength(1);
-    expect(trabajos[0]!.data).toEqual({ email: usuario.email });
+    expect(Object.keys(trabajos[0]!.data).sort()).toEqual(['email', 'ip', 'requestId']);
+    expect(trabajos[0]!.data).toMatchObject({ email: usuario.email, ip });
+    expect(trabajos[0]!.data.requestId).toEqual(expect.any(String));
+    // La auditoría del worker guarda la IP y el request_id de la petición (FR-035).
+    const [fila] = await t.sql<{ ip: string; request_id: string }[]>`
+      select host(ip) as ip, request_id from audit_log
+      where action = 'RECUPERACION_SOLICITADA' and entity_id = ${usuario.email}`;
+    expect(fila).toEqual({ ip, request_id: trabajos[0]!.data.requestId });
     // Ni el token ni su hash viajan en Redis dentro del trabajo, y caducan a la hora (completado).
     expect(JSON.stringify(trabajos[0]!.toJSON())).not.toContain(token);
     expect(JSON.stringify(trabajos[0]!.toJSON())).not.toContain(sha256(token));
@@ -292,7 +301,10 @@ describe('recuperación de contraseña (H7)', () => {
 /** Trabajos de la cola `recuperacion` en cualquier estado, leídos directamente de Redis. */
 async function trabajosDeRecuperacion() {
   const conexion = new Redis(process.env.REDIS_URL!, { maxRetriesPerRequest: null });
-  const cola = new Queue<{ email: string }>('recuperacion', { connection: conexion });
+  const cola = new Queue<{ email: string; ip: string | null; requestId: string | null }>(
+    'recuperacion',
+    { connection: conexion },
+  );
   try {
     return await cola.getJobs(['completed', 'waiting', 'active', 'delayed', 'failed']);
   } finally {

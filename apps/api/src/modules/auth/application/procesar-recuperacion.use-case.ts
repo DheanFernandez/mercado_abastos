@@ -15,10 +15,12 @@ import {
   TOKENS_UN_USO_REPOSITORY,
   type TokensUnUsoRepository,
 } from './ports/tokens-un-uso.repository.js';
+import type { SolicitudRecuperacion } from './ports/cola-recuperacion.js';
 import { USUARIOS_REPOSITORY, type UsuariosRepository } from './ports/usuarios.repository.js';
 
 /**
- * Trabajo del worker de recuperación (H7, FR-018, research R4). Recibe solo el email normalizado.
+ * Trabajo del worker de recuperación (H7, FR-018, research R4). Recibe el email normalizado y la IP y el `request_id`
+ * de la petición, solo para auditar.
  *
  * Si la cuenta no existe o no está ACTIVA, solo audita y termina, sin efectos visibles. Para una
  * cuenta ACTIVA invalida el enlace vigente y guarda el nuevo (solo su SHA-256, FR-020), lo envía por
@@ -41,12 +43,11 @@ export class ProcesarRecuperacionUseCase {
     @Inject(RELOJ) private readonly reloj: Reloj,
   ) {}
 
-  async ejecutar(email: string): Promise<void> {
+  async ejecutar({ email, ip, requestId }: SolicitudRecuperacion): Promise<void> {
     const usuario = await this.usuarios.buscarPorEmail(email);
     // Pendiente, suspendida o inexistente: no se envía nada (FR-018, H7-6).
     const enviado = usuario?.estado === EstadoCuenta.ACTIVA;
     if (enviado) await this.enviarEnlace(usuario);
-    // Sin IP ni request_id: el trabajo lleva solo el email (spec FR-035, excepción).
     await this.auditoria.registrar({
       accion: 'RECUPERACION_SOLICITADA',
       actorId: null,
@@ -55,6 +56,8 @@ export class ProcesarRecuperacionUseCase {
       entidadId: email,
       resultado: 'OK',
       detalles: enviado ? { correo: 'ENCOLADO' } : {},
+      ip,
+      requestId,
     });
   }
 

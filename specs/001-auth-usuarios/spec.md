@@ -42,7 +42,7 @@ historias, requisitos no funcionales y exclusiones en el mensaje original de `/s
 
 - Q: ¿Dónde se ejecuta el trabajo de la recuperación de contraseña, para que la respuesta no revele si el
   email existe y el backend siga sin estado (principio VI)? → A: En un worker BullMQ. `POST /auth/password/forgot`
-  solo encola siempre un trabajo con el email normalizado y responde 202; no hace ningún trabajo en la
+  solo encola siempre un trabajo con el email normalizado, la IP y el `request_id` y responde 202; no hace ningún trabajo en la
   memoria del proceso. El worker busca la cuenta, emite el enlace, lo envía por la cola de correo y audita.
   Si el encolado falla (Redis no disponible), responde 503 a todas las peticiones por igual.
 
@@ -374,7 +374,7 @@ contraseña y comprobar que la anterior ya no sirve.
 
 - **FR-017**: El usuario MUST poder solicitar un enlace de recuperación indicando su email; la respuesta
   visible MUST ser la misma exista o no el email y esté o no suspendida la cuenta, y tardar lo mismo. Para
-  ello la solicitud MUST encolar siempre un trabajo (BullMQ) que lleva solo el email normalizado, y MUST
+  ello la solicitud MUST encolar siempre un trabajo (BullMQ) con el email normalizado, la IP y el `request_id` de la petición (sin secretos), y MUST
   responder 202 sin hacer ningún otro trabajo en el proceso (principio VI). Si el trabajo no puede
   encolarse (Redis no disponible), MUST responder 503 `SERVICIO_NO_DISPONIBLE` a todas las peticiones por
   igual (ver "Redis no disponible" en Casos límite). El límite por IP de FR-011 se aplica antes de encolar.
@@ -449,9 +449,8 @@ contraseña y comprobar que la anterior ya no sirve.
 - **FR-035**: Cada registro MUST guardar: actor (usuario que actúa, o vacío si es un visitante), acción, fecha
   y hora, tipo e identificador de la entidad afectada, dirección IP de origen, resultado (correcto o
   rechazado) y detalles relevantes (por ejemplo, motivo de suspensión, rol anterior y nuevo, valores anterior
-  y nuevo de los datos corregidos, email intentado en un login fallido). Excepción: `RECUPERACION_SOLICITADA`
-  la escribe el worker, y el trabajo lleva solo el email (FR-017), así que su IP y `request_id` quedan
-  vacíos; la IP de la solicitud la limita FR-011 en la petición HTTP.
+  y nuevo de los datos corregidos, email intentado en un login fallido). `RECUPERACION_SOLICITADA` la escribe
+  el worker con la IP y el `request_id` de la petición, que viajan en el trabajo (FR-017).
 - **FR-036**: Los registros de auditoría MUST ser de solo inserción: ningún usuario, ni siquiera un admin, ni
   la propia aplicación puede modificarlos ni borrarlos.
 - **FR-037**: Los registros de auditoría MUST NOT contener contraseñas, enlaces de recuperación o activación

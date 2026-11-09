@@ -202,9 +202,10 @@ export class AuthController {
   })
   async forgot(
     @Body(new ZodValidationPipe(olvideSchema)) body: OlvideInput,
+    @Contexto() ctx: ContextoPeticion,
   ): Promise<typeof RESPUESTA_RECUPERACION> {
     // El límite por IP ya se aplicó (guard). Solo encola: ni el cuerpo ni el tiempo dependen del email.
-    await this.solicitarRecuperacion.solicitar(body.email);
+    await this.solicitarRecuperacion.solicitar(body.email, ctx);
     return RESPUESTA_RECUPERACION;
   }
 

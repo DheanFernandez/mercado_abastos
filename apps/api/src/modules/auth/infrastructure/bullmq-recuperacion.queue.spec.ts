@@ -22,6 +22,8 @@ describe('cola de recuperación (BullMQ)', () => {
   it('Principio X antes de iniciarse, agregar falla en vez de perder la solicitud', async () => {
     const cola = new BullmqColaRecuperacion('redis://127.0.0.1:1', {} as never);
 
-    await expect(cola.agregar('rosa@mail.com')).rejects.toThrow(/no está iniciada/);
+    await expect(
+      cola.agregar({ email: 'rosa@mail.com', ip: null, requestId: null }),
+    ).rejects.toThrow(/no está iniciada/);
   });
 });

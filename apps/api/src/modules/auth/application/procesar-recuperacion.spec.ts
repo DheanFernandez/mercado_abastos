@@ -6,6 +6,7 @@ import { ProcesarRecuperacionUseCase } from './procesar-recuperacion.use-case.js
 const AHORA = new Date('2026-11-08T12:00:00Z');
 const TX = { soy: 'la transacción' } as never;
 const EMAIL = 'rosa@mail.com';
+const SOLICITUD = { email: EMAIL, ip: '181.65.10.20', requestId: 'req-1' };
 const sha256 = (texto: string) => createHash('sha256').update(texto).digest('hex');
 
 const usuarioEn = (estado: EstadoCuenta): Usuario => ({
@@ -57,7 +58,7 @@ describe('ProcesarRecuperacionUseCase (worker de recuperación)', () => {
       const { casoDeUso, tokens, correo } = preparar(CASOS[caso]);
 
       // Termina sin error ni efectos visibles: el trabajo no se reintenta.
-      await expect(casoDeUso.ejecutar(EMAIL), caso).resolves.toBeUndefined();
+      await expect(casoDeUso.ejecutar(SOLICITUD), caso).resolves.toBeUndefined();
 
       expect(tokens.emitir, caso).not.toHaveBeenCalled();
       expect(correo.encolar, caso).not.toHaveBeenCalled();
@@ -67,7 +68,7 @@ describe('ProcesarRecuperacionUseCase (worker de recuperación)', () => {
   it('FR-018 solo una cuenta ACTIVA recibe un enlace de 30 min, enviado por la cola de correo', async () => {
     const { casoDeUso, tokens, correo } = preparar(CASOS.ACTIVA);
 
-    await casoDeUso.ejecutar(EMAIL);
+    await casoDeUso.ejecutar(SOLICITUD);
 
     const enviado = correo.encolar.mock.calls[0]![0] as { para: string; texto: string };
     expect(enviado.para).toBe(EMAIL);
@@ -92,8 +93,8 @@ describe('ProcesarRecuperacionUseCase (worker de recuperación)', () => {
     // parcial de data-model.md); aquí, cada trabajo emite un token distinto por `emitir`.
     const { casoDeUso, tokens } = preparar(CASOS.ACTIVA);
 
-    await casoDeUso.ejecutar(EMAIL);
-    await casoDeUso.ejecutar(EMAIL);
+    await casoDeUso.ejecutar(SOLICITUD);
+    await casoDeUso.ejecutar(SOLICITUD);
 
     expect(tokens.emitir).toHaveBeenCalledTimes(2);
     const [primero, segundo] = tokens.emitir.mock.calls.map(
@@ -106,7 +107,7 @@ describe('ProcesarRecuperacionUseCase (worker de recuperación)', () => {
     const { casoDeUso, correo, auditoria } = preparar(CASOS.ACTIVA);
     correo.encolar.mockResolvedValueOnce('NO_ENCOLADO');
 
-    const error = await casoDeUso.ejecutar(EMAIL).catch((e: unknown) => e as Error);
+    const error = await casoDeUso.ejecutar(SOLICITUD).catch((e: unknown) => e as Error);
 
     expect(error).toBeInstanceOf(Error);
     expect((error as Error).message).not.toContain('mail.com');
@@ -114,11 +115,11 @@ describe('ProcesarRecuperacionUseCase (worker de recuperación)', () => {
     expect(auditoria.registrar).not.toHaveBeenCalled();
   });
 
-  it('RB-12 audita RECUPERACION_SOLICITADA sin el token', async () => {
+  it('RB-12 FR-035 audita RECUPERACION_SOLICITADA con la ip y el request_id del trabajo y sin el token', async () => {
     for (const [caso, usuario] of Object.entries(CASOS)) {
       const { casoDeUso, correo, auditoria } = preparar(usuario);
 
-      await casoDeUso.ejecutar(EMAIL);
+      await casoDeUso.ejecutar(SOLICITUD);
 
       expect(auditoria.registrar, caso).toHaveBeenCalledTimes(1);
       expect(auditoria.registrar, caso).toHaveBeenCalledWith({
@@ -129,6 +130,8 @@ describe('ProcesarRecuperacionUseCase (worker de recuperación)', () => {
         entidadId: EMAIL,
         resultado: 'OK',
         detalles: caso === 'ACTIVA' ? { correo: 'ENCOLADO' } : {},
+        ip: '181.65.10.20',
+        requestId: 'req-1',
       });
       if (caso === 'ACTIVA') {
         const texto = (correo.encolar.mock.calls[0]![0] as { texto: string }).texto;

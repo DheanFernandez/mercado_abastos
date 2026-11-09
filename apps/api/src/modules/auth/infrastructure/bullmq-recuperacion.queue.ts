@@ -2,15 +2,13 @@ import { Logger, type OnApplicationShutdown, type OnModuleInit } from '@nestjs/c
 import { Queue, Worker, type Job } from 'bullmq';
 import { Redis } from 'ioredis';
 import { redactSecrets } from '../../../common/redact.js';
-import type { ColaRecuperacion } from '../application/ports/cola-recuperacion.js';
+import type {
+  ColaRecuperacion,
+  SolicitudRecuperacion,
+} from '../application/ports/cola-recuperacion.js';
 import type { ProcesarRecuperacionUseCase } from '../application/procesar-recuperacion.use-case.js';
 
 export const NOMBRE_COLA_RECUPERACION = 'recuperacion';
-
-/** Contenido del trabajo: solo el email normalizado (research R4). */
-export interface TrabajoRecuperacion {
-  email: string;
-}
 
 // Research R4: 5 intentos con espera exponencial desde 30 s. Los trabajos llevan un email, así que
 // se descartan pronto: 1 h los completados y 24 h los fallidos (para poder revisarlos).
@@ -35,8 +33,8 @@ export class BullmqColaRecuperacion
   private readonly logger = new Logger(BullmqColaRecuperacion.name);
   private conexionCola?: Redis;
   private conexionWorker?: Redis;
-  private cola?: Queue<TrabajoRecuperacion>;
-  private worker?: Worker<TrabajoRecuperacion>;
+  private cola?: Queue<SolicitudRecuperacion>;
+  private worker?: Worker<SolicitudRecuperacion>;
 
   constructor(
     private readonly redisUrl: string,
@@ -50,12 +48,12 @@ export class BullmqColaRecuperacion
       connectTimeout: 1000,
     });
     this.conexionWorker = new Redis(this.redisUrl, { maxRetriesPerRequest: null });
-    this.cola = new Queue<TrabajoRecuperacion>(NOMBRE_COLA_RECUPERACION, {
+    this.cola = new Queue<SolicitudRecuperacion>(NOMBRE_COLA_RECUPERACION, {
       connection: this.conexionCola,
     });
-    this.worker = new Worker<TrabajoRecuperacion>(
+    this.worker = new Worker<SolicitudRecuperacion>(
       NOMBRE_COLA_RECUPERACION,
-      (job: Job<TrabajoRecuperacion>) => this.procesar.ejecutar(job.data.email),
+      (job: Job<SolicitudRecuperacion>) => this.procesar.ejecutar(job.data),
       { connection: this.conexionWorker, drainDelay: DRAIN_DELAY_SEGUNDOS },
     );
 
@@ -71,9 +69,9 @@ export class BullmqColaRecuperacion
     );
   }
 
-  async agregar(email: string): Promise<void> {
+  async agregar(solicitud: SolicitudRecuperacion): Promise<void> {
     if (!this.cola) throw new Error('La cola de recuperación no está iniciada');
-    await this.cola.add('recuperar', { email }, OPCIONES_TRABAJO_RECUPERACION);
+    await this.cola.add('recuperar', solicitud, OPCIONES_TRABAJO_RECUPERACION);
   }
 
   /** Trabajos esperando, en curso o con espera de reintento (pruebas y diagnóstico). */
