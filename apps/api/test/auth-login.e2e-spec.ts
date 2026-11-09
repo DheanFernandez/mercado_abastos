@@ -55,16 +55,22 @@ describe('POST /api/v1/auth/login', () => {
   });
 
   it('FR-009 SC-006 mismo cuerpo y estado (401 CREDENCIALES_INVALIDAS) para email inexistente y contraseña incorrecta, con tiempos similares según el criterio de research R4', async () => {
-    const existentes = await Promise.all(Array.from({ length: 20 }, () => crearUsuario(t)));
+    // 3 rondas de calentamiento descartadas (conexiones, JIT, primer argon2) y 30 muestras por grupo;
+    // se comparan las medianas con el umbral del 30 % de research R4.
+    const CALENTAMIENTO = 3;
+    const MUESTRAS = 30;
+    const existentes = await Promise.all(
+      Array.from({ length: CALENTAMIENTO + MUESTRAS }, () => crearUsuario(t)),
+    );
     const tiempos = { existente: [] as number[], inexistente: [] as number[] };
     const cuerpos = new Set<string>();
 
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < CALENTAMIENTO + MUESTRAS; i++) {
       for (const caso of ['existente', 'inexistente'] as const) {
         const email = caso === 'existente' ? existentes[i]!.email : emailUnico('nadie');
         const inicio = performance.now();
         const respuesta = await login(t, email, 'contraseña-incorrecta');
-        tiempos[caso].push(performance.now() - inicio);
+        if (i >= CALENTAMIENTO) tiempos[caso].push(performance.now() - inicio);
         expect(respuesta.status).toBe(401);
         cuerpos.add(JSON.stringify(respuesta.body));
       }
@@ -77,6 +83,8 @@ describe('POST /api/v1/auth/login', () => {
         message: 'Email o contraseña incorrectos.',
       }),
     ]);
+    expect(tiempos.existente).toHaveLength(MUESTRAS);
+    expect(tiempos.inexistente).toHaveLength(MUESTRAS);
     const [a, b] = [mediana(tiempos.existente), mediana(tiempos.inexistente)];
     expect(Math.abs(a - b) / Math.max(a, b)).toBeLessThan(0.3);
   });

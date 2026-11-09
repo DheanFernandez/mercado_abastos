@@ -99,9 +99,10 @@ resuelven lo que la spec y el stack dejaban abierto. Formato: decisión, razón 
     Free.
   - Para tiempos uniformes (FR-009), si el email no existe se verifica contra un hash ficticio
     precalculado. Criterio de "tiempo similar" (FR-009, FR-017, SC-006): la diferencia entre las
-    medianas de las respuestas de cada caso es menor del 30 %. En la recuperación (FR-017) la prueba toma
+    medianas de las respuestas de cada caso es menor del 30 %. En el login (FR-009) y en la recuperación (FR-017) la prueba toma
     **30 muestras por caso tras descartar 3 rondas de calentamiento** (antes, 20 sin calentamiento, y
-    fallaba a veces por ruido de la primera petición) y deja terminar el worker entre petición y petición,
+    fallaba a veces por ruido de la primera petición; en CI el login llegó a medir un 59 %). En la
+    recuperación, además, deja terminar el worker entre petición y petición,
     para que su trabajo no compita por CPU con la medición siguiente. Se compara la mediana, no la media, y
     el umbral sigue en el 30 %: no se relajó.
   - **Solicitud de recuperación (FR-017), decisión del 2026-11-08 por cola:** a diferencia del login,

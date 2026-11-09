@@ -508,7 +508,8 @@ contraseña y comprobar que la anterior ya no sirve.
 - **SC-006**: Las respuestas de login fallido y de solicitud de recuperación son idénticas para emails
   registrados y no registrados; un observador no puede distinguirlas por el contenido, y tardan lo mismo: la
   mediana de los tiempos de respuesta de cada caso (30 muestras por caso tras descartar 3 de calentamiento)
-  difiere menos del 30 % entre ambos (criterio de research R4).
+  difiere menos del 30 % entre ambos (criterio de research R4). Vale para el login fallido y para la
+  solicitud de recuperación.
 - **SC-007**: Un usuario que olvidó su contraseña recupera el acceso en menos de 5 minutos desde que pide el
   enlace (con el correo entregado).
 - **SC-008**: Ninguna contraseña aparece en texto plano en los datos almacenados, registros de auditoría ni
