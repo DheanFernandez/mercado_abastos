@@ -1,10 +1,15 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Logger } from '@nestjs/common';
 import type { Correo } from '../application/email-sender.port.js';
 
-/** Carpeta del buzón: relativa al directorio de trabajo de la API (`pnpm dev` arranca en `apps/api`). */
-export const CARPETA_BUZON = join(process.cwd(), '.correos');
+/**
+ * Carpeta del buzón: siempre `apps/api/.correos`, resuelta respecto a este archivo y no al directorio de
+ * trabajo (desde `src/modules/notifications/infrastructure` o desde `dist/...`, cuatro niveles sobre la
+ * raíz de `apps/api`).
+ */
+export const CARPETA_BUZON = fileURLToPath(new URL('../../../../.correos', import.meta.url));
 
 const MAX_REPETIDOS = 1000;
 
@@ -13,14 +18,15 @@ const MAX_REPETIDOS = 1000;
  * enlace sin redactar, en `<carpeta>/<fecha>-<tipo>.txt`. El log de la API redacta los secretos, así que
  * sin esto el enlace de activación o recuperación no se podría leer en local.
  *
- * **Solo** escribe con `EMAIL_PROVIDER=console` y `NODE_ENV=development`. En cualquier otro entorno
- * `guardar` no hace nada (ni crea la carpeta). Un fallo al escribir solo se registra.
+ * **Solo** escribe con `EMAIL_PROVIDER=console` y `NODE_ENV` literalmente `development` en el entorno
+ * real del proceso (`process.env`), no el valor por defecto de la configuración: si falta `NODE_ENV`, o
+ * es cualquier otro, `guardar` no hace nada (ni crea la carpeta). Un fallo al escribir solo se registra.
  */
 export class BuzonLocalCorreos {
   private readonly logger = new Logger(BuzonLocalCorreos.name);
 
   constructor(
-    private readonly entorno: { EMAIL_PROVIDER: string; NODE_ENV: string },
+    private readonly entorno: { EMAIL_PROVIDER: string; NODE_ENV: string | undefined },
     private readonly carpeta: string = CARPETA_BUZON,
     private readonly ahora: () => Date = () => new Date(),
   ) {}

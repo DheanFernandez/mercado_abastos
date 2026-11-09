@@ -17,7 +17,13 @@ import { ConsoleEmailSender } from './infrastructure/console-email-sender.js';
       useFactory: (config: AppConfig): EmailSender =>
         config.EMAIL_PROVIDER === 'brevo'
           ? new BrevoEmailSender(config)
-          : new ConsoleEmailSender(new BuzonLocalCorreos(config)),
+          : new ConsoleEmailSender(
+              new BuzonLocalCorreos({
+                EMAIL_PROVIDER: config.EMAIL_PROVIDER,
+                // El valor real, no el que `parseEnv` pone por defecto (`development`): sin NODE_ENV no se escribe.
+                NODE_ENV: process.env.NODE_ENV,
+              }),
+            ),
     },
     {
       provide: COLA_CORREO,

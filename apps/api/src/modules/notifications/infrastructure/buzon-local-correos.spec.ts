@@ -1,7 +1,8 @@
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { BuzonLocalCorreos } from './buzon-local-correos.js';
+import { dirname } from 'node:path';
+import { BuzonLocalCorreos, CARPETA_BUZON } from './buzon-local-correos.js';
 
 const correo = {
   para: 'ana@mail.com',
@@ -48,8 +49,11 @@ describe('BuzonLocalCorreos', () => {
     expect(await readdir(carpeta)).toHaveLength(2);
   });
 
-  it('FR-042 no escribe nada con NODE_ENV test, production ni con otro proveedor', async () => {
+  it('FR-042 no escribe nada si falta NODE_ENV ni con NODE_ENV test, production, otro valor u otro proveedor', async () => {
     const entornos = [
+      { EMAIL_PROVIDER: 'console', NODE_ENV: undefined },
+      { EMAIL_PROVIDER: 'console', NODE_ENV: '' },
+      { EMAIL_PROVIDER: 'console', NODE_ENV: 'Development' },
       { EMAIL_PROVIDER: 'console', NODE_ENV: 'test' },
       { EMAIL_PROVIDER: 'console', NODE_ENV: 'production' },
       { EMAIL_PROVIDER: 'brevo', NODE_ENV: 'development' },
@@ -86,6 +90,17 @@ describe('BuzonLocalCorreos', () => {
       '2026-11-08T19-45-12-123Z-correo.txt',
       '2026-11-08T19-45-12-123Z-etc-passwd.txt',
     ]);
+  });
+
+  it('FR-042 la carpeta es apps/api/.correos aunque el proceso arranque en otro directorio', async () => {
+    // Se resuelve respecto al archivo, no a process.cwd(): su padre es la raíz del paquete `api`.
+    const raiz = dirname(CARPETA_BUZON);
+    const paquete = JSON.parse(await readFile(join(raiz, 'package.json'), 'utf8')) as {
+      name: string;
+    };
+
+    expect(paquete.name).toBe('api');
+    expect(CARPETA_BUZON).toBe(join(raiz, '.correos'));
   });
 
   it('FR-042 un fallo al escribir no lanza: no bloquea el envío', async () => {

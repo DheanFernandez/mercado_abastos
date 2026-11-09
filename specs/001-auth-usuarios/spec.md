@@ -470,8 +470,10 @@ contraseña y comprobar que la anterior ya no sirve.
   técnicos.
 - **FR-042**: Para poder recorrer los flujos con enlace (activación, recuperación) en local, el sistema MUST
   guardar cada correo completo (destinatario, asunto y cuerpo, con su enlace) como un archivo de texto
-  `apps/api/.correos/<fecha>-<tipo>.txt`, **solo** con `EMAIL_PROVIDER=console` y `NODE_ENV=development`.
-  En cualquier otro entorno MUST NOT escribirse ningún archivo de correo. La carpeta no se versiona. El
+  `apps/api/.correos/<fecha>-<tipo>.txt` (siempre en esa carpeta, sea cual sea el directorio desde el que se
+  arranque la API), **solo** con `EMAIL_PROVIDER=console` y `NODE_ENV` definido literalmente como
+  `development` en el entorno del proceso; si `NODE_ENV` falta (aunque la configuración lo trate como
+  `development` por defecto) o tiene otro valor, MUST NOT escribirse ningún archivo de correo. La carpeta no se versiona. El
   registro de la API sigue redactando los secretos (FR-037): el enlace solo se lee en este buzón.
 
 ### Entidades clave
