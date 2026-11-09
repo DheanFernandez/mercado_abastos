@@ -98,7 +98,8 @@ Comprobado antes de la fase 0 y otra vez después del diseño (fase 1). No hay v
   - el guard consulta PostgreSQL;
   - el bloqueo por email se calcula con la auditoría;
   - el límite por IP se desactiva (degradación aceptada, R5);
-  - el correo no se encola, se registra y se puede reenviar.
+  - el correo no se encola, se registra y se puede reenviar;
+  - la solicitud de recuperación responde 503 a todos por igual (Complexity Tracking).
     Riesgo residual: hasta 60 s de sesión revocada aceptada si Redis falla justo al revocar (ADR-008).
 - [x] **VI. Backend sin estado:** JWT en cada petición y estado de sesión compartido en PostgreSQL y Redis,
       sin nada en memoria del proceso. El correo va a la cola BullMQ. Ver ADR-008 y Complexity Tracking.
@@ -244,6 +245,7 @@ autenticación y permisos, así que necesita revisión explícita.
 | **VI** — hay estado de sesión en el servidor (tabla `auth_sessions` + marca en Redis), aunque no en memoria del proceso | FR-013/FR-016/SC-005 exigen revocar en la siguiente petición y FR-015 medir inactividad                                  | Un JWT solo verificado por firma no puede revocarse ni medir inactividad; ver ADR-008                                                 |
 | **II** — `auth` pasa su transacción al puerto `AuditRecorder` de `audit`                                                | FR-038 exige que acción y auditoría se confirmen o reviertan juntas                                                      | Auditar por eventos asíncronos o después del commit permite acciones completadas sin registro                                         |
 | **V** — el límite por IP se desactiva si Redis cae                                                                      | Los contadores por IP no tienen valor de verdad; replicarlos en PostgreSQL añadiría escrituras por petición              | El bloqueo por email (que sí tiene respaldo en BD) y el costo de argon2 cubren el riesgo durante la caída                             |
+| **V** — sin Redis, `POST /auth/password/forgot` responde 503 `SERVICIO_NO_DISPONIBLE` a todos por igual                 | FR-017: la respuesta no puede depender de si el email existe, y el trabajo va por cola (principio VI)                    | Un respaldo directo en PostgreSQL haría el trabajo en la petición y revelaría qué emails existen (research R4); el usuario reintenta  |
 | **V** — si Redis falla justo al revocar, una sesión revocada puede seguir válida hasta 60 s (FR-016)                    | La marca `sess:{sid}` evita consultar PostgreSQL en cada petición; si no se puede borrar, caduca sola por su TTL de 60 s | Consultar PostgreSQL en cada petición añade una lectura por petición; con Redis sano la revocación es inmediata (SC-005). Ver ADR-008 |
 | **IV** — el script semilla inserta el primer admin en producción                                                        | FR-023: el primer admin no puede crearse desde la web                                                                    | Insertar a mano en Supabase está prohibido; el script es versionado, idempotente y auditado                                           |
 | **VII** — `/health` queda fuera de `/api/v1`                                                                            | El health check de Render y la página de estado ya usan `/health` (ADR-005)                                              | Moverlo rompería el despliegue actual sin beneficio                                                                                   |

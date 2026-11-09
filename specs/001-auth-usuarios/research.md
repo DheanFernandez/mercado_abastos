@@ -100,14 +100,33 @@ resuelven lo que la spec y el stack dejaban abierto. Formato: decisión, razón 
   - Para tiempos uniformes (FR-009), si el email no existe se verifica contra un hash ficticio
     precalculado. Criterio de "tiempo similar" (FR-009, FR-017, SC-006): la diferencia entre las
     medianas de 20 respuestas de cada caso es menor del 30 %.
-  - **Solicitud de recuperación (FR-017, corrección del 2026-11-08, durante la implementación):**
-    `POST /auth/password/forgot` responde 202 **antes** de buscar la cuenta; la búsqueda, el enlace,
-    el encolado del correo y la auditoría siguen en segundo plano. A diferencia del login, aquí no
-    hay un argon2 que domine el tiempo: emitir el enlace y encolar el correo solo para las cuentas
-    ACTIVA haría la respuesta medible y revelaría qué emails existen. Así la respuesta es la misma y
-    tarda lo mismo en todos los casos. El caso de uso espera a las solicitudes en curso antes de
-    cerrar la BD y Redis (`beforeApplicationShutdown`). Un fallo en segundo plano solo queda en el
-    log, sin el email ni el token; el usuario puede volver a pedir el enlace.
+  - **Solicitud de recuperación (FR-017), decisión del 2026-11-08 por cola:** a diferencia del login,
+    aquí no hay un argon2 que domine el tiempo: emitir el enlace y encolar el correo solo para las
+    cuentas ACTIVA haría la respuesta medible y revelaría qué emails existen. Por eso
+    `POST /auth/password/forgot` **siempre** hace lo mismo: encola un trabajo en la cola BullMQ
+    `recuperacion` y responde 202. No busca la cuenta ni hace nada más en la petición, y no deja trabajo
+    en la memoria del proceso (principio VI), así que cualquier instancia puede atender la petición y
+    otra procesar el trabajo.
+    - **Orden en la petición:** primero el límite por IP (429, guard `@LimitePorIp('recuperacion')`) y
+      después el encolado. Una petición limitada no encola nada.
+    - **Trabajo:** `{ email }` con el email ya normalizado, y nada más (ni token, ni IP, ni nombre).
+      Opciones: 5 intentos con espera exponencial desde 30 s, `removeOnComplete: { age: 3600 }` y
+      `removeOnFail: { age: 86400 }`, para que los emails no se acumulen en Redis. Consecuencia: la
+      auditoría `RECUPERACION_SOLICITADA` no guarda IP ni `request_id` (spec FR-035, excepción).
+    - **Worker (en el módulo `auth`, mismo proceso, `drainDelay` alto):** busca la cuenta; si no existe
+      o no está ACTIVA, solo audita y termina, sin efectos visibles. Si está ACTIVA, emite el enlace
+      (solo su SHA-256, FR-020), lo envía con `EncolarCorreo`, la misma cola de correo de R7 (no se
+      duplica la lógica de envío), y audita sin el token. Si el correo no puede encolarse, el trabajo
+      falla y se reintenta; cada reintento emite un enlace nuevo, que invalida el anterior.
+    - **Sin Redis:** si el encolado falla o tarda más de 2 s, responde **503 `SERVICIO_NO_DISPONIBLE`
+      a todas las peticiones por igual** (no revela si la cuenta existe) y registra el error con
+      `LoggerSeguro`, sin el email. El usuario puede volver a pedirlo. Es una excepción más del
+      principio V (ver Complexity Tracking del plan): la recuperación no tiene respaldo en PostgreSQL
+      porque cualquier trabajo que dependa de si la cuenta existe delataría qué emails están registrados.
+    - **Corrección anterior, superada:** el 2026-11-08 se decidió responder 202 y seguir en segundo
+      plano dentro del proceso (`Promise` en memoria y `beforeApplicationShutdown` para esperarlas).
+      Quedó **superada por esta decisión** el mismo día: dejaba estado de trabajo en el proceso (principio
+      VI) y se perdía si la instancia se reiniciaba.
   - Tokens: `crypto.randomBytes(32)` → `base64url` en el enlace; en BD se guarda `sha256` en hex. El
     consumo es atómico:
     `UPDATE ... SET used_at = :ahora WHERE token_hash = $1 AND used_at IS NULL AND invalidated_at IS NULL AND expires_at > :ahora RETURNING user_id`.

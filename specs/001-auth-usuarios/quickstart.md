@@ -59,12 +59,12 @@ Swagger: `http://localhost:4000/api/docs`.
 | 10  | Corregir el email de un pendiente; luego intentar corregir el de uno activo               | Nuevo enlace al email nuevo; el segundo responde `EMAIL_NO_EDITABLE`                                                  | H5-10, H5-11                   |
 | 11  | Con el comerciante conectado, suspenderlo desde el admin con motivo                       | Su siguiente acción recibe 401 y no puede volver a entrar ("cuenta suspendida")                                       | H6-1, H6-2, SC-005             |
 | 12  | El admin intenta suspenderse a sí mismo o cambiar su rol                                  | `OPERACION_NO_PERMITIDA`                                                                                              | H6-4, FR-024                   |
-| 13  | "Olvidé mi contraseña" con un email registrado y con otro no registrado                   | Mismo mensaje; solo el registrado recibe correo                                                                       | H7-1, H7-2                     |
+| 13  | "Olvidé mi contraseña" con un email registrado y con otro no registrado                   | Mismo mensaje (202); solo el registrado recibe correo, que envía el worker unos instantes después                     | H7-1, H7-2                     |
 | 14  | Pedir dos enlaces y usar el primero; usar el segundo                                      | El primero falla; el segundo funciona y cierra la sesión del otro navegador                                           | H7-3, H7-5                     |
 | 15  | Cambiar la contraseña desde `/perfil`                                                     | La sesión actual sigue; la del otro navegador se cierra                                                               | H8-4                           |
 | 16  | En SQL: `UPDATE audit_log SET action = 'X'` y `DELETE FROM audit_log`                     | Ambos fallan con "audit_log es de solo inserción"                                                                     | H3-3, FR-036                   |
 | 17  | Revisar `audit_log` y los logs tras los pasos anteriores                                  | Un registro por acción con actor, acción, fecha, entidad, IP y resultado; ninguna contraseña ni token                 | FR-034, FR-035, FR-037, SC-008 |
-| 18  | Parar Redis (`docker stop`) y repetir login, una petición autenticada y 5 fallos de login | Todo sigue funcionando (más lento); el bloqueo por email se mantiene                                                  | Principio V, R5                |
+| 18  | Parar Redis (`docker stop`) y repetir login, una petición autenticada y 5 fallos de login | Todo sigue funcionando (más lento); el bloqueo por email se mantiene; solo "Olvidé mi contraseña" responde 503        | Principio V, R5                |
 
 ## 4. Producción (tras el merge)
 

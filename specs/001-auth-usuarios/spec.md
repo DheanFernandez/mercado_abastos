@@ -38,6 +38,14 @@ historias, requisitos no funcionales y exclusiones en el mensaje original de `/s
   activo, también con cambios de rol y suspensiones simultáneos. Se rechaza con `OPERACION_NO_PERMITIDA`
   y no se cambia nada.
 
+### Session 2026-11-08
+
+- Q: ¿Dónde se ejecuta el trabajo de la recuperación de contraseña, para que la respuesta no revele si el
+  email existe y el backend siga sin estado (principio VI)? → A: En un worker BullMQ. `POST /auth/password/forgot`
+  solo encola siempre un trabajo con el email normalizado y responde 202; no hace ningún trabajo en la
+  memoria del proceso. El worker busca la cuenta, emite el enlace, lo envía por la cola de correo y audita.
+  Si el encolado falla (Redis no disponible), responde 503 a todas las peticiones por igual.
+
 ## Escenarios de usuario y pruebas _(obligatorio)_
 
 ### Historia 1 - Registro e inicio de sesión de un cliente (Prioridad: P1)
@@ -298,14 +306,18 @@ contraseña y comprobar que la anterior ya no sirve.
 - **Degradar al último admin activo**: quitar el rol de admin a un admin activo se rechaza si no queda
   ningún otro admin activo. Si dos admins se degradan mutuamente a la vez, o uno suspende al otro mientras
   este lo degrada, solo se aplica una de las dos operaciones (FR-024, FR-026).
-- **Servicio de correo caído**: la solicitud de recuperación responde igual al usuario y el alta de usuario
-  se completa igualmente; el fallo de envío se registra para reintento, no bloquea al resto del sistema y el
-  admin puede reenviar el enlace de activación.
+- **Servicio de correo caído**: la solicitud de recuperación responde igual al usuario (202) y el alta de
+  usuario se completa igualmente; el fallo de envío se reintenta con espera creciente (en la recuperación,
+  el worker reintenta el trabajo entero), no bloquea al resto del sistema y el admin puede reenviar el
+  enlace de activación.
 - **Contraseña muy larga o con caracteres especiales**: se aceptan hasta 128 caracteres, incluidos espacios,
   tildes y emojis.
 - **Reintento del mismo registro** (doble toque en el celular): no crea dos cuentas.
 - **Redis no disponible**: el límite por IP se desactiva temporalmente y una sesión revocada puede seguir
   válida hasta 60 segundos; el bloqueo por intentos fallidos sigue funcionando con la tabla de auditoría.
+  La solicitud de recuperación (FR-017) no puede encolarse: responde **503 `SERVICIO_NO_DISPONIBLE`**,
+  igual para cualquier email (no revela si la cuenta existe), y el error se registra sin el email; el
+  usuario puede volver a pedir el enlace cuando Redis se recupere.
 
 ## Requisitos _(obligatorio)_
 
@@ -361,9 +373,16 @@ contraseña y comprobar que la anterior ya no sirve.
 **Recuperación de contraseña**
 
 - **FR-017**: El usuario MUST poder solicitar un enlace de recuperación indicando su email; la respuesta
-  visible MUST ser la misma exista o no el email y esté o no suspendida la cuenta.
+  visible MUST ser la misma exista o no el email y esté o no suspendida la cuenta, y tardar lo mismo. Para
+  ello la solicitud MUST encolar siempre un trabajo (BullMQ) que lleva solo el email normalizado, y MUST
+  responder 202 sin hacer ningún otro trabajo en el proceso (principio VI). Si el trabajo no puede
+  encolarse (Redis no disponible), MUST responder 503 `SERVICIO_NO_DISPONIBLE` a todas las peticiones por
+  igual (ver "Redis no disponible" en Casos límite). El límite por IP de FR-011 se aplica antes de encolar.
 - **FR-018**: Solo para cuentas activas existentes, el sistema MUST enviar al email un enlace de un solo uso
-  que expira a los 30 minutos. Emitir un enlace nuevo invalida los anteriores de esa cuenta.
+  que expira a los 30 minutos. Emitir un enlace nuevo invalida los anteriores de esa cuenta. El trabajo
+  encolado lo procesa un worker, que busca la cuenta, emite el enlace, lo envía por la cola de correo y
+  audita `RECUPERACION_SOLICITADA`; si la cuenta no existe o no está activa, termina sin efectos visibles.
+  Los fallos se reintentan con espera creciente, y el trabajo MUST NOT contener el enlace ni su token.
 - **FR-019**: Al restablecer la contraseña con un enlace válido, el sistema MUST cambiar la contraseña,
   invalidar el enlace, cerrar todas las sesiones de la cuenta y levantar el bloqueo temporal.
 - **FR-020**: Los enlaces de recuperación y de activación MUST NOT guardarse de forma que permitan
@@ -430,7 +449,9 @@ contraseña y comprobar que la anterior ya no sirve.
 - **FR-035**: Cada registro MUST guardar: actor (usuario que actúa, o vacío si es un visitante), acción, fecha
   y hora, tipo e identificador de la entidad afectada, dirección IP de origen, resultado (correcto o
   rechazado) y detalles relevantes (por ejemplo, motivo de suspensión, rol anterior y nuevo, valores anterior
-  y nuevo de los datos corregidos, email intentado en un login fallido).
+  y nuevo de los datos corregidos, email intentado en un login fallido). Excepción: `RECUPERACION_SOLICITADA`
+  la escribe el worker, y el trabajo lleva solo el email (FR-017), así que su IP y `request_id` quedan
+  vacíos; la IP de la solicitud la limita FR-011 en la petición HTTP.
 - **FR-036**: Los registros de auditoría MUST ser de solo inserción: ningún usuario, ni siquiera un admin, ni
   la propia aplicación puede modificarlos ni borrarlos.
 - **FR-037**: Los registros de auditoría MUST NOT contener contraseñas, enlaces de recuperación o activación

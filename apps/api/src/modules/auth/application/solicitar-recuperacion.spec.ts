@@ -1,162 +1,73 @@
-import { createHash } from 'node:crypto';
-import type { EstadoCuenta } from '@mercado/shared';
-import type { Usuario } from '../domain/usuario.js';
+import { Logger } from '@nestjs/common';
+import { TIEMPO_LIMITE_ENCOLADO_MS } from '../../notifications/application/encolar-correo.js';
 import { SolicitarRecuperacionUseCase } from './solicitar-recuperacion.use-case.js';
 
-const AHORA = new Date('2026-11-08T12:00:00Z');
-const TX = { soy: 'la transacción' } as never;
-const ctx = { ip: '181.65.10.20', requestId: 'req-1', userAgent: 'Firefox' };
 const EMAIL = 'rosa@mail.com';
-const sha256 = (texto: string) => createHash('sha256').update(texto).digest('hex');
-
-const usuarioEn = (estado: EstadoCuenta): Usuario => ({
-  id: 'u1',
-  email: EMAIL,
-  nombre: 'Rosa Quispe',
-  telefono: '987654321',
-  rol: 'CLIENTE',
-  estado,
-  passwordHash: estado === 'PENDIENTE_ACTIVACION' ? null : '$argon2id$hash',
-  creadoVia: 'AUTORREGISTRO',
-  creadoPor: null,
-  creadoEn: AHORA,
-  activadoEn: estado === 'PENDIENTE_ACTIVACION' ? null : AHORA,
-  contrasenaCambiadaEn: null,
-});
-
-function preparar(usuario: Usuario | null) {
-  const usuarios = { buscarPorEmail: vi.fn().mockResolvedValue(usuario) };
-  const tokens = { emitir: vi.fn().mockResolvedValue(undefined) };
-  const correo = { encolar: vi.fn().mockResolvedValue('ENCOLADO') };
-  const auditoria = { registrar: vi.fn().mockResolvedValue(undefined) };
-  const transacciones = {
-    ejecutar: vi.fn(async (trabajo: (tx: never) => Promise<unknown>) => trabajo(TX)),
-  };
-  const config = { APP_WEB_URL: 'https://mercado.pe', AUTH_RECOVERY_TTL_SECONDS: 1800 };
-  const casoDeUso = new SolicitarRecuperacionUseCase(
-    config,
-    transacciones as never,
-    usuarios as never,
-    tokens as never,
-    correo as never,
-    auditoria,
-    { ahora: () => AHORA },
-  );
-  return { casoDeUso, usuarios, tokens, correo, auditoria };
-}
-
-/** Lanza la solicitud y espera a que termine el trabajo en segundo plano. */
-async function solicitar(casoDeUso: SolicitarRecuperacionUseCase, email = EMAIL) {
-  const respuesta = casoDeUso.solicitar(email, ctx);
-  await casoDeUso.esperarPendientes();
-  return respuesta;
-}
-
-const CASOS = {
-  inexistente: null,
-  PENDIENTE_ACTIVACION: usuarioEn('PENDIENTE_ACTIVACION'),
-  SUSPENDIDA: usuarioEn('SUSPENDIDA'),
-  ACTIVA: usuarioEn('ACTIVA'),
-};
 
 describe('SolicitarRecuperacionUseCase', () => {
-  it('FR-017 la respuesta es la misma para email inexistente, PENDIENTE, SUSPENDIDA y ACTIVA', async () => {
-    for (const [caso, usuario] of Object.entries(CASOS)) {
-      const { casoDeUso, usuarios } = preparar(usuario);
-      // Vuelve enseguida y sin valor: lo que responde la API no depende del email (ni su tiempo,
-      // porque la búsqueda, el enlace y el correo van después).
-      expect(casoDeUso.solicitar(EMAIL, ctx), caso).toBeUndefined();
-      expect(usuarios.buscarPorEmail, caso).not.toHaveBeenCalled();
-      await casoDeUso.esperarPendientes();
-      expect(usuarios.buscarPorEmail, caso).toHaveBeenCalledWith(EMAIL);
-    }
-
-    // Ni siquiera un fallo de la BD llega a la respuesta: queda en el log.
-    const { casoDeUso, usuarios } = preparar(null);
-    usuarios.buscarPorEmail.mockRejectedValueOnce(new Error('BD caída'));
-    expect(() => casoDeUso.solicitar(EMAIL, ctx)).not.toThrow();
-    await expect(casoDeUso.esperarPendientes()).resolves.toBeUndefined();
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
-  it('FR-018 solo una cuenta ACTIVA recibe un enlace de 30 min', async () => {
-    for (const [caso, usuario] of Object.entries(CASOS)) {
-      const { casoDeUso, tokens, correo } = preparar(usuario);
+  it('FR-017 solicitar encola siempre un trabajo con solo el email, exista o no la cuenta', async () => {
+    const cola = { agregar: vi.fn().mockResolvedValue(undefined) };
+    const casoDeUso = new SolicitarRecuperacionUseCase(cola);
 
-      await solicitar(casoDeUso);
-
-      if (caso !== 'ACTIVA') {
-        expect(tokens.emitir, caso).not.toHaveBeenCalled();
-        expect(correo.encolar, caso).not.toHaveBeenCalled();
-        continue;
-      }
-      const enviado = correo.encolar.mock.calls[0]![0] as { para: string; texto: string };
-      expect(enviado.para).toBe(EMAIL);
-      const token = /\/restablecer#t=([A-Za-z0-9_-]{43})/.exec(enviado.texto)![1]!;
-      expect(enviado.texto).toMatch(/30 minutos/);
-      // Solo se guarda el SHA-256 del token (FR-020).
-      expect(tokens.emitir).toHaveBeenCalledWith(
-        {
-          usuarioId: 'u1',
-          proposito: 'RECUPERACION',
-          tokenHash: sha256(token),
-          enviadoA: EMAIL,
-          expiraEn: new Date(AHORA.getTime() + 1800 * 1000),
-        },
-        AHORA,
-        TX,
-      );
+    // El caso de uso no conoce a los usuarios: para cualquier email hace exactamente lo mismo.
+    for (const email of [EMAIL, 'nadie@mail.com']) {
+      await expect(casoDeUso.solicitar(email)).resolves.toBeUndefined();
     }
+
+    expect(cola.agregar.mock.calls).toEqual([[EMAIL], ['nadie@mail.com']]);
   });
 
-  it('FR-018 emitir un enlace nuevo invalida el anterior', async () => {
-    // El repositorio invalida el vigente y guarda el nuevo en la misma transacción (índice único
-    // parcial de data-model.md); aquí, cada solicitud emite un token distinto por `emitir`.
-    const { casoDeUso, tokens } = preparar(usuarioEn('ACTIVA'));
+  it('Principio VI la solicitud no deja trabajo en el proceso', async () => {
+    let terminar!: () => void;
+    const cola = { agregar: vi.fn().mockReturnValue(new Promise<void>((r) => (terminar = r))) };
+    const casoDeUso = new SolicitarRecuperacionUseCase(cola);
 
-    await solicitar(casoDeUso);
-    await solicitar(casoDeUso);
+    let resuelta = false;
+    const solicitud = casoDeUso.solicitar(EMAIL).then(() => (resuelta = true));
+    await Promise.resolve();
+    expect(resuelta).toBe(false);
+    terminar();
+    await solicitud;
 
-    expect(tokens.emitir).toHaveBeenCalledTimes(2);
-    const [primero, segundo] = tokens.emitir.mock.calls.map(
-      ([nuevo]) => (nuevo as { tokenHash: string }).tokenHash,
+    // Sin `Promise` pendientes ni métodos para esperarlas: no hay estado fuera de la petición.
+    expect(Object.keys(casoDeUso).sort()).toEqual(['cola', 'logger']);
+    expect('esperarPendientes' in casoDeUso).toBe(false);
+    expect('beforeApplicationShutdown' in casoDeUso).toBe(false);
+  });
+
+  it('FR-017 si el encolado falla responde SERVICIO_NO_DISPONIBLE sin el email en el log', async () => {
+    const error = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    const cola = { agregar: vi.fn().mockRejectedValue(new Error('Connection is closed.')) };
+    const casoDeUso = new SolicitarRecuperacionUseCase(cola);
+
+    const rechazos = await Promise.all(
+      [EMAIL, 'nadie@mail.com'].map((email) => casoDeUso.solicitar(email).catch((e: unknown) => e)),
     );
-    expect(primero).not.toBe(segundo);
+
+    // El mismo error para cualquier email: no revela si la cuenta existe.
+    expect(rechazos[0]).toMatchObject({ codigo: 'SERVICIO_NO_DISPONIBLE' });
+    expect(rechazos[1]).toMatchObject({ codigo: 'SERVICIO_NO_DISPONIBLE' });
+    expect((rechazos[0] as Error).message).toBe((rechazos[1] as Error).message);
+    expect(error).toHaveBeenCalledTimes(2);
+    expect(JSON.stringify(error.mock.calls)).not.toContain('mail.com');
+    expect(JSON.stringify(rechazos.map((r) => (r as Error).message))).not.toContain('mail.com');
   });
 
-  it('Principio X si el correo no se encola la respuesta no cambia', async () => {
-    const { casoDeUso, correo, auditoria } = preparar(usuarioEn('ACTIVA'));
-    correo.encolar.mockResolvedValueOnce('NO_ENCOLADO');
+  it('FR-017 si el encolado tarda más de 2 s responde SERVICIO_NO_DISPONIBLE', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    const cola = { agregar: vi.fn().mockReturnValue(new Promise(() => {})) };
+    const resultado = new SolicitarRecuperacionUseCase(cola)
+      .solicitar(EMAIL)
+      .catch((e: unknown) => e);
 
-    await expect(solicitar(casoDeUso)).resolves.toBeUndefined();
-    expect(auditoria.registrar).toHaveBeenCalledWith(
-      expect.objectContaining({ detalles: { correo: 'NO_ENCOLADO' } }),
-    );
-  });
+    await vi.advanceTimersByTimeAsync(TIEMPO_LIMITE_ENCOLADO_MS);
 
-  it('RB-12 audita RECUPERACION_SOLICITADA sin el token', async () => {
-    for (const [caso, usuario] of Object.entries(CASOS)) {
-      const { casoDeUso, correo, auditoria } = preparar(usuario);
-
-      await solicitar(casoDeUso);
-
-      expect(auditoria.registrar, caso).toHaveBeenCalledTimes(1);
-      expect(auditoria.registrar, caso).toHaveBeenCalledWith({
-        accion: 'RECUPERACION_SOLICITADA',
-        actorId: null,
-        actorRol: null,
-        entidadTipo: 'EMAIL',
-        entidadId: EMAIL,
-        resultado: 'OK',
-        detalles: caso === 'ACTIVA' ? { correo: 'ENCOLADO' } : {},
-        ip: '181.65.10.20',
-        requestId: 'req-1',
-      });
-      if (caso === 'ACTIVA') {
-        const texto = (correo.encolar.mock.calls[0]![0] as { texto: string }).texto;
-        const token = /#t=([A-Za-z0-9_-]{43})/.exec(texto)![1]!;
-        expect(JSON.stringify(auditoria.registrar.mock.calls)).not.toContain(token);
-        expect(JSON.stringify(auditoria.registrar.mock.calls)).not.toContain(sha256(token));
-      }
-    }
+    await expect(resultado).resolves.toMatchObject({ codigo: 'SERVICIO_NO_DISPONIBLE' });
   });
 });

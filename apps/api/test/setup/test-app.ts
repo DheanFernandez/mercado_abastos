@@ -10,7 +10,9 @@ import { LoggerSeguro } from '../../src/common/logging/logger-seguro.js';
 import { APP_CONFIG } from '../../src/config/config.module.js';
 import { parseEnv, type AppConfig } from '../../src/config/env.schema.js';
 import { DATABASE, PG_CLIENT, type Database } from '../../src/database/database.module.js';
+import { COLA_RECUPERACION } from '../../src/modules/auth/application/ports/cola-recuperacion.js';
 import { RELOJ, type Reloj } from '../../src/modules/auth/application/ports/reloj.js';
+import type { BullmqColaRecuperacion } from '../../src/modules/auth/infrastructure/bullmq-recuperacion.queue.js';
 import {
   EMAIL_SENDER,
   type Correo,
@@ -93,8 +95,10 @@ export interface AppPrueba {
   logs: string[];
   /** Vacía las tablas (salvo audit_log, que es de solo inserción) y el Redis de pruebas. */
   limpiar(): Promise<void>;
-  /** Espera (hasta 5 s) el último correo enviado a `para` por el adaptador de consola. */
+  /** Espera (hasta 10 s) el último correo enviado a `para` por el adaptador de consola. */
   esperarCorreo(para: string): Promise<Correo>;
+  /** Espera (hasta 10 s) a que el worker termine todos los trabajos de recuperación encolados. */
+  esperarRecuperaciones(): Promise<void>;
   cerrar(): Promise<void>;
 }
 
@@ -152,13 +156,22 @@ export async function crearAppPrueba(opciones: OpcionesAppPrueba = {}): Promise<
       if (!(sender instanceof ConsoleEmailSender)) {
         throw new Error('esperarCorreo requiere EMAIL_PROVIDER=console');
       }
-      const limite = Date.now() + 5000;
+      // El correo pasa por la cola de recuperación y luego por la de correo: dos saltos de worker.
+      const limite = Date.now() + 10_000;
       while (Date.now() < limite) {
         const correo = sender.ultimoPara(para);
         if (correo) return correo;
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
-      throw new Error(`No llegó ningún correo para ${para} en 5 s`);
+      throw new Error(`No llegó ningún correo para ${para} en 10 s`);
+    },
+    async esperarRecuperaciones() {
+      const cola = app.get<BullmqColaRecuperacion>(COLA_RECUPERACION);
+      const limite = Date.now() + 10_000;
+      while ((await cola.trabajosPendientes()) > 0) {
+        if (Date.now() > limite) throw new Error('El worker de recuperación no terminó en 10 s');
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
     },
     async cerrar() {
       await app.close();

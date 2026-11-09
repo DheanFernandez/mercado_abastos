@@ -27,6 +27,9 @@ import { USUARIOS_REPOSITORY } from './application/ports/usuarios.repository.js'
 import { RegistrarUseCase } from './application/registrar.use-case.js';
 import { RestablecerContrasenaUseCase } from './application/restablecer-contrasena.use-case.js';
 import { SolicitarRecuperacionUseCase } from './application/solicitar-recuperacion.use-case.js';
+import { COLA_RECUPERACION } from './application/ports/cola-recuperacion.js';
+import { ProcesarRecuperacionUseCase } from './application/procesar-recuperacion.use-case.js';
+import { BullmqColaRecuperacion } from './infrastructure/bullmq-recuperacion.queue.js';
 import { Argon2PasswordHasher } from './infrastructure/argon2-password-hasher.js';
 import { DrizzleSesionesRepository } from './infrastructure/drizzle-sesiones.repository.js';
 import { DrizzleUsuariosRepository } from './infrastructure/drizzle-usuarios.repository.js';
@@ -83,6 +86,13 @@ import { RolesGuard } from './presentation/guards/roles.guard.js';
     EnlacesActivacion,
     CrearUsuarioUseCase,
     ActivarCuentaUseCase,
+    {
+      provide: COLA_RECUPERACION,
+      inject: [APP_CONFIG, ProcesarRecuperacionUseCase],
+      useFactory: (config: AppConfig, procesar: ProcesarRecuperacionUseCase) =>
+        new BullmqColaRecuperacion(config.REDIS_URL, procesar),
+    },
+    ProcesarRecuperacionUseCase,
     SolicitarRecuperacionUseCase,
     RestablecerContrasenaUseCase,
     ReenviarActivacionUseCase,

@@ -302,7 +302,11 @@ usar el enlace → la contraseña cambia, la sesión del otro dispositivo se cie
 - [x] T096 [US7] Implementar `apps/api/src/modules/auth/application/solicitar-recuperacion.use-case.ts` (trabajo de duración similar en todos los casos) y `restablecer-contrasena.use-case.ts` (hace pasar T093 y T094)
 - [x] T097 [US7] Añadir `POST /auth/password/forgot` y `POST /auth/password/reset` (`@Publico`, `@LimitePorIp`) a `apps/api/src/modules/auth/presentation/auth.controller.ts` (hace pasar T095)
 
-**Punto de control**: T093–T095 en verde; escenarios 13 y 14 del quickstart por API. **Revisión del
+### Corrección R4: `forgot` asíncrono vía BullMQ (decisión 2026-11-08, principio VI)
+
+- [x] T127 [US7] FR-017 / FR-018 / research R4. **Primero las pruebas, en rojo:** en `apps/api/src/modules/auth/application/solicitar-recuperacion.spec.ts`, "FR-017 solicitar encola siempre un trabajo con solo el email, exista o no la cuenta", "FR-017 si el encolado falla responde SERVICIO_NO_DISPONIBLE sin el email en el log" y "Principio VI la solicitud no deja trabajo en el proceso"; en `procesar-recuperacion.spec.ts`, el worker (cuenta inexistente, PENDIENTE y SUSPENDIDA no emiten ni envían; ACTIVA emite el SHA-256, envía por `EncolarCorreo` y audita sin token; si el correo no se encola el trabajo falla para reintentarse); en `bullmq-recuperacion.queue.spec.ts`, las opciones del trabajo (5 intentos con espera exponencial, `removeOnComplete` 1 h, `removeOnFail` 24 h); en `apps/api/test/auth-password-reset.e2e-spec.ts`, "FR-017 202 idéntico para email existente e inexistente y el correo llega vía worker", "FR-017 el trabajo encolado lleva solo el email", "FR-011 con el límite por IP agotado no se encola nada" y "Principio V sin Redis responde 503 SERVICIO_NO_DISPONIBLE igual para todos". **Después:** puerto `ColaRecuperacion`, `ProcesarRecuperacionUseCase` (trabajo del worker), `BullmqColaRecuperacion` (cola `recuperacion` y su worker), `SolicitarRecuperacionUseCase` solo encola, código `SERVICIO_NO_DISPONIBLE` (503) en `@mercado/shared`, y se elimina el trabajo en memoria y `beforeApplicationShutdown`. Actualizar `contracts/openapi.yaml` y el quickstart
+
+**Punto de control**: T093–T095 y T127 en verde; escenarios 13 y 14 del quickstart por API. **Revisión del
 usuario.**
 
 ---

@@ -158,8 +158,10 @@ paths:
       security: []
       summary: Solicita enlace de recuperación (FR-017, FR-018)
       description: |
-        Siempre 202 con el mismo cuerpo, exista o no el email y esté o no activa la cuenta. Solo las
-        cuentas ACTIVA reciben correo (enlace de 30 min, invalida los anteriores).
+        Siempre 202 con el mismo cuerpo, exista o no el email y esté o no activa la cuenta. La petición
+        solo encola un trabajo con el email; un worker emite el enlace y envía el correo. Solo las
+        cuentas ACTIVA reciben correo (enlace de 30 min, invalida los anteriores). Si el trabajo no
+        puede encolarse (Redis no disponible) responde 503 `SERVICIO_NO_DISPONIBLE` a todos por igual.
       requestBody:
         required: true
         content:
@@ -178,6 +180,11 @@ paths:
               example: { message: 'Si el email está registrado, recibirás un enlace.' }
         '400': { $ref: '#/components/responses/Validacion' }
         '429': { $ref: '#/components/responses/DemasiadasPeticiones' }
+        '503':
+          description: '`SERVICIO_NO_DISPONIBLE`: no se pudo encolar la solicitud (igual para cualquier email)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /auth/password/reset:
     post:
@@ -607,6 +614,7 @@ components:
         - OPERACION_NO_PERMITIDA
         - TRANSICION_INVALIDA
         - CONTRASENA_ACTUAL_INCORRECTA
+        - SERVICIO_NO_DISPONIBLE
         - ERROR_INTERNO
     Mensaje:
       type: object

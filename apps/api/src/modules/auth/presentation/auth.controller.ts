@@ -185,7 +185,7 @@ export class AuthController {
     operationId: 'solicitarRecuperacion',
     summary: 'Solicita enlace de recuperación (FR-017, FR-018)',
     description:
-      'Siempre 202 con el mismo cuerpo, exista o no el email y esté o no activa la cuenta. Solo las cuentas ACTIVA reciben correo (enlace de 30 min, invalida los anteriores).',
+      'Siempre 202 con el mismo cuerpo, exista o no el email y esté o no activa la cuenta. La petición solo encola un trabajo con el email; un worker emite el enlace y envía el correo. Solo las cuentas ACTIVA reciben correo (enlace de 30 min, invalida los anteriores). Si no puede encolarse (Redis no disponible) responde 503 a todos por igual.',
   })
   @ApiBody({ schema: esquemaOpenApi(olvideSchema) })
   @ApiResponse({
@@ -195,12 +195,16 @@ export class AuthController {
   })
   @ApiResponse({ status: 400, description: '`VALIDACION`', schema: ESQUEMA_ERROR })
   @ApiResponse({ status: 429, description: '`DEMASIADAS_PETICIONES`', schema: ESQUEMA_ERROR })
-  forgot(
+  @ApiResponse({
+    status: 503,
+    description: '`SERVICIO_NO_DISPONIBLE` (no se pudo encolar; igual para cualquier email)',
+    schema: ESQUEMA_ERROR,
+  })
+  async forgot(
     @Body(new ZodValidationPipe(olvideSchema)) body: OlvideInput,
-    @Contexto() ctx: ContextoPeticion,
-  ): typeof RESPUESTA_RECUPERACION {
-    // Responde antes de buscar la cuenta: ni el cuerpo ni el tiempo dependen del email.
-    this.solicitarRecuperacion.solicitar(body.email, ctx);
+  ): Promise<typeof RESPUESTA_RECUPERACION> {
+    // El límite por IP ya se aplicó (guard). Solo encola: ni el cuerpo ni el tiempo dependen del email.
+    await this.solicitarRecuperacion.solicitar(body.email);
     return RESPUESTA_RECUPERACION;
   }
 

@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { Queue } from 'bullmq';
+import { Redis } from 'ioredis';
 import request from 'supertest';
-import { SolicitarRecuperacionUseCase } from '../src/modules/auth/application/solicitar-recuperacion.use-case.js';
 import { EMAIL_SENDER } from '../src/modules/notifications/application/email-sender.port.js';
 import type { ConsoleEmailSender } from '../src/modules/notifications/infrastructure/console-email-sender.js';
 import { CONTRASENA, crearUsuario, emailUnico, sesionDe } from './setup/fixtures.js';
@@ -30,9 +31,8 @@ const restablecer = (
 const login = (t: AppPrueba, email: string, password: string) =>
   request(t.http).post('/api/v1/auth/login').set(desdeIp(ipAleatoria())).send({ email, password });
 
-/** Espera a que termine el trabajo en segundo plano de las solicitudes ya respondidas. */
-const terminarSolicitudes = (t: AppPrueba) =>
-  t.app.get(SolicitarRecuperacionUseCase).esperarPendientes();
+/** Espera a que el worker termine los trabajos de las solicitudes ya respondidas. */
+const terminarSolicitudes = (t: AppPrueba) => t.esperarRecuperaciones();
 
 /** Token del último correo de recuperación enviado a `email` (con `distintoDe`, uno nuevo). */
 async function tokenRecuperacion(t: AppPrueba, email: string, distintoDe?: string) {
@@ -235,18 +235,111 @@ describe('recuperación de contraseña (H7)', () => {
     expect(respuesta.body).toMatchObject({ statusCode: 429, code: 'DEMASIADAS_PETICIONES' });
     expect(Number(respuesta.headers['retry-after'])).toBeGreaterThan(0);
   });
+
+  it('FR-017 202 idéntico para email existente e inexistente y el correo llega vía worker', async () => {
+    const usuario = await crearUsuario(t);
+    const nadie = emailUnico('nadie');
+
+    const [existente, inexistente] = [
+      await olvide(t, usuario.email).expect(202),
+      await olvide(t, nadie).expect(202),
+    ];
+
+    expect(existente.body).toEqual(RESPUESTA_UNICA);
+    expect(inexistente.body).toEqual(existente.body);
+    // Los dos casos encolaron un trabajo; solo el registrado termina en un correo, que envía el worker.
+    const correo = await t.esperarCorreo(usuario.email);
+    expect(ENLACE.test(correo.texto)).toBe(true);
+    await terminarSolicitudes(t);
+    expect(await auditoriaDe(t, 'RECUPERACION_SOLICITADA', nadie)).toHaveLength(1);
+    expect(t.app.get<ConsoleEmailSender>(EMAIL_SENDER).ultimoPara(nadie)).toBeUndefined();
+  });
+
+  it('FR-017 FR-018 el trabajo encolado lleva solo el email y se descarta pronto', async () => {
+    const usuario = await crearUsuario(t);
+    const token = await pedirEnlace(t, usuario.email);
+    await terminarSolicitudes(t);
+
+    const trabajos = await trabajosDeRecuperacion();
+
+    expect(trabajos).toHaveLength(1);
+    expect(trabajos[0]!.data).toEqual({ email: usuario.email });
+    // Ni el token ni su hash viajan en Redis dentro del trabajo, y caducan a la hora (completado).
+    expect(JSON.stringify(trabajos[0]!.toJSON())).not.toContain(token);
+    expect(JSON.stringify(trabajos[0]!.toJSON())).not.toContain(sha256(token));
+    expect(trabajos[0]!.opts).toMatchObject({
+      attempts: 5,
+      backoff: { type: 'exponential', delay: 30_000 },
+      removeOnComplete: { age: 3_600 },
+      removeOnFail: { age: 86_400 },
+    });
+  });
+
+  it('FR-011 con el límite por IP agotado no se encola nada', async () => {
+    const ip = ipAleatoria();
+    for (let i = 0; i < 5; i++) await olvide(t, emailUnico('ip'), ip).expect(202);
+    const limitado = emailUnico('limitado');
+
+    await olvide(t, limitado, ip).expect(429);
+    await terminarSolicitudes(t);
+
+    const emails = (await trabajosDeRecuperacion()).map((trabajo) => trabajo.data.email);
+    expect(emails).toHaveLength(5);
+    expect(emails).not.toContain(limitado);
+  });
 });
+
+/** Trabajos de la cola `recuperacion` en cualquier estado, leídos directamente de Redis. */
+async function trabajosDeRecuperacion() {
+  const conexion = new Redis(process.env.REDIS_URL!, { maxRetriesPerRequest: null });
+  const cola = new Queue<{ email: string }>('recuperacion', { connection: conexion });
+  try {
+    return await cola.getJobs(['completed', 'waiting', 'active', 'delayed', 'failed']);
+  } finally {
+    await cola.close();
+    conexion.disconnect();
+  }
+}
 
 describe('restablecimiento sin Redis (principio V)', () => {
   let t: AppPrueba;
 
   beforeAll(async () => {
-    t = await crearAppPrueba({ redisCaido: true });
+    t = await crearAppPrueba({ redisCaido: true, capturarLogs: true });
     await t.sql`truncate users, auth_sessions, auth_refresh_tokens, auth_one_time_tokens, account_status_log cascade`;
   });
 
   afterAll(async () => {
     await t.cerrar();
+  });
+
+  it('Principio V FR-017 sin Redis responde 503 SERVICIO_NO_DISPONIBLE igual para todos y sin el email en el log', async () => {
+    const usuario = await crearUsuario(t);
+    const nadie = emailUnico('nadie');
+
+    const respuestas = [];
+    for (const email of [usuario.email, nadie]) {
+      const inicio = performance.now();
+      respuestas.push({ respuesta: await olvide(t, email), ms: performance.now() - inicio });
+    }
+
+    for (const { respuesta, ms } of respuestas) {
+      expect(respuesta.status).toBe(503);
+      expect(respuesta.body.code).toBe('SERVICIO_NO_DISPONIBLE');
+      expect(ms).toBeLessThan(3000);
+    }
+    expect(respuestas[0]!.respuesta.body).toEqual(respuestas[1]!.respuesta.body);
+    // Nada llegó a procesarse: ni enlace emitido ni correo.
+    const [{ n }] = (await t.sql`
+      select count(*)::int as n from auth_one_time_tokens where purpose = 'RECUPERACION'`) as [
+      { n: number },
+    ];
+    expect(n).toBe(0);
+    // El error queda en el log (LoggerSeguro) sin revelar ningún email.
+    const registrado = t.logs.filter((linea) => /recuperación/i.test(linea));
+    expect(registrado.length).toBeGreaterThanOrEqual(2);
+    expect(t.logs.join('\n')).not.toContain(usuario.email);
+    expect(t.logs.join('\n')).not.toContain(nadie);
   });
 
   it('FR-019 Principio V sin Redis el restablecimiento también levanta el bloqueo (respaldo con audit_log)', async () => {
