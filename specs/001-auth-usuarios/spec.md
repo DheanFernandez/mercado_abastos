@@ -468,6 +468,11 @@ contraseña y comprobar que la anterior ya no sirve.
   horizontal.
 - **FR-041**: Los mensajes de error de validación MUST indicar el campo afectado en español y sin detalles
   técnicos.
+- **FR-042**: Para poder recorrer los flujos con enlace (activación, recuperación) en local, el sistema MUST
+  guardar cada correo completo (destinatario, asunto y cuerpo, con su enlace) como un archivo de texto
+  `apps/api/.correos/<fecha>-<tipo>.txt`, **solo** con `EMAIL_PROVIDER=console` y `NODE_ENV=development`.
+  En cualquier otro entorno MUST NOT escribirse ningún archivo de correo. La carpeta no se versiona. El
+  registro de la API sigue redactando los secretos (FR-037): el enlace solo se lee en este buzón.
 
 ### Entidades clave
 
@@ -525,7 +530,7 @@ contraseña y comprobar que la anterior ya no sirve.
   configuran sin cambiar el código.
 - **Teléfono**: formato móvil de Perú (9 dígitos que empiezan por 9). No se verifica por SMS ni es único; si
   los repartidores necesitan un teléfono único, se decide en la spec 007.
-- **Correo**: existe un servicio de envío de correo; si falla, no bloquea el resto del sistema (constitución,
+- **Correo**: existe un servicio de envío de correo (en desarrollo local, un buzón de archivos, FR-042); si falla, no bloquea el resto del sistema (constitución,
   principio X).
 - **Hora**: todas las fechas de auditoría se guardan con zona horaria y se muestran en hora de Lima.
 - **Retención de auditoría**: los registros se conservan durante toda la V1, sin borrado.

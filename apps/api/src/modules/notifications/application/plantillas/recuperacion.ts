@@ -16,6 +16,7 @@ export function plantillaRecuperacion(datos: {
   const aviso = `El enlace es de un solo uso y vence en ${datos.minutosValidez} minutos. Si no lo pediste, ignora este correo: tu contraseña no cambia.`;
   return {
     asunto: 'Restablece tu contraseña del Mercado de Abastos',
+    tipo: 'recuperacion',
     html: maquetar({
       nombre: datos.nombre,
       parrafos,

@@ -1,6 +1,8 @@
 export interface Correo {
   para: string;
   asunto: string;
+  /** Clase de correo (`activacion`, `recuperacion`); nombra el archivo del buzón local (FR-042). */
+  tipo?: string;
   html: string;
   texto: string;
 }

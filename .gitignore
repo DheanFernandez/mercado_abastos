@@ -18,6 +18,9 @@ coverage/
 .env.*
 !.env.example
 
+# Buzón local de correos de desarrollo (FR-042): contienen enlaces con token
+apps/api/.correos/
+
 # Logs
 *.log
 npm-debug.log*

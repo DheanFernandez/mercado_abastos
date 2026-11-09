@@ -5,6 +5,7 @@ import { EMAIL_SENDER, type EmailSender } from './application/email-sender.port.
 import { COLA_CORREO, EncolarCorreo } from './application/encolar-correo.js';
 import { BrevoEmailSender } from './infrastructure/brevo-email-sender.js';
 import { BullmqColaCorreo } from './infrastructure/bullmq-correo.queue.js';
+import { BuzonLocalCorreos } from './infrastructure/buzon-local-correos.js';
 import { ConsoleEmailSender } from './infrastructure/console-email-sender.js';
 
 /** Correo transaccional (research R7). Los demás módulos solo usan `EncolarCorreo`. */
@@ -14,7 +15,9 @@ import { ConsoleEmailSender } from './infrastructure/console-email-sender.js';
       provide: EMAIL_SENDER,
       inject: [APP_CONFIG],
       useFactory: (config: AppConfig): EmailSender =>
-        config.EMAIL_PROVIDER === 'brevo' ? new BrevoEmailSender(config) : new ConsoleEmailSender(),
+        config.EMAIL_PROVIDER === 'brevo'
+          ? new BrevoEmailSender(config)
+          : new ConsoleEmailSender(new BuzonLocalCorreos(config)),
     },
     {
       provide: COLA_CORREO,

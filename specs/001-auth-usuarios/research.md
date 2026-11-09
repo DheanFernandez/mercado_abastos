@@ -233,7 +233,12 @@ resuelven lo que la spec y el stack dejaban abierto. Formato: decisión, razón 
 - **Decisión:**
   - Puerto `EmailSender` (`enviar({ para, asunto, html, texto })`) en el módulo `notifications`, con
     adaptadores:
-    - `ConsoleEmailSender`: desarrollo y pruebas. Escribe el correo en el log; en pruebas lo guarda en
+    - `ConsoleEmailSender`: desarrollo y pruebas. Escribe el correo en el log (con los secretos redactados,
+      así que el enlace no se ve); además, **solo con `EMAIL_PROVIDER=console` y `NODE_ENV=development`**
+      (FR-042), `BuzonLocalCorreos` guarda cada correo completo en `apps/api/.correos/<fecha>-<tipo>.txt`
+      (carpeta ignorada por git, relativa al directorio de trabajo de la API). En `test`, `production` o
+      cualquier otro entorno no escribe nada. Un fallo al escribir el archivo solo se registra. Antes de
+      FR-042 el enlace de un correo de consola no podía leerse en local. En pruebas lo guarda en
       memoria para leer el enlace.
     - `BrevoEmailSender`: producción, por la API HTTP de Brevo (`POST /v3/smtp/email`) con `fetch`, sin
       SDK.

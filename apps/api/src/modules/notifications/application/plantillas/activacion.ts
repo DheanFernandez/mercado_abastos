@@ -16,6 +16,7 @@ export function plantillaActivacion(datos: {
   const aviso = `El enlace es de un solo uso y vence en ${datos.horasValidez} horas. Si no esperabas este correo, ignóralo.`;
   return {
     asunto: 'Activa tu cuenta del Mercado de Abastos',
+    tipo: 'activacion',
     html: maquetar({ nombre: datos.nombre, parrafos, boton: 'Activar mi cuenta', enlace, aviso }),
     texto: [`Hola, ${datos.nombre}:`, '', ...parrafos, '', enlace, '', aviso].join('\n'),
   };

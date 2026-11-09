@@ -19,6 +19,17 @@ describe('ConsoleEmailSender', () => {
     expect(sender.ultimoPara('otro@mail.com')).toBeUndefined();
   });
 
+  it('FR-042 entrega cada correo completo al buzón local', async () => {
+    vi.spyOn(Logger.prototype, 'log').mockImplementation(() => {});
+    const buzon = { guardar: vi.fn().mockResolvedValue(undefined) };
+    const sender = new ConsoleEmailSender(buzon as never);
+    const correo = { para: 'ana@mail.com', asunto: 'x', tipo: 'activacion', html: 'h', texto: 't' };
+
+    await sender.enviar(correo);
+
+    expect(buzon.guardar).toHaveBeenCalledWith(correo);
+  });
+
   it('conserva como mucho los últimos 100 correos', async () => {
     vi.spyOn(Logger.prototype, 'log').mockImplementation(() => {});
     const sender = new ConsoleEmailSender();
