@@ -36,3 +36,5 @@ Thumbs.db
 # Varios
 .vercel
 .turbo
+
+supabase/.temp/
