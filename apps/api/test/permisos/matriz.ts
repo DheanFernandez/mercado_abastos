@@ -125,6 +125,16 @@ export const MATRIZ: FilaMatriz[] = [
     rolesPermitidos: ['ADMIN'],
     cuerpo: { status: 'SUSPENDIDO', reason: 'Motivo de la matriz' },
   },
+  // Spec 002, fase 4 (H2): asociación e historial, solo admin (FR-027). Para el admin, asociar un
+  // usuario CLIENTE responde 409 (no 401/403): lo que se prueba aquí es el permiso.
+  {
+    metodo: 'put',
+    ruta: '/stalls/{id}/merchant',
+    objetivo: 'puesto',
+    rolesPermitidos: ['ADMIN'],
+    cuerpo: (ids) => ({ merchantId: ids.usuario }),
+  },
+  { metodo: 'get', ruta: '/stalls/{id}/assignments', objetivo: 'puesto', rolesPermitidos: ['ADMIN'] },
 ];
 
 /** Cuerpos de ejemplo reutilizables por las filas de fases posteriores. */

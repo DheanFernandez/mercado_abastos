@@ -1,6 +1,17 @@
-import { Module } from '@nestjs/common';
+import { Module, type OnModuleInit } from '@nestjs/common';
 import { AuditModule } from '../audit/audit.module.js';
 import { AuthModule } from '../auth/auth.module.js';
+import { RegistroRestriccionesRol } from '../auth/application/registro-restricciones-rol.js';
+import {
+  AsignarComercianteUseCase,
+  HistorialAsociacionesUseCase,
+} from './application/asociacion/asociacion.use-cases.js';
+import { ASOCIACIONES_REPOSITORY } from './application/ports/asociaciones.repository.js';
+import {
+  RESTRICCION_COMERCIANTE_CON_PUESTOS,
+  RestriccionRolComerciante,
+} from './application/restriccion-rol-comerciante.js';
+import { DrizzleAsociacionesRepository } from './infrastructure/drizzle-asociaciones.repository.js';
 import { AuditoriaMercado } from './application/auditar.js';
 import { HISTORIAL_ESTADO_PUESTO_REPOSITORY } from './application/ports/historial-estado-puesto.repository.js';
 import { PUESTOS_REPOSITORY } from './application/ports/puestos.repository.js';
@@ -40,6 +51,7 @@ import { StallsController } from './presentation/stalls.controller.js';
     { provide: SECTORES_REPOSITORY, useClass: DrizzleSectoresRepository },
     { provide: PUESTOS_REPOSITORY, useClass: DrizzlePuestosRepository },
     { provide: TIENDAS_REPOSITORY, useClass: DrizzleTiendasRepository },
+    { provide: ASOCIACIONES_REPOSITORY, useClass: DrizzleAsociacionesRepository },
     {
       provide: HISTORIAL_ESTADO_PUESTO_REPOSITORY,
       useClass: DrizzleHistorialEstadoPuestoRepository,
@@ -58,6 +70,25 @@ import { StallsController } from './presentation/stalls.controller.js';
     EditarPuestoUseCase,
     CambiarEstadoPuestoUseCase,
     VerPlanoUseCase,
+    // Historia 2: asociación e historial; FR-016 en el cambio de rol de auth.
+    AsignarComercianteUseCase,
+    HistorialAsociacionesUseCase,
+    RestriccionRolComerciante,
   ],
 })
-export class MarketModule {}
+export class MarketModule implements OnModuleInit {
+  constructor(
+    private readonly restricciones: RegistroRestriccionesRol,
+    private readonly restriccionComerciante: RestriccionRolComerciante,
+  ) {}
+
+  /**
+   * FR-016 (research R2): registra en auth la regla "un comerciante con puestos no cambia de rol".
+   * auth solo conoce el tipo `RestriccionCambioRol`; nunca importa nada de market.
+   */
+  onModuleInit(): void {
+    this.restricciones.registrar(RESTRICCION_COMERCIANTE_CON_PUESTOS, (datos, tx) =>
+      this.restriccionComerciante.comprobar(datos, tx),
+    );
+  }
+}

@@ -1,6 +1,7 @@
 import type { EstadoCuenta, Rol } from '@mercado/shared';
 import type { Usuario } from '../domain/usuario.js';
 import { CambiarRolUseCase } from './cambiar-rol.use-case.js';
+import { RegistroRestriccionesRol } from './registro-restricciones-rol.js';
 
 const AHORA = new Date('2026-10-11T12:00:00Z');
 const TX = { soy: 'la transacción' } as never;
@@ -22,7 +23,12 @@ const usuarioCon = (rol: Rol, id = 'u1', estado: EstadoCuenta = 'ACTIVA'): Usuar
   contrasenaCambiadaEn: null,
 });
 
-function preparar(rolActual: Rol = 'COMERCIANTE', id = 'u1', estado: EstadoCuenta = 'ACTIVA') {
+function preparar(
+  rolActual: Rol = 'COMERCIANTE',
+  id = 'u1',
+  estado: EstadoCuenta = 'ACTIVA',
+  restricciones = new RegistroRestriccionesRol(),
+) {
   const eventos: string[] = [];
   const usuarios = {
     buscarPorId: vi.fn(),
@@ -64,6 +70,7 @@ function preparar(rolActual: Rol = 'COMERCIANTE', id = 'u1', estado: EstadoCuent
     usuarios,
     revocar as never,
     auditoria,
+    restricciones,
   );
   return { casoDeUso, usuarios, revocar, auditoria, eventos };
 }
@@ -174,5 +181,59 @@ describe('CambiarRolUseCase', () => {
         caso.cuenta ? 1 : 0,
       );
     }
+  });
+
+  it('FR-016 R2 de la 002 las restricciones registradas se comprueban con la transacción, después del bloqueo de la fila y antes de cambiar el rol', async () => {
+    const restricciones = new RegistroRestriccionesRol();
+    const llamadas: unknown[] = [];
+    const preparado = preparar('COMERCIANTE', 'u1', 'ACTIVA', restricciones);
+    restricciones.registrar('prueba', async (datos, tx) => {
+      llamadas.push([datos, tx]);
+      preparado.eventos.push('restriccion');
+      return null;
+    });
+
+    await preparado.casoDeUso.ejecutar('u1', 'REPARTIDOR', actor, ctx);
+
+    expect(llamadas).toEqual([
+      [{ usuarioId: 'u1', rolActual: 'COMERCIANTE', rolNuevo: 'REPARTIDOR' }, TX],
+    ]);
+    expect(preparado.eventos).toEqual(['bloqueo', 'fila', 'restriccion', 'commit', 'limpiar']);
+    expect(preparado.usuarios.cambiarRol).toHaveBeenCalled();
+  });
+
+  it('FR-016 si una restricción falla, el cambio se rechaza con OPERACION_NO_PERMITIDA y su regla, sin cambiar el rol, cerrar sesiones ni auditar', async () => {
+    const restricciones = new RegistroRestriccionesRol();
+    restricciones.registrar('mercado', async () => ({
+      regla: 'COMERCIANTE_CON_PUESTOS',
+      mensaje: 'Quita primero al comerciante de sus puestos.',
+    }));
+    const { casoDeUso, usuarios, revocar, auditoria } = preparar(
+      'COMERCIANTE',
+      'u1',
+      'ACTIVA',
+      restricciones,
+    );
+
+    await expect(casoDeUso.ejecutar('u1', 'REPARTIDOR', actor, ctx)).rejects.toMatchObject({
+      codigo: 'OPERACION_NO_PERMITIDA',
+      message: 'Quita primero al comerciante de sus puestos.',
+      details: { regla: 'COMERCIANTE_CON_PUESTOS' },
+    });
+    expect(usuarios.cambiarRol).not.toHaveBeenCalled();
+    expect(revocar.revocarTodas).not.toHaveBeenCalled();
+    expect(revocar.limpiarMarcas).not.toHaveBeenCalled();
+    expect(auditoria.registrar).not.toHaveBeenCalled();
+  });
+
+  it('FR-016 asignar el mismo rol no ejecuta las restricciones', async () => {
+    const restricciones = new RegistroRestriccionesRol();
+    const restriccion = vi.fn().mockResolvedValue(null);
+    restricciones.registrar('prueba', restriccion);
+    const { casoDeUso } = preparar('COMERCIANTE', 'u1', 'ACTIVA', restricciones);
+
+    await casoDeUso.ejecutar('u1', 'COMERCIANTE', actor, ctx);
+
+    expect(restriccion).not.toHaveBeenCalled();
   });
 });

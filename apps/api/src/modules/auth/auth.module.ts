@@ -7,6 +7,7 @@ import { NotificationsModule } from '../notifications/notifications.module.js';
 import { ActivarCuentaUseCase } from './application/activar-cuenta.use-case.js';
 import { CambiarRolUseCase } from './application/cambiar-rol.use-case.js';
 import { DirectorioUsuarios } from './application/directorio-usuarios.service.js';
+import { RegistroRestriccionesRol } from './application/registro-restricciones-rol.js';
 import { CorregirUsuarioUseCase } from './application/corregir-usuario.use-case.js';
 import { CrearUsuarioUseCase } from './application/crear-usuario.use-case.js';
 import { EnlacesActivacion } from './application/enlaces-activacion.service.js';
@@ -112,6 +113,7 @@ import { RolesGuard } from './presentation/guards/roles.guard.js';
     MismoOrigenGuard,
     AccesoDenegadoFilter,
     DirectorioUsuarios,
+    RegistroRestriccionesRol,
     { provide: APP_GUARD, useClass: JwtSessionGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
   ],
@@ -124,6 +126,7 @@ import { RolesGuard } from './presentation/guards/roles.guard.js';
     PASSWORD_HASHER,
     // Puerta pública para otros módulos (spec 002, research R2).
     DirectorioUsuarios,
+    RegistroRestriccionesRol,
   ],
 })
 export class AuthModule {}

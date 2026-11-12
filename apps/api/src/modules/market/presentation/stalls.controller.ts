@@ -9,11 +9,14 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import {
+  asignacionSchema,
   cambioEstadoPuestoSchema,
   edicionPuestoSchema,
   ESTADOS_PUESTO,
   filtroPlanoSchema,
   puestoSchema,
+  type AsignacionInput,
+  type Asociacion,
   type CambioEstadoPuestoInput,
   type EdicionPuestoInput,
   type FiltroPlanoInput,
@@ -36,7 +39,11 @@ import {
   VerPlanoUseCase,
   VerPuestoUseCase,
 } from '../application/puestos/puestos.use-cases.js';
-import { aPlanoDto, aPuestoDetalleDto } from './dto.js';
+import {
+  AsignarComercianteUseCase,
+  HistorialAsociacionesUseCase,
+} from '../application/asociacion/asociacion.use-cases.js';
+import { aAsociacionDto, aPlanoDto, aPuestoDetalleDto } from './dto.js';
 
 /** Puestos, estado y plano digital: solo ADMIN (FR-003 a FR-010, FR-024, FR-027). */
 @ApiTags('stalls')
@@ -56,6 +63,8 @@ export class StallsController {
     private readonly verPuesto: VerPuestoUseCase,
     private readonly editarPuesto: EditarPuestoUseCase,
     private readonly cambiarEstado: CambiarEstadoPuestoUseCase,
+    private readonly asignarComerciante: AsignarComercianteUseCase,
+    private readonly historialAsociaciones: HistorialAsociacionesUseCase,
   ) {}
 
   @Get()
@@ -144,5 +153,53 @@ export class StallsController {
     @Contexto() ctx: ContextoPeticion,
   ): Promise<PuestoDetalle> {
     return aPuestoDetalleDto(await this.cambiarEstado.ejecutar(id, body, actor, ctx));
+  }
+
+  @Put(':id/merchant')
+  @ApiOperation({
+    operationId: 'asignarComerciante',
+    summary: 'Asociar, reasignar o quitar el comerciante del puesto (FR-011 a FR-015)',
+    description:
+      'Sin comerciante + `merchantId` → asociación. Con comerciante + otro `merchantId` y motivo → ' +
+      'reasignación (cierra la tienda). `merchantId: null` y motivo → desasociación (cierra la tienda ' +
+      'y pasa un puesto ACTIVO a INACTIVO). Todo en una transacción auditada.',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiBody({ schema: esquemaOpenApi(asignacionSchema) })
+  @ApiResponse({
+    status: 400,
+    description: '`VALIDACION` (p. ej. falta `reason`)',
+    schema: ESQUEMA_ERROR,
+  })
+  @ApiResponse({
+    status: 404,
+    description: '`NO_ENCONTRADO` (puesto o usuario)',
+    schema: ESQUEMA_ERROR,
+  })
+  @ApiResponse({
+    status: 409,
+    description:
+      '`OPERACION_NO_PERMITIDA` con `regla`: `USUARIO_NO_COMERCIANTE`, `COMERCIANTE_SUSPENDIDO`, ' +
+      '`MISMO_COMERCIANTE`, `PUESTO_CON_COMERCIANTE` o `PUESTO_SIN_COMERCIANTE`',
+    schema: ESQUEMA_ERROR,
+  })
+  async asignar(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(asignacionSchema)) body: AsignacionInput,
+    @UsuarioActual() actor: UsuarioAutenticado,
+    @Contexto() ctx: ContextoPeticion,
+  ): Promise<PuestoDetalle> {
+    return aPuestoDetalleDto(await this.asignarComerciante.ejecutar(id, body, actor, ctx));
+  }
+
+  @Get(':id/assignments')
+  @ApiOperation({
+    operationId: 'historialAsociaciones',
+    summary: 'Historial de asociaciones del puesto, la más reciente primero (FR-017)',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: 404, description: '`NO_ENCONTRADO`', schema: ESQUEMA_ERROR })
+  async historial(@Param('id') id: string): Promise<Asociacion[]> {
+    return (await this.historialAsociaciones.ejecutar(id)).map(aAsociacionDto);
   }
 }

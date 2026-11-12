@@ -435,7 +435,7 @@ paths:
         '403': { $ref: '#/components/responses/AccesoDenegado' }
         '404': { $ref: '#/components/responses/NoEncontrado' }
         '409':
-          description: '`OPERACION_NO_PERMITIDA` (propio rol, usuario CLIENTE, o quitar el rol al último admin activo)'
+          description: '`OPERACION_NO_PERMITIDA` (propio rol, usuario CLIENTE, o quitar el rol al último admin activo); desde la spec 002 (FR-016), también con `details.regla = COMERCIANTE_CON_PUESTOS` si el usuario es un comerciante con puestos asociados'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }

@@ -1,4 +1,5 @@
 import type {
+  Asociacion,
   Comerciante,
   PuestoDetalle,
   PuestoPlano,
@@ -7,6 +8,7 @@ import type {
   Tienda,
 } from '@mercado/shared';
 import type { ResumenUsuario } from '../../auth/application/directorio-usuarios.service.js';
+import type { EntradaHistorial } from '../application/asociacion/asociacion.use-cases.js';
 import type { SectorConConteo } from '../application/ports/sectores.repository.js';
 import type {
   SectorDelPlano,
@@ -72,3 +74,20 @@ export const aPlanoDto = (plano: SectorDelPlano[]): SectorConPuestos[] =>
     name: s.sector.nombre,
     stalls: s.puestos.map(aPuestoPlanoDto),
   }));
+
+export function aAsociacionDto(entrada: EntradaHistorial): Asociacion {
+  // La FK con ON DELETE RESTRICT garantiza que el comerciante existe (research R3).
+  const merchant = aComercianteDto(entrada.comerciante);
+  if (!merchant) {
+    throw new Error(`Asociación sin comerciante ${entrada.asociacion.comercianteId}`);
+  }
+  return {
+    merchant,
+    startedAt: entrada.asociacion.inicio.toISOString(),
+    assignedBy: entrada.asociacion.asignadoPor,
+    startReason: entrada.asociacion.motivoInicio,
+    endedAt: entrada.asociacion.fin?.toISOString() ?? null,
+    endedBy: entrada.asociacion.cerradoPor,
+    endReason: entrada.asociacion.motivoFin,
+  };
+}
