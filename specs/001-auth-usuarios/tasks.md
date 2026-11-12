@@ -374,8 +374,8 @@ semilla en producción y evidencia.
 
 - [x] T118 [P] Añadir a `render.yaml` las variables nuevas con `sync: false` (`APP_WEB_URL`, `ORIGIN_SECRET`, `EMAIL_PROVIDER`, `BREVO_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `COOKIE_SECURE`) y los `AUTH_*`/`ARGON2_*` que difieran de los valores por defecto; actualizar `docs/despliegue.md` con la tabla de variables de Render y Vercel y el procedimiento de la semilla
 - [ ] T119 Crear la cuenta de Brevo, comprobar los límites reales del plan gratuito y el remitente, y anotarlo en research.md R7
-- [ ] T120 Cargar las variables en Render (incluido un `ORIGIN_SECRET` nuevo de ≥ 32 caracteres) y en Vercel (`API_ORIGIN`, `ORIGIN_SECRET` en Production y Preview), sin copiarlas en ningún archivo del repositorio
-- [ ] T121 Con CI en verde (jobs `ci` e `integracion`), fusionar el PR de `001-auth-usuarios` a `main`, aplicar la migración en Supabase con `supabase db push` y comprobar el despliegue de Render (`GET /health/ready`) y de Vercel
+- [x] T120 Cargar las variables en Render (incluido un `ORIGIN_SECRET` nuevo de ≥ 32 caracteres) y en Vercel (`API_ORIGIN`, `ORIGIN_SECRET` en Production y Preview), sin copiarlas en ningún archivo del repositorio
+- [x] T121 Con CI en verde (jobs `ci` e `integracion`), fusionar el PR de `001-auth-usuarios` a `main`, aplicar la migración en Supabase con `supabase db push` y comprobar el despliegue de Render (`GET /health/ready`) y de Vercel
 - [ ] T122 Ejecutar `pnpm --filter api db:seed-admin` contra producción con las variables `SEED_ADMIN_*` definidas solo en esa sesión de PowerShell (contraseña fuerte guardada en un gestor de contraseñas), comprobar que el admin inicia sesión y que una segunda ejecución no cambia nada, y borrar las variables de la sesión
 
 ### 11.6 Validación y evidencia
