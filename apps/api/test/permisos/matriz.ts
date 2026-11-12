@@ -27,6 +27,9 @@ export interface FilaMatriz {
 
 const SEMANA = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'];
 
+/** Horario de 7 días cerrados, cuerpo válido para las filas de la tienda. */
+export const HORARIO_CERRADO = SEMANA.map((day) => ({ day, closed: true }));
+
 export const MATRIZ: FilaMatriz[] = [
   // Fase 4 (H2): lectura de usuarios, solo admin (FR-025).
   { metodo: 'get', ruta: '/users', rolesPermitidos: ['ADMIN'] },
@@ -140,7 +143,34 @@ export const MATRIZ: FilaMatriz[] = [
     objetivo: 'puesto',
     rolesPermitidos: ['ADMIN'],
   },
+  // Spec 002, fase 6 (H4): mis puestos y mi tienda, solo el comerciante asociado (FR-027). Para el
+  // rol permitido, `{id}` es un puesto propio: así no recibe el 403 de RB-01 (que prueba
+  // rb01-aislamiento.e2e-spec.ts).
+  { metodo: 'get', ruta: '/me/stalls', rolesPermitidos: ['COMERCIANTE'] },
+  {
+    metodo: 'get',
+    ruta: '/me/stalls/{id}',
+    objetivo: 'puestoPropio',
+    rolesPermitidos: ['COMERCIANTE'],
+  },
+  {
+    metodo: 'get',
+    ruta: '/me/stalls/{id}/store',
+    objetivo: 'puestoPropio',
+    rolesPermitidos: ['COMERCIANTE'],
+  },
+  {
+    metodo: 'put',
+    ruta: '/me/stalls/{id}/store',
+    objetivo: 'puestoPropio',
+    rolesPermitidos: ['COMERCIANTE'],
+    cuerpo: { name: 'Tienda de la matriz', description: null, hours: HORARIO_CERRADO },
+  },
+  {
+    metodo: 'put',
+    ruta: '/me/stalls/{id}/store/open',
+    objetivo: 'puestoPropio',
+    rolesPermitidos: ['COMERCIANTE'],
+    cuerpo: { isOpen: true },
+  },
 ];
-
-/** Cuerpos de ejemplo reutilizables por las filas de fases posteriores. */
-export const HORARIO_CERRADO = SEMANA.map((day) => ({ day, closed: true }));

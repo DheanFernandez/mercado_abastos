@@ -62,8 +62,7 @@ crearía un ciclo, que la constitución prohíbe.
   - El 403 se audita **fuera de la transacción** (no hay nada que revertir, 001-R6) como `ACCESO_DENEGADO`
     con `entidadTipo: 'PUESTO'`, `entidadId` = id pedido, y `detalles: { metodo, ruta, causa: 'PUESTO_AJENO' }`.
     El esquema de detalles de `ACCESO_DENEGADO` pasa a ser una unión de la variante por rol (001) y esta.
-  - Respuesta idéntica para ajeno e inexistente: mismo `code`, `message` y sin `details`. Un id que no es
-    UUID responde 400 `VALIDACION` en ambos casos, así que tampoco revela nada.
+  - Respuesta idéntica para ajeno e inexistente: mismo `code`, `message` y sin `details`. Un id que no es UUID recibe también el mismo 403 (decisión de la implementación, fase 6: más estricto que un 400 y tampoco revela nada).
   - Para el admin, un puesto inexistente responde 404 `NO_ENCONTRADO`.
 - **Por qué:** filtrar en la consulta evita la ventana "comprobar y luego leer" y hace imposible devolver
   datos ajenos por error. Separar las rutas hace que cada controlador tenga un solo rol.

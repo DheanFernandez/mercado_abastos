@@ -60,6 +60,12 @@ comportamiento observable y las cubren las pruebas de `market-puestos.e2e-spec.t
   `COMERCIANTE_SUSPENDIDO`, `COMERCIANTE_PENDIENTE` y, por último, `MARCADA_CERRADA`. Prevalecen los motivos
   del puesto sobre los de la cuenta del comerciante, y estos sobre que el comerciante la tenga marcada como
   cerrada, porque son los que el comerciante no puede resolver por sí mismo.
+- **Escrituras de la tienda según el estado del puesto (FR-021, fase 5):** con el puesto SUSPENDIDO la tienda
+  es de solo lectura también para cerrarla (409 `PUESTO_SUSPENDIDO`; ya está cerrada por FR-007). Con el
+  puesto INACTIVO, cerrar responde 200 sin cambios (ya está cerrada). Pedir el estado de apertura que ya tiene
+  la tienda responde 200 sin cambios ni auditoría.
+- **Id que no es UUID en `/me/stalls/{id}…` (FR-026, fase 6):** recibe el mismo 403 que un puesto ajeno o
+  inexistente, en vez de un 400, para que ninguna respuesta distinga los casos.
 
 ## Escenarios de usuario y pruebas _(obligatorio)_
 

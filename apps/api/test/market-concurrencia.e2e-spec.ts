@@ -1,5 +1,6 @@
 import request from 'supertest';
 import { crearUsuario, sesionDe, type SesionDePrueba } from './setup/fixtures.js';
+import { HORARIO_CERRADO } from './permisos/matriz.js';
 import { API, crearPuesto, crearSector } from './setup/mercado.js';
 import { crearAppPrueba, type AppPrueba } from './setup/test-app.js';
 
@@ -92,6 +93,115 @@ describe('concurrencia del mercado', () => {
       const asociadoSinSerComerciante =
         estado!.merchant_id === comerciante.id && estado!.role !== 'COMERCIANTE';
       expect(asociadoSinSerComerciante, `repetición ${i}`).toBe(false);
+    }
+  });
+
+  /** Puesto ACTIVO del comerciante, por la API, con la tienda cerrada. */
+  async function puestoActivoDe(comerciante: SesionDePrueba, sectorId: string) {
+    const puesto = await crearPuesto(t, admin, { sectorId });
+    await request(t.http)
+      .put(`${API}/stalls/${puesto.id}/merchant`)
+      .set(admin.auth)
+      .send({ merchantId: comerciante.usuario.id })
+      .expect(200);
+    await request(t.http)
+      .put(`${API}/stalls/${puesto.id}/status`)
+      .set(admin.auth)
+      .send({ status: 'ACTIVO' })
+      .expect(200);
+    return puesto;
+  }
+
+  async function estadoFinal(puestoId: string) {
+    const [fila] = await t.sql<{ status: string; merchant_id: string | null; is_open: boolean }[]>`
+      select p.status, p.merchant_id, s.is_open from stalls p join stores s on s.stall_id = p.id
+      where p.id = ${puestoId}`;
+    return fila!;
+  }
+
+  const CARRERAS = [
+    {
+      nombre: 'pasar el puesto a SUSPENDIDO',
+      cuerpo: { status: 'SUSPENDIDO', reason: 'Reclamo grave de un cliente' },
+      ruta: 'status',
+    },
+    { nombre: 'pasar el puesto a INACTIVO', cuerpo: { status: 'INACTIVO' }, ruta: 'status' },
+    {
+      nombre: 'quitar el comerciante',
+      cuerpo: { merchantId: null, reason: 'Deja el mercado' },
+      ruta: 'merchant',
+    },
+  ] as const;
+
+  it.each(CARRERAS)(
+    `SC-006 FR-022 abrir la tienda a la vez que el admin decide $nombre nunca deja una tienda abierta en un puesto no ACTIVO o sin comerciante (${REPETICIONES} repeticiones)`,
+    async (carrera) => {
+      const sector = await crearSector(t, admin);
+      for (let i = 0; i < REPETICIONES; i++) {
+        const comerciante = await sesionDe(t, 'COMERCIANTE');
+        const puesto = await puestoActivoDe(comerciante, sector.id);
+
+        const [apertura, admin_] = await Promise.all([
+          request(t.http)
+            .put(`${API}/me/stalls/${puesto.id}/store/open`)
+            .set(comerciante.auth)
+            .send({ isOpen: true }),
+          request(t.http)
+            .put(`${API}/stalls/${puesto.id}/${carrera.ruta}`)
+            .set(admin.auth)
+            .send(carrera.cuerpo),
+        ]);
+
+        // El admin siempre gana su operación; la apertura se aplica antes (y se cierra) o se rechaza
+        // después: 409 por el estado, o 403 si el puesto ya no es suyo.
+        expect(admin_.status, `repetición ${i}`).toBe(200);
+        expect([200, 403, 409], `repetición ${i}`).toContain(apertura.status);
+        const final = await estadoFinal(puesto.id);
+        const invalida = final.is_open && (final.status !== 'ACTIVO' || final.merchant_id === null);
+        expect(invalida, `repetición ${i}: ${JSON.stringify(final)}`).toBe(false);
+        expect(final.is_open, `repetición ${i}`).toBe(false);
+      }
+    },
+  );
+
+  it(`RB-01 FR-023 editar la tienda a la vez que el admin reasigna el puesto: la edición se aplica antes o responde 403, nunca después (${REPETICIONES} repeticiones)`, async () => {
+    const sector = await crearSector(t, admin);
+    for (let i = 0; i < REPETICIONES; i++) {
+      const anterior = await sesionDe(t, 'COMERCIANTE');
+      const nuevo = await crearUsuario(t, { rol: 'COMERCIANTE' });
+      const puesto = await puestoActivoDe(anterior, sector.id);
+      const nombre = `Edición ${i} del anterior`;
+
+      const [edicion, reasignacion] = await Promise.all([
+        request(t.http)
+          .put(`${API}/me/stalls/${puesto.id}/store`)
+          .set(anterior.auth)
+          .send({ name: nombre, description: null, hours: HORARIO_CERRADO }),
+        request(t.http)
+          .put(`${API}/stalls/${puesto.id}/merchant`)
+          .set(admin.auth)
+          .send({ merchantId: nuevo.id, reason: 'Traspaso del puesto' }),
+      ]);
+
+      expect(reasignacion.status, `repetición ${i}`).toBe(200);
+      expect([200, 403], `repetición ${i}`).toContain(edicion.status);
+      const [tienda] = await t.sql<{ name: string; updated_by: string | null }[]>`
+        select name, updated_by from stores where stall_id = ${puesto.id}`;
+      if (edicion.status === 200) {
+        // Aplicada antes de la reasignación: el nombre es el del anterior y la escribió él.
+        expect(tienda, `repetición ${i}`).toMatchObject({
+          name: nombre,
+          updated_by: anterior.usuario.id,
+        });
+        const [registro] = await t.sql`
+          select id from audit_log where action = 'TIENDA_EDITADA' and entity_id = ${puesto.id}`;
+        const [reasignado] = await t.sql`
+          select id from audit_log where action = 'COMERCIANTE_REASIGNADO' and entity_id = ${puesto.id}`;
+        expect(Number(registro!.id), `repetición ${i}`).toBeLessThan(Number(reasignado!.id));
+      } else {
+        // Rechazada después: el anterior ya no escribió nada en la tienda.
+        expect(tienda!.name, `repetición ${i}`).not.toBe(nombre);
+      }
     }
   });
 });

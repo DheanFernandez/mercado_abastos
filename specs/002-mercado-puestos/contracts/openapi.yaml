@@ -318,7 +318,6 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/PuestoPropio' }
-        '400': { $ref: '#/components/responses/Validacion' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/PuestoAjeno' }
 
@@ -335,7 +334,6 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Tienda' }
-        '400': { $ref: '#/components/responses/Validacion' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/PuestoAjeno' }
     put:
@@ -390,7 +388,7 @@ paths:
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/PuestoAjeno' }
         '409':
-          description: '`OPERACION_NO_PERMITIDA` con `regla: PUESTO_NO_ACTIVO` o `PUESTO_SUSPENDIDO` (al abrir)'
+          description: '`OPERACION_NO_PERMITIDA` con `regla: PUESTO_NO_ACTIVO` (abrir con el puesto INACTIVO) o `PUESTO_SUSPENDIDO` (abrir o cerrar con el puesto SUSPENDIDO)'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -427,8 +425,9 @@ components:
           schema: { $ref: '#/components/schemas/Error' }
     PuestoAjeno:
       description: |
-        `ACCESO_DENEGADO`: rol no permitido, o puesto ajeno o inexistente (RB-01). La respuesta es idéntica en
-        los dos últimos casos, sin `details`; no hay cambios y se audita ACCESO_DENEGADO con `causa: PUESTO_AJENO`.
+        `ACCESO_DENEGADO`: rol no permitido, o puesto ajeno, inexistente, recién quitado o con un id que no es
+        UUID (RB-01). La respuesta es idéntica byte a byte en todos los casos (igual que la del guard de roles),
+        sin `details`; no hay cambios y se audita ACCESO_DENEGADO con `causa: PUESTO_AJENO`.
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }

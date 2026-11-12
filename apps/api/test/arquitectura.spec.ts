@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Comprobaciones estáticas de arquitectura (constitución, principio II; research R11 de la 002).
@@ -54,5 +54,35 @@ describe('arquitectura', () => {
       ),
     );
     expect(violaciones).toEqual([]);
+  });
+
+  const MARKET = join(MODULOS, 'market');
+  const relativo = (archivo: string) => relative(MODULOS, archivo).split(sep).join('/');
+
+  it('RB-01 los casos de uso del comerciante (mis-puestos/) no usan el repositorio de puestos ni leen puestos por id: solo AccesoPuestos', () => {
+    const archivos = archivosTs(join(MARKET, 'application', 'mis-puestos'));
+    expect(archivos.length).toBeGreaterThan(0);
+    const violaciones = archivos.flatMap((archivo) => {
+      const codigo = readFileSync(archivo, 'utf8');
+      return [/PUESTOS_REPOSITORY|PuestosRepository/, /\.porId\(/, /\.buscarPorId\(/]
+        .filter((patron) => patron.test(codigo))
+        .map((patron) => `${relativo(archivo)} usa ${patron.source}`);
+    });
+    expect(violaciones).toEqual([]);
+  });
+
+  it('RB-01 solo AccesoPuestos llama a buscarPropio y listarDeComerciante (además del repositorio que los implementa)', () => {
+    const PERMITIDOS = new Set([
+      'market/application/acceso-puestos.service.ts',
+      'market/application/ports/puestos.repository.ts',
+      'market/infrastructure/drizzle-puestos.repository.ts',
+    ]);
+    const usos = archivosTs(MODULOS)
+      .filter((archivo) =>
+        /\b(buscarPropio|listarDeComerciante)\b/.test(readFileSync(archivo, 'utf8')),
+      )
+      .map(relativo)
+      .filter((archivo) => !PERMITIDOS.has(archivo));
+    expect(usos).toEqual([]);
   });
 });
