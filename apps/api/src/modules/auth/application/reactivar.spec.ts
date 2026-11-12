@@ -26,6 +26,7 @@ const usuarioCon = (estado: EstadoCuenta, passwordHash: string | null): Usuario 
 function preparar(objetivo: Usuario = usuarioCon('SUSPENDIDA', '$argon2id$hash')) {
   const usuarios = {
     buscarPorId: vi.fn(),
+    buscarResumenes: vi.fn(),
     buscarPorIdParaActualizar: vi.fn().mockResolvedValue(objetivo),
     listar: vi.fn(),
     buscarPorEmail: vi.fn(),

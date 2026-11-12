@@ -120,7 +120,12 @@ export async function huellaDelSistema(t: AppPrueba): Promise<string> {
       (select string_agg(concat(s.id, s.revoked_at, s.revoke_reason), ',' order by s.id) from auth_sessions s),
       (select string_agg(row_to_json(r)::text, ',' order by r.id) from auth_refresh_tokens r),
       (select string_agg(row_to_json(o)::text, ',' order by o.id) from auth_one_time_tokens o),
-      (select string_agg(row_to_json(l)::text, ',' order by l.id) from account_status_log l)
+      (select string_agg(row_to_json(l)::text, ',' order by l.id) from account_status_log l),
+      (select string_agg(row_to_json(x)::text, ',' order by x.id) from sectors x),
+      (select string_agg(row_to_json(p)::text, ',' order by p.id) from stalls p),
+      (select string_agg(row_to_json(h)::text, ',' order by h.id) from stall_status_log h),
+      (select string_agg(row_to_json(a)::text, ',' order by a.id) from stall_assignments a),
+      (select string_agg(row_to_json(st)::text, ',' order by st.stall_id) from stores st)
     )) as huella`;
   return fila!.huella;
 }

@@ -26,6 +26,7 @@ function preparar(rolActual: Rol = 'COMERCIANTE', id = 'u1', estado: EstadoCuent
   const eventos: string[] = [];
   const usuarios = {
     buscarPorId: vi.fn(),
+    buscarResumenes: vi.fn(),
     buscarPorIdParaActualizar: vi.fn(async () => {
       eventos.push('fila');
       return usuarioCon(rolActual, id, estado);

@@ -30,6 +30,7 @@ function preparar(objetivo: Usuario = usuarioCon()) {
   const eventos: string[] = [];
   const usuarios = {
     buscarPorId: vi.fn(),
+    buscarResumenes: vi.fn(),
     buscarPorIdParaActualizar: vi.fn(async () => {
       eventos.push('bloquear-fila');
       return objetivo;

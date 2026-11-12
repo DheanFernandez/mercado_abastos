@@ -23,6 +23,7 @@ const ACTUAL: Usuario = {
 function preparar(usuario: Usuario | null = ACTUAL) {
   const usuarios = {
     buscarPorId: vi.fn().mockResolvedValue(usuario),
+    buscarResumenes: vi.fn(),
     buscarPorIdParaActualizar: vi.fn().mockResolvedValue(usuario),
     corregir: vi.fn(async (_id: string, campos: object) => ({ ...ACTUAL, ...campos })),
   };
