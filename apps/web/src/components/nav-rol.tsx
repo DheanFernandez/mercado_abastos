@@ -22,8 +22,21 @@ export function NavRol() {
           {sesion.estado === 'autenticado' && (
             <>
               {sesion.usuario.role === Rol.ADMIN && (
-                <Link href="/admin/usuarios" className={enlace}>
-                  Usuarios
+                <>
+                  <Link href="/admin/puestos" className={enlace}>
+                    Puestos
+                  </Link>
+                  <Link href="/admin/sectores" className={enlace}>
+                    Sectores
+                  </Link>
+                  <Link href="/admin/usuarios" className={enlace}>
+                    Usuarios
+                  </Link>
+                </>
+              )}
+              {sesion.usuario.role === Rol.COMERCIANTE && (
+                <Link href="/mi-puesto" className={enlace}>
+                  Mi puesto
                 </Link>
               )}
               <Link href="/perfil" className={enlace}>

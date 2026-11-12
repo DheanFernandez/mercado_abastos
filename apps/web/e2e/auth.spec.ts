@@ -53,7 +53,8 @@ test('H5 el admin crea un usuario, este activa su cuenta con el enlace del corre
   await expect(invitado).toHaveURL(/\/ingresar$/);
 
   await ingresar(invitado, email, CLAVE);
-  await expect(invitado).toHaveURL(/\/perfil$/);
+  // Spec 002 (T068): tras iniciar sesión, el comerciante va a su puesto.
+  await expect(invitado).toHaveURL(/\/mi-puesto$/);
   await contexto.close();
 });
 
