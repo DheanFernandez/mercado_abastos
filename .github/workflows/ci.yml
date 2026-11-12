@@ -33,6 +33,10 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      # tsc --noEmit sobre todo el código, incluidos los archivos de prueba (*.spec.ts, test/).
+      - name: Typecheck
+        run: pnpm typecheck
+
       - name: Formato
         run: pnpm format:check
 

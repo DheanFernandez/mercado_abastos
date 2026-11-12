@@ -7,6 +7,7 @@
     "dev": "pnpm --filter @mercado/shared build && pnpm --parallel --filter web --filter api dev",
     "build": "pnpm -r build",
     "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
     "test:e2e": "pnpm --filter api test:e2e",
     "test:web:e2e": "pnpm --filter web test:web:e2e",

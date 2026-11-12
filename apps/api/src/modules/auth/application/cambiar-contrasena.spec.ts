@@ -32,6 +32,7 @@ function preparar(
   const hasher = {
     hashear: vi.fn().mockResolvedValue('$argon2id$nuevo'),
     verificar: vi.fn().mockResolvedValue(correcta),
+    verificarFicticio: vi.fn().mockResolvedValue(false as const),
   };
   const revocar = {
     revocarTodas: vi.fn().mockResolvedValue(['s-otra']),
