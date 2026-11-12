@@ -76,12 +76,8 @@
           "name": "account_status_log_user_id_users_id_fk",
           "tableFrom": "account_status_log",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -89,12 +85,8 @@
           "name": "account_status_log_admin_id_users_id_fk",
           "tableFrom": "account_status_log",
           "tableTo": "users",
-          "columnsFrom": [
-            "admin_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["admin_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -205,12 +197,8 @@
           "name": "auth_one_time_tokens_user_id_users_id_fk",
           "tableFrom": "auth_one_time_tokens",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -220,9 +208,7 @@
         "auth_one_time_tokens_token_hash_unique": {
           "name": "auth_one_time_tokens_token_hash_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token_hash"
-          ]
+          "columns": ["token_hash"]
         }
       },
       "policies": {},
@@ -315,12 +301,8 @@
           "name": "auth_refresh_tokens_session_id_auth_sessions_id_fk",
           "tableFrom": "auth_refresh_tokens",
           "tableTo": "auth_sessions",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -328,12 +310,8 @@
           "name": "auth_refresh_tokens_replaced_by_id_auth_refresh_tokens_id_fk",
           "tableFrom": "auth_refresh_tokens",
           "tableTo": "auth_refresh_tokens",
-          "columnsFrom": [
-            "replaced_by_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["replaced_by_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -343,9 +321,7 @@
         "auth_refresh_tokens_token_hash_unique": {
           "name": "auth_refresh_tokens_token_hash_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token_hash"
-          ]
+          "columns": ["token_hash"]
         }
       },
       "policies": {},
@@ -448,12 +424,8 @@
           "name": "auth_sessions_user_id_users_id_fk",
           "tableFrom": "auth_sessions",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -594,12 +566,8 @@
           "name": "users_created_by_users_id_fk",
           "tableFrom": "users",
           "tableTo": "users",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -609,9 +577,7 @@
         "users_email_unique": {
           "name": "users_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         }
       },
       "policies": {},
@@ -997,12 +963,8 @@
           "name": "stall_assignments_stall_id_stalls_id_fk",
           "tableFrom": "stall_assignments",
           "tableTo": "stalls",
-          "columnsFrom": [
-            "stall_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["stall_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1010,12 +972,8 @@
           "name": "stall_assignments_merchant_id_users_id_fk",
           "tableFrom": "stall_assignments",
           "tableTo": "users",
-          "columnsFrom": [
-            "merchant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["merchant_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1023,12 +981,8 @@
           "name": "stall_assignments_assigned_by_users_id_fk",
           "tableFrom": "stall_assignments",
           "tableTo": "users",
-          "columnsFrom": [
-            "assigned_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["assigned_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1036,12 +990,8 @@
           "name": "stall_assignments_ended_by_users_id_fk",
           "tableFrom": "stall_assignments",
           "tableTo": "users",
-          "columnsFrom": [
-            "ended_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["ended_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1158,12 +1108,8 @@
           "name": "stall_status_log_stall_id_stalls_id_fk",
           "tableFrom": "stall_status_log",
           "tableTo": "stalls",
-          "columnsFrom": [
-            "stall_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["stall_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1171,12 +1117,8 @@
           "name": "stall_status_log_admin_id_users_id_fk",
           "tableFrom": "stall_status_log",
           "tableTo": "users",
-          "columnsFrom": [
-            "admin_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["admin_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1323,12 +1265,8 @@
           "name": "stalls_sector_id_sectors_id_fk",
           "tableFrom": "stalls",
           "tableTo": "sectors",
-          "columnsFrom": [
-            "sector_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["sector_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1336,12 +1274,8 @@
           "name": "stalls_merchant_id_users_id_fk",
           "tableFrom": "stalls",
           "tableTo": "users",
-          "columnsFrom": [
-            "merchant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["merchant_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -1430,12 +1364,8 @@
           "name": "stores_stall_id_stalls_id_fk",
           "tableFrom": "stores",
           "tableTo": "stalls",
-          "columnsFrom": [
-            "stall_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["stall_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1443,12 +1373,8 @@
           "name": "stores_updated_by_users_id_fk",
           "tableFrom": "stores",
           "tableTo": "users",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["updated_by"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1477,20 +1403,12 @@
     "public.account_status": {
       "name": "account_status",
       "schema": "public",
-      "values": [
-        "PENDIENTE_ACTIVACION",
-        "ACTIVA",
-        "SUSPENDIDA"
-      ]
+      "values": ["PENDIENTE_ACTIVACION", "ACTIVA", "SUSPENDIDA"]
     },
     "public.created_via": {
       "name": "created_via",
       "schema": "public",
-      "values": [
-        "AUTORREGISTRO",
-        "ADMIN",
-        "SEED"
-      ]
+      "values": ["AUTORREGISTRO", "ADMIN", "SEED"]
     },
     "public.revoke_reason": {
       "name": "revoke_reason",
@@ -1507,28 +1425,17 @@
     "public.status_action": {
       "name": "status_action",
       "schema": "public",
-      "values": [
-        "SUSPENDER",
-        "REACTIVAR"
-      ]
+      "values": ["SUSPENDER", "REACTIVAR"]
     },
     "public.token_purpose": {
       "name": "token_purpose",
       "schema": "public",
-      "values": [
-        "ACTIVACION",
-        "RECUPERACION"
-      ]
+      "values": ["ACTIVACION", "RECUPERACION"]
     },
     "public.user_role": {
       "name": "user_role",
       "schema": "public",
-      "values": [
-        "CLIENTE",
-        "COMERCIANTE",
-        "REPARTIDOR",
-        "ADMIN"
-      ]
+      "values": ["CLIENTE", "COMERCIANTE", "REPARTIDOR", "ADMIN"]
     }
   },
   "schemas": {},
