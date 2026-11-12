@@ -39,6 +39,9 @@ formato de errores), constitución (principios II, VII, VIII, IX, XI y XII).
   cierra en la misma transacción que la desasociación, y los tres cambios quedan auditados (FR-014).
 - Q: ¿Se aprueba la condición previa añadida a la spec 001 (FR-024 de la 001: un comerciante con puestos no
   cambia de rol)? → A: Sí, con su prueba de extremo a extremo (FR-016, SC-010).
+- Q: Al reasignar un puesto a otro comerciante, ¿la tienda abierta sigue abierta? → A: No. Se cierra en la
+  misma transacción que la reasignación y queda auditada, igual que al quitar el comerciante; la abre después
+  el nuevo comerciante (FR-014).
 
 ## Escenarios de usuario y pruebas _(obligatorio)_
 
@@ -96,8 +99,9 @@ iniciar sesión, ve exactamente esos dos puestos.
 2. **Dado** un usuario con otro rol (cliente, repartidor o admin), **cuando** el admin intenta asociarlo a un
    puesto, **entonces** se rechaza indicando que el usuario no es comerciante.
 3. **Dado** un puesto con comerciante, **cuando** el admin lo reasigna a otro comerciante indicando un motivo,
-   **entonces** el anterior deja de ver el puesto en su siguiente petición y el nuevo lo ve; se audita con el
-   comerciante anterior, el nuevo y el motivo.
+   **entonces** el anterior deja de ver el puesto en su siguiente petición y el nuevo lo ve; la tienda se
+   cierra en la misma operación; se audita con el comerciante anterior, el nuevo y el motivo, y el cierre de
+   la tienda queda auditado.
 4. **Dado** un puesto con comerciante, **cuando** el admin quita la asociación indicando un motivo, **entonces**
    el puesto queda sin comerciante, su tienda se cierra y, si estaba ACTIVO, pasa a INACTIVO, todo en una
    sola operación; se auditan la desasociación, el cambio de estado y el cierre de la tienda.
@@ -175,6 +179,8 @@ auditoría.
 
 - **Puesto sin comerciante**: no puede estar ACTIVO ni tener la tienda abierta. Quitar el comerciante de un
   puesto ACTIVO lo pasa a INACTIVO y cierra la tienda en la misma operación.
+- **Reasignación**: el puesto conserva su estado, pero la tienda se cierra en la misma operación; el nuevo
+  comerciante decide cuándo abrirla.
 - **Cambio de estado del puesto**: pasar a INACTIVO o SUSPENDIDO cierra la tienda en la misma operación. Pasar
   a ACTIVO no la abre: la abre el comerciante. Salir de SUSPENDIDO exige motivo, igual que entrar.
 - **Mismo estado**: pedir un cambio al estado que ya tiene el puesto se rechaza sin cambios ni auditoría de
@@ -247,7 +253,8 @@ auditoría.
 - **FR-014**: El admin MUST poder reasignar un puesto a otro comerciante o quitar su comerciante, indicando
   siempre un motivo de 5 a 500 caracteres. Quitar el comerciante de un puesto ACTIVO MUST pasarlo a INACTIVO y
   cerrar su tienda en la misma transacción que la desasociación: o se aplican los tres cambios o ninguno. Cada
-  uno queda auditado (FR-029).
+  uno queda auditado (FR-029). Reasignar un puesto MUST cerrar su tienda en la misma transacción que la
+  reasignación (sin cambiar el estado del puesto), también auditado.
 - **FR-015**: Las asociaciones y reasignaciones simultáneas sobre un mismo puesto MUST resolverse de forma que
   solo una se aplique; las demás se rechazan por conflicto sin cambios.
 - **FR-016**: Se añade una condición previa a la spec 001 (FR-024): un comerciante con puestos asociados MUST NOT
@@ -301,7 +308,7 @@ auditoría.
   y eliminación de sector; alta y edición de puesto; cambio de estado del puesto (estado anterior, nuevo y
   motivo); asociación, reasignación y desasociación de comerciante (comerciantes anterior y nuevo, motivo);
   edición de la tienda (valores anteriores y nuevos de los campos cambiados); apertura y cierre de la tienda,
-  incluido el cierre automático por FR-007 o FR-014; e intentos denegados de FR-026 y FR-027.
+  incluido el cierre automático por FR-007 o FR-014 (desasociación y reasignación); e intentos denegados de FR-026 y FR-027.
 - **FR-030**: Si una acción auditable de esta spec se completa, su registro MUST quedar guardado en la misma
   operación; no puede existir un cambio completado sin su registro.
 - **FR-031**: Los errores MUST usar el formato uniforme de la plataforma, con mensajes en español que indiquen
@@ -379,8 +386,9 @@ auditoría.
   ACTIVOS; si una tienda cerrada se muestra o no, lo decide la 005.
 - **Imagen**: el campo existe y queda vacío; la subida a Storage se resuelve en la spec 003 y se reutilizará
   para la tienda.
-- **Datos semilla**: el script semilla de la 001 se amplía con sectores, puestos y un comerciante asociado de
-  ejemplo para la demo y las pruebas.
+- **Datos semilla**: se usa un script semilla nuevo, solo para el entorno local y de pruebas, con sectores,
+  puestos y un comerciante asociado de ejemplo. El script de la 001 no cambia; en producción los datos de la
+  demo se crean desde las pantallas del admin.
 - **Cuenta suspendida**: suspender a un comerciante (spec 001) no cambia sus puestos ni sus tiendas; la
   cuenta no puede operar, sus tiendas dejan de contar como abiertas (FR-022) y el admin decide si reasigna o
   suspende el puesto.

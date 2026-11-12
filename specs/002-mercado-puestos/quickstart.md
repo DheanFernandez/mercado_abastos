@@ -25,7 +25,7 @@ pnpm test:web:e2e                          # Playwright 375 px: admin crea y aso
 pnpm lint; pnpm build
 ```
 
-Resultado esperado: todo en verde; las pruebas `"RB-01 …"` cubren las 5 operaciones de `/me/stalls`.
+Resultado esperado: todo en verde; las pruebas `"RB-01 …"` cubren las 4 operaciones con id de `/me/stalls/{id}…` y el listado.
 
 ## 3. Recorrido manual en un celular (375 px)
 
@@ -41,6 +41,7 @@ Resultado esperado: todo en verde; las pruebas `"RB-01 …"` cubren las 5 operac
 | 8   | Admin       | Plano → filtro Carnes                                                                         | `C-01` ACTIVO, abierta, con su comerciante                                                           |
 | 9   | Admin       | Suspender la cuenta del comerciante (001) y volver al plano                                   | Tienda no cuenta como abierta: "comerciante suspendido"; reactivar → vuelve a abierta sin tocar nada |
 | 10  | Admin       | Cambiar el rol del comerciante a repartidor                                                   | Rechazado: primero debe quitarse de sus puestos (FR-016)                                             |
+| 10b | Admin       | Reasignar otro puesto con la tienda abierta a otro comerciante, con motivo                    | Tienda cerrada; el puesto conserva su estado                                                         |
 | 11  | Admin       | Quitar el comerciante de `C-01` con motivo                                                    | Puesto INACTIVO, tienda cerrada; historial con la asociación cerrada                                 |
 | 12  | Comerciante | Recargar `/mi-puesto/<id de C-01>`                                                            | Acceso denegado (403)                                                                                |
 | 13  | Admin       | Suspender `C-01` sin motivo y con motivo                                                      | Sin motivo se rechaza; con motivo queda SUSPENDIDO                                                   |

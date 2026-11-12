@@ -59,7 +59,7 @@ sesión de la 001).
 
 **Constraints**: sin estado en memoria; correcto sin Redis (esta spec no depende de él); Render Free.
 
-**Scale/Scope**: piloto con un mercado, decenas de sectores y hasta ~200 puestos. 14 operaciones REST
+**Scale/Scope**: piloto con un mercado, decenas de sectores y hasta ~200 puestos. 16 operaciones REST
 ([contracts/openapi.yaml](contracts/openapi.yaml)) y 6 pantallas (4 de admin, 2 de comerciante).
 
 ## Constitution Check
@@ -224,4 +224,3 @@ Al final de cada fase: parada y revisión con el usuario (CLAUDE.md).
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | **II** — `market` comparte su transacción con `auth` (`DirectorioUsuarios.bloquearParaAsociar(tx)`) y `auth` ejecuta dentro de la suya una regla de `market` (FR-016) | Sin el bloqueo común de la fila del usuario, una asociación y un cambio de rol simultáneos podrían dejar un repartidor asociado a un puesto | Eventos asíncronos no pueden rechazar en la misma transacción; leer `users` desde `market` está prohibido |
 | **II** — FK de `stalls.merchant_id`, `stall_assignments.*` y `stores.updated_by` hacia `users(id)`                                                                    | Red de seguridad del principio IV: un puesto no puede apuntar a un usuario inexistente                                                      | Sin FK, la integridad dependería solo del código; `market` sigue sin leer ni escribir `users`             |
-| **IX** — un puesto inexistente responde 403 (no 404) al comerciante                                                                                                   | La spec (FR-026) exige no revelar qué puestos existen                                                                                       | Responder 404 distinguiría "no existe" de "es ajeno"                                                      |

@@ -237,7 +237,8 @@ paths:
       summary: Asociar, reasignar o quitar el comerciante del puesto (FR-011 a FR-015)
       description: |
         - Puesto sin comerciante + `merchantId` → asociación (motivo opcional). Audita COMERCIANTE_ASOCIADO.
-        - Puesto con comerciante + otro `merchantId` → reasignación (motivo obligatorio). Audita COMERCIANTE_REASIGNADO.
+        - Puesto con comerciante + otro `merchantId` → reasignación (motivo obligatorio). Cierra la tienda en la
+          misma transacción sin cambiar el estado del puesto. Audita COMERCIANTE_REASIGNADO y TIENDA_CERRADA.
         - `merchantId: null` → desasociación (motivo obligatorio). Cierra la tienda y, si el puesto estaba ACTIVO,
           lo pasa a INACTIVO en la misma transacción. Audita COMERCIANTE_DESASOCIADO, TIENDA_CERRADA y
           PUESTO_ESTADO_CAMBIADO según corresponda.

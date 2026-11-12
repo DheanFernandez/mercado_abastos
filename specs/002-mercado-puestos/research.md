@@ -91,9 +91,13 @@ puesto ACTIVO con comerciante (FR-022); como mucho una asociación vigente por p
   - **FR-016 frente a asociación simultánea:** ambas bloquean la fila del usuario. Si el cambio de rol va
     primero, la asociación ve después un usuario que ya no es comerciante y se rechaza; si la asociación va
     primero, el cambio de rol ve el puesto asociado y se rechaza.
-  - **Edición de la tienda (FR-023):** sustitución completa en un único `UPDATE`; dos ediciones simultáneas
-    quedan serializadas por el bloqueo y gana la última, sin mezclar campos. No se usa control de versión
-    optimista: el único editor es el comerciante del puesto.
+  - **Edición de la tienda (FR-023):** sustitución completa en un único `UPDATE` que escribe a la vez
+    nombre, descripción y horario. PostgreSQL aplica cada sentencia de forma atómica y la fila queda
+    bloqueada hasta el commit, así que dos ediciones simultáneas no pueden mezclar campos: la segunda espera
+    al bloqueo de la fila del puesto y sustituye la tienda entera (gana la última). Por eso no se añade una
+    prueba de concurrencia específica para FR-023: la garantía viene de la forma de la escritura (una sola
+    sentencia con todos los campos), y las pruebas de integración comprueban que la edición guarda los tres
+    campos juntos. No se usa control de versión optimista: el único editor es el comerciante del puesto.
 - **Alternativas:** guardar la tienda en la misma tabla `stalls` para poder poner un `CHECK` sobre la
   apertura. Se descarta por claridad del modelo (la tienda crecerá con la imagen y en la 005) y porque el
   bloqueo ya serializa todos los caminos de escritura del mismo módulo.
@@ -143,6 +147,8 @@ puesto ACTIVO con comerciante (FR-022); como mucho una asociación vigente por p
 
 - Desasociar un puesto ACTIVO usa la misma función (ACTIVO → INACTIVO) y registra su propio
   `PUESTO_ESTADO_CAMBIADO` con `causa: 'DESASOCIACION'`.
+- Reasignar no cambia el estado del puesto, pero cierra la tienda (`TIENDA_CERRADA` con
+  `causa: 'REASIGNACION'`) en la misma transacción (decisión del usuario, spec FR-014).
 - Cada transición se guarda en `stall_status_log` y se audita (principio VIII).
 
 ## R9. Horario de atención
@@ -160,19 +166,19 @@ puesto ACTIVO con comerciante (FR-022); como mucho una asociación vigente por p
 - **Decisión:** se añaden acciones al catálogo `AccionAuditoria` de `@mercado/shared`, con su esquema
   estricto de detalles en `audit/domain/detalles-por-accion.ts`:
 
-  | Acción                              | `entidadTipo` | Detalles                                                                                  |
-  | ----------------------------------- | ------------- | ----------------------------------------------------------------------------------------- |
-  | `SECTOR_CREADO`                     | `SECTOR`      | `{ nombre }`                                                                              |
-  | `SECTOR_EDITADO`                    | `SECTOR`      | `{ cambios: { name?, description? } }` (antes/después)                                    |
-  | `SECTOR_ELIMINADO`                  | `SECTOR`      | `{ nombre }`                                                                              |
-  | `PUESTO_CREADO`                     | `PUESTO`      | `{ codigo, sectorId, numero }`                                                            |
-  | `PUESTO_EDITADO`                    | `PUESTO`      | `{ cambios: { sectorId?, number? } }`                                                     |
-  | `PUESTO_ESTADO_CAMBIADO`            | `PUESTO`      | `{ estadoAnterior, estadoNuevo, motivo?, causa: 'ADMIN' \| 'DESASOCIACION' }`             |
-  | `COMERCIANTE_ASOCIADO`              | `PUESTO`      | `{ comercianteId }`                                                                       |
-  | `COMERCIANTE_REASIGNADO`            | `PUESTO`      | `{ comercianteAnteriorId, comercianteNuevoId, motivo }`                                   |
-  | `COMERCIANTE_DESASOCIADO`           | `PUESTO`      | `{ comercianteAnteriorId, motivo }`                                                       |
-  | `TIENDA_EDITADA`                    | `PUESTO`      | `{ cambios: { name?, description?, hours? } }`                                            |
-  | `TIENDA_ABIERTA` / `TIENDA_CERRADA` | `PUESTO`      | `{ causa: 'COMERCIANTE' \| 'PUESTO_INACTIVO' \| 'PUESTO_SUSPENDIDO' \| 'DESASOCIACION' }` |
+  | Acción                              | `entidadTipo` | Detalles                                                                                                    |
+  | ----------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
+  | `SECTOR_CREADO`                     | `SECTOR`      | `{ nombre }`                                                                                                |
+  | `SECTOR_EDITADO`                    | `SECTOR`      | `{ cambios: { name?, description? } }` (antes/después)                                                      |
+  | `SECTOR_ELIMINADO`                  | `SECTOR`      | `{ nombre }`                                                                                                |
+  | `PUESTO_CREADO`                     | `PUESTO`      | `{ codigo, sectorId, numero }`                                                                              |
+  | `PUESTO_EDITADO`                    | `PUESTO`      | `{ cambios: { sectorId?, number? } }`                                                                       |
+  | `PUESTO_ESTADO_CAMBIADO`            | `PUESTO`      | `{ estadoAnterior, estadoNuevo, motivo?, causa: 'ADMIN' \| 'DESASOCIACION' }`                               |
+  | `COMERCIANTE_ASOCIADO`              | `PUESTO`      | `{ comercianteId }`                                                                                         |
+  | `COMERCIANTE_REASIGNADO`            | `PUESTO`      | `{ comercianteAnteriorId, comercianteNuevoId, motivo }`                                                     |
+  | `COMERCIANTE_DESASOCIADO`           | `PUESTO`      | `{ comercianteAnteriorId, motivo }`                                                                         |
+  | `TIENDA_EDITADA`                    | `PUESTO`      | `{ cambios: { name?, description?, hours? } }`                                                              |
+  | `TIENDA_ABIERTA` / `TIENDA_CERRADA` | `PUESTO`      | `{ causa: 'COMERCIANTE' \| 'PUESTO_INACTIVO' \| 'PUESTO_SUSPENDIDO' \| 'DESASOCIACION' \| 'REASIGNACION' }` |
 
 - La migración reemplaza el `CHECK audit_log_action_valida` (lo genera Drizzle desde el catálogo).
 - Todo registro de una acción completada se escribe con la `tx` del caso de uso (FR-030, 001-R6); los
@@ -187,7 +193,8 @@ puesto ACTIVO con comerciante (FR-022); como mucho una asociación vigente por p
   código y número, esquemas de detalles de auditoría nuevos. Nombres con `FR-xxx`/`RB-01`.
 - **Integración/e2e de API (Vitest + Supertest, PostgreSQL y Redis reales, como la 001):**
   - Caminos críticos: H1 (sector → puesto → plano → estado), H2 (asociar, reasignar, quitar), H3 (tienda).
-  - **`rb01-aislamiento.e2e-spec.ts`:** para cada ruta `/me/stalls/...` (5 operaciones) y cada caso
+  - **`rb01-aislamiento.e2e-spec.ts`:** para cada una de las 4 operaciones con id de `/me/stalls/{id}…`
+    (más el listado `/me/stalls`, que no debe incluir puestos ajenos) y cada caso
     (puesto ajeno, puesto inexistente, puesto quitado al comerciante) comprueba el 403 con cuerpo
     idéntico, que nada cambió y el registro `ACCESO_DENEGADO`. Nombres `"RB-01 …"` (SC-001).
   - Matriz de permisos de la 001 (`test/permisos/matriz.ts`) ampliada con las rutas nuevas (SC-002).
