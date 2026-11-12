@@ -345,8 +345,8 @@ semilla en producción y evidencia.
 
 ### 11.1 Verificaciones transversales de la API
 
-- [ ] T103 [P] Ampliar `apps/api/test/rutas-declaradas.e2e-spec.ts` con "VII las rutas publicadas coinciden exactamente con las 18 de contracts/openapi.yaml" y crear `apps/api/test/auditoria-cobertura.e2e-spec.ts`: "SC-004 cada una de las 17 AccionAuditoria aparece en audit_log tras recorrer los flujos de H1–H8 con todos los campos de FR-035"
-- [ ] T104 [P] Crear `tests/carga/login.js` (k6, 50 usuarios virtuales simultáneos contra `/api/v1/auth/login`, umbral `max < 2000 ms`, porque SC-009 exige que cada login tarde menos de 2 s) para SC-009 y documentar cómo ejecutarlo en `docs/pruebas/`
+- [ ] T103 [P] Ampliar `apps/api/test/rutas-declaradas.e2e-spec.ts` con "VII las rutas publicadas coinciden exactamente con las 18 de contracts/openapi.yaml" y crear `apps/api/test/auditoria-cobertura.e2e-spec.ts`: "SC-004 cada una de las 17 AccionAuditoria aparece en audit_log tras recorrer los flujos de H1–H8 con todos los campos de FR-035" — **Diferida a la convergencia final del 2026-11-28.**
+- [ ] T104 [P] Crear `tests/carga/login.js` (k6, 50 usuarios virtuales simultáneos contra `/api/v1/auth/login`, umbral `max < 2000 ms`, porque SC-009 exige que cada login tarde menos de 2 s) para SC-009 y documentar cómo ejecutarlo en `docs/pruebas/` — **Diferida a la convergencia final del 2026-11-28.**
 
 ### 11.2 Web: base (leer antes `apps/web/AGENTS.md`)
 
@@ -358,8 +358,8 @@ semilla en producción y evidencia.
 
 ### 11.3 Web: pruebas E2E (antes de las pantallas)
 
-- [ ] T110 Instalar `@playwright/test` en la raíz y crear `playwright.config.ts` con los proyectos `movil-360` (360×800) y `movil-412` (412×915) y `webServer` que levanta API y web contra la infraestructura de Docker; añadir el script `test:e2e:web`
-- [ ] T111 Escribir `tests/e2e/auth.spec.ts`: "FR-040 SC-010 H1 registro e ingreso sin desplazamiento horizontal" (comprueba `scrollWidth <= clientWidth`), "FR-041 los errores de validación se muestran junto al campo", "H4 la sesión sobrevive a la recarga y el access token no está en localStorage", "H7 recuperar y restablecer con el enlace de la consola", "H5 activar la cuenta con el enlace", "H8 editar el perfil y cambiar la contraseña", "FR-033 un cliente no ve el menú de admin y un admin sí", "H5 H6 el admin lista, crea, corrige, cambia el rol y suspende desde /admin/usuarios"
+- [ ] T110 Instalar `@playwright/test` en la raíz y crear `playwright.config.ts` con los proyectos `movil-360` (360×800) y `movil-412` (412×915) y `webServer` que levanta API y web contra la infraestructura de Docker; añadir el script `test:e2e:web` — **Diferida a la convergencia final del 2026-11-28.**
+- [ ] T111 Escribir `tests/e2e/auth.spec.ts`: "FR-040 SC-010 H1 registro e ingreso sin desplazamiento horizontal" (comprueba `scrollWidth <= clientWidth`), "FR-041 los errores de validación se muestran junto al campo", "H4 la sesión sobrevive a la recarga y el access token no está en localStorage", "H7 recuperar y restablecer con el enlace de la consola", "H5 activar la cuenta con el enlace", "H8 editar el perfil y cambiar la contraseña", "FR-033 un cliente no ve el menú de admin y un admin sí", "H5 H6 el admin lista, crea, corrige, cambia el rol y suspende desde /admin/usuarios" — **Diferida a la convergencia final del 2026-11-28.**
 
 ### 11.4 Web: pantallas (360–412 px)
 
@@ -373,20 +373,24 @@ semilla en producción y evidencia.
 ### 11.5 Variables de entorno y despliegue
 
 - [x] T118 [P] Añadir a `render.yaml` las variables nuevas con `sync: false` (`APP_WEB_URL`, `ORIGIN_SECRET`, `EMAIL_PROVIDER`, `BREVO_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `COOKIE_SECURE`) y los `AUTH_*`/`ARGON2_*` que difieran de los valores por defecto; actualizar `docs/despliegue.md` con la tabla de variables de Render y Vercel y el procedimiento de la semilla
-- [ ] T119 Crear la cuenta de Brevo, comprobar los límites reales del plan gratuito y el remitente, y anotarlo en research.md R7
-- [ ] T120 Cargar las variables en Render (incluido un `ORIGIN_SECRET` nuevo de ≥ 32 caracteres) y en Vercel (`API_ORIGIN`, `ORIGIN_SECRET` en Production y Preview), sin copiarlas en ningún archivo del repositorio
-- [ ] T121 Con CI en verde (jobs `ci` e `integracion`), fusionar el PR de `001-auth-usuarios` a `main`, aplicar la migración en Supabase con `supabase db push` y comprobar el despliegue de Render (`GET /health/ready`) y de Vercel
-- [ ] T122 Ejecutar `pnpm --filter api db:seed-admin` contra producción con las variables `SEED_ADMIN_*` definidas solo en esa sesión de PowerShell (contraseña fuerte guardada en un gestor de contraseñas), comprobar que el admin inicia sesión y que una segunda ejecución no cambia nada, y borrar las variables de la sesión
+- [x] T119 Crear la cuenta de Brevo, comprobar los límites reales del plan gratuito y el remitente, y anotarlo en research.md R7
+- [x] T120 Cargar las variables en Render (incluido un `ORIGIN_SECRET` nuevo de ≥ 32 caracteres) y en Vercel (`API_ORIGIN`, `ORIGIN_SECRET` en Production y Preview), sin copiarlas en ningún archivo del repositorio
+- [x] T121 Con CI en verde (jobs `ci` e `integracion`), fusionar el PR de `001-auth-usuarios` a `main`, aplicar la migración en Supabase con `supabase db push` y comprobar el despliegue de Render (`GET /health/ready`) y de Vercel
+- [x] T122 Ejecutar `pnpm --filter api db:seed-admin` contra producción con las variables `SEED_ADMIN_*` definidas solo en esa sesión de PowerShell (contraseña fuerte guardada en un gestor de contraseñas), comprobar que el admin inicia sesión y que una segunda ejecución no cambia nada, y borrar las variables de la sesión
 
 ### 11.6 Validación y evidencia
 
-- [ ] T123 Recorrer los escenarios 1–18 de la sección 3 de [quickstart.md](quickstart.md) en local a 360 y 412 px (DevTools y un celular real), cronometrando con una persona que no conozca la app: registro (SC-001, < 2 min), inicio de sesión (SC-002, < 30 s) y recuperación con el correo entregado (SC-007, < 5 min)
-- [ ] T124 Recorrer la sección 4 de [quickstart.md](quickstart.md) en producción: escenarios 1, 5, 8, 9, 11 y 13 desde Safari en iPhone y Chrome en Android; `Cache-Control: no-store` y `x-vercel-cache` distinto de `HIT`; IP del celular en `audit_log`; repetir en el celular las mediciones de SC-001, SC-002 y SC-007; ejecutar `tests/carga/login.js` contra la instancia del piloto y registrar el resultado de SC-009 (con la limitación de Render Free, riesgo R4)
-- [ ] T125 Redactar `docs/evidencias/001.md`: resumen, resultados de `pnpm lint`, `pnpm test`, `test:e2e` y Playwright, matriz de permisos, capturas a 360 y 412 px, resultados del quickstart en local y en producción, tiempos de SC-001, SC-002 y SC-007, k6, variables configuradas (solo nombres), riesgos residuales (60 s sin Redis, triggers frente al propietario de la BD, SC-009) y desviaciones respecto a la spec
+- [ ] T123 Recorrer los escenarios 1–18 de la sección 3 de [quickstart.md](quickstart.md) en local a 360 y 412 px (DevTools y un celular real), cronometrando con una persona que no conozca la app: registro (SC-001, < 2 min), inicio de sesión (SC-002, < 30 s) y recuperación con el correo entregado (SC-007, < 5 min) — **Diferida a la convergencia final del 2026-11-28.**
+- [ ] T124 Recorrer la sección 4 de [quickstart.md](quickstart.md) en producción: escenarios 1, 5, 8, 9, 11 y 13 desde Safari en iPhone y Chrome en Android; `Cache-Control: no-store` y `x-vercel-cache` distinto de `HIT`; IP del celular en `audit_log`; repetir en el celular las mediciones de SC-001, SC-002 y SC-007; ejecutar `tests/carga/login.js` contra la instancia del piloto y registrar el resultado de SC-009 (con la limitación de Render Free, riesgo R4) — **Diferida a la convergencia final del 2026-11-28.**
+- [ ] T125 Redactar `docs/evidencias/001.md`: resumen, resultados de `pnpm lint`, `pnpm test`, `test:e2e` y Playwright, matriz de permisos, capturas a 360 y 412 px, resultados del quickstart en local y en producción, tiempos de SC-001, SC-002 y SC-007, k6, variables configuradas (solo nombres), riesgos residuales (60 s sin Redis, triggers frente al propietario de la BD, SC-009) y desviaciones respecto a la spec — **Diferida a la convergencia final del 2026-11-28.**
 
 **Punto de control final**: CI en verde en `main`; las 9 pantallas sin desplazamiento horizontal a 360 y 412
 px; producción funcionando con el admin semilla; `docs/evidencias/001.md` completo. **Revisión final del
 usuario** y paso a `/speckit-converge`.
+
+**Nota de cierre (2026-11-11):** producción verificada y T119–T122 hechas (evidencia en
+`docs/evidencias/001.md`). T103, T104, T110, T111, T123, T124 y T125 **se difieren a la convergencia
+final del 2026-11-28**.
 
 ---
 

@@ -105,6 +105,12 @@ resuelven lo que la spec y el stack dejaban abierto. Formato: decisión, razón 
     recuperación, además, deja terminar el worker entre petición y petición,
     para que su trabajo no compita por CPU con la medición siguiente. Se compara la mediana, no la media, y
     el umbral sigue en el 30 %: no se relajó.
+  - **Timeout en CI (2026-11-11):** con 2 × (3 + 30) peticiones con argon2, la prueba H7-1 superó el
+    timeout por defecto de 5 s en GitHub Actions (en local tarda 4,6 s, ya al límite). Se amplió a
+    **30 s** el timeout de H7-1 y de la prueba de FR-009 SC-006 del login (commit `b425886`). Solo cambia
+    cuánto puede durar la prueba, no lo que mide: el número de muestras y el umbral del 30 % siguen
+    igual. Con eso queda **resuelta la decisión 3 (prueba inestable en CI)**: las 197 pruebas e2e pasan
+    en local y en CI.
   - **Solicitud de recuperación (FR-017), decisión del 2026-11-08 por cola:** a diferencia del login,
     aquí no hay un argon2 que domine el tiempo: emitir el enlace y encolar el correo solo para las
     cuentas ACTIVA haría la respuesta medible y revelaría qué emails existen. Por eso
@@ -267,6 +273,15 @@ resuelven lo que la spec y el stack dejaban abierto. Formato: decisión, razón 
     se compre (ficha §14). Es solo configuración, no cambia el código.
   - **Hay que verificarlo** al crear la cuenta en D3: los límites salen de páginas de comparación y de la
     ayuda de Brevo, y los proveedores los cambian.
+  - **Verificado el 2026-11-11 (T119):**
+    - El plan gratuito permite **300 correos al día**.
+    - Remitente: "Mercado de Abastos", con una dirección `@gmail.com` **verificada** en Brevo. Brevo no lo
+      sustituye por su dominio.
+    - Un correo de activación real quedó como enviado, entregado, abierto y con clic, y la cuenta se
+      activó.
+    - Brevo avisa de que la firma DKIM es la "Predeterminada" y de que no se recomienda un dominio gratuito
+      para DMARC. Riesgo: posible spam en algunos proveedores.
+    - Se mantiene el plan de autenticar un dominio propio (SPF, DKIM, DMARC).
 - **Alternativas:**
   - **Resend:** sin dominio verificado solo envía al email del propio titular de la cuenta (403 para
     otros destinatarios). Gratis: 100/día y 3000/mes. Descartado hasta tener dominio, y luego
