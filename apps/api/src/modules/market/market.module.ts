@@ -12,7 +12,14 @@ import {
   RestriccionRolComerciante,
 } from './application/restriccion-rol-comerciante.js';
 import { DrizzleAsociacionesRepository } from './infrastructure/drizzle-asociaciones.repository.js';
+import { AccesoPuestos } from './application/acceso-puestos.service.js';
 import { AuditoriaMercado } from './application/auditar.js';
+import {
+  AbrirCerrarMiTiendaUseCase,
+  EditarMiTiendaUseCase,
+  ListarMisPuestosUseCase,
+  VerMiPuestoUseCase,
+} from './application/mis-puestos/mis-puestos.use-cases.js';
 import { HISTORIAL_ESTADO_PUESTO_REPOSITORY } from './application/ports/historial-estado-puesto.repository.js';
 import { PUESTOS_REPOSITORY } from './application/ports/puestos.repository.js';
 import { SECTORES_REPOSITORY } from './application/ports/sectores.repository.js';
@@ -37,6 +44,7 @@ import { DrizzleHistorialEstadoPuestoRepository } from './infrastructure/drizzle
 import { DrizzlePuestosRepository } from './infrastructure/drizzle-puestos.repository.js';
 import { DrizzleSectoresRepository } from './infrastructure/drizzle-sectores.repository.js';
 import { DrizzleTiendasRepository } from './infrastructure/drizzle-tiendas.repository.js';
+import { MeStallsController } from './presentation/me-stalls.controller.js';
 import { SectorsController } from './presentation/sectors.controller.js';
 import { StallsController } from './presentation/stalls.controller.js';
 
@@ -46,7 +54,7 @@ import { StallsController } from './presentation/stalls.controller.js';
  */
 @Module({
   imports: [AuthModule, AuditModule],
-  controllers: [SectorsController, StallsController],
+  controllers: [SectorsController, StallsController, MeStallsController],
   providers: [
     { provide: SECTORES_REPOSITORY, useClass: DrizzleSectoresRepository },
     { provide: PUESTOS_REPOSITORY, useClass: DrizzlePuestosRepository },
@@ -74,6 +82,12 @@ import { StallsController } from './presentation/stalls.controller.js';
     AsignarComercianteUseCase,
     HistorialAsociacionesUseCase,
     RestriccionRolComerciante,
+    // Historia 3: mis puestos y mi tienda; RB-01 a través de AccesoPuestos.
+    AccesoPuestos,
+    ListarMisPuestosUseCase,
+    VerMiPuestoUseCase,
+    EditarMiTiendaUseCase,
+    AbrirCerrarMiTiendaUseCase,
   ],
 })
 export class MarketModule implements OnModuleInit {

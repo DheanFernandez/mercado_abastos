@@ -3,12 +3,15 @@ import type {
   Comerciante,
   PuestoDetalle,
   PuestoPlano,
+  PuestoPropio,
+  PuestoResumen,
   Sector,
   SectorConPuestos,
   Tienda,
 } from '@mercado/shared';
 import type { ResumenUsuario } from '../../auth/application/directorio-usuarios.service.js';
 import type { EntradaHistorial } from '../application/asociacion/asociacion.use-cases.js';
+import type { VistaPuestoPropio } from '../application/mis-puestos/mis-puestos.use-cases.js';
 import type { SectorConConteo } from '../application/ports/sectores.repository.js';
 import type {
   SectorDelPlano,
@@ -91,3 +94,16 @@ export function aAsociacionDto(entrada: EntradaHistorial): Asociacion {
     endReason: entrada.asociacion.motivoFin,
   };
 }
+
+/** Puesto visto por su comerciante: sin datos de la cuenta del comerciante (FR-025). */
+export function aPuestoResumenDto(vista: VistaPuesto): PuestoResumen {
+  const { merchant: _omitido, ...resumen } = aPuestoPlanoDto(vista);
+  return resumen;
+}
+
+export const aPuestoPropioDto = (vista: VistaPuestoPropio): PuestoPropio => ({
+  ...aPuestoResumenDto(vista),
+  store: aTiendaDto(vista.tienda, vista),
+  canEditStore: vista.puedeEditar,
+  canOpenStore: vista.puedeAbrir,
+});
