@@ -66,6 +66,13 @@ comportamiento observable y las cubren las pruebas de `market-puestos.e2e-spec.t
   la tienda responde 200 sin cambios ni auditoría.
 - **Id que no es UUID en `/me/stalls/{id}…` (FR-026, fase 6):** recibe el mismo 403 que un puesto ajeno o
   inexistente, en vez de un 400, para que ninguna respuesta distinga los casos.
+- **Auditoría de un id que no es UUID (FR-026, FR-029, 2026-11-11):** el intento se audita siempre con
+  exactamente un registro `ACCESO_DENEGADO`, aunque el id sea vacío, de solo espacios o muy largo. Si el id
+  pedido es un UUID, `entidadId` es ese id, como hasta ahora. Si no lo es, `entidadId` es el marcador fijo
+  `ID_NO_VALIDO` y los detalles llevan `idPedido` con el id recortado a 64 caracteres. En todos los registros
+  `ACCESO_DENEGADO` (los de esta spec y los del guard de roles de la 001), `ruta` se recorta a 256 caracteres.
+  Así un texto arbitrario de quien hace la petición no hace crecer sin límite `audit_log` ni su índice, ni
+  deja el intento sin registrar. La respuesta sigue siendo el mismo 403.
 
 ## Escenarios de usuario y pruebas _(obligatorio)_
 
