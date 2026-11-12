@@ -6,13 +6,26 @@ import type { Rol } from '@mercado/shared';
  * refresh, recuperación, activación) y /auth/logout no van aquí.
  * `{id}` se sustituye por el id de un usuario existente.
  */
+/** Ids de los recursos sobre los que actúan las filas, creados en el `beforeAll` del arnés. */
+export interface IdsObjetivo {
+  usuario: string;
+  sector: string;
+  puesto: string;
+  /** Puesto asociado al comerciante que hace la petición (RB-01, spec 002). */
+  puestoPropio: string;
+}
+
 export interface FilaMatriz {
   metodo: 'get' | 'post' | 'put' | 'patch' | 'delete';
   ruta: string;
   rolesPermitidos: Rol[];
+  /** Por qué id se sustituye `{id}` (por defecto, un usuario: filas de la 001). */
+  objetivo?: keyof IdsObjetivo;
   /** Cuerpo válido, para que un rol permitido no reciba 400 en vez de pasar. */
-  cuerpo?: Record<string, unknown>;
+  cuerpo?: Record<string, unknown> | ((ids: IdsObjetivo) => Record<string, unknown>);
 }
+
+const SEMANA = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'];
 
 export const MATRIZ: FilaMatriz[] = [
   // Fase 4 (H2): lectura de usuarios, solo admin (FR-025).
@@ -74,4 +87,45 @@ export const MATRIZ: FilaMatriz[] = [
     rolesPermitidos: ['CLIENTE', 'COMERCIANTE', 'REPARTIDOR', 'ADMIN'],
     cuerpo: { currentPassword: 'clave-de-prueba-123', newPassword: 'otra-clave-de-prueba-1' },
   },
+  // Spec 002, fase 3 (H1): sectores, puestos, estado y plano, solo admin (FR-027).
+  { metodo: 'get', ruta: '/sectors', rolesPermitidos: ['ADMIN'] },
+  {
+    metodo: 'post',
+    ruta: '/sectors',
+    rolesPermitidos: ['ADMIN'],
+    cuerpo: { name: 'Sector de la matriz' },
+  },
+  {
+    metodo: 'patch',
+    ruta: '/sectors/{id}',
+    objetivo: 'sector',
+    rolesPermitidos: ['ADMIN'],
+    cuerpo: { description: 'Descripción de la matriz' },
+  },
+  { metodo: 'delete', ruta: '/sectors/{id}', objetivo: 'sector', rolesPermitidos: ['ADMIN'] },
+  { metodo: 'get', ruta: '/stalls', rolesPermitidos: ['ADMIN'] },
+  {
+    metodo: 'post',
+    ruta: '/stalls',
+    rolesPermitidos: ['ADMIN'],
+    cuerpo: (ids) => ({ code: 'MATRIZ-1', sectorId: ids.sector, number: 'M1' }),
+  },
+  { metodo: 'get', ruta: '/stalls/{id}', objetivo: 'puesto', rolesPermitidos: ['ADMIN'] },
+  {
+    metodo: 'patch',
+    ruta: '/stalls/{id}',
+    objetivo: 'puesto',
+    rolesPermitidos: ['ADMIN'],
+    cuerpo: { number: 'M2' },
+  },
+  {
+    metodo: 'put',
+    ruta: '/stalls/{id}/status',
+    objetivo: 'puesto',
+    rolesPermitidos: ['ADMIN'],
+    cuerpo: { status: 'SUSPENDIDO', reason: 'Motivo de la matriz' },
+  },
 ];
+
+/** Cuerpos de ejemplo reutilizables por las filas de fases posteriores. */
+export const HORARIO_CERRADO = SEMANA.map((day) => ({ day, closed: true }));
