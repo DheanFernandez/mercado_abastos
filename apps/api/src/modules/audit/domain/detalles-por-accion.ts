@@ -1,4 +1,10 @@
-import { ESTADOS_CUENTA, ROLES, type AccionAuditoria } from '@mercado/shared';
+import {
+  ESTADOS_CUENTA,
+  ESTADOS_PUESTO,
+  horarioSchema,
+  ROLES,
+  type AccionAuditoria,
+} from '@mercado/shared';
 import { z } from 'zod';
 import { EntradaAuditoriaInvalida } from './errores.js';
 import { esClaveSecreta } from './sanear-detalles.js';
@@ -12,6 +18,13 @@ const sesionesCerradas = z.number().int().min(0);
 const motivo = z.string().min(5).max(500);
 const rol = z.enum(ROLES);
 const cambio = z.strictObject({ antes: z.string(), despues: z.string() });
+// Spec 002: los textos opcionales pueden pasar de o a null (p. ej. la descripción).
+const cambioNullable = z.strictObject({
+  antes: z.string().nullable(),
+  despues: z.string().nullable(),
+});
+const estadoPuesto = z.enum(ESTADOS_PUESTO);
+const uuid = z.uuid();
 
 export const DETALLES_POR_ACCION: Record<AccionAuditoria, z.ZodType> = {
   REGISTRO: z.strictObject({}),
@@ -45,10 +58,62 @@ export const DETALLES_POR_ACCION: Record<AccionAuditoria, z.ZodType> = {
   }),
   CUENTA_SUSPENDIDA: z.strictObject({ motivo, sesionesCerradas: sesionesCerradas.optional() }),
   CUENTA_REACTIVADA: z.strictObject({ motivo, estadoNuevo: z.enum(ESTADOS_CUENTA) }),
-  ACCESO_DENEGADO: z.strictObject({
-    metodo: z.string().min(1),
-    ruta: z.string().min(1),
-    rolesPermitidos: z.array(rol),
+  // Dos variantes (research R4): rol no permitido (001) o puesto ajeno o inexistente (002, RB-01).
+  ACCESO_DENEGADO: z.union([
+    z.strictObject({
+      metodo: z.string().min(1),
+      ruta: z.string().min(1),
+      rolesPermitidos: z.array(rol),
+    }),
+    z.strictObject({
+      metodo: z.string().min(1),
+      ruta: z.string().min(1),
+      causa: z.literal('PUESTO_AJENO'),
+    }),
+  ]),
+  // Spec 002 (research R10)
+  SECTOR_CREADO: z.strictObject({ nombre: z.string().min(1) }),
+  SECTOR_EDITADO: z.strictObject({
+    cambios: z.partialRecord(z.enum(['name', 'description']), cambioNullable),
+  }),
+  SECTOR_ELIMINADO: z.strictObject({ nombre: z.string().min(1) }),
+  PUESTO_CREADO: z.strictObject({
+    codigo: z.string().min(1),
+    sectorId: uuid,
+    numero: z.string().min(1),
+  }),
+  PUESTO_EDITADO: z.strictObject({
+    cambios: z.partialRecord(z.enum(['sectorId', 'number']), cambio),
+  }),
+  PUESTO_ESTADO_CAMBIADO: z.strictObject({
+    estadoAnterior: estadoPuesto,
+    estadoNuevo: estadoPuesto,
+    motivo: motivo.optional(),
+    causa: z.enum(['ADMIN', 'DESASOCIACION']),
+  }),
+  COMERCIANTE_ASOCIADO: z.strictObject({ comercianteId: uuid }),
+  COMERCIANTE_REASIGNADO: z.strictObject({
+    comercianteAnteriorId: uuid,
+    comercianteNuevoId: uuid,
+    motivo,
+  }),
+  COMERCIANTE_DESASOCIADO: z.strictObject({ comercianteAnteriorId: uuid, motivo }),
+  TIENDA_EDITADA: z.strictObject({
+    cambios: z.strictObject({
+      name: cambio.optional(),
+      description: cambioNullable.optional(),
+      hours: z.strictObject({ antes: horarioSchema, despues: horarioSchema }).optional(),
+    }),
+  }),
+  TIENDA_ABIERTA: z.strictObject({ causa: z.literal('COMERCIANTE') }),
+  TIENDA_CERRADA: z.strictObject({
+    causa: z.enum([
+      'COMERCIANTE',
+      'PUESTO_INACTIVO',
+      'PUESTO_SUSPENDIDO',
+      'DESASOCIACION',
+      'REASIGNACION',
+    ]),
   }),
 };
 

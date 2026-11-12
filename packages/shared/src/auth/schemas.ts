@@ -1,19 +1,9 @@
 import { z } from 'zod';
+import { longitud, objeto, objetoEdicion, objetoEstricto, texto } from '../zod-comun.js';
 import { ESTADOS_CUENTA, ROLES, ROLES_GESTIONABLES } from './enums.js';
 
 // Reglas de FR-005 y data-model.md. Todos los mensajes están en español y nombran el campo (FR-041).
 // Las longitudes se cuentan en caracteres (puntos de código), igual que char_length de PostgreSQL.
-
-const longitud = (texto: string) => [...texto].length;
-
-/** Texto obligatorio con mensajes propios para "falta" y "no es texto". */
-const texto = (nombre: string) =>
-  z.string({
-    error: (issue) =>
-      issue.input === undefined || issue.input === null
-        ? `${nombre} es obligatorio.`
-        : `${nombre} debe ser un texto.`,
-  });
 
 export const emailSchema = texto('El email')
   .trim()
@@ -63,29 +53,6 @@ export const motivoTextoSchema = texto('El motivo')
 export const rolGestionableSchema = z.enum(ROLES_GESTIONABLES, {
   error: 'El rol debe ser COMERCIANTE, REPARTIDOR o ADMIN.',
 });
-
-const CUERPO_INVALIDO = 'Los datos enviados no son válidos.';
-
-/** Objeto que descarta campos desconocidos (p. ej. `role` en el registro, FR-006). */
-const objeto = <T extends z.ZodRawShape>(forma: T) => z.object(forma, { error: CUERPO_INVALIDO });
-
-/**
- * Objeto que rechaza campos desconocidos (p. ej. `password` en el alta por el admin, FR-021).
- * Los campos desconocidos se informan uno a uno en `aCamposDeError`.
- */
-const objetoEstricto = <T extends z.ZodRawShape>(forma: T) =>
-  z.strictObject(forma, {
-    error: (issue) => (issue.code === 'unrecognized_keys' ? undefined : CUERPO_INVALIDO),
-  });
-
-/**
- * Objeto de edición: rechaza campos no editables (p. ej. `email` en el perfil) y exige al menos uno.
- */
-const objetoEdicion = <T extends z.ZodRawShape>(forma: T) =>
-  objetoEstricto(forma).refine(
-    (valor) => Object.keys(valor).length > 0,
-    'Indica al menos un dato a modificar.',
-  );
 
 export const registroSchema = objeto({
   name: nombreSchema,
