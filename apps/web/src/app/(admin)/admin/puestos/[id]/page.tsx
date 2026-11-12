@@ -128,6 +128,7 @@ function Estado({ puesto, alCambiar }: Props) {
         opciones={otros.map((s) => ({ valor: s, texto: ROTULO_ESTADO_PUESTO[s] }))}
       />
       <CampoMotivo
+        etiqueta="Motivo del cambio de estado"
         value={motivo}
         onChange={setMotivo}
         error={error?.motivo}
@@ -314,7 +315,13 @@ function Comerciante({ puesto, alCambiar }: Props) {
         <p className="text-sm">Este puesto no tiene comerciante.</p>
       )}
       {aviso && <Alerta tipo={aviso.tipo}>{aviso.texto}</Alerta>}
-      <CampoMotivo value={motivo} onChange={setMotivo} error={errorMotivo} opcional={!actual} />
+      <CampoMotivo
+        etiqueta="Motivo del cambio de comerciante"
+        value={motivo}
+        onChange={setMotivo}
+        error={errorMotivo}
+        opcional={!actual}
+      />
       {actual && (
         <>
           {puesto.status === EstadoPuesto.ACTIVO && (
