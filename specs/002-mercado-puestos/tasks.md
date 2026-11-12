@@ -210,9 +210,9 @@ de B y comprobar el 403, la ausencia de cambios y la auditoría (spec, H4).
 
 **Propósito**: las 6 pantallas de FR-032 y FR-033, usables a 360–412 px (FR-034, SC-009).
 
-- [ ] T061 Leer `apps/web/AGENTS.md` y las guías de `node_modules/next/dist/docs/` sobre App Router, layouts por grupo y `proxy.ts` antes de tocar `apps/web` (CLAUDE.md)
-- [ ] T062 [P] Crear `apps/web/src/lib/market/api.ts`: funciones tipadas con los DTOs de `@mercado/shared` para todas las operaciones del contrato, sobre el `api-client` de `apps/web/src/lib/auth/api-client.ts` y los mensajes de `apps/web/src/lib/errores.ts` (añadir los códigos y reglas nuevos en español)
-- [ ] T063 [P] Crear componentes en `apps/web/src/components/market/`: `insignia-estado.tsx` (estado del puesto y abierta/cerrada con su motivo), `editor-horario.tsx` (7 días, cerrado o tramo, error por día) y `formulario-motivo.tsx` (5–500 caracteres), con los componentes de `apps/web/src/components/ui/ui.tsx` y `form/`
+- [x] T061 Leer `apps/web/AGENTS.md` y las guías de `node_modules/next/dist/docs/` sobre App Router, layouts por grupo y `proxy.ts` antes de tocar `apps/web` (CLAUDE.md)
+- [x] T062 [P] Crear `apps/web/src/lib/market/api.ts`: funciones tipadas con los DTOs de `@mercado/shared` para todas las operaciones del contrato, sobre el `api-client` de `apps/web/src/lib/auth/api-client.ts` y los mensajes de `apps/web/src/lib/errores.ts` (añadir los códigos y reglas nuevos en español)
+- [x] T063 [P] Crear componentes en `apps/web/src/components/market/`: `insignia-estado.tsx` (estado del puesto y abierta/cerrada con su motivo), `editor-horario.tsx` (7 días, cerrado o tramo, error por día) y `formulario-motivo.tsx` (5–500 caracteres), con los componentes de `apps/web/src/components/ui/ui.tsx` y `form/`
 - [ ] T064 Crear (H1) `apps/web/src/app/(admin)/admin/sectores/page.tsx` (lista, alta, renombrar, eliminar con el error de sector con puestos)
 - [ ] T065 Crear (H1) `apps/web/src/app/(admin)/admin/puestos/page.tsx` (plano agrupado por sector con filtros de sector y estado) y `apps/web/src/app/(admin)/admin/puestos/nuevo/page.tsx`
 - [ ] T066 Crear (H2) `apps/web/src/app/(admin)/admin/puestos/[id]/page.tsx`: datos y edición de sector/número, cambio de estado con motivo, asociación (buscar comerciante con `GET /users?role=COMERCIANTE&q=`, o crear uno con `POST /users` y asociarlo; si la asociación falla, avisar de que la cuenta quedó creada, FR-013), quitar/reasignar con motivo e historial
