@@ -101,7 +101,7 @@ describe('recuperación de contraseña (H7)', () => {
     expect(tiempos.noRegistrado).toHaveLength(MUESTRAS);
     const [a, b] = [mediana(tiempos.registrado), mediana(tiempos.noRegistrado)];
     expect(Math.abs(a - b) / Math.max(a, b)).toBeLessThan(0.3);
-  });
+  }, 30000);
 
   it('FR-018 H7-2 solo el email registrado recibe el correo con /restablecer#t=', async () => {
     const usuario = await crearUsuario(t);

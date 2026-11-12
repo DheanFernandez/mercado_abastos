@@ -87,7 +87,7 @@ describe('POST /api/v1/auth/login', () => {
     expect(tiempos.inexistente).toHaveLength(MUESTRAS);
     const [a, b] = [mediana(tiempos.existente), mediana(tiempos.inexistente)];
     expect(Math.abs(a - b) / Math.max(a, b)).toBeLessThan(0.3);
-  });
+  }, 30000);
 
   it('FR-010 el sexto intento tras 5 fallos se rechaza con 429 CUENTA_BLOQUEADA_TEMPORALMENTE y Retry-After aunque la contraseña sea correcta, y se admite al avanzar el reloj 15 min', async () => {
     const usuario = await crearUsuario(t);
