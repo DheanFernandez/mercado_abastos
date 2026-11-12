@@ -110,7 +110,9 @@ describe('asociación de comerciantes a puestos (H2)', () => {
     const puesto = await nuevoPuesto();
     const comerciante = await crearUsuario(t, { rol: 'COMERCIANTE' });
     await asignar(puesto.id, { merchantId: comerciante.id }).expect(200);
-    const res = await asignar(puesto.id, { merchantId: comerciante.id, reason: MOTIVO }).expect(409);
+    const res = await asignar(puesto.id, { merchantId: comerciante.id, reason: MOTIVO }).expect(
+      409,
+    );
     expect(res.body.details).toEqual({ regla: 'MISMO_COMERCIANTE' });
   });
 
@@ -138,7 +140,11 @@ describe('asociación de comerciantes a puestos (H2)', () => {
 
     const res = await asignar(puesto.id, { merchantId: b.id, reason: MOTIVO }).expect(200);
 
-    expect(res.body).toMatchObject({ status: 'ACTIVO', merchant: { id: b.id }, store: { isOpen: false } });
+    expect(res.body).toMatchObject({
+      status: 'ACTIVO',
+      merchant: { id: b.id },
+      store: { isOpen: false },
+    });
     expect(await estadoEnBd(t, puesto.id)).toEqual({
       status: 'ACTIVO',
       merchant_id: b.id,
@@ -181,9 +187,15 @@ describe('asociación de comerciantes a puestos (H2)', () => {
     await estado(puesto.id, 'ACTIVO');
     await abrirEnBd(puesto.id);
 
-    const res = await asignar(puesto.id, { merchantId: null, reason: 'Dejó el mercado' }).expect(200);
+    const res = await asignar(puesto.id, { merchantId: null, reason: 'Dejó el mercado' }).expect(
+      200,
+    );
 
-    expect(res.body).toMatchObject({ status: 'INACTIVO', merchant: null, closedReason: 'SIN_COMERCIANTE' });
+    expect(res.body).toMatchObject({
+      status: 'INACTIVO',
+      merchant: null,
+      closedReason: 'SIN_COMERCIANTE',
+    });
     expect(await estadoEnBd(t, puesto.id)).toEqual({
       status: 'INACTIVO',
       merchant_id: null,
@@ -216,12 +228,17 @@ describe('asociación de comerciantes a puestos (H2)', () => {
     await asignar(puesto.id, { merchantId: a.id }).expect(200);
     await estado(puesto.id, 'SUSPENDIDO', 'Reclamo grave de un cliente');
     await asignar(puesto.id, { merchantId: null, reason: 'Dejó el mercado' }).expect(200);
-    expect(await estadoEnBd(t, puesto.id)).toMatchObject({ status: 'SUSPENDIDO', merchant_id: null });
+    expect(await estadoEnBd(t, puesto.id)).toMatchObject({
+      status: 'SUSPENDIDO',
+      merchant_id: null,
+    });
   });
 
   it('FR-014 quitar exige motivo (400 en reason) y en un puesto sin comerciante responde 409 PUESTO_SIN_COMERCIANTE', async () => {
     const puesto = await nuevoPuesto();
-    const sinComerciante = await asignar(puesto.id, { merchantId: null, reason: MOTIVO }).expect(409);
+    const sinComerciante = await asignar(puesto.id, { merchantId: null, reason: MOTIVO }).expect(
+      409,
+    );
     expect(sinComerciante.body.details).toEqual({ regla: 'PUESTO_SIN_COMERCIANTE' });
 
     const a = await crearUsuario(t, { rol: 'COMERCIANTE' });

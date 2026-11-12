@@ -134,7 +134,12 @@ export const MATRIZ: FilaMatriz[] = [
     rolesPermitidos: ['ADMIN'],
     cuerpo: (ids) => ({ merchantId: ids.usuario }),
   },
-  { metodo: 'get', ruta: '/stalls/{id}/assignments', objetivo: 'puesto', rolesPermitidos: ['ADMIN'] },
+  {
+    metodo: 'get',
+    ruta: '/stalls/{id}/assignments',
+    objetivo: 'puesto',
+    rolesPermitidos: ['ADMIN'],
+  },
 ];
 
 /** Cuerpos de ejemplo reutilizables por las filas de fases posteriores. */
