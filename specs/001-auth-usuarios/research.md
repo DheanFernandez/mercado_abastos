@@ -273,6 +273,15 @@ resuelven lo que la spec y el stack dejaban abierto. Formato: decisión, razón 
     se compre (ficha §14). Es solo configuración, no cambia el código.
   - **Hay que verificarlo** al crear la cuenta en D3: los límites salen de páginas de comparación y de la
     ayuda de Brevo, y los proveedores los cambian.
+  - **Verificado el 2026-11-11 (T119):**
+    - El plan gratuito permite **300 correos al día**.
+    - Remitente: "Mercado de Abastos", con una dirección `@gmail.com` **verificada** en Brevo. Brevo no lo
+      sustituye por su dominio.
+    - Un correo de activación real quedó como enviado, entregado, abierto y con clic, y la cuenta se
+      activó.
+    - Brevo avisa de que la firma DKIM es la "Predeterminada" y de que no se recomienda un dominio gratuito
+      para DMARC. Riesgo: posible spam en algunos proveedores.
+    - Se mantiene el plan de autenticar un dominio propio (SPF, DKIM, DMARC).
 - **Alternativas:**
   - **Resend:** sin dominio verificado solo envía al email del propio titular de la cuenta (403 para
     otros destinatarios). Gratis: 100/día y 3000/mes. Descartado hasta tener dominio, y luego
