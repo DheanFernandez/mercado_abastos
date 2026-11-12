@@ -43,6 +43,24 @@ formato de errores), constitución (principios II, VII, VIII, IX, XI y XII).
   misma transacción que la reasignación y queda auditada, igual que al quitar el comerciante; la abre después
   el nuevo comerciante (FR-014).
 
+## Decisiones de implementación
+
+Decisiones tomadas al implementar la fase 3 (2026-11-11) que la spec no fijaba; forman parte del
+comportamiento observable y las cubren las pruebas de `market-puestos.e2e-spec.ts` y `tienda.spec.ts`.
+
+- **Orden natural del plano (FR-009):** dentro de cada sector, los puestos se ordenan por número en orden
+  natural: primero por longitud y después alfabéticamente, de modo que "2" va antes que "12" y "12" antes
+  que "12A". Los sectores se ordenan por nombre sin distinguir mayúsculas.
+- **Sectores vacíos visibles (FR-009, FR-010):** sin filtro de estado, el plano muestra todos los sectores,
+  también los que no tienen puestos (con la lista vacía), para que el admin vea la estructura completa del
+  mercado. Con filtro de estado solo aparecen los sectores que tienen algún puesto en ese estado. Con filtro
+  de sector aparece solo ese sector, aunque esté vacío.
+- **Prioridad de motivos de tienda cerrada (FR-022):** cuando una tienda no cuenta como abierta por varias
+  razones, se informa una sola, en este orden: `PUESTO_SUSPENDIDO`, `SIN_COMERCIANTE`, `PUESTO_INACTIVO`,
+  `COMERCIANTE_SUSPENDIDO`, `COMERCIANTE_PENDIENTE` y, por último, `MARCADA_CERRADA`. Prevalecen los motivos
+  del puesto sobre los de la cuenta del comerciante, y estos sobre que el comerciante la tenga marcada como
+  cerrada, porque son los que el comerciante no puede resolver por sí mismo.
+
 ## Escenarios de usuario y pruebas _(obligatorio)_
 
 ### Historia 1 - El admin organiza el mercado en sectores y puestos (Prioridad: P1)
