@@ -179,6 +179,43 @@ describe('RB-01 aislamiento entre comerciantes (H4)', () => {
     }
   });
 
+  it('RB-01 FR-026 un id que no es UUID (corto, de 5.000 caracteres, %20 o %00) deja exactamente un registro con ID_NO_VALIDO, idPedido recortado a 64 y ruta recortada a 256', async () => {
+    // Segmento tal como va en la URL → id que recibe la API ya decodificado y saneado.
+    const CASOS = [
+      { segmento: 'no-es-un-uuid', idPedido: 'no-es-un-uuid' },
+      { segmento: 'x'.repeat(5000), idPedido: 'x'.repeat(64) },
+      { segmento: '%20', idPedido: ' ' },
+      // \u0000 no cabe en jsonb: se guarda como "?" en vez de hacer fallar el INSERT.
+      { segmento: '%00', idPedido: '?' },
+    ];
+    for (const op of OPERACIONES) {
+      for (const { segmento, idPedido } of CASOS) {
+        const res = await peticion(segmento, op).expect(403);
+        const ruta = `${API}/me/stalls/${segmento}${op.sufijo}`;
+        const filas = await t.sql<
+          { actor_id: string; entity_type: string; entity_id: string; details: unknown }[]
+        >`
+          select actor_id, entity_type, entity_id, details
+          from audit_log
+          where action = 'ACCESO_DENEGADO' and request_id = ${res.headers['x-request-id']}`;
+        const nombre = `${op.metodo.toUpperCase()} ${ruta.slice(0, 60)}`;
+        expect(filas, nombre).toEqual([
+          {
+            actor_id: a.usuario.id,
+            entity_type: 'PUESTO',
+            entity_id: 'ID_NO_VALIDO',
+            details: {
+              metodo: op.metodo.toUpperCase(),
+              ruta: ruta.slice(0, 256),
+              causa: 'PUESTO_AJENO',
+              idPedido,
+            },
+          },
+        ]);
+      }
+    }
+  });
+
   it('RB-01 los logs de la API no contienen ningún dato del puesto ni de la tienda ajenos', () => {
     // Los logs se capturan desde el arranque de esta app, incluidos todos los intentos anteriores.
     const todo = t.logs.join('\n');

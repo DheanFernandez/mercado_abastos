@@ -2,11 +2,20 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { ContextoPeticion } from '../../../common/contexto.js';
 import { ErrorDominio } from '../../../common/domain/error-dominio.js';
 import { MENSAJE_ACCESO_DENEGADO } from '../../../common/domain/mensajes.js';
+import {
+  MAX_ID_PEDIDO,
+  MAX_RUTA_AUDITADA,
+  textoAuditable,
+} from '../../../common/domain/texto-auditado.js';
 import { redactSecrets } from '../../../common/redact.js';
 import type { DbTx } from '../../../database/transaction.js';
+import { esUuid } from '../domain/identificador.js';
 import type { FilaPlano, Puesto } from '../domain/tipos.js';
 import { AuditoriaMercado, type Actor } from './auditar.js';
 import { PUESTOS_REPOSITORY, type PuestosRepository } from './ports/puestos.repository.js';
+
+/** `entidadId` de un intento con un id que no es UUID (spec, aclaración FR-026). */
+export const ID_NO_VALIDO = 'ID_NO_VALIDO';
 
 /**
  * Única vía por la que un comerciante obtiene puestos (RB-01, FR-025, FR-026, research R4). Los casos
@@ -53,6 +62,9 @@ export class AccesoPuestos {
   /**
    * Sin `tx`: el intento no cambió nada y su registro no debe revertirse con la transacción del caso
    * de uso (001-R6). Si la auditoría falla, queda en el log y la respuesta sigue siendo el 403.
+   *
+   * El id y la ruta los escribe quien hace la petición: si el id no es un UUID se guarda el marcador
+   * `ID_NO_VALIDO` y el id recortado va en `idPedido`; la ruta se recorta (spec, aclaración FR-026).
    */
   private async auditarDenegado(
     puestoId: string,
@@ -60,16 +72,22 @@ export class AccesoPuestos {
     ctx: ContextoPeticion,
   ): Promise<void> {
     const metodo = ctx.metodo ?? 'DESCONOCIDO';
-    const ruta = ctx.ruta ?? 'DESCONOCIDA';
+    const ruta = textoAuditable(ctx.ruta || 'DESCONOCIDA', MAX_RUTA_AUDITADA);
+    const idValido = esUuid(puestoId);
     try {
       await this.auditoria.registrar(
         {
           accion: 'ACCESO_DENEGADO',
           entidad: 'PUESTO',
           // Lo que el comerciante pidió, nunca datos del puesto (que puede no existir).
-          entidadId: puestoId,
+          entidadId: idValido ? puestoId : ID_NO_VALIDO,
           resultado: 'RECHAZADO',
-          detalles: { metodo, ruta, causa: 'PUESTO_AJENO' },
+          detalles: {
+            metodo,
+            ruta,
+            causa: 'PUESTO_AJENO',
+            ...(idValido ? {} : { idPedido: textoAuditable(puestoId, MAX_ID_PEDIDO) }),
+          },
         },
         comerciante,
         ctx,

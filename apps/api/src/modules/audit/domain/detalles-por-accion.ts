@@ -6,6 +6,7 @@ import {
   type AccionAuditoria,
 } from '@mercado/shared';
 import { z } from 'zod';
+import { MAX_ID_PEDIDO, MAX_RUTA_AUDITADA } from '../../../common/domain/texto-auditado.js';
 import { EntradaAuditoriaInvalida } from './errores.js';
 import { esClaveSecreta } from './sanear-detalles.js';
 
@@ -17,6 +18,7 @@ const correo = z.enum(['ENCOLADO', 'NO_ENCOLADO']);
 const sesionesCerradas = z.number().int().min(0);
 const motivo = z.string().min(5).max(500);
 const rol = z.enum(ROLES);
+const rutaAuditada = z.string().min(1).max(MAX_RUTA_AUDITADA);
 const cambio = z.strictObject({ antes: z.string(), despues: z.string() });
 // Spec 002: los textos opcionales pueden pasar de o a null (p. ej. la descripción).
 const cambioNullable = z.strictObject({
@@ -59,16 +61,19 @@ export const DETALLES_POR_ACCION: Record<AccionAuditoria, z.ZodType> = {
   CUENTA_SUSPENDIDA: z.strictObject({ motivo, sesionesCerradas: sesionesCerradas.optional() }),
   CUENTA_REACTIVADA: z.strictObject({ motivo, estadoNuevo: z.enum(ESTADOS_CUENTA) }),
   // Dos variantes (research R4): rol no permitido (001) o puesto ajeno o inexistente (002, RB-01).
+  // `ruta` e `idPedido` vienen de la petición y llegan ya recortados (spec 002, aclaración FR-026).
   ACCESO_DENEGADO: z.union([
     z.strictObject({
       metodo: z.string().min(1),
-      ruta: z.string().min(1),
+      ruta: rutaAuditada,
       rolesPermitidos: z.array(rol),
     }),
     z.strictObject({
       metodo: z.string().min(1),
-      ruta: z.string().min(1),
+      ruta: rutaAuditada,
       causa: z.literal('PUESTO_AJENO'),
+      // Solo si el id pedido no es un UUID (entidadId es entonces ID_NO_VALIDO).
+      idPedido: z.string().max(MAX_ID_PEDIDO).optional(),
     }),
   ]),
   // Spec 002 (research R10)

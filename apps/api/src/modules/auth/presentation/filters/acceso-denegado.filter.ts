@@ -7,6 +7,7 @@ import {
   type ExceptionFilter,
 } from '@nestjs/common';
 import type { Request } from 'express';
+import { MAX_RUTA_AUDITADA, textoAuditable } from '../../../../common/domain/texto-auditado.js';
 import { HttpExceptionFilter } from '../../../../common/http/http-exception.filter.js';
 import { redactSecrets } from '../../../../common/redact.js';
 import {
@@ -33,17 +34,19 @@ export class AccesoDenegadoFilter implements ExceptionFilter {
 
   async catch(exception: AccesoDenegadoException, host: ArgumentsHost): Promise<void> {
     const req = host.switchToHttp().getRequest<Request>();
+    // La ruta la escribe quien hace la petición: se recorta (spec 002, aclaración FR-026).
+    const ruta = textoAuditable(exception.ruta, MAX_RUTA_AUDITADA);
     try {
       await this.auditoria.registrar({
         accion: 'ACCESO_DENEGADO',
         actorId: req.usuario?.id ?? null,
         actorRol: req.usuario?.rol ?? null,
         entidadTipo: 'RUTA',
-        entidadId: exception.ruta,
+        entidadId: ruta,
         resultado: 'RECHAZADO',
         detalles: {
           metodo: exception.metodo,
-          ruta: exception.ruta,
+          ruta,
           rolesPermitidos: [...exception.rolesPermitidos],
         },
         ip: req.contexto?.ip ?? null,
@@ -52,7 +55,7 @@ export class AccesoDenegadoFilter implements ExceptionFilter {
     } catch (error) {
       const mensaje = error instanceof Error ? error.message || error.name : String(error);
       this.logger.error(
-        `No se pudo auditar el acceso denegado a ${exception.metodo} ${exception.ruta}: ${redactSecrets(mensaje)}`,
+        `No se pudo auditar el acceso denegado a ${exception.metodo} ${ruta}: ${redactSecrets(mensaje)}`,
       );
     }
     this.respuesta.catch(exception, host);

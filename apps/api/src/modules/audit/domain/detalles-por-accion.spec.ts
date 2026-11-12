@@ -79,6 +79,13 @@ const INVALIDOS: [keyof typeof VALIDOS, Record<string, unknown>][] = [
     { metodo: 'GET', ruta: '/x', rolesPermitidos: ['ADMIN'], causa: 'PUESTO_AJENO' },
   ],
   ['ACCESO_DENEGADO', { metodo: 'GET', ruta: '/x', causa: 'OTRA' }],
+  // Spec 002, aclaración FR-026: textos de la petición sin recortar, o idPedido en la variante de rol.
+  ['ACCESO_DENEGADO', { metodo: 'GET', ruta: `/${'x'.repeat(256)}`, rolesPermitidos: ['ADMIN'] }],
+  [
+    'ACCESO_DENEGADO',
+    { metodo: 'GET', ruta: '/x', causa: 'PUESTO_AJENO', idPedido: 'y'.repeat(65) },
+  ],
+  ['ACCESO_DENEGADO', { metodo: 'GET', ruta: '/x', rolesPermitidos: ['ADMIN'], idPedido: 'y' }],
 ];
 
 describe('details por acción', () => {
@@ -100,6 +107,16 @@ describe('details por acción', () => {
       metodo: 'PUT',
       ruta: `/api/v1/me/stalls/${UUID}/store`,
       causa: 'PUESTO_AJENO',
+    };
+    expect(validarDetalles('ACCESO_DENEGADO', detalles)).toEqual(detalles);
+  });
+
+  it('RB-01 FR-026 ACCESO_DENEGADO admite idPedido de hasta 64 caracteres y ruta de hasta 256', () => {
+    const detalles = {
+      metodo: 'GET',
+      ruta: '/'.padEnd(256, 'x'),
+      causa: 'PUESTO_AJENO',
+      idPedido: 'x'.repeat(64),
     };
     expect(validarDetalles('ACCESO_DENEGADO', detalles)).toEqual(detalles);
   });

@@ -200,6 +200,8 @@ de B y comprobar el 403, la ausencia de cambios y la auditoría (spec, H4).
 - [x] T059 [US4] Auditar el rechazo en `AccesoPuestos` (fuera de la transacción, como `AccesoDenegadoFilter`): `ACCESO_DENEGADO` con `entidadTipo: 'PUESTO'`, `entidadId` = id pedido y `detalles: { metodo, ruta, causa: 'PUESTO_AJENO' }` (método y ruta desde el `ContextoPeticion`, ampliándolo si no los lleva); un fallo al auditar se registra en el log y la respuesta sigue siendo el 403
 - [x] T060 [US4] Asegurar en `apps/api/src/common/http/http-exception.filter.ts` (o donde se mapee `ErrorDominio`) que el 403 de `AccesoPuestos` usa el mismo `message` que el de `RolesGuard` y nunca lleva `details`, hasta que pasen T055–T058; desde aquí `rutas-declaradas.e2e-spec.ts` vuelve a ejecutarse y debe pasar
 
+- [x] T060a [US4] Auditoría de ids no UUID (spec, aclaración FR-026): en `AccesoPuestos`, `entidadId: 'ID_NO_VALIDO'` e `idPedido` recortado a 64 caracteres si el id no es UUID; `ruta` recortada a 256 aquí y en `AccesoDenegadoFilter` de la 001 (`common/domain/texto-auditado.ts`, que además cambia los caracteres de control por "?"); límites también en el esquema de `ACCESO_DENEGADO`; pruebas en `rb01-aislamiento.e2e-spec.ts` (id no UUID, de 5.000 caracteres, `%20` y `%00`: exactamente un registro en cada caso) y `permisos.e2e-spec.ts` (ruta de 5.000 caracteres)
+
 **Checkpoint**: RB-01 completo; `pnpm test:e2e` en verde; parada y revisión explícita.
 
 ---

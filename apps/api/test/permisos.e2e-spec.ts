@@ -127,6 +127,26 @@ describe('matriz de permisos', () => {
     }
   });
 
+  it('FR-032 una ruta de 5.000 caracteres deja exactamente un ACCESO_DENEGADO con la ruta recortada a 256 (spec 002, aclaración FR-026)', async () => {
+    const ruta = `${PREFIJO}/users/${'x'.repeat(5000)}`;
+    const respuesta = await request(t.http)
+      .get(ruta)
+      .set(desdeIp(ipAleatoria()))
+      .set(sesiones.CLIENTE.auth)
+      .expect(403);
+
+    const filas = await t.sql`
+      select entity_type, entity_id, details
+      from audit_log where action = 'ACCESO_DENEGADO' and request_id = ${respuesta.headers['x-request-id']}`;
+    expect(filas).toEqual([
+      {
+        entity_type: 'RUTA',
+        entity_id: ruta.slice(0, 256),
+        details: { metodo: 'GET', ruta: ruta.slice(0, 256), rolesPermitidos: ['ADMIN'] },
+      },
+    ]);
+  });
+
   it('FR-032 un 403 que no viene del guard de roles (CUENTA_SUSPENDIDA en el login) no genera ACCESO_DENEGADO', async () => {
     const suspendido = await crearUsuario(t, { estado: 'SUSPENDIDA', rol: 'COMERCIANTE' });
     const contar = async () =>
