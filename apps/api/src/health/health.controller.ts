@@ -1,7 +1,10 @@
 import { Controller, Get, HttpException, HttpStatus } from '@nestjs/common';
 import type { HealthStatus, ReadinessStatus } from '@mercado/shared';
+import { Publico } from '../modules/auth/presentation/decorators/publico.decorator.js';
 import { ReadinessService } from './readiness.service.js';
 
+// Público: lo consultan el health check de Render y la página de estado, sin sesión.
+@Publico()
 @Controller('health')
 export class HealthController {
   constructor(private readonly readiness: ReadinessService) {}

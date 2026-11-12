@@ -52,7 +52,52 @@ const corsOrigins = z.preprocess(
     }),
 );
 
-const baseSchema = z.object({
+/** Entero opcional con valor por defecto y mínimo (variables AUTH_* y ARGON2_*). */
+const entero = (porDefecto: number, minimo: number, message = `debe ser un entero ≥ ${minimo}`) =>
+  z.preprocess(
+    (value) => (value === '' || value === undefined ? undefined : value),
+    z.coerce.number({ error: message }).int(message).min(minimo, message).default(porDefecto),
+  );
+
+/** Límite por IP con el formato "peticiones/segundos" (p. ej. "20/900"). */
+const limite = (porDefecto: string) =>
+  z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z
+      .string()
+      .default(porDefecto)
+      .transform((value, ctx) => {
+        const match = /^(\d+)\/(\d+)$/.exec(value.trim());
+        const max = Number(match?.[1]);
+        const ventanaSegundos = Number(match?.[2]);
+        if (!match || max < 1 || ventanaSegundos < 1) {
+          ctx.addIssue({
+            code: 'custom',
+            message: 'debe tener el formato peticiones/segundos, p. ej. 20/900',
+          });
+          return z.NEVER;
+        }
+        return { max, ventanaSegundos };
+      }),
+  );
+
+const opcional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+
+const origen = (message: string) =>
+  z.string().refine((value) => {
+    try {
+      const url = new URL(value);
+      return ['http:', 'https:'].includes(url.protocol) && url.origin === value.replace(/\/$/, '');
+    } catch {
+      return false;
+    }
+  }, message);
+
+// Mínimos de OWASP para argon2id (research R4).
+const OWASP_ARGON2 = { memoryKib: 19456, timeCost: 2, parallelism: 1 };
+
+export const baseSchema = z.object({
   NODE_ENV: z.preprocess(
     (value) => (value === '' ? undefined : value),
     z.enum(['development', 'production', 'test']).default('development'),
@@ -71,19 +116,99 @@ const baseSchema = z.object({
   SUPABASE_URL: urlWithProtocol(['https:', 'http:'], 'debe ser una URL https://'),
   SUPABASE_ANON_KEY: required('falta'),
   SUPABASE_SERVICE_ROLE_KEY: required('falta'),
+
+  // Web y cabeceras de origen (research R3).
+  APP_WEB_URL: opcional(origen('debe ser un origen http(s)://dominio sin ruta')),
+  ORIGIN_SECRET: opcional(z.string().min(32, 'debe tener al menos 32 caracteres')),
+  COOKIE_SECURE: z.preprocess(
+    (value) => (value === '' || value === undefined ? undefined : value),
+    z
+      .enum(['true', 'false'], { error: 'debe ser true o false' })
+      .default('true')
+      .transform((value) => value === 'true'),
+  ),
+
+  // Correo (research R7).
+  EMAIL_PROVIDER: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.enum(['console', 'brevo'], { error: 'debe ser console o brevo' }).default('console'),
+  ),
+  BREVO_API_KEY: opcional(z.string()),
+  EMAIL_FROM: opcional(z.email({ error: 'debe ser un email' })),
+  EMAIL_FROM_NAME: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().default('Mercado de Abastos'),
+  ),
+
+  // argon2id (research R4): nunca por debajo de los mínimos de OWASP.
+  ARGON2_MEMORY_KIB: entero(
+    OWASP_ARGON2.memoryKib,
+    OWASP_ARGON2.memoryKib,
+    `debe ser un entero ≥ ${OWASP_ARGON2.memoryKib} (mínimo de OWASP)`,
+  ),
+  ARGON2_TIME_COST: entero(
+    OWASP_ARGON2.timeCost,
+    OWASP_ARGON2.timeCost,
+    `debe ser un entero ≥ ${OWASP_ARGON2.timeCost} (mínimo de OWASP)`,
+  ),
+  ARGON2_PARALLELISM: entero(
+    OWASP_ARGON2.parallelism,
+    OWASP_ARGON2.parallelism,
+    `debe ser un entero ≥ ${OWASP_ARGON2.parallelism} (mínimo de OWASP)`,
+  ),
+
+  // Sesiones (research R2, FR-015). Todo en segundos.
+  AUTH_ACCESS_TTL_SECONDS: entero(900, 60),
+  AUTH_IDLE_ADMIN_SECONDS: entero(1800, 60),
+  AUTH_IDLE_DEFAULT_SECONDS: entero(604800, 60),
+  AUTH_SESSION_MAX_SECONDS: entero(2592000, 60),
+  AUTH_REFRESH_GRACE_SECONDS: entero(20, 0),
+
+  // Bloqueo por email (FR-010, research R5).
+  AUTH_LOCK_MAX_FAILURES: entero(5, 1),
+  AUTH_LOCK_SECONDS: entero(900, 1),
+
+  // Enlaces de un solo uso (FR-018, FR-021).
+  AUTH_ACTIVATION_TTL_SECONDS: entero(259200, 60),
+  AUTH_RECOVERY_TTL_SECONDS: entero(1800, 60),
+
+  // Límites por IP (FR-011, research R5): "peticiones/segundos".
+  AUTH_RL_REGISTRO: limite('5/3600'),
+  AUTH_RL_LOGIN: limite('20/900'),
+  AUTH_RL_REFRESH: limite('120/900'),
+  AUTH_RL_LOGOUT: limite('60/900'),
+  AUTH_RL_RECUPERACION: limite('5/3600'),
+  AUTH_RL_TOKEN: limite('10/3600'),
 });
+
+const DEV_WEB_URL = 'http://localhost:3000';
 
 export const envSchema = baseSchema
   .superRefine((env, ctx) => {
-    if (env.NODE_ENV === 'production' && env.CORS_ORIGINS === undefined) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['CORS_ORIGINS'],
-        message: 'falta (obligatoria en producción)',
-      });
+    const obligatoria = (path: string) =>
+      ctx.addIssue({ code: 'custom', path: [path], message: 'falta (obligatoria en producción)' });
+    if (env.NODE_ENV === 'production') {
+      if (env.CORS_ORIGINS === undefined) obligatoria('CORS_ORIGINS');
+      if (env.APP_WEB_URL === undefined) obligatoria('APP_WEB_URL');
+      if (env.ORIGIN_SECRET === undefined) obligatoria('ORIGIN_SECRET');
+    }
+    if (env.EMAIL_PROVIDER === 'brevo') {
+      for (const path of ['BREVO_API_KEY', 'EMAIL_FROM'] as const) {
+        if (env[path] === undefined) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [path],
+            message: 'falta (obligatoria con EMAIL_PROVIDER=brevo)',
+          });
+        }
+      }
     }
   })
-  .transform((env) => ({ ...env, CORS_ORIGINS: env.CORS_ORIGINS ?? DEV_ORIGINS }));
+  .transform((env) => ({
+    ...env,
+    CORS_ORIGINS: env.CORS_ORIGINS ?? DEV_ORIGINS,
+    APP_WEB_URL: new URL(env.APP_WEB_URL ?? DEV_WEB_URL).origin,
+  }));
 
 export type AppConfig = z.infer<typeof envSchema>;
 

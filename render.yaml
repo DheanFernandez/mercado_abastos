@@ -46,3 +46,24 @@ services:
         sync: false
       - key: CORS_ORIGINS
         sync: false
+      # --- Spec 001: autenticación, correo y auditoría (ver docs/despliegue.md) ---
+      # Origen público de la web (Vercel), sin barra final: enlaces de los correos y Origin de refresh/logout.
+      - key: APP_WEB_URL
+        sync: false
+      # Secreto compartido con la web (mismo valor en Vercel). >= 32 caracteres.
+      - key: ORIGIN_SECRET
+        sync: false
+      - key: EMAIL_PROVIDER
+        value: brevo
+      - key: BREVO_API_KEY
+        sync: false
+      # Remitente verificado en Brevo.
+      - key: EMAIL_FROM
+        sync: false
+      - key: EMAIL_FROM_NAME
+        value: Mercado de Abastos
+      # La cookie de refresh debe ser Secure en producción.
+      - key: COOKIE_SECURE
+        value: 'true'
+      # AUTH_* y ARGON2_* no se declaran: se usan los valores por defecto (los de la spec).
+      # El worker de recuperación (BullMQ) corre dentro de este mismo proceso: no hay servicio aparte.

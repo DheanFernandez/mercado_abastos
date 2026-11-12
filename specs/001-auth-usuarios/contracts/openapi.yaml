@@ -1,0 +1,734 @@
+openapi: 3.1.0
+info:
+  title: Mercado de Abastos API — 001 usuarios y autenticación
+  version: 1.0.0
+  license:
+    name: Privado (sin licencia de uso)
+    identifier: LicenseRef-Privado
+  description: |
+    Contrato de la spec 001. La web lo consume en su propio origen (`/api/v1`, rewrite de Next.js hacia
+    Render; ver research R3). Todas las respuestas llevan `Cache-Control: no-store`.
+
+    - Autenticación: `Authorization: Bearer <accessToken>` (JWT de 15 min con `sid`).
+    - Refresh: cookie `__Secure-mr_rt` (HttpOnly, Secure, SameSite=Lax, Path=/api/v1/auth).
+    - Errores: formato uniforme `Error` con `code` estable (ADR-004).
+    - 401 = sin sesión válida; 403 = rol no permitido (FR-030).
+servers:
+  - url: /api/v1
+tags:
+  - name: auth
+    description: Registro, sesión, recuperación y activación (visitantes)
+  - name: me
+    description: Perfil del usuario autenticado
+  - name: users
+    description: Solo ADMIN
+
+paths:
+  /auth/register:
+    post:
+      operationId: registrar
+      tags: [auth]
+      security: []
+      summary: Registro de cliente (FR-004 a FR-007)
+      description: Cualquier `role` enviado se ignora; la cuenta se crea como CLIENTE y ACTIVA.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegistroRequest' }
+      responses:
+        '201':
+          description: Cuenta creada y sesión iniciada
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/RefreshCookie' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SesionResponse' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '409':
+          description: '`EMAIL_EN_USO`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429': { $ref: '#/components/responses/DemasiadasPeticiones' }
+
+  /auth/login:
+    post:
+      operationId: iniciarSesion
+      tags: [auth]
+      security: []
+      summary: Inicio de sesión (FR-008 a FR-012)
+      description: |
+        Email inexistente y contraseña incorrecta producen la misma respuesta (`CREDENCIALES_INVALIDAS`).
+        Una cuenta PENDIENTE_ACTIVACION responde igual que credenciales inválidas. `CUENTA_SUSPENDIDA` solo
+        se devuelve si la contraseña es correcta.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Sesión iniciada
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/RefreshCookie' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SesionResponse' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401':
+          description: '`CREDENCIALES_INVALIDAS`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: '`CUENTA_SUSPENDIDA`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          description: '`CUENTA_BLOQUEADA_TEMPORALMENTE` (5 fallos seguidos, 15 min) o `DEMASIADAS_PETICIONES` (límite por IP)'
+          headers:
+            Retry-After: { schema: { type: integer }, description: Segundos hasta poder reintentar }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /auth/refresh:
+    post:
+      operationId: refrescarSesion
+      tags: [auth]
+      security: []
+      summary: Renueva el access token y rota el refresh token (FR-015)
+      description: |
+        Requiere la cookie de refresh y `Origin` igual a la web. Si el refresh token ya fue rotado:
+        dentro del margen de 20 s responde `REFRESH_ROTADO` (reintentar); fuera del margen revoca la
+        sesión (`REUSO_REFRESH`) y responde `SESION_INVALIDA`.
+      parameters:
+        - $ref: '#/components/parameters/RefreshCookieParam'
+      responses:
+        '200':
+          description: Nuevo access token y nueva cookie
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/RefreshCookie' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SesionResponse' }
+        '401':
+          description: '`SESION_INVALIDA` (sin cookie, revocada, inactiva, vencida o usuario no activo) o `REFRESH_ROTADO`'
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/RefreshCookieBorrar' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: '`ORIGEN_NO_PERMITIDO`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429': { $ref: '#/components/responses/DemasiadasPeticiones' }
+
+  /auth/logout:
+    post:
+      operationId: cerrarSesion
+      tags: [auth]
+      summary: Cierra la sesión actual (FR-013)
+      description: Revoca la sesión de la cookie (o del `sid` del token). Idempotente.
+      security:
+        - {}
+        - bearer: []
+      parameters:
+        - $ref: '#/components/parameters/RefreshCookieParam'
+      responses:
+        '204':
+          description: Sesión cerrada
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/RefreshCookieBorrar' }
+        '403':
+          description: '`ORIGEN_NO_PERMITIDO`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429': { $ref: '#/components/responses/DemasiadasPeticiones' }
+
+  /auth/password/forgot:
+    post:
+      operationId: solicitarRecuperacion
+      tags: [auth]
+      security: []
+      summary: Solicita enlace de recuperación (FR-017, FR-018)
+      description: |
+        Siempre 202 con el mismo cuerpo, exista o no el email y esté o no activa la cuenta. La petición
+        solo encola un trabajo con el email; un worker emite el enlace y envía el correo. Solo las
+        cuentas ACTIVA reciben correo (enlace de 30 min, invalida los anteriores). Si el trabajo no
+        puede encolarse (Redis no disponible) responde 503 `SERVICIO_NO_DISPONIBLE` a todos por igual.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { $ref: '#/components/schemas/Email' }
+      responses:
+        '202':
+          description: Respuesta única
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mensaje' }
+              example: { message: 'Si el email está registrado, recibirás un enlace.' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '429': { $ref: '#/components/responses/DemasiadasPeticiones' }
+        '503':
+          description: '`SERVICIO_NO_DISPONIBLE`: no se pudo encolar la solicitud (igual para cualquier email)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /auth/password/reset:
+    post:
+      operationId: restablecerContrasena
+      tags: [auth]
+      security: []
+      summary: Restablece la contraseña con el enlace (FR-019)
+      description: Cambia la contraseña, invalida el enlace, cierra todas las sesiones y levanta el bloqueo.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TokenYContrasena' }
+      responses:
+        '204': { description: Contraseña restablecida; el usuario debe iniciar sesión }
+        '400':
+          description: '`VALIDACION` o `TOKEN_INVALIDO` (usado, caducado, sustituido o cuenta no activa)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429': { $ref: '#/components/responses/DemasiadasPeticiones' }
+
+  /auth/activate:
+    post:
+      operationId: activarCuenta
+      tags: [auth]
+      security: []
+      summary: Activa una cuenta creada por el admin (FR-021)
+      description: Define la contraseña, pasa la cuenta a ACTIVA e inicia sesión.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TokenYContrasena' }
+      responses:
+        '200':
+          description: Cuenta activada y sesión iniciada
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/RefreshCookie' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SesionResponse' }
+        '400':
+          description: '`VALIDACION` o `TOKEN_INVALIDO`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429': { $ref: '#/components/responses/DemasiadasPeticiones' }
+
+  /me:
+    get:
+      operationId: verPerfil
+      tags: [me]
+      summary: Perfil propio (FR-028)
+      security: [{ bearer: [] }]
+      responses:
+        '200':
+          description: Perfil
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Usuario' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+    patch:
+      operationId: editarPerfil
+      tags: [me]
+      summary: Edita nombre y teléfono (FR-028)
+      description: '`email` y `role` no se aceptan (400 si se envían).'
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PerfilRequest' }
+      responses:
+        '200':
+          description: Perfil actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Usuario' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /me/password:
+    post:
+      operationId: cambiarContrasena
+      tags: [me]
+      summary: Cambia la contraseña indicando la actual (FR-029)
+      description: |
+        Mantiene la sesión actual y revoca las demás. Una contraseña actual incorrecta cuenta para el
+        bloqueo de FR-010.
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string, minLength: 1, maxLength: 128 }
+                newPassword: { $ref: '#/components/schemas/Password' }
+      responses:
+        '204': { description: Contraseña cambiada }
+        '400':
+          description: '`VALIDACION` o `CONTRASENA_ACTUAL_INCORRECTA`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '429':
+          description: '`CUENTA_BLOQUEADA_TEMPORALMENTE`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /users:
+    get:
+      operationId: listarUsuarios
+      tags: [users]
+      summary: Lista y busca usuarios (FR-025)
+      security: [{ bearer: [] }]
+      parameters:
+        - {
+            name: q,
+            in: query,
+            schema: { type: string, maxLength: 100 },
+            description: Busca en nombre o email,
+          }
+        - { name: role, in: query, schema: { $ref: '#/components/schemas/Rol' } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/EstadoCuenta' } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - {
+            name: pageSize,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 50, default: 20 },
+          }
+      responses:
+        '200':
+          description: Página de usuarios
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total, page, pageSize]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Usuario' } }
+                  total: { type: integer }
+                  page: { type: integer }
+                  pageSize: { type: integer }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/AccesoDenegado' }
+    post:
+      operationId: crearUsuario
+      tags: [users]
+      summary: Alta de comerciante, repartidor o admin (FR-021, FR-022)
+      description: Crea la cuenta en PENDIENTE_ACTIVACION y encola el correo con el enlace de 72 h.
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AltaUsuarioRequest' }
+      responses:
+        '201':
+          description: Usuario creado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Usuario' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/AccesoDenegado' }
+        '409':
+          description: '`EMAIL_EN_USO`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /users/{id}:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    get:
+      operationId: verUsuario
+      tags: [users]
+      summary: Detalle de un usuario, con su historial de suspensiones
+      security: [{ bearer: [] }]
+      responses:
+        '200':
+          description: Usuario
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UsuarioDetalle' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/AccesoDenegado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    patch:
+      operationId: corregirUsuario
+      tags: [users]
+      summary: Corrige nombre, teléfono o (solo si está pendiente) email (FR-025a)
+      description: Cambiar el email invalida el enlace anterior y envía uno nuevo al email corregido.
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CorreccionUsuarioRequest' }
+      responses:
+        '200':
+          description: Usuario corregido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Usuario' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/AccesoDenegado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: '`EMAIL_EN_USO` o `EMAIL_NO_EDITABLE` (la cuenta ya no está pendiente)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /users/{id}/role:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    put:
+      operationId: cambiarRol
+      tags: [users]
+      summary: Cambia el rol entre COMERCIANTE, REPARTIDOR y ADMIN (FR-024)
+      description: Revoca todas las sesiones del usuario.
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role: { $ref: '#/components/schemas/RolGestionable' }
+      responses:
+        '200':
+          description: Rol cambiado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Usuario' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/AccesoDenegado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: '`OPERACION_NO_PERMITIDA` (propio rol, usuario CLIENTE, o quitar el rol al último admin activo)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /users/{id}/suspension:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    post:
+      operationId: suspenderUsuario
+      tags: [users]
+      summary: Suspende la cuenta con motivo (FR-026, FR-027)
+      description: Revoca sesiones e invalida enlaces pendientes; la siguiente petición del usuario recibe 401.
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MotivoRequest' }
+      responses:
+        '200':
+          description: Cuenta suspendida
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Usuario' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/AccesoDenegado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: '`OPERACION_NO_PERMITIDA` (a sí mismo o al último admin activo) o `TRANSICION_INVALIDA` (ya suspendida)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /users/{id}/reactivation:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    post:
+      operationId: reactivarUsuario
+      tags: [users]
+      summary: Reactiva una cuenta suspendida con motivo (FR-026)
+      description: Vuelve a ACTIVA, o a PENDIENTE_ACTIVACION si nunca definió contraseña.
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MotivoRequest' }
+      responses:
+        '200':
+          description: Cuenta reactivada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Usuario' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/AccesoDenegado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: '`TRANSICION_INVALIDA` (no está suspendida)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /users/{id}/activation-link:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    post:
+      operationId: reenviarActivacion
+      tags: [users]
+      summary: Reenvía el enlace de activación (FR-021a)
+      description: Solo si la cuenta está PENDIENTE_ACTIVACION. Invalida el enlace anterior.
+      security: [{ bearer: [] }]
+      responses:
+        '202':
+          description: Enlace reenviado (encolado)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mensaje' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/AccesoDenegado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: '`TRANSICION_INVALIDA` (la cuenta no está pendiente)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    UserId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    RefreshCookieParam:
+      name: __Secure-mr_rt
+      in: cookie
+      required: false
+      schema: { type: string }
+
+  headers:
+    RefreshCookie:
+      description: '`__Secure-mr_rt=<token>; HttpOnly; Secure; SameSite=Lax; Path=/api/v1/auth; Max-Age=<hasta el vencimiento absoluto>`'
+      schema: { type: string }
+    RefreshCookieBorrar:
+      description: '`__Secure-mr_rt=; HttpOnly; Secure; SameSite=Lax; Path=/api/v1/auth; Max-Age=0`'
+      schema: { type: string }
+
+  responses:
+    Validacion:
+      description: '`VALIDACION`: `details.campos` lista cada campo con su mensaje en español'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            statusCode: 400
+            code: VALIDACION
+            message: Revisa los datos ingresados.
+            details: { campos: [{ campo: password, mensaje: 'Debe tener al menos 8 caracteres.' }] }
+    NoAutenticado:
+      description: '`NO_AUTENTICADO` o `SESION_INVALIDA`'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    AccesoDenegado:
+      description: '`ACCESO_DENEGADO`: el rol no permite la acción; no hay cambios'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NoEncontrado:
+      description: '`NO_ENCONTRADO`'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    DemasiadasPeticiones:
+      description: '`DEMASIADAS_PETICIONES` (límite por IP)'
+      headers:
+        Retry-After: { schema: { type: integer } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Error:
+      type: object
+      required: [statusCode, code, message]
+      properties:
+        statusCode: { type: integer }
+        code: { $ref: '#/components/schemas/CodigoError' }
+        message: { type: string }
+        details: { type: object, additionalProperties: true }
+    CodigoError:
+      type: string
+      enum:
+        - VALIDACION
+        - CREDENCIALES_INVALIDAS
+        - CUENTA_BLOQUEADA_TEMPORALMENTE
+        - CUENTA_SUSPENDIDA
+        - DEMASIADAS_PETICIONES
+        - EMAIL_EN_USO
+        - EMAIL_NO_EDITABLE
+        - TOKEN_INVALIDO
+        - NO_AUTENTICADO
+        - SESION_INVALIDA
+        - REFRESH_ROTADO
+        - ORIGEN_NO_PERMITIDO
+        - ACCESO_DENEGADO
+        - NO_ENCONTRADO
+        - OPERACION_NO_PERMITIDA
+        - TRANSICION_INVALIDA
+        - CONTRASENA_ACTUAL_INCORRECTA
+        - SERVICIO_NO_DISPONIBLE
+        - ERROR_INTERNO
+    Mensaje:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+    Rol:
+      type: string
+      enum: [CLIENTE, COMERCIANTE, REPARTIDOR, ADMIN]
+    RolGestionable:
+      type: string
+      enum: [COMERCIANTE, REPARTIDOR, ADMIN]
+    EstadoCuenta:
+      type: string
+      enum: [PENDIENTE_ACTIVACION, ACTIVA, SUSPENDIDA]
+    Email:
+      type: string
+      format: email
+      maxLength: 254
+      description: Se normaliza con trim y minúsculas
+    Password:
+      type: string
+      minLength: 8
+      maxLength: 128
+    Nombre:
+      type: string
+      minLength: 2
+      maxLength: 100
+    Telefono:
+      type: string
+      pattern: '^9\d{8}$'
+      description: Móvil peruano; no es único
+    RegistroRequest:
+      type: object
+      required: [name, email, phone, password]
+      properties:
+        name: { $ref: '#/components/schemas/Nombre' }
+        email: { $ref: '#/components/schemas/Email' }
+        phone: { $ref: '#/components/schemas/Telefono' }
+        password: { $ref: '#/components/schemas/Password' }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { $ref: '#/components/schemas/Email' }
+        password: { type: string, minLength: 1, maxLength: 128 }
+    TokenYContrasena:
+      type: object
+      required: [token, password]
+      properties:
+        token: { type: string, minLength: 43, maxLength: 43, description: 32 bytes en base64url }
+        password: { $ref: '#/components/schemas/Password' }
+    PerfilRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: { $ref: '#/components/schemas/Nombre' }
+        phone: { $ref: '#/components/schemas/Telefono' }
+    AltaUsuarioRequest:
+      type: object
+      description: El admin nunca fija la contraseña (FR-021); un campo `password` u otro desconocido responde 400.
+      additionalProperties: false
+      required: [name, email, phone, role]
+      properties:
+        name: { $ref: '#/components/schemas/Nombre' }
+        email: { $ref: '#/components/schemas/Email' }
+        phone: { $ref: '#/components/schemas/Telefono' }
+        role: { $ref: '#/components/schemas/RolGestionable' }
+    CorreccionUsuarioRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: { $ref: '#/components/schemas/Nombre' }
+        phone: { $ref: '#/components/schemas/Telefono' }
+        email: { $ref: '#/components/schemas/Email' }
+    MotivoRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 5, maxLength: 500 }
+    Usuario:
+      type: object
+      required: [id, name, email, phone, role, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        role: { $ref: '#/components/schemas/Rol' }
+        status: { $ref: '#/components/schemas/EstadoCuenta' }
+        createdAt: { type: string, format: date-time }
+        activatedAt: { type: [string, 'null'], format: date-time }
+    UsuarioDetalle:
+      allOf:
+        - $ref: '#/components/schemas/Usuario'
+        - type: object
+          required: [historialEstado]
+          properties:
+            historialEstado:
+              type: array
+              items:
+                type: object
+                required: [accion, motivo, adminId, fecha]
+                properties:
+                  accion: { type: string, enum: [SUSPENDER, REACTIVAR] }
+                  motivo: { type: string }
+                  adminId: { type: string, format: uuid }
+                  fecha: { type: string, format: date-time }
+    SesionResponse:
+      type: object
+      required: [accessToken, expiresIn, user]
+      properties:
+        accessToken: { type: string, description: JWT de 15 min; guardar solo en memoria }
+        expiresIn: { type: integer, description: Segundos de validez del access token }
+        user: { $ref: '#/components/schemas/Usuario' }

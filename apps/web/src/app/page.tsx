@@ -1,18 +1,33 @@
-import { ApiStatus } from './api-status';
+'use client';
 
-export default function Home() {
+import { EnlaceBoton, Pantalla } from '@/components/ui/ui';
+import { inicioDe } from '@/components/acceso';
+import { useAuth } from '@/lib/auth/use-auth';
+
+export default function Inicio() {
+  const { sesion } = useAuth();
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-4 py-10">
-      <header className="flex flex-col gap-2">
-        <p className="text-sm font-medium uppercase tracking-wide text-zinc-500">
-          Día 1 · Despliegue
-        </p>
-        <h1 className="text-2xl font-semibold leading-tight sm:text-3xl">
-          Plataforma Multivendedor para un Mercado de Abastos
-        </h1>
-        <p className="text-zinc-600 dark:text-zinc-400">Estado de los servicios en este entorno.</p>
-      </header>
-      <ApiStatus />
-    </main>
+    <Pantalla
+      titulo="Mercado de Abastos"
+      descripcion="Compra en varios puestos con un solo carrito."
+    >
+      {sesion.estado === 'autenticado' ? (
+        <>
+          <p>Hola, {sesion.usuario.name}.</p>
+          <EnlaceBoton href={inicioDe(sesion.usuario.role)} variante="primario">
+            Continuar
+          </EnlaceBoton>
+        </>
+      ) : (
+        sesion.estado === 'anonimo' && (
+          <div className="flex flex-col gap-3">
+            <EnlaceBoton href="/ingresar" variante="primario">
+              Ingresar
+            </EnlaceBoton>
+            <EnlaceBoton href="/registro">Crear cuenta de cliente</EnlaceBoton>
+          </div>
+        )
+      )}
+    </Pantalla>
   );
 }
