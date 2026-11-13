@@ -63,6 +63,7 @@ crearía un ciclo, que la constitución prohíbe.
     con `entidadTipo: 'PUESTO'`, `entidadId` = id pedido, y `detalles: { metodo, ruta, causa: 'PUESTO_AJENO' }`.
     El esquema de detalles de `ACCESO_DENEGADO` pasa a ser una unión de la variante por rol (001) y esta.
   - Respuesta idéntica para ajeno e inexistente: mismo `code`, `message` y sin `details`. Un id que no es UUID recibe también el mismo 403 (decisión de la implementación, fase 6: más estricto que un 400 y tampoco revela nada).
+  - En las rutas con cuerpo (`PUT …/store`, `PUT …/store/open`) el `ZodValidationPipe` corre antes que la comprobación de pertenencia: un cuerpo inválido da 400 `VALIDACION` aunque el puesto sea ajeno. Aprobado (2026-11-13): la respuesta depende solo del cuerpo, no del puesto, así que no revela nada; no se audita como `ACCESO_DENEGADO`.
   - Para el admin, un puesto inexistente responde 404 `NO_ENCONTRADO`.
 - **Por qué:** filtrar en la consulta evita la ventana "comprobar y luego leer" y hace imposible devolver
   datos ajenos por error. Separar las rutas hace que cada controlador tenga un solo rol.

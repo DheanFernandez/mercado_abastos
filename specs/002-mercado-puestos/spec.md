@@ -66,6 +66,9 @@ comportamiento observable y las cubren las pruebas de `market-puestos.e2e-spec.t
   la tienda responde 200 sin cambios ni auditoría.
 - **Id que no es UUID en `/me/stalls/{id}…` (FR-026, fase 6):** recibe el mismo 403 que un puesto ajeno o
   inexistente, en vez de un 400, para que ninguna respuesta distinga los casos.
+- **Cuerpo inválido en `PUT /me/stalls/{id}/store…` (FR-026, 2026-11-13):** la validación del cuerpo (400
+  `VALIDACION`) va antes que la comprobación de pertenencia (403); depende solo del cuerpo, es igual para un
+  puesto propio, ajeno o inexistente, no revela nada y no se audita como `ACCESO_DENEGADO`.
 - **Auditoría de un id que no es UUID (FR-026, FR-029, 2026-11-11):** el intento se audita siempre con
   exactamente un registro `ACCESO_DENEGADO`, aunque el id sea vacío, de solo espacios o muy largo. Si el id
   pedido es un UUID, `entidadId` es ese id, como hasta ahora. Si no lo es, `entidadId` es el marcador fijo
