@@ -123,6 +123,22 @@ Comprueba `http://127.0.0.1:4000/health/ready`: debe responder `ok` con `databas
 - Los correos de activación y recuperación se escriben en el log de la API (`EMAIL_PROVIDER=console`).
 - `dev:seed-admin` acepta `SEED_ADMIN_*` en la terminal para otro email o contraseña.
 
+### Pruebas desde el celular (misma red Wi-Fi)
+
+`next dev` escucha en todas las interfaces, pero bloquea los recursos de desarrollo pedidos desde un
+host distinto de `localhost`. Para abrir la web en `http://<IP de la PC>:3000` desde el celular:
+
+1. Averigua la IP de la PC en la red local (`ipconfig`, "Dirección IPv4" del adaptador Wi-Fi).
+2. En `apps/web/.env.local`, pon `DEV_ALLOWED_ORIGINS` con esa IP: solo el host, sin `http://` ni
+   puerto; varios separados por coma (p. ej. `DEV_ALLOWED_ORIGINS=192.168.1.50`). Vacía o ausente →
+   ningún host extra. Solo se aplica con `next dev`; en build y producción se ignora.
+3. Para que el refresh y el logout no den 403 `ORIGEN_NO_PERMITIDO`, pon también en `apps/api/.env`
+   `APP_WEB_URL=http://<IP de la PC>:3000` (los enlaces de los correos usarán ese origen).
+4. Reinicia `pnpm dev` (la configuración se lee al arrancar). Si Windows lo pregunta, permite Node en
+   redes privadas en el firewall.
+
+La IP de cada uno vive solo en sus `.env` locales, que no se versionan.
+
 ### Datos de demostración del mercado (spec 002)
 
 `pnpm dev:seed-market` (requiere antes `dev:seed-admin`) crea, pasando por los casos de uso y con su
