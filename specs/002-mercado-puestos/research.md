@@ -227,6 +227,10 @@ puesto ACTIVO con comerciante (FR-022); como mucho una asociación vigente por p
 ## R13. Datos semilla
 
 - **Decisión:** script `apps/api/src/scripts/seed-mercado-local.ts` (solo entorno local y de pruebas, con
-  la misma protección que `seed-admin-local.ts`): 3 sectores, 6 puestos y un comerciante de ejemplo
-  asociado a dos de ellos. En producción los datos de la demo se crean desde las pantallas del admin, así
+  la misma protección que `seed-admin-local.ts`, ejecutado con `pnpm dev:seed-market`): 10 sectores con 20
+  puestos cada uno (200, el tamaño de SC-008) y 5 comerciantes activados con una contraseña local conocida;
+  el primero asociado a dos puestos, y uno con un puesto SUSPENDIDO y otro con uno INACTIVO para probar a
+  mano FR-021 y RB-01. Pasa por los casos de uso (reglas y auditoría) y es idempotente. Credenciales en
+  `docs/despliegue.md` §0. _(Ampliado el 2026-11-13 a petición del usuario; antes: 3 sectores, 6 puestos y
+  un comerciante asociado a dos.)_ En producción los datos de la demo se crean desde las pantallas del admin, así
   que no hace falta ningún script ni cambio manual (principio IV).

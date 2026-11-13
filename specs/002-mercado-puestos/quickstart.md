@@ -10,8 +10,11 @@ pnpm install
 pnpm dev                                   # PostgreSQL y Redis en Docker, shared + web (3000) + api (4000)
 pnpm --filter api db:migrate-local         # aplica supabase/migrations, incluida la de esta spec
 pnpm --filter api db:seed-admin-local      # admin inicial (spec 001)
-pnpm --filter api db:seed-mercado-local    # nuevo: 3 sectores, 6 puestos y un comerciante asociado a dos (R13)
+pnpm dev:seed-market                       # 10 sectores, 200 puestos y 5 comerciantes (R13, credenciales en docs/despliegue.md §0)
 ```
+
+Con la semilla del mercado cargada ya existen "Carnes" y "Verduras": en los pasos 1 y 2 del §3 usa otros
+nombres (p. ej. "Embutidos" y "Hierbas") o una BD sin esa semilla.
 
 Comprueba `GET http://localhost:4000/health/ready` → 200.
 

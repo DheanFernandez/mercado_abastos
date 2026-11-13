@@ -105,6 +105,7 @@ pnpm install
 pnpm dev:infra:up        # PostgreSQL + Redis locales, espera a que estén sanos
 pnpm dev:db:migrate      # aplica supabase/migrations pendientes (idempotente)
 pnpm dev:seed-admin      # admin@mercado.local / admin-local-123 (idempotente)
+pnpm dev:seed-market     # 10 sectores, 200 puestos y 5 comerciantes de demostración (idempotente)
 pnpm dev                 # API en 127.0.0.1:4000 y web en 127.0.0.1:3000
 ```
 
@@ -121,6 +122,30 @@ Comprueba `http://127.0.0.1:4000/health/ready`: debe responder `ok` con `databas
   (sección 4).
 - Los correos de activación y recuperación se escriben en el log de la API (`EMAIL_PROVIDER=console`).
 - `dev:seed-admin` acepta `SEED_ADMIN_*` en la terminal para otro email o contraseña.
+
+### Datos de demostración del mercado (spec 002)
+
+`pnpm dev:seed-market` (requiere antes `dev:seed-admin`) crea, pasando por los casos de uso y con su
+auditoría, 10 sectores (Carnes, Pollería, Pescados y mariscos, Frutas, Verduras, Abarrotes, Lácteos y
+huevos, Panadería, Comidas, Juguería) con 20 puestos cada uno (códigos `CAR-01` … `JUG-20`): los 200
+puestos de SC-008. Es idempotente: identifica sectores por nombre, puestos por código y comerciantes por
+email, y no deshace lo cambiado a mano desde las pantallas. Igual que `dev:seed-admin`, **se niega a
+ejecutarse** si `DATABASE_URL` no es local: estas cuentas y su contraseña nunca llegan a Supabase.
+
+Cuentas locales (solo Docker de desarrollo):
+
+| Cuenta                       | Contraseña              | Puestos (estado final)                         |
+| ---------------------------- | ----------------------- | ---------------------------------------------- |
+| `admin@mercado.local`        | `admin-local-123`       | — (`dev:seed-admin`)                           |
+| `comerciante1@mercado.local` | `comerciante-local-123` | CAR-01 activo y abierto, POL-01 activo cerrado |
+| `comerciante2@mercado.local` | `comerciante-local-123` | FRU-01 y FRU-02 abiertos, VER-01 SUSPENDIDO    |
+| `comerciante3@mercado.local` | `comerciante-local-123` | PES-01 abierto, PES-02 INACTIVO                |
+| `comerciante4@mercado.local` | `comerciante-local-123` | ABA-01 y LAC-01 abiertos, PAN-01 cerrado       |
+| `comerciante5@mercado.local` | `comerciante-local-123` | COM-01 y JUG-01 abiertos                       |
+
+Con ellas se prueban a mano la tienda en solo lectura (FR-021, `comerciante2` en VER-01), "abrir"
+deshabilitado (`comerciante3` en PES-02) y RB-01 (un comerciante que abre `/mi-puesto/<id>` de otro).
+Los otros 188 puestos quedan INACTIVOS y sin comerciante.
 
 ## 1. API en Render
 
