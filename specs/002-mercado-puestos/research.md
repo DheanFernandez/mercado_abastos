@@ -224,6 +224,9 @@ puesto ACTIVO con comerciante (FR-022); como mucho una asociación vigente por p
   comerciante nuevo" reutiliza el `POST /users` de la 001 y luego asocia (FR-013: si la asociación falla, la
   cuenta queda creada y se avisa al admin). No hacen falta endpoints nuevos en `auth`.
 - `NavRol` añade "Puestos" y "Sectores" para el admin y "Mi puesto" para el comerciante.
+- **Imagen de la tienda (aprobado el 2026-11-14):** la 002 no muestra imagen ni marcador genérico; el
+  campo (`stores.image_path`, `imageUrl` en la API) queda vacío. La subida, la imagen y el marcador llegan
+  con la Spec 003, que reutiliza su subida a Storage (ver `docs/pendientes-003.md`).
 
 ## R13. Datos semilla
 

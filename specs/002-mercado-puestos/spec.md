@@ -233,8 +233,8 @@ auditoría.
 - **Código del puesto**: no se puede cambiar después de crearlo, porque lo usarán pedidos y reportes.
 - **Eliminación**: los puestos no se eliminan (se usa INACTIVO) para conservar la historia; solo se eliminan
   sectores vacíos.
-- **Imagen**: si la tienda no tiene imagen, se muestra un marcador genérico. En esta spec la imagen no se
-  sube; el campo queda vacío hasta la spec 003.
+- **Imagen** (corregido el 2026-11-14): en la 002 el campo de imagen queda vacío; la subida, la imagen y el
+  marcador genérico llegan con la Spec 003 (reutiliza su subida).
 - **Textos**: espacios al inicio y al final se recortan; un nombre que queda vacío se rechaza.
 
 ## Requisitos _(obligatorio)_
