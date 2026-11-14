@@ -15,6 +15,7 @@
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
     "lint": "oxlint --type-aware src/ test/",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
@@ -23,7 +24,8 @@
     "db:generate": "drizzle-kit generate",
     "db:seed-admin": "nest build && node dist/scripts/seed-admin.js",
     "db:migrate-local": "nest build && node dist/scripts/migrar-local.js",
-    "db:seed-admin-local": "nest build && node dist/scripts/seed-admin-local.js"
+    "db:seed-admin-local": "nest build && node dist/scripts/seed-admin-local.js",
+    "db:seed-mercado-local": "nest build && node dist/scripts/seed-mercado-local.js"
   },
   "dependencies": {
     "@mercado/shared": "workspace:*",

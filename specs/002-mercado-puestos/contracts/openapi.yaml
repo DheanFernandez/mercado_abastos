@@ -1,0 +1,668 @@
+openapi: 3.1.0
+info:
+  title: Mercado de Abastos API — 002 mercado, puestos y tiendas
+  version: 1.0.0
+  license:
+    name: Privado (sin licencia de uso)
+    identifier: LicenseRef-Privado
+  description: |
+    Contrato de la spec 002. Mismas convenciones que la 001 (`specs/001-auth-usuarios/contracts/openapi.yaml`):
+    `/api/v1`, `Authorization: Bearer`, `Cache-Control: no-store` y formato uniforme `Error`.
+
+    - 401 = sin sesión válida; 403 `ACCESO_DENEGADO` = rol no permitido (spec 001, FR-030) **o** puesto que
+      no pertenece al comerciante (RB-01, FR-026). En `/me/stalls/{id}…` un puesto ajeno y uno inexistente
+      reciben exactamente la misma respuesta 403, sin `details`.
+    - `/sectors` y `/stalls` son solo ADMIN; `/me/stalls` es solo COMERCIANTE.
+    - Reglas incumplidas: 409 `OPERACION_NO_PERMITIDA` con `details.regla` (research R7).
+
+    Cambio en un contrato existente (FR-016): `PUT /users/{id}/role` de la 001 responde además
+    409 `OPERACION_NO_PERMITIDA` con `details.regla = COMERCIANTE_CON_PUESTOS` cuando el usuario es un
+    comerciante con puestos asociados.
+servers:
+  - url: /api/v1
+security:
+  - bearer: []
+tags:
+  - name: sectors
+    description: Sectores del mercado (solo ADMIN)
+  - name: stalls
+    description: Puestos, estado, asociación y plano digital (solo ADMIN)
+  - name: me-stalls
+    description: Mis puestos y mi tienda (solo el COMERCIANTE asociado)
+
+paths:
+  /sectors:
+    get:
+      operationId: listarSectores
+      tags: [sectors]
+      summary: Lista de sectores por nombre, con su número de puestos (FR-001)
+      responses:
+        '200':
+          description: Sectores
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Sector' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/AccesoDenegado' }
+    post:
+      operationId: crearSector
+      tags: [sectors]
+      summary: Alta de sector (FR-001)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SectorRequest' }
+      responses:
+        '201':
+          description: Sector creado (audita SECTOR_CREADO)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sector' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/AccesoDenegado' }
+        '409': { $ref: '#/components/responses/NombreEnUso' }
+
+  /sectors/{id}:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    patch:
+      operationId: editarSector
+      tags: [sectors]
+      summary: Renombrar o cambiar la descripción (FR-001)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SectorPatch' }
+      responses:
+        '200':
+          description: Sector editado (audita SECTOR_EDITADO si algo cambió)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sector' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/AccesoDenegado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/NombreEnUso' }
+    delete:
+      operationId: eliminarSector
+      tags: [sectors]
+      summary: Eliminar un sector sin puestos (FR-002)
+      responses:
+        '204': { description: Eliminado (audita SECTOR_ELIMINADO) }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/AccesoDenegado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: '`OPERACION_NO_PERMITIDA` con `regla: SECTOR_CON_PUESTOS`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /stalls:
+    get:
+      operationId: verPlano
+      tags: [stalls]
+      summary: Plano digital, puestos agrupados por sector (FR-009, FR-010)
+      description: Sectores por nombre y, dentro de cada uno, puestos por número. Sin paginación (V1, ≤ 200 puestos, SC-008).
+      parameters:
+        - { name: sectorId, in: query, required: false, schema: { type: string, format: uuid } }
+        - {
+            name: status,
+            in: query,
+            required: false,
+            schema: { $ref: '#/components/schemas/EstadoPuesto' },
+          }
+      responses:
+        '200':
+          description: Plano
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SectorConPuestos' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/AccesoDenegado' }
+    post:
+      operationId: crearPuesto
+      tags: [stalls]
+      summary: Alta de puesto INACTIVO con su tienda cerrada (FR-003, FR-005, FR-018)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PuestoRequest' }
+      responses:
+        '201':
+          description: Puesto creado (audita PUESTO_CREADO)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PuestoDetalle' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/AccesoDenegado' }
+        '404':
+          description: '`NO_ENCONTRADO` (el sector no existe)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: '`CODIGO_EN_USO` o `NUMERO_EN_USO`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /stalls/{id}:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    get:
+      operationId: verPuesto
+      tags: [stalls]
+      summary: Detalle de cualquier puesto con su tienda (FR-024)
+      responses:
+        '200':
+          description: Puesto
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PuestoDetalle' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/AccesoDenegado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    patch:
+      operationId: editarPuesto
+      tags: [stalls]
+      summary: Mover de sector o cambiar el número; el código no cambia (FR-004)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PuestoPatch' }
+      responses:
+        '200':
+          description: Puesto editado (audita PUESTO_EDITADO si algo cambió)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PuestoDetalle' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/AccesoDenegado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: '`NUMERO_EN_USO`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /stalls/{id}/status:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    put:
+      operationId: cambiarEstadoPuesto
+      tags: [stalls]
+      summary: Cambio de estado del puesto (FR-005 a FR-007)
+      description: Pasar a INACTIVO o SUSPENDIDO cierra la tienda en la misma transacción (audita TIENDA_CERRADA).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CambioEstadoRequest' }
+      responses:
+        '200':
+          description: Estado cambiado (audita PUESTO_ESTADO_CAMBIADO)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PuestoDetalle' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/AccesoDenegado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: '`TRANSICION_INVALIDA` (mismo estado o falta el motivo) u `OPERACION_NO_PERMITIDA` con `regla: PUESTO_SIN_COMERCIANTE`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /stalls/{id}/merchant:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    put:
+      operationId: asignarComerciante
+      tags: [stalls]
+      summary: Asociar, reasignar o quitar el comerciante del puesto (FR-011 a FR-015)
+      description: |
+        - Puesto sin comerciante + `merchantId` → asociación (motivo opcional). Audita COMERCIANTE_ASOCIADO.
+        - Puesto con comerciante + otro `merchantId` → reasignación (motivo obligatorio). Cierra la tienda en la
+          misma transacción sin cambiar el estado del puesto. Audita COMERCIANTE_REASIGNADO y TIENDA_CERRADA.
+        - `merchantId: null` → desasociación (motivo obligatorio). Cierra la tienda y, si el puesto estaba ACTIVO,
+          lo pasa a INACTIVO en la misma transacción. Audita COMERCIANTE_DESASOCIADO, TIENDA_CERRADA y
+          PUESTO_ESTADO_CAMBIADO según corresponda.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AsignacionRequest' }
+      responses:
+        '200':
+          description: Asociación actualizada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PuestoDetalle' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/AccesoDenegado' }
+        '404':
+          description: '`NO_ENCONTRADO` (puesto o usuario)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: |
+            `OPERACION_NO_PERMITIDA` con `regla`: `USUARIO_NO_COMERCIANTE`, `COMERCIANTE_SUSPENDIDO`,
+            `MISMO_COMERCIANTE`, `PUESTO_CON_COMERCIANTE` (asociación simultánea perdida) o
+            `PUESTO_SIN_COMERCIANTE` (quitar en un puesto sin comerciante).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /stalls/{id}/assignments:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    get:
+      operationId: historialAsociaciones
+      tags: [stalls]
+      summary: Historial de asociaciones del puesto, más reciente primero (FR-017)
+      responses:
+        '200':
+          description: Historial
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Asociacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/AccesoDenegado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /me/stalls:
+    get:
+      operationId: misPuestos
+      tags: [me-stalls]
+      summary: Puestos asociados al comerciante en este momento (FR-025)
+      responses:
+        '200':
+          description: Lista (vacía si no tiene puestos)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PuestoResumen' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/AccesoDenegado' }
+
+  /me/stalls/{id}:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    get:
+      operationId: miPuesto
+      tags: [me-stalls]
+      summary: Mi puesto con su tienda (RB-01)
+      responses:
+        '200':
+          description: Puesto propio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PuestoPropio' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/PuestoAjeno' }
+
+  /me/stalls/{id}/store:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    get:
+      operationId: miTienda
+      tags: [me-stalls]
+      summary: Mi tienda (RB-01)
+      responses:
+        '200':
+          description: Tienda
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tienda' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/PuestoAjeno' }
+    put:
+      operationId: editarMiTienda
+      tags: [me-stalls]
+      summary: Sustituir nombre, descripción y horario (FR-019 a FR-021, FR-023)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TiendaRequest' }
+      responses:
+        '200':
+          description: Tienda editada (audita TIENDA_EDITADA si algo cambió)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tienda' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/PuestoAjeno' }
+        '409':
+          description: '`OPERACION_NO_PERMITIDA` con `regla: PUESTO_SUSPENDIDO`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /me/stalls/{id}/store/open:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    put:
+      operationId: abrirCerrarMiTienda
+      tags: [me-stalls]
+      summary: Abrir o cerrar mi tienda (FR-021, FR-022)
+      description: Pedir el estado que ya tiene responde 200 sin cambios ni auditoría.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [isOpen]
+              additionalProperties: false
+              properties:
+                isOpen: { type: boolean }
+      responses:
+        '200':
+          description: Estado aplicado (audita TIENDA_ABIERTA o TIENDA_CERRADA)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tienda' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/PuestoAjeno' }
+        '409':
+          description: '`OPERACION_NO_PERMITIDA` con `regla: PUESTO_NO_ACTIVO` (abrir con el puesto INACTIVO) o `PUESTO_SUSPENDIDO` (abrir o cerrar con el puesto SUSPENDIDO)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  responses:
+    Validacion:
+      description: '`VALIDACION`: `details.campos` lista cada campo con su mensaje en español'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NoAutenticado:
+      description: '`NO_AUTENTICADO` o `SESION_INVALIDA`'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    AccesoDenegado:
+      description: '`ACCESO_DENEGADO`: el rol no permite la acción; no hay cambios (se audita)'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    PuestoAjeno:
+      description: |
+        `ACCESO_DENEGADO`: rol no permitido, o puesto ajeno, inexistente, recién quitado o con un id que no es
+        UUID (RB-01). La respuesta es idéntica byte a byte en todos los casos (igual que la del guard de roles),
+        sin `details`; no hay cambios y se audita ACCESO_DENEGADO con `causa: PUESTO_AJENO`.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            statusCode: 403
+            code: ACCESO_DENEGADO
+            message: No tienes permiso para realizar esta acción.
+    NoEncontrado:
+      description: '`NO_ENCONTRADO`'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NombreEnUso:
+      description: '`NOMBRE_EN_USO`'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Error:
+      type: object
+      required: [statusCode, code, message]
+      properties:
+        statusCode: { type: integer }
+        code:
+          {
+            type: string,
+            description: 'CodigoError de la 001 más NOMBRE_EN_USO, CODIGO_EN_USO y NUMERO_EN_USO',
+          }
+        message: { type: string }
+        details: { type: object, additionalProperties: true }
+
+    EstadoPuesto:
+      type: string
+      enum: [ACTIVO, INACTIVO, SUSPENDIDO]
+    EstadoCuenta:
+      type: string
+      enum: [PENDIENTE_ACTIVACION, ACTIVA, SUSPENDIDA]
+    Motivo:
+      type: string
+      minLength: 5
+      maxLength: 500
+    MotivoCerrada:
+      type: [string, 'null']
+      enum:
+        [
+          MARCADA_CERRADA,
+          PUESTO_INACTIVO,
+          PUESTO_SUSPENDIDO,
+          SIN_COMERCIANTE,
+          COMERCIANTE_SUSPENDIDO,
+          COMERCIANTE_PENDIENTE,
+          null,
+        ]
+
+    SectorRequest:
+      type: object
+      required: [name]
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 2, maxLength: 50 }
+        description: { type: [string, 'null'], maxLength: 200 }
+    SectorPatch:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 2, maxLength: 50 }
+        description: { type: [string, 'null'], maxLength: 200 }
+    Sector:
+      type: object
+      required: [id, name, description, stallCount]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        stallCount: { type: integer, minimum: 0 }
+
+    PuestoRequest:
+      type: object
+      required: [code, sectorId, number]
+      additionalProperties: false
+      properties:
+        code:
+          { type: string, pattern: '^[A-Za-z0-9-]{2,12}$', description: Se guarda en mayúsculas }
+        sectorId: { type: string, format: uuid }
+        number:
+          { type: string, pattern: '^[A-Za-z0-9-]{1,10}$', description: Se guarda en mayúsculas }
+    PuestoPatch:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      description: '`code` no se admite (FR-004)'
+      properties:
+        sectorId: { type: string, format: uuid }
+        number: { type: string, pattern: '^[A-Za-z0-9-]{1,10}$' }
+    CambioEstadoRequest:
+      type: object
+      required: [status]
+      additionalProperties: false
+      properties:
+        status: { $ref: '#/components/schemas/EstadoPuesto' }
+        reason: { $ref: '#/components/schemas/Motivo' }
+    AsignacionRequest:
+      type: object
+      required: [merchantId]
+      additionalProperties: false
+      properties:
+        merchantId: { type: [string, 'null'], format: uuid }
+        reason: { $ref: '#/components/schemas/Motivo' }
+
+    Comerciante:
+      type: object
+      required: [id, name, email, status]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string, format: email }
+        status: { $ref: '#/components/schemas/EstadoCuenta' }
+
+    PuestoResumen:
+      type: object
+      required:
+        [id, code, sectorId, sectorName, number, status, storeName, isOpenEffective, closedReason]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        sectorId: { type: string, format: uuid }
+        sectorName: { type: string }
+        number: { type: string }
+        status: { $ref: '#/components/schemas/EstadoPuesto' }
+        storeName: { type: string }
+        isOpenEffective:
+          {
+            type: boolean,
+            description: 'FR-022: marcada abierta, puesto ACTIVO y cuenta del comerciante activa',
+          }
+        closedReason: { $ref: '#/components/schemas/MotivoCerrada' }
+    PuestoPlano:
+      allOf:
+        - { $ref: '#/components/schemas/PuestoResumen' }
+        - type: object
+          required: [merchant]
+          properties:
+            merchant:
+              oneOf:
+                - { $ref: '#/components/schemas/Comerciante' }
+                - { type: 'null' }
+    SectorConPuestos:
+      type: object
+      required: [id, name, stalls]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        stalls:
+          type: array
+          items: { $ref: '#/components/schemas/PuestoPlano' }
+    PuestoDetalle:
+      allOf:
+        - { $ref: '#/components/schemas/PuestoPlano' }
+        - type: object
+          required: [store]
+          properties:
+            store: { $ref: '#/components/schemas/Tienda' }
+    PuestoPropio:
+      allOf:
+        - { $ref: '#/components/schemas/PuestoResumen' }
+        - type: object
+          required: [store, canEditStore, canOpenStore]
+          properties:
+            store: { $ref: '#/components/schemas/Tienda' }
+            canEditStore: { type: boolean, description: 'false con el puesto SUSPENDIDO (FR-021)' }
+            canOpenStore: { type: boolean, description: 'true solo con el puesto ACTIVO (FR-021)' }
+
+    DiaSemana:
+      type: string
+      enum: [LUNES, MARTES, MIERCOLES, JUEVES, VIERNES, SABADO, DOMINGO]
+    HoraPared:
+      type: string
+      pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+      description: Hora de Lima, sin zona
+    DiaHorario:
+      oneOf:
+        - type: object
+          required: [day, closed]
+          additionalProperties: false
+          properties:
+            day: { $ref: '#/components/schemas/DiaSemana' }
+            closed: { const: true }
+        - type: object
+          required: [day, closed, opensAt, closesAt]
+          additionalProperties: false
+          description: '`opensAt` < `closesAt` (FR-020)'
+          properties:
+            day: { $ref: '#/components/schemas/DiaSemana' }
+            closed: { const: false }
+            opensAt: { $ref: '#/components/schemas/HoraPared' }
+            closesAt: { $ref: '#/components/schemas/HoraPared' }
+    Horario:
+      type: array
+      minItems: 7
+      maxItems: 7
+      description: Un elemento por día, de LUNES a DOMINGO y en ese orden
+      items: { $ref: '#/components/schemas/DiaHorario' }
+    TiendaRequest:
+      type: object
+      required: [name, description, hours]
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 2, maxLength: 60 }
+        description: { type: [string, 'null'], maxLength: 500 }
+        hours: { $ref: '#/components/schemas/Horario' }
+    Tienda:
+      type: object
+      required:
+        [name, description, hours, isOpen, isOpenEffective, closedReason, imageUrl, updatedAt]
+      properties:
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        hours: { $ref: '#/components/schemas/Horario' }
+        isOpen: { type: boolean, description: Marcada como abierta por el comerciante }
+        isOpenEffective: { type: boolean }
+        closedReason: { $ref: '#/components/schemas/MotivoCerrada' }
+        imageUrl:
+          { type: [string, 'null'], description: Siempre null en esta spec (subida en la 003) }
+        updatedAt: { type: string, format: date-time }
+
+    Asociacion:
+      type: object
+      required: [merchant, startedAt, assignedBy, startReason, endedAt, endedBy, endReason]
+      properties:
+        merchant: { $ref: '#/components/schemas/Comerciante' }
+        startedAt: { type: string, format: date-time }
+        assignedBy: { type: string, format: uuid }
+        startReason: { type: [string, 'null'] }
+        endedAt: { type: [string, 'null'], format: date-time }
+        endedBy: { type: [string, 'null'], format: uuid }
+        endReason: { type: [string, 'null'] }

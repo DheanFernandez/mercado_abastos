@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, desc, eq, ilike, ne, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, inArray, ne, or, sql, type SQL } from 'drizzle-orm';
 import { EstadoCuenta, Rol } from '@mercado/shared';
 import { ErrorDominio } from '../../../common/domain/error-dominio.js';
 import { DATABASE, type Database } from '../../../database/database.module.js';
@@ -45,6 +45,17 @@ export class DrizzleUsuariosRepository implements UsuariosRepository {
     if (!UUID.test(id)) return null;
     const [fila] = await (tx ?? this.db).select().from(users).where(eq(users.id, id));
     return fila ? aUsuario(fila) : null;
+  }
+
+  async buscarResumenes(
+    ids: readonly string[],
+  ): Promise<{ id: string; nombre: string; email: string; estado: EstadoCuenta }[]> {
+    const validos = ids.filter((id) => UUID.test(id));
+    if (validos.length === 0) return [];
+    return this.db
+      .select({ id: users.id, nombre: users.name, email: users.email, estado: users.status })
+      .from(users)
+      .where(inArray(users.id, validos));
   }
 
   async listar(filtro: FiltroListadoUsuarios): Promise<{ items: Usuario[]; total: number }> {

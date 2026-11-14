@@ -68,6 +68,7 @@ function preparar(hallado: RefreshEncontrado | null = encontrado()) {
   const reloj = { ahora: () => AHORA };
   const usuarios = {
     buscarPorId: vi.fn().mockResolvedValue(usuario),
+    buscarResumenes: vi.fn(),
     buscarPorIdParaActualizar: vi.fn(),
     insertarSiNoExiste: vi.fn(),
     cambiarEstado: vi.fn(),

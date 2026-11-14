@@ -22,6 +22,7 @@ const usuario = (id: string): Usuario => ({
 function repositorio() {
   return {
     buscarPorId: vi.fn(),
+    buscarResumenes: vi.fn(),
     buscarPorIdParaActualizar: vi.fn(),
     insertarSiNoExiste: vi.fn(),
     cambiarEstado: vi.fn(),

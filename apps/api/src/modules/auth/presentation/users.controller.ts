@@ -172,7 +172,9 @@ export class UsersController {
   @ApiResponse({ status: 404, description: '`NO_ENCONTRADO`', schema: ESQUEMA_ERROR })
   @ApiResponse({
     status: 409,
-    description: '`OPERACION_NO_PERMITIDA` (propio rol, o usuario CLIENTE)',
+    description:
+      '`OPERACION_NO_PERMITIDA` (propio rol, usuario CLIENTE o último admin activo; spec 002, ' +
+      'FR-016: `regla: COMERCIANTE_CON_PUESTOS` si es un comerciante con puestos asociados)',
     schema: ESQUEMA_ERROR,
   })
   async cambiarRol(

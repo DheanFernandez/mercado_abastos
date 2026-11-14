@@ -105,6 +105,7 @@ pnpm install
 pnpm dev:infra:up        # PostgreSQL + Redis locales, espera a que estén sanos
 pnpm dev:db:migrate      # aplica supabase/migrations pendientes (idempotente)
 pnpm dev:seed-admin      # admin@mercado.local / admin-local-123 (idempotente)
+pnpm dev:seed-market     # 10 sectores, 200 puestos y 5 comerciantes de demostración (idempotente)
 pnpm dev                 # API en 127.0.0.1:4000 y web en 127.0.0.1:3000
 ```
 
@@ -121,6 +122,46 @@ Comprueba `http://127.0.0.1:4000/health/ready`: debe responder `ok` con `databas
   (sección 4).
 - Los correos de activación y recuperación se escriben en el log de la API (`EMAIL_PROVIDER=console`).
 - `dev:seed-admin` acepta `SEED_ADMIN_*` en la terminal para otro email o contraseña.
+
+### Pruebas desde el celular (misma red Wi-Fi)
+
+`next dev` escucha en todas las interfaces, pero bloquea los recursos de desarrollo pedidos desde un
+host distinto de `localhost`. Para abrir la web en `http://<IP de la PC>:3000` desde el celular:
+
+1. Averigua la IP de la PC en la red local (`ipconfig`, "Dirección IPv4" del adaptador Wi-Fi).
+2. En `apps/web/.env.local`, pon `DEV_ALLOWED_ORIGINS` con esa IP: solo el host, sin `http://` ni
+   puerto; varios separados por coma (p. ej. `DEV_ALLOWED_ORIGINS=192.168.1.50`). Vacía o ausente →
+   ningún host extra. Solo se aplica con `next dev`; en build y producción se ignora.
+3. Para que el refresh y el logout no den 403 `ORIGEN_NO_PERMITIDO`, pon también en `apps/api/.env`
+   `APP_WEB_URL=http://<IP de la PC>:3000` (los enlaces de los correos usarán ese origen).
+4. Reinicia `pnpm dev` (la configuración se lee al arrancar). Si Windows lo pregunta, permite Node en
+   redes privadas en el firewall.
+
+La IP de cada uno vive solo en sus `.env` locales, que no se versionan.
+
+### Datos de demostración del mercado (spec 002)
+
+`pnpm dev:seed-market` (requiere antes `dev:seed-admin`) crea, pasando por los casos de uso y con su
+auditoría, 10 sectores (Carnes, Pollería, Pescados y mariscos, Frutas, Verduras, Abarrotes, Lácteos y
+huevos, Panadería, Comidas, Juguería) con 20 puestos cada uno (códigos `CAR-01` … `JUG-20`): los 200
+puestos de SC-008. Es idempotente: identifica sectores por nombre, puestos por código y comerciantes por
+email, y no deshace lo cambiado a mano desde las pantallas. Igual que `dev:seed-admin`, **se niega a
+ejecutarse** si `DATABASE_URL` no es local: estas cuentas y su contraseña nunca llegan a Supabase.
+
+Cuentas locales (solo Docker de desarrollo):
+
+| Cuenta                       | Contraseña              | Puestos (estado final)                         |
+| ---------------------------- | ----------------------- | ---------------------------------------------- |
+| `admin@mercado.local`        | `admin-local-123`       | — (`dev:seed-admin`)                           |
+| `comerciante1@mercado.local` | `comerciante-local-123` | CAR-01 activo y abierto, POL-01 activo cerrado |
+| `comerciante2@mercado.local` | `comerciante-local-123` | FRU-01 y FRU-02 abiertos, VER-01 SUSPENDIDO    |
+| `comerciante3@mercado.local` | `comerciante-local-123` | PES-01 abierto, PES-02 INACTIVO                |
+| `comerciante4@mercado.local` | `comerciante-local-123` | ABA-01 y LAC-01 abiertos, PAN-01 cerrado       |
+| `comerciante5@mercado.local` | `comerciante-local-123` | COM-01 y JUG-01 abiertos                       |
+
+Con ellas se prueban a mano la tienda en solo lectura (FR-021, `comerciante2` en VER-01), "abrir"
+deshabilitado (`comerciante3` en PES-02) y RB-01 (un comerciante que abre `/mi-puesto/<id>` de otro).
+Los otros 188 puestos quedan INACTIVOS y sin comerciante.
 
 ## 1. API en Render
 

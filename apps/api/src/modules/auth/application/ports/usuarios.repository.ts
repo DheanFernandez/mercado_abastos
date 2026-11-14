@@ -15,6 +15,10 @@ export interface UsuariosRepository {
   /** Ordenado por fecha de alta, del más reciente al más antiguo (FR-025). */
   listar(filtro: FiltroListadoUsuarios): Promise<{ items: Usuario[]; total: number }>;
   buscarPorId(id: string, tx?: DbTx): Promise<Usuario | null>;
+  /** Id, nombre, email y estado de los usuarios con esos ids (los que no existen se omiten). */
+  buscarResumenes(
+    ids: readonly string[],
+  ): Promise<{ id: string; nombre: string; email: string; estado: EstadoCuenta }[]>;
   /** `email` ya normalizado. */
   buscarPorEmail(email: string, tx?: DbTx): Promise<Usuario | null>;
   /**

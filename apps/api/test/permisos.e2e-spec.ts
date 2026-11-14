@@ -10,15 +10,20 @@ import {
 } from './setup/fixtures.js';
 import { desdeIp, ipAleatoria } from './setup/ip.js';
 import type { Usuario } from '../src/modules/auth/domain/usuario.js';
-import { MATRIZ, type FilaMatriz } from './permisos/matriz.js';
+import { MATRIZ, type FilaMatriz, type IdsObjetivo } from './permisos/matriz.js';
+import { asociarDirecto, crearPuesto, crearSector } from './setup/mercado.js';
 import { crearAppPrueba, type AppPrueba } from './setup/test-app.js';
 
 const PREFIJO = '/api/v1';
 
-function peticion(t: AppPrueba, fila: FilaMatriz, idUsuario: string) {
-  const ruta = `${PREFIJO}${fila.ruta.replace('{id}', idUsuario)}`;
-  const req = request(t.http)[fila.metodo](ruta).set(desdeIp(ipAleatoria()));
-  return fila.cuerpo ? req.send(fila.cuerpo) : req;
+function rutaDe(fila: FilaMatriz, ids: IdsObjetivo): string {
+  return `${PREFIJO}${fila.ruta.replace('{id}', ids[fila.objetivo ?? 'usuario'])}`;
+}
+
+function peticion(t: AppPrueba, fila: FilaMatriz, ids: IdsObjetivo) {
+  const req = request(t.http)[fila.metodo](rutaDe(fila, ids)).set(desdeIp(ipAleatoria()));
+  if (!fila.cuerpo) return req;
+  return req.send(typeof fila.cuerpo === 'function' ? fila.cuerpo(ids) : fila.cuerpo);
 }
 
 const casosDenegados = MATRIZ.flatMap((fila) =>
@@ -34,12 +39,24 @@ describe('matriz de permisos', () => {
   // Usuario sobre el que actúan las rutas con {id}: así las filas permitidas (p. ej. suspender) no
   // afectan a las sesiones con las que se prueban los demás casos.
   let objetivo: Usuario;
+  // Recursos de la 002 sobre los que actúan sus filas (`objetivo` de FilaMatriz).
+  let ids: IdsObjetivo;
 
   beforeAll(async () => {
     t = await crearAppPrueba();
     await t.limpiar();
     sesiones = await sesionesPorRol(t);
     objetivo = await crearUsuario(t, { rol: 'CLIENTE' });
+    const sector = await crearSector(t, sesiones.ADMIN, 'Sector objetivo de la matriz');
+    const puesto = await crearPuesto(t, sesiones.ADMIN, { sectorId: sector.id, code: 'OBJ-1' });
+    const propio = await crearPuesto(t, sesiones.ADMIN, { sectorId: sector.id, code: 'OBJ-2' });
+    await asociarDirecto(t, {
+      puestoId: propio.id,
+      comercianteId: sesiones.COMERCIANTE.usuario.id,
+      adminId: sesiones.ADMIN.usuario.id,
+      estado: 'ACTIVO',
+    });
+    ids = { usuario: objetivo.id, sector: sector.id, puesto: puesto.id, puestoPropio: propio.id };
   });
 
   afterAll(async () => {
@@ -56,9 +73,7 @@ describe('matriz de permisos', () => {
     async (caso) => {
       const antes = await huellaDelSistema(t);
 
-      const respuesta = await peticion(t, caso, objetivo.id)
-        .set(sesiones[caso.rol].auth)
-        .expect(403);
+      const respuesta = await peticion(t, caso, ids).set(sesiones[caso.rol].auth).expect(403);
 
       expect(respuesta.body).toEqual({
         statusCode: 403,
@@ -70,14 +85,14 @@ describe('matriz de permisos', () => {
   );
 
   it.each(MATRIZ)('FR-030 sin sesión recibe 401 NO_AUTENTICADO en $metodo $ruta', async (fila) => {
-    const respuesta = await peticion(t, fila, objetivo.id).expect(401);
+    const respuesta = await peticion(t, fila, ids).expect(401);
     expect(respuesta.body.code).toBe('NO_AUTENTICADO');
   });
 
   it.each(casosPermitidos)(
     'FR-030 un rol permitido ($rol) no recibe 401 ni 403 en $metodo $ruta',
     async (caso) => {
-      const respuesta = await peticion(t, caso, objetivo.id).set(sesiones[caso.rol].auth);
+      const respuesta = await peticion(t, caso, ids).set(sesiones[caso.rol].auth);
       expect([401, 403]).not.toContain(respuesta.status);
     },
   );
@@ -86,7 +101,7 @@ describe('matriz de permisos', () => {
     for (const caso of casosDenegados) {
       const sesion = sesiones[caso.rol];
       const ip = ipAleatoria();
-      const ruta = `${PREFIJO}${caso.ruta.replace('{id}', objetivo.id)}`;
+      const ruta = rutaDe(caso, ids);
       const respuesta = await request(t.http)
         [caso.metodo](`${ruta}?page=1`)
         .set(desdeIp(ip))
@@ -110,6 +125,26 @@ describe('matriz de permisos', () => {
         ip,
       });
     }
+  });
+
+  it('FR-032 una ruta de 5.000 caracteres deja exactamente un ACCESO_DENEGADO con la ruta recortada a 256 (spec 002, aclaración FR-026)', async () => {
+    const ruta = `${PREFIJO}/users/${'x'.repeat(5000)}`;
+    const respuesta = await request(t.http)
+      .get(ruta)
+      .set(desdeIp(ipAleatoria()))
+      .set(sesiones.CLIENTE.auth)
+      .expect(403);
+
+    const filas = await t.sql`
+      select entity_type, entity_id, details
+      from audit_log where action = 'ACCESO_DENEGADO' and request_id = ${respuesta.headers['x-request-id']}`;
+    expect(filas).toEqual([
+      {
+        entity_type: 'RUTA',
+        entity_id: ruta.slice(0, 256),
+        details: { metodo: 'GET', ruta: ruta.slice(0, 256), rolesPermitidos: ['ADMIN'] },
+      },
+    ]);
   });
 
   it('FR-032 un 403 que no viene del guard de roles (CUENTA_SUSPENDIDA en el login) no genera ACCESO_DENEGADO', async () => {
@@ -143,7 +178,14 @@ describe('matriz de permisos con la auditoría caída', () => {
       const sesiones = await sesionesPorRol(t);
       const [caso] = casosDenegados;
 
-      const respuesta = await peticion(t, caso!, sesiones.CLIENTE.usuario.id)
+      // La primera fila es de la 001 (GET /users): solo usa el id de usuario.
+      const id = sesiones.CLIENTE.usuario.id;
+      const respuesta = await peticion(t, caso!, {
+        usuario: id,
+        sector: id,
+        puesto: id,
+        puestoPropio: id,
+      })
         .set(sesiones[caso!.rol].auth)
         .expect(403);
 

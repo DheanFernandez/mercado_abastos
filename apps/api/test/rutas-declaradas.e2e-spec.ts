@@ -1,18 +1,22 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rutasRegistradas, type Ruta } from './setup/rutas.js';
 import { crearAppPrueba, type AppPrueba } from './setup/test-app.js';
 
-const CONTRATO = fileURLToPath(
-  new URL('../../../specs/001-auth-usuarios/contracts/openapi.yaml', import.meta.url),
-);
+// Contratos de todas las specs (`specs/NNN-*/contracts/openapi.yaml`), todos con `servers: /api/v1`.
+const SPECS = fileURLToPath(new URL('../../../specs/', import.meta.url));
+const CONTRATOS = readdirSync(SPECS, { withFileTypes: true })
+  .filter((d) => d.isDirectory() && /^\d{3}-/.test(d.name))
+  .map((d) => ({ spec: d.name, ruta: join(SPECS, d.name, 'contracts', 'openapi.yaml') }))
+  .filter((c) => existsSync(c.ruta));
 
-// Fuera de /api/v1 y del contrato a propósito (plan, Complexity Tracking VII).
+// Fuera de /api/v1 y del contrato a propósito (plan de la 001, Complexity Tracking VII).
 const FUERA_DEL_CONTRATO = new Set(['GET /health', 'GET /health/ready']);
 
-/** Rutas del contrato como "MÉTODO /ruta" (relativas a /api/v1), leídas sin dependencias de YAML. */
-function rutasDelContrato(): Set<string> {
-  const lineas = readFileSync(CONTRATO, 'utf8').split(/\r?\n/);
+/** Rutas de un contrato como "MÉTODO /ruta" (relativas a /api/v1), leídas sin dependencias de YAML. */
+function rutasDeUnContrato(contrato: string): Set<string> {
+  const lineas = readFileSync(contrato, 'utf8').split(/\r?\n/);
   const rutas = new Set<string>();
   let enPaths = false;
   let actual = '';
@@ -28,6 +32,11 @@ function rutasDelContrato(): Set<string> {
     if (metodo && actual) rutas.add(`${metodo[1]!.toUpperCase()} ${actual}`);
   }
   return rutas;
+}
+
+/** Unión de las rutas de todos los contratos. */
+function rutasDelContrato(): Set<string> {
+  return new Set(CONTRATOS.flatMap((c) => [...rutasDeUnContrato(c.ruta)]));
 }
 
 describe('rutas declaradas', () => {
@@ -54,12 +63,24 @@ describe('rutas declaradas', () => {
     expect(sinDeclarar.map((r) => r.clave)).toEqual([]);
   });
 
-  it('VII toda ruta publicada existe en contracts/openapi.yaml', () => {
+  it('VII lee los contratos de la 001 (18 rutas) y de la 002 (16 rutas)', () => {
+    const porSpec = Object.fromEntries(
+      CONTRATOS.map((c) => [c.spec, rutasDeUnContrato(c.ruta).size]),
+    );
+    expect(porSpec).toMatchObject({ '001-auth-usuarios': 18, '002-mercado-puestos': 16 });
+  });
+
+  it('VII toda ruta publicada existe en algún contracts/openapi.yaml', () => {
     const contrato = rutasDelContrato();
-    expect(contrato.size).toBe(18);
     const fuera = rutas
       .map((r) => r.clave)
       .filter((clave) => !FUERA_DEL_CONTRATO.has(clave) && !contrato.has(clave));
     expect(fuera).toEqual([]);
+  });
+
+  it('VII toda ruta de los contratos está implementada (falla hasta terminar la fase 5 de la 002)', () => {
+    const registradas = new Set(rutas.map((r) => r.clave));
+    const pendientes = [...rutasDelContrato()].filter((clave) => !registradas.has(clave));
+    expect(pendientes).toEqual([]);
   });
 });

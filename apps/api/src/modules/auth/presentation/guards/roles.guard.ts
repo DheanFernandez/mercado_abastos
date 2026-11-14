@@ -1,4 +1,5 @@
 import { Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common';
+import { MENSAJE_ACCESO_DENEGADO } from '../../../../common/domain/mensajes.js';
 import { Reflector } from '@nestjs/core';
 import type { Rol } from '@mercado/shared';
 import type { Request } from 'express';
@@ -16,7 +17,7 @@ export class AccesoDenegadoException extends AppException {
     readonly ruta: string,
     readonly rolesPermitidos: readonly Rol[],
   ) {
-    super('ACCESO_DENEGADO', 'No tienes permiso para realizar esta acción.');
+    super('ACCESO_DENEGADO', MENSAJE_ACCESO_DENEGADO);
     this.name = 'AccesoDenegadoException';
   }
 }

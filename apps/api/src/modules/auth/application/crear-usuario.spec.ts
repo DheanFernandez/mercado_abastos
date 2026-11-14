@@ -20,6 +20,7 @@ function preparar() {
   const eventos: string[] = [];
   const usuarios = {
     buscarPorId: vi.fn(),
+    buscarResumenes: vi.fn(),
     buscarPorIdParaActualizar: vi.fn(),
     listar: vi.fn(),
     buscarPorEmail: vi.fn(),

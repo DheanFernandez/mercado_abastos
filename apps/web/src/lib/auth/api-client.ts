@@ -22,7 +22,7 @@ export function registrarPerdidaDeSesion(accion: () => void): void {
 const dormir = (ms: number) => new Promise((resolver) => setTimeout(resolver, ms));
 
 interface Opciones {
-  metodo?: 'GET' | 'POST' | 'PUT' | 'PATCH';
+  metodo?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   cuerpo?: unknown;
   /** Por defecto true: envía el Bearer y renueva ante 401. Falso en login, registro, etc. */
   autenticada?: boolean;

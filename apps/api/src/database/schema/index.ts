@@ -2,3 +2,4 @@
 // drizzle-kit lee este archivo para generar las migraciones en supabase/migrations.
 export * from '../../modules/auth/infrastructure/schema.js';
 export * from '../../modules/audit/infrastructure/schema.js';
+export * from '../../modules/market/infrastructure/schema.js';

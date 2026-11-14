@@ -8,6 +8,7 @@ import {
 import { ESTADO_HTTP_POR_CODIGO, type CodigoError, type ErrorResponse } from '@mercado/shared';
 import type { Request, Response } from 'express';
 import { ErrorDominio } from '../domain/error-dominio.js';
+import { MENSAJE_ACCESO_DENEGADO } from '../domain/mensajes.js';
 import { redactSecrets } from '../redact.js';
 import { AppException } from './app-exception.js';
 
@@ -18,7 +19,7 @@ const MENSAJE_INTERNO = 'Ocurrió un error inesperado. Inténtalo de nuevo.';
 const POR_ESTADO: Record<number, { code: CodigoError; message: string }> = {
   400: { code: 'VALIDACION', message: 'Revisa los datos ingresados.' },
   401: { code: 'NO_AUTENTICADO', message: 'Inicia sesión para continuar.' },
-  403: { code: 'ACCESO_DENEGADO', message: 'No tienes permiso para realizar esta acción.' },
+  403: { code: 'ACCESO_DENEGADO', message: MENSAJE_ACCESO_DENEGADO },
   404: { code: 'NO_ENCONTRADO', message: 'No se encontró el recurso solicitado.' },
   413: { code: 'VALIDACION', message: 'Los datos enviados son demasiado grandes.' },
   429: { code: 'DEMASIADAS_PETICIONES', message: 'Demasiadas peticiones. Inténtalo más tarde.' },

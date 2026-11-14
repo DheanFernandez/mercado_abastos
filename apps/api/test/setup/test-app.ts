@@ -108,6 +108,12 @@ const TABLAS = [
   'auth_refresh_tokens',
   'auth_one_time_tokens',
   'account_status_log',
+  // Spec 002 (market)
+  'sectors',
+  'stalls',
+  'stall_status_log',
+  'stall_assignments',
+  'stores',
 ];
 
 /** Arranca la API completa con `configurarApp`, contra el PostgreSQL y el Redis de Docker. */

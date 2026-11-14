@@ -23,6 +23,28 @@ const VALIDOS = {
   CUENTA_SUSPENDIDA: { motivo: 'Fraude reportado', sesionesCerradas: 3 },
   CUENTA_REACTIVADA: { motivo: 'Aclarado con el puesto', estadoNuevo: 'ACTIVA' },
   ACCESO_DENEGADO: { metodo: 'GET', ruta: '/api/v1/users', rolesPermitidos: ['ADMIN'] },
+  // Spec 002 (research R10)
+  SECTOR_CREADO: { nombre: 'Carnes' },
+  SECTOR_EDITADO: { cambios: { name: { antes: 'Carnes', despues: 'Carnes y aves' } } },
+  SECTOR_ELIMINADO: { nombre: 'Carnes' },
+  PUESTO_CREADO: { codigo: 'C-01', sectorId: UUID, numero: '12' },
+  PUESTO_EDITADO: { cambios: { number: { antes: '12', despues: '14' } } },
+  PUESTO_ESTADO_CAMBIADO: {
+    estadoAnterior: 'ACTIVO',
+    estadoNuevo: 'SUSPENDIDO',
+    motivo: 'Reclamo grave de un cliente',
+    causa: 'ADMIN',
+  },
+  COMERCIANTE_ASOCIADO: { comercianteId: UUID },
+  COMERCIANTE_REASIGNADO: {
+    comercianteAnteriorId: UUID,
+    comercianteNuevoId: '9d1f5a3c-2b4e-4f6a-8c7d-0e1f2a3b4c5d',
+    motivo: 'Traspaso del puesto',
+  },
+  COMERCIANTE_DESASOCIADO: { comercianteAnteriorId: UUID, motivo: 'Dejó el mercado' },
+  TIENDA_EDITADA: { cambios: { name: { antes: 'Puesto C-01', despues: 'Carnes Rosa' } } },
+  TIENDA_ABIERTA: { causa: 'COMERCIANTE' },
+  TIENDA_CERRADA: { causa: 'REASIGNACION' },
 } as const;
 
 // Detalles que deben rechazarse por su forma.
@@ -38,6 +60,32 @@ const INVALIDOS: [keyof typeof VALIDOS, Record<string, unknown>][] = [
   ['ACCESO_DENEGADO', { metodo: 'GET', ruta: '/api/v1/users' }],
   ['LOGIN_OK', { sesionId: 'no-es-uuid' }],
   ['REGISTRO', { cualquierCosa: 1 }],
+  // Spec 002
+  ['SECTOR_CREADO', {}],
+  ['SECTOR_EDITADO', { cambios: { code: { antes: 'a', despues: 'b' } } }],
+  ['PUESTO_CREADO', { codigo: 'C-01', sectorId: 'x', numero: '12' }],
+  ['PUESTO_EDITADO', { cambios: { code: { antes: 'C-01', despues: 'C-02' } } }],
+  ['PUESTO_ESTADO_CAMBIADO', { estadoAnterior: 'ACTIVO', estadoNuevo: 'CERRADO', causa: 'ADMIN' }],
+  ['PUESTO_ESTADO_CAMBIADO', { estadoAnterior: 'ACTIVO', estadoNuevo: 'INACTIVO' }],
+  ['COMERCIANTE_ASOCIADO', { comercianteId: UUID, extra: true }],
+  ['COMERCIANTE_REASIGNADO', { comercianteAnteriorId: UUID, comercianteNuevoId: UUID }],
+  ['COMERCIANTE_DESASOCIADO', { comercianteAnteriorId: UUID }],
+  ['TIENDA_EDITADA', { cambios: { isOpen: { antes: false, despues: true } } }],
+  ['TIENDA_ABIERTA', {}],
+  ['TIENDA_CERRADA', { causa: 'OTRA' }],
+  // ACCESO_DENEGADO: ni una mezcla de las dos variantes ni una causa desconocida.
+  [
+    'ACCESO_DENEGADO',
+    { metodo: 'GET', ruta: '/x', rolesPermitidos: ['ADMIN'], causa: 'PUESTO_AJENO' },
+  ],
+  ['ACCESO_DENEGADO', { metodo: 'GET', ruta: '/x', causa: 'OTRA' }],
+  // Spec 002, aclaración FR-026: textos de la petición sin recortar, o idPedido en la variante de rol.
+  ['ACCESO_DENEGADO', { metodo: 'GET', ruta: `/${'x'.repeat(256)}`, rolesPermitidos: ['ADMIN'] }],
+  [
+    'ACCESO_DENEGADO',
+    { metodo: 'GET', ruta: '/x', causa: 'PUESTO_AJENO', idPedido: 'y'.repeat(65) },
+  ],
+  ['ACCESO_DENEGADO', { metodo: 'GET', ruta: '/x', rolesPermitidos: ['ADMIN'], idPedido: 'y' }],
 ];
 
 describe('details por acción', () => {
@@ -52,6 +100,41 @@ describe('details por acción', () => {
         `${accion} ${JSON.stringify(detalles)}`,
       ).toThrow(EntradaAuditoriaInvalida);
     }
+  });
+
+  it('RB-01 ACCESO_DENEGADO admite la variante de puesto ajeno de la spec 002', () => {
+    const detalles = {
+      metodo: 'PUT',
+      ruta: `/api/v1/me/stalls/${UUID}/store`,
+      causa: 'PUESTO_AJENO',
+    };
+    expect(validarDetalles('ACCESO_DENEGADO', detalles)).toEqual(detalles);
+  });
+
+  it('RB-01 FR-026 ACCESO_DENEGADO admite idPedido de hasta 64 caracteres y ruta de hasta 256', () => {
+    const detalles = {
+      metodo: 'GET',
+      ruta: '/'.padEnd(256, 'x'),
+      causa: 'PUESTO_AJENO',
+      idPedido: 'x'.repeat(64),
+    };
+    expect(validarDetalles('ACCESO_DENEGADO', detalles)).toEqual(detalles);
+  });
+
+  it('FR-029 TIENDA_EDITADA guarda el horario anterior y el nuevo completos', () => {
+    const semana = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'];
+    const cerrado = semana.map((day) => ({ day, closed: true }));
+    const lunes = [
+      { day: 'LUNES', closed: false, opensAt: '06:00', closesAt: '14:00' },
+      ...cerrado.slice(1),
+    ];
+    const detalles = { cambios: { hours: { antes: cerrado, despues: lunes } } };
+    expect(validarDetalles('TIENDA_EDITADA', detalles)).toEqual(detalles);
+    expect(() =>
+      validarDetalles('TIENDA_EDITADA', {
+        cambios: { hours: { antes: cerrado.slice(1), despues: lunes } },
+      }),
+    ).toThrow(EntradaAuditoriaInvalida);
   });
 
   it('FR-037 una clave de secreto en details se rechaza', () => {

@@ -8,6 +8,7 @@ import { quitaAdminActivo, validarCambioRol } from '../domain/politica-rol.js';
 import { sinContrasena, type UsuarioPublico } from '../domain/usuario.js';
 import type { Actor } from './enlaces-activacion.service.js';
 import { USUARIOS_REPOSITORY, type UsuariosRepository } from './ports/usuarios.repository.js';
+import { RegistroRestriccionesRol } from './registro-restricciones-rol.js';
 import { RevocarSesiones } from './revocar-sesiones.service.js';
 
 /**
@@ -15,6 +16,9 @@ import { RevocarSesiones } from './revocar-sesiones.service.js';
  * (FR-016, motivo CAMBIO_ROL) y ROL_CAMBIADO se confirman juntos; después del commit se borran las
  * marcas de Redis para que la siguiente petición del usuario reciba 401. Comparte con la suspensión
  * el bloqueo común y el recuento de admins activos: nunca se queda el sistema sin admins (R11b).
+ *
+ * Antes de cambiar el rol ejecuta las restricciones que otros módulos registraron (spec 002, FR-016:
+ * un comerciante con puestos no cambia de rol), con la fila del usuario ya bloqueada.
  */
 @Injectable()
 export class CambiarRolUseCase {
@@ -23,6 +27,7 @@ export class CambiarRolUseCase {
     @Inject(USUARIOS_REPOSITORY) private readonly usuarios: UsuariosRepository,
     private readonly revocar: RevocarSesiones,
     @Inject(AUDIT_RECORDER) private readonly auditoria: AuditRecorder,
+    private readonly restricciones: RegistroRestriccionesRol,
   ) {}
 
   async ejecutar(
@@ -41,6 +46,7 @@ export class CambiarRolUseCase {
       const datos = { actorId: actor.id, usuarioId, rolActual: actual.rol, rolNuevo };
       const { cambia } = validarCambioRol(datos);
       if (!cambia) return { usuario: actual, revocadas: [] };
+      await this.restricciones.comprobar({ usuarioId, rolActual: actual.rol, rolNuevo }, tx);
       if (quitaAdminActivo(actual, rolNuevo)) {
         validarCambioRol({
           ...datos,

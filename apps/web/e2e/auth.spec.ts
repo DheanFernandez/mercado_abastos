@@ -1,67 +1,20 @@
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { readdirSync, readFileSync } from 'node:fs';
-import path from 'node:path';
+import { expect, test } from '@playwright/test';
+import {
+  ADMIN,
+  celular,
+  enlaceDelBuzon,
+  ingresar,
+  sinDesplazamientoHorizontal,
+  sinHmr,
+  unico,
+} from './helpers';
 
-const BUZON = path.resolve(__dirname, '../../api/.correos');
-const ADMIN = { email: 'admin@mercado.local', password: 'admin-local-123' };
 const CLAVE = 'clave-e2e-web-1';
 const NUEVA = 'clave-e2e-web-2';
-
-const unico = () => `${Date.now()}${Math.floor(Math.random() * 1000)}`;
-const celular = () => `9${String(Date.now()).slice(-8)}`;
-
-/** Enlace del correo más reciente del tipo indicado para ese email (espera a que el worker lo escriba). */
-async function enlaceDelBuzon(email: string, tipo: 'activacion' | 'recuperacion'): Promise<string> {
-  for (let intento = 0; intento < 40; intento++) {
-    const archivos = readdirSync(BUZON)
-      .filter((f) => f.endsWith(`-${tipo}.txt`))
-      .sort()
-      .reverse();
-    for (const archivo of archivos) {
-      const texto = readFileSync(path.join(BUZON, archivo), 'utf-8');
-      if (!texto.includes(`Para: ${email}`)) continue;
-      const enlace = texto.match(/https?:\/\/\S+#t=[A-Za-z0-9_-]+/)?.[0];
-      if (enlace) return enlace;
-    }
-    await new Promise((r) => setTimeout(r, 500));
-  }
-  throw new Error(`No llegó el correo de ${tipo} para ${email} a ${BUZON}`);
-}
-
-/**
- * Sin HMR: `next dev` puede enviar avisos de recompilación que recargan la página (y una recarga borra el
- * estado de la pantalla). Las pruebas miran la app, no el servidor de desarrollo.
- */
-async function sinHmr(contexto: BrowserContext) {
-  await contexto.routeWebSocket(/\/_next\/(webpack-)?hmr/, (ws) => {
-    // El cliente de desarrollo necesita la conexión para hidratar; solo se descartan los avisos de recarga.
-    const servidor = ws.connectToServer();
-    servidor.onMessage((m) => {
-      if (!String(m).includes('"restart"')) ws.send(m);
-    });
-    ws.onMessage((m) => servidor.send(m));
-  });
-}
 
 test.beforeEach(async ({ context }) => {
   await sinHmr(context);
 });
-
-async function ingresar(page: Page, email: string, password: string) {
-  await page.goto('/ingresar', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('heading', { name: 'Ingresar' })).toBeVisible();
-  await page.getByLabel('Email').filter({ visible: true }).fill(email);
-  await page.getByLabel('Contraseña', { exact: true }).filter({ visible: true }).fill(password);
-  await page.getByRole('button', { name: 'Ingresar' }).click();
-}
-
-async function sinDesplazamientoHorizontal(page: Page) {
-  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-  }));
-  expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
-}
 
 test('H5 el admin crea un usuario, este activa su cuenta con el enlace del correo e inicia sesión', async ({
   page,
@@ -100,7 +53,8 @@ test('H5 el admin crea un usuario, este activa su cuenta con el enlace del corre
   await expect(invitado).toHaveURL(/\/ingresar$/);
 
   await ingresar(invitado, email, CLAVE);
-  await expect(invitado).toHaveURL(/\/perfil$/);
+  // Spec 002 (T068): tras iniciar sesión, el comerciante va a su puesto.
+  await expect(invitado).toHaveURL(/\/mi-puesto$/);
   await contexto.close();
 });
 

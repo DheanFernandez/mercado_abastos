@@ -25,6 +25,9 @@ export function contextoPeticionMiddleware(originSecret: string | undefined) {
       ip: ipDelCliente(req, originSecret),
       requestId: req.requestId ?? null,
       userAgent: userAgent ? userAgent.slice(0, MAX_USER_AGENT) : null,
+      metodo: req.method,
+      // Igual que la ruta que audita el guard de roles: sin query string.
+      ruta: (req.originalUrl ?? req.url ?? '').split('?')[0] ?? '',
     };
     next();
   };

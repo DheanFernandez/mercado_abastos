@@ -29,6 +29,7 @@ function usuario(cambios: Partial<Usuario> = {}): Usuario {
 function preparar(encontrado: Usuario | null = usuario()) {
   const usuarios = {
     buscarPorId: vi.fn(),
+    buscarResumenes: vi.fn(),
     buscarPorIdParaActualizar: vi.fn(),
     insertarSiNoExiste: vi.fn(),
     cambiarEstado: vi.fn(),

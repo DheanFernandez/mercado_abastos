@@ -37,6 +37,10 @@ const MENSAJES: Record<string, string> = {
   ORIGEN_NO_PERMITIDO: 'Esta página no está autorizada para esa operación.',
   ACCESO_DENEGADO: 'No tienes permiso para hacer esto.',
   NO_ENCONTRADO: 'No encontramos lo que buscas.',
+  // Spec 002
+  NOMBRE_EN_USO: 'Ya existe un sector con ese nombre.',
+  CODIGO_EN_USO: 'Ya existe un puesto con ese código.',
+  NUMERO_EN_USO: 'Ese número ya lo tiene otro puesto del mismo sector.',
   CONTRASENA_ACTUAL_INCORRECTA: 'La contraseña actual no es correcta.',
   SERVICIO_NO_DISPONIBLE: 'El servicio no está disponible por ahora. Inténtalo en unos minutos.',
   ERROR_INTERNO: GENERICO,
@@ -46,6 +50,11 @@ const MENSAJES: Record<string, string> = {
 function enMinutos(segundos: number): string {
   const m = Math.ceil(segundos / 60);
   return m <= 1 ? 'un minuto' : `${m} minutos`;
+}
+
+/** El error es un 403 por permiso (rol, o puesto ajeno o inexistente: RB-01). */
+export function esAccesoDenegado(error: unknown): boolean {
+  return error instanceof ApiError && error.codigo === 'ACCESO_DENEGADO';
 }
 
 /** Mensaje en español para mostrar al usuario a partir de cualquier error. */

@@ -28,6 +28,7 @@ function preparar(estado: EstadoCuenta = 'PENDIENTE_ACTIVACION') {
   const eventos: string[] = [];
   const usuarios = {
     buscarPorId: vi.fn(),
+    buscarResumenes: vi.fn(),
     buscarPorIdParaActualizar: vi.fn().mockResolvedValue(usuarioEn(estado)),
     listar: vi.fn(),
     buscarPorEmail: vi.fn(),
