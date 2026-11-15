@@ -36,6 +36,9 @@ pnpm lint                    # oxlint (api) y ESLint (web)
 pnpm test                    # pruebas unitarias (Vitest)
 pnpm format                  # Prettier (format:check para solo verificar)
 pnpm --filter api test:e2e   # pruebas de integración/e2e de la API
+pnpm dev:seed-market         # sectores, 200 puestos y comerciantes de demostración (Docker local)
+pnpm dev:seed-catalog        # categorías y productos de Frutas (FRU-01, FRU-02); requiere dev:seed-market
+pnpm --filter api storage:verificar  # prueba manual de Supabase Storage real (apps/api/.env.supabase, ignorado)
 pnpm --filter api db:generate  # Drizzle genera supabase/migrations/<timestamp>_*.sql (ADR-006)
 supabase db push             # aplica migraciones (solo Supabase CLI)
 ```

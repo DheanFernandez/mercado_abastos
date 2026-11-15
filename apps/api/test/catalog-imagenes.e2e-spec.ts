@@ -251,7 +251,7 @@ describe('imágenes de producto (H3)', () => {
       const producto = await nuevoProducto({ name: `Palta fuerte ${ronda}` });
       const rutas = await Promise.all(Array.from({ length: 5 }, () => subir(producto.id)));
       const respuestas = await Promise.all(rutas.map((ruta) => confirmar(producto.id, ruta)));
-      const estados = respuestas.map((r) => r.status).sort();
+      const estados = respuestas.map((r) => r.status).sort((x, y) => x - y);
       expect(estados).toEqual([201, 201, 201, 409, 409]);
       for (const r of respuestas.filter((x) => x.status === 409)) {
         expect(r.body.details.regla).toBe('LIMITE_IMAGENES');
@@ -268,7 +268,7 @@ describe('imágenes de producto (H3)', () => {
     const producto = await nuevoProducto();
     const ruta = await subir(producto.id);
     const [a, b] = await Promise.all([confirmar(producto.id, ruta), confirmar(producto.id, ruta)]);
-    expect([a.status, b.status].sort()).toEqual([200, 201]);
+    expect([a.status, b.status].sort((x, y) => x - y)).toEqual([200, 201]);
     expect(await imagenesEnBd(producto.id)).toHaveLength(1);
   });
 

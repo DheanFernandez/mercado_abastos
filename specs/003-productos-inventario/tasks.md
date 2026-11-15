@@ -132,20 +132,20 @@ prevista, se detiene antes. Los puntos de control de las fases siguen siendo com
 
 ## Phase 6: US3 — Imágenes de producto y de tienda (P1) (Bloque B)
 
-- [ ] T034a Al **inicio del bloque B**: verificación mínima de la subida firmada contra Supabase real (script `apps/api/src/scripts/verificar-storage.ts` o curl): firmar, subir una imagen de prueba al bucket `mercado-imagenes`, comprobar `info`, leer por URL pública y borrar. Si la forma real difiere del doble en memoria o de `almacen-supabase.ts`, ajustarlos **antes** de seguir. Registrar el resultado en `docs/evidencias/003.md`
+- [x] T034a Al **inicio del bloque B**: verificación mínima de la subida firmada contra Supabase real (script `apps/api/src/scripts/verificar-storage.ts` o curl): firmar, subir una imagen de prueba al bucket `mercado-imagenes`, comprobar `info`, leer por URL pública y borrar. Si la forma real difiere del doble en memoria o de `almacen-supabase.ts`, ajustarlos **antes** de seguir. Registrar el resultado en `docs/evidencias/003.md`
 
 **Meta**: subida con URL firmada, confirmación verificada, hasta 3 imágenes con una principal, quitar con borrado del objeto e imagen de tienda con el mismo flujo.
 
 **Prueba independiente**: [quickstart.md](quickstart.md) §3 pasos 6–7.
 
-- [ ] T034 [P] [US3] Escribir `apps/api/src/modules/catalog/domain/imagenes.spec.ts` (debe fallar): primera imagen principal; cuota de 3; designar otra principal deja exactamente una; al quitar la principal pasa la de menor posición; reutilización del hueco de posición (FR-017, FR-018)
-- [ ] T035 [US3] Implementar `domain/imagenes.ts` hasta que pase T034
-- [ ] T036 [P] [US3] Escribir `apps/api/test/catalog-imagenes.e2e-spec.ts` (debe fallar): permiso con tipo/tamaño válidos devuelve ruta bajo el puesto y producto; 400 por GIF, 2 097 153 B y cuerpo vacío sin emitir permiso; 409 `LIMITE_IMAGENES` con 3; confirmar (201, principal, `IMAGEN_SUBIDA`); repetir confirmación → 200 sin duplicar; **ruta de otro puesto, de otro producto o mal formada → 400 sin registrar** (SC-004); objeto inexistente → 400; objeto de tipo o tamaño real inválido → borrado y 400; confirmaciones simultáneas que superarían 3 → solo 3; cambiar principal; quitar con borrado del objeto y fallo del borrado que no impide desasociar; auditoría sin `uploadUrl` ni `token` (FR-027); Storage caído → 503 y el resto del producto sigue funcionando
-- [ ] T037 [US3] Crear el puerto `application/ports/imagenes.repository.ts` y `infrastructure/drizzle-imagenes.repository.ts` (bloqueo del producto, `UNIQUE(path)`, posición libre, principal)
-- [ ] T038 [US3] Crear los casos de uso en `application/imagenes/imagenes.use-cases.ts` (permiso, confirmar, marcar principal, quitar): `exigirPropio`, `puesto-operable`, producto del puesto, validación de ruta con `ruta-imagen`, `info` del almacén, transacción y auditoría
-- [ ] T039 [US3] Añadir las cuatro rutas de imagen de producto a `me-products.controller.ts`
-- [ ] T040 [P] [US3] Escribir `apps/api/test/market-tienda-imagen.e2e-spec.ts` (debe fallar): permiso, confirmar con reemplazo que borra la anterior, quitar, ruta de otro puesto → 400, puesto SUSPENDIDO → 409, `IMAGEN_SUBIDA`/`IMAGEN_QUITADA` con entidad `TIENDA`
-- [ ] T041 [US3] Crear `apps/api/src/modules/market/application/imagen-tienda/imagen-tienda.use-cases.ts`, añadir a `TiendasRepository` el método que fija `image_path` y las tres rutas a `me-stalls.controller.ts`; registrar en `market.module.ts` (importa `StorageModule`)
+- [x] T034 [P] [US3] Escribir `apps/api/src/modules/catalog/domain/imagenes.spec.ts` (debe fallar): primera imagen principal; cuota de 3; designar otra principal deja exactamente una; al quitar la principal pasa la de menor posición; reutilización del hueco de posición (FR-017, FR-018)
+- [x] T035 [US3] Implementar `domain/imagenes.ts` hasta que pase T034
+- [x] T036 [P] [US3] Escribir `apps/api/test/catalog-imagenes.e2e-spec.ts` (debe fallar): permiso con tipo/tamaño válidos devuelve ruta bajo el puesto y producto; 400 por GIF, 2 097 153 B y cuerpo vacío sin emitir permiso; 409 `LIMITE_IMAGENES` con 3; confirmar (201, principal, `IMAGEN_SUBIDA`); repetir confirmación → 200 sin duplicar; **ruta de otro puesto, de otro producto o mal formada → 400 sin registrar** (SC-004); objeto inexistente → 400; objeto de tipo o tamaño real inválido → borrado y 400; confirmaciones simultáneas que superarían 3 → solo 3; cambiar principal; quitar con borrado del objeto y fallo del borrado que no impide desasociar; auditoría sin `uploadUrl` ni `token` (FR-027); Storage caído → 503 y el resto del producto sigue funcionando
+- [x] T037 [US3] Crear el puerto `application/ports/imagenes.repository.ts` y `infrastructure/drizzle-imagenes.repository.ts` (bloqueo del producto, `UNIQUE(path)`, posición libre, principal)
+- [x] T038 [US3] Crear los casos de uso en `application/imagenes/imagenes.use-cases.ts` (permiso, confirmar, marcar principal, quitar): `exigirPropio`, `puesto-operable`, producto del puesto, validación de ruta con `ruta-imagen`, `info` del almacén, transacción y auditoría
+- [x] T039 [US3] Añadir las cuatro rutas de imagen de producto a `me-products.controller.ts`
+- [x] T040 [P] [US3] Escribir `apps/api/test/market-tienda-imagen.e2e-spec.ts` (debe fallar): permiso, confirmar con reemplazo que borra la anterior, quitar, ruta de otro puesto → 400, puesto SUSPENDIDO → 409, `IMAGEN_SUBIDA`/`IMAGEN_QUITADA` con entidad `TIENDA`
+- [x] T041 [US3] Crear `apps/api/src/modules/market/application/imagen-tienda/imagen-tienda.use-cases.ts`, añadir a `TiendasRepository` el método que fija `image_path` y las tres rutas a `me-stalls.controller.ts`; registrar en `market.module.ts` (importa `StorageModule`)
 
 **Punto de control (revisión explícita: rutas de archivos)**: T036 y T040 en verde; primera verificación contra Storage real si hay entorno (research R4, riesgo).
 
@@ -157,10 +157,10 @@ prevista, se detiene antes. Los puntos de control de las fases siguen siendo com
 
 **Prueba independiente**: [quickstart.md](quickstart.md) §3 paso 8.
 
-- [ ] T042 [P] [US5] Escribir `apps/api/test/rb01-productos.e2e-spec.ts` (matriz con `"RB-01 …"` en el nombre): por cada operación (listar, crear, ver, editar, estado, stock, permiso de imagen, confirmar, principal, quitar, permiso de imagen de tienda, confirmar y quitar imagen de tienda) con puesto ajeno, inexistente, recién quitado y id no UUID → mismo 403 sin `details`, sin cambios y un `ACCESO_DENEGADO` por intento sin datos del puesto ajeno (SC-001, FR-022)
-- [ ] T043 [US5] Añadir a la matriz: cuerpo inválido con puesto ajeno → 400, no 403 (FR-024); producto de otro puesto bajo un puesto propio → 404 **exactamente igual** al de un producto inexistente: mismo código, mismo cuerpo (comparado campo a campo) y mismas cabeceras relevantes (`content-type`, `content-length`, `www-authenticate` si existe) (FR-023); ruta de imagen de otro puesto en confirmación; sesión de comerciante tras quitarle el puesto → 403 en la siguiente petición; cuenta suspendida o pendiente sin sesión válida (research R2)
-- [ ] T044 [P] [US5] Ampliar `apps/api/test/permisos.e2e-spec.ts` y `rutas-declaradas.e2e-spec.ts` con las 16 operaciones: CLIENTE, REPARTIDOR y ADMIN reciben 403 en las de comerciante; COMERCIANTE y otros 403 en las de admin; toda ruta nueva declara su rol (SC-002)
-- [ ] T045 [US5] Corregir cualquier fuga encontrada por T042–T044 en los casos de uso (sin tocar las pruebas) hasta dejar la matriz en verde
+- [x] T042 [P] [US5] Escribir `apps/api/test/rb01-productos.e2e-spec.ts` (matriz con `"RB-01 …"` en el nombre): por cada operación (listar, crear, ver, editar, estado, stock, permiso de imagen, confirmar, principal, quitar, permiso de imagen de tienda, confirmar y quitar imagen de tienda) con puesto ajeno, inexistente, recién quitado y id no UUID → mismo 403 sin `details`, sin cambios y un `ACCESO_DENEGADO` por intento sin datos del puesto ajeno (SC-001, FR-022)
+- [x] T043 [US5] Añadir a la matriz: cuerpo inválido con puesto ajeno → 400, no 403 (FR-024); producto de otro puesto bajo un puesto propio → 404 **exactamente igual** al de un producto inexistente: mismo código, mismo cuerpo (comparado campo a campo) y mismas cabeceras relevantes (`content-type`, `content-length`, `www-authenticate` si existe) (FR-023); ruta de imagen de otro puesto en confirmación; sesión de comerciante tras quitarle el puesto → 403 en la siguiente petición; cuenta suspendida o pendiente sin sesión válida (research R2)
+- [x] T044 [P] [US5] Ampliar `apps/api/test/permisos.e2e-spec.ts` y `rutas-declaradas.e2e-spec.ts` con las 16 operaciones: CLIENTE, REPARTIDOR y ADMIN reciben 403 en las de comerciante; COMERCIANTE y otros 403 en las de admin; toda ruta nueva declara su rol (SC-002)
+- [x] T045 [US5] Corregir cualquier fuga encontrada por T042–T044 en los casos de uso (sin tocar las pruebas) hasta dejar la matriz en verde
 
 **Punto de control (revisión explícita: permisos)**: T042–T044 en verde.
 
@@ -170,10 +170,10 @@ prevista, se detiene antes. Los puntos de control de las fases siguen siendo com
 
 **Propósito**: semilla local con nombres realistas y verificación de compatibilidad con producción.
 
-- [ ] T046 [P] Escribir `apps/api/test/seed-catalogo.e2e-spec.ts` (debe fallar): la semilla crea las categorías Frutas, Verduras, Tubérculos y Abarrotes y productos en FRU-01 y FRU-02 ("Plátano de seda" y "Limón sutil" por kilo; "Palta fuerte" y "Piña golden" por unidad), es idempotente y se niega a ejecutarse contra una BD no local
-- [ ] T047 Crear `apps/api/src/scripts/sembrar-catalogo.ts` y `seed-catalogo-local.ts` (mismo patrón que `sembrar-mercado.ts` y `seed-mercado-local.ts`) y el script `db:seed:catalogo` en `apps/api/package.json`; enlazarlo desde `pnpm dev` si `seed-mercado-local` ya lo está
-- [ ] T048a [P] Anotar en `docs/` (pendientes) que las subidas firmadas que no se confirman dejan objetos huérfanos en el bucket; su limpieza queda diferida a la convergencia del 28-nov
-- [ ] T048 [P] Actualizar `docs/00-ficha-maestra/plan-30-dias.md` y `CLAUDE.md` (carpeta `catalog`, comando de semilla, numeración: 003 = productos + inventario) y `apps/api/.env.example`
+- [x] T046 [P] Escribir `apps/api/test/seed-catalogo.e2e-spec.ts` (debe fallar): la semilla crea las categorías Frutas, Verduras, Tubérculos y Abarrotes y productos en FRU-01 y FRU-02 ("Plátano de seda" y "Limón sutil" por kilo; "Palta fuerte" y "Piña golden" por unidad), es idempotente y se niega a ejecutarse contra una BD no local
+- [x] T047 Crear `apps/api/src/scripts/sembrar-catalogo.ts` y `seed-catalogo-local.ts` (mismo patrón que `sembrar-mercado.ts` y `seed-mercado-local.ts`) y el script `db:seed:catalogo` en `apps/api/package.json`; enlazarlo desde `pnpm dev` si `seed-mercado-local` ya lo está
+- [x] T048a [P] Anotar en `docs/` (pendientes) que las subidas firmadas que no se confirman dejan objetos huérfanos en el bucket; su limpieza queda diferida a la convergencia del 28-nov
+- [x] T048 [P] Actualizar `docs/00-ficha-maestra/plan-30-dias.md` y `CLAUDE.md` (carpeta `catalog`, comando de semilla, numeración: 003 = productos + inventario) y `apps/api/.env.example`
 
 **Punto de control**: fin del **Bloque B**; `pnpm test`, `pnpm --filter api test:e2e`, `pnpm lint` y `pnpm build` en verde.
 
