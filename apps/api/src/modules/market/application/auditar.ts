@@ -10,7 +10,7 @@ export interface Actor {
   rol: Rol;
 }
 
-export type EntidadMercado = 'SECTOR' | 'PUESTO';
+export type EntidadMercado = 'SECTOR' | 'PUESTO' | 'TIENDA';
 
 /**
  * Atajo sobre el puerto `AuditRecorder` para las acciones de market (FR-029). Con `tx` el registro se

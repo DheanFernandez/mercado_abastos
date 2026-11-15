@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -9,8 +9,13 @@ import {
 } from '@nestjs/swagger';
 import {
   aperturaTiendaSchema,
+  confirmarImagenSchema,
+  permisoSubidaSchema,
   tiendaSchema,
   type AperturaTiendaInput,
+  type ConfirmarImagenInput,
+  type PermisoSubida,
+  type PermisoSubidaInput,
   type PuestoPropio,
   type PuestoResumen,
   type Tienda,
@@ -24,6 +29,11 @@ import {
   UsuarioActual,
   type UsuarioAutenticado,
 } from '../../auth/presentation/decorators/usuario-actual.decorator.js';
+import {
+  ConfirmarImagenTiendaUseCase,
+  PermisoSubidaImagenTiendaUseCase,
+  QuitarImagenTiendaUseCase,
+} from '../application/imagen-tienda/imagen-tienda.use-cases.js';
 import {
   AbrirCerrarMiTiendaUseCase,
   EditarMiTiendaUseCase,
@@ -56,6 +66,9 @@ export class MeStallsController {
     private readonly verMiPuesto: VerMiPuestoUseCase,
     private readonly editarMiTienda: EditarMiTiendaUseCase,
     private readonly abrirCerrarMiTienda: AbrirCerrarMiTiendaUseCase,
+    private readonly permisoSubidaImagen: PermisoSubidaImagenTiendaUseCase,
+    private readonly confirmarImagenTienda: ConfirmarImagenTiendaUseCase,
+    private readonly quitarImagenTienda: QuitarImagenTiendaUseCase,
   ) {}
 
   @Get()
@@ -136,6 +149,81 @@ export class MeStallsController {
     @Contexto() ctx: ContextoPeticion,
   ): Promise<Tienda> {
     const vista = await this.abrirCerrarMiTienda.ejecutar(id, body, comerciante, ctx);
+    return aTiendaDto(vista.tienda, vista);
+  }
+
+  @Post(':id/store/image/upload-url')
+  @HttpCode(200)
+  @ApiOperation({
+    operationId: 'permisoSubidaImagenTienda',
+    summary: 'URL firmada de subida de la imagen de la tienda (spec 003, FR-019)',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiBody({ schema: esquemaOpenApi(permisoSubidaSchema) })
+  @ApiResponse({ status: 400, description: '`VALIDACION`', schema: ESQUEMA_ERROR })
+  @ApiResponse(PUESTO_AJENO)
+  @ApiResponse({
+    status: 409,
+    description: '`OPERACION_NO_PERMITIDA` con `regla: PUESTO_SUSPENDIDO`',
+    schema: ESQUEMA_ERROR,
+  })
+  @ApiResponse({ status: 503, description: '`SERVICIO_NO_DISPONIBLE`', schema: ESQUEMA_ERROR })
+  async permisoImagen(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(permisoSubidaSchema)) body: PermisoSubidaInput,
+    @UsuarioActual() comerciante: UsuarioAutenticado,
+    @Contexto() ctx: ContextoPeticion,
+  ): Promise<PermisoSubida> {
+    return this.permisoSubidaImagen.ejecutar(id, body, comerciante, ctx);
+  }
+
+  @Put(':id/store/image')
+  @ApiOperation({
+    operationId: 'confirmarImagenTienda',
+    summary: 'Registra la imagen subida de la tienda y borra la anterior (spec 003, FR-019)',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiBody({ schema: esquemaOpenApi(confirmarImagenSchema) })
+  @ApiResponse({
+    status: 400,
+    description: '`VALIDACION`: ruta ajena o mal formada, objeto inexistente o inválido',
+    schema: ESQUEMA_ERROR,
+  })
+  @ApiResponse(PUESTO_AJENO)
+  @ApiResponse({
+    status: 409,
+    description: '`OPERACION_NO_PERMITIDA` con `regla: PUESTO_SUSPENDIDO`',
+    schema: ESQUEMA_ERROR,
+  })
+  @ApiResponse({ status: 503, description: '`SERVICIO_NO_DISPONIBLE`', schema: ESQUEMA_ERROR })
+  async confirmarImagen(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(confirmarImagenSchema)) body: ConfirmarImagenInput,
+    @UsuarioActual() comerciante: UsuarioAutenticado,
+    @Contexto() ctx: ContextoPeticion,
+  ): Promise<Tienda> {
+    const vista = await this.confirmarImagenTienda.ejecutar(id, body, comerciante, ctx);
+    return aTiendaDto(vista.tienda, vista);
+  }
+
+  @Delete(':id/store/image')
+  @ApiOperation({
+    operationId: 'quitarImagenTienda',
+    summary: 'Quita la imagen de la tienda y borra su objeto (spec 003, FR-019)',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse(PUESTO_AJENO)
+  @ApiResponse({
+    status: 409,
+    description: '`OPERACION_NO_PERMITIDA` con `regla: PUESTO_SUSPENDIDO`',
+    schema: ESQUEMA_ERROR,
+  })
+  async quitarImagen(
+    @Param('id') id: string,
+    @UsuarioActual() comerciante: UsuarioAutenticado,
+    @Contexto() ctx: ContextoPeticion,
+  ): Promise<Tienda> {
+    const vista = await this.quitarImagenTienda.ejecutar(id, comerciante, ctx);
     return aTiendaDto(vista.tienda, vista);
   }
 }

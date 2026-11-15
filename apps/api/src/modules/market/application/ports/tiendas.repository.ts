@@ -13,6 +13,8 @@ export interface TiendasRepository {
   cerrar(puestoId: string, tx: DbTx): Promise<boolean>;
   /** Marca la tienda como abierta o cerrada por el comerciante. */
   marcarAbierta(puestoId: string, abierta: boolean, usuarioId: string, tx: DbTx): Promise<Tienda>;
+  /** Fija o quita (`null`) la ruta de la imagen de la tienda (spec 003, FR-019). */
+  fijarImagen(puestoId: string, ruta: string | null, usuarioId: string, tx: DbTx): Promise<Tienda>;
   /** Sustituye nombre, descripción y horario en un único `UPDATE` (FR-023, research R5). */
   sustituir(
     puestoId: string,

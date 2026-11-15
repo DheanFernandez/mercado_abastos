@@ -68,6 +68,20 @@ export class DrizzleTiendasRepository implements TiendasRepository {
     return aTienda(fila!);
   }
 
+  async fijarImagen(
+    puestoId: string,
+    ruta: string | null,
+    usuarioId: string,
+    tx: DbTx,
+  ): Promise<Tienda> {
+    const [fila] = await tx
+      .update(stores)
+      .set({ imagePath: ruta, updatedAt: new Date(), updatedBy: usuarioId })
+      .where(eq(stores.stallId, puestoId))
+      .returning();
+    return aTienda(fila!);
+  }
+
   async sustituir(
     puestoId: string,
     datos: Pick<Tienda, 'nombre' | 'descripcion' | 'horario'>,
