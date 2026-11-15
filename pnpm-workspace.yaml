@@ -16,3 +16,7 @@ allowBuilds:
 overrides:
   'body-parser@>=2.0.0 <2.4.0': ^2.4.0 # GHSA-27r3-jxmh-p828 (alta)
   'qs@>=6.7.0 <=6.16.0': ^6.16.1 # GHSA-6pq8-jhm2-2vcw (moderada)
+  # @nestjs/mau (devDependency de `nest deploy`, hasta 0.2.9) fija undici 6.20.1 y arrastra tmp 0.0.33.
+  # Retirar cuando @nestjs/mau actualice undici >= 6.29.1 y tmp >= 0.2.6.
+  'undici@<6.29.1': ^6.29.1 # 7 avisos altos (p. ej. GHSA-2m5v-pch6-74hx)
+  'tmp@<0.2.6': ^0.2.6 # GHSA-ph9p-34f9-6g65 (alta)
