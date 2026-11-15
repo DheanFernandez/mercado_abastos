@@ -14,6 +14,13 @@ export function inicioDe(rol: Rol): string {
   return '/perfil';
 }
 
+/** `siguiente` solo puede ser una ruta de esta misma web (nada de `//otro-sitio` ni `https://…`). */
+export function destinoSeguro(valor: string | null): string | null {
+  if (!valor || !valor.startsWith('/') || valor.startsWith('//') || valor.includes('\\'))
+    return null;
+  return valor;
+}
+
 /**
  * Protege una ruta (FR-033): sin sesión → /ingresar; con sesión pero sin el rol → pantalla 403.
  * Es solo ayuda de usabilidad: la API vuelve a comprobar cada petición.
@@ -31,13 +38,19 @@ export function RutaProtegida({ roles, children }: { roles?: Rol[]; children: Re
   return <>{children}</>;
 }
 
-/** Para ingresar, registro y recuperar: quien ya tiene sesión va directo a su pantalla. */
+/**
+ * Para ingresar, registro y recuperar: quien ya tiene sesión va directo a su pantalla, o a la ruta de
+ * `?siguiente=` (p. ej. el carrito al que volver tras ingresar).
+ */
 export function SoloVisitantes({ children }: { children: ReactNode }) {
   const { sesion } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (sesion.estado === 'autenticado') router.replace(inicioDe(sesion.usuario.role));
+    if (sesion.estado === 'autenticado') {
+      const siguiente = destinoSeguro(new URLSearchParams(window.location.search).get('siguiente'));
+      router.replace(siguiente ?? inicioDe(sesion.usuario.role));
+    }
   }, [sesion, router]);
 
   if (sesion.estado === 'cargando' || sesion.estado === 'autenticado') return <Cargando />;

@@ -3,10 +3,16 @@
 import { Rol } from '@mercado/shared';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth/use-auth';
+import { useCarrito } from '@/lib/carrito/use-carrito';
 
 /** Navegación superior según el rol (FR-033): el cliente no ve el menú de admin. */
 export function NavRol() {
   const { sesion, salir } = useAuth();
+  const { carrito } = useCarrito();
+  const lineas = carrito.lineas.length;
+  const esComprador =
+    sesion.estado === 'anonimo' ||
+    (sesion.estado === 'autenticado' && sesion.usuario.role === Rol.CLIENTE);
   const enlace = 'inline-flex h-11 items-center px-2 text-sm font-medium';
 
   return (
@@ -19,6 +25,16 @@ export function NavRol() {
           Mercado
         </Link>
         <div className="flex flex-wrap items-center">
+          {esComprador && (
+            <>
+              <Link href="/" className={enlace}>
+                Tiendas
+              </Link>
+              <Link href="/carrito" className={enlace}>
+                Carrito{lineas > 0 && ` (${lineas})`}
+              </Link>
+            </>
+          )}
           {sesion.estado === 'autenticado' && (
             <>
               {sesion.usuario.role === Rol.ADMIN && (
@@ -35,11 +51,24 @@ export function NavRol() {
                   <Link href="/admin/usuarios" className={enlace}>
                     Usuarios
                   </Link>
+                  <Link href="/admin/pedidos" className={enlace}>
+                    Pedidos
+                  </Link>
                 </>
               )}
               {sesion.usuario.role === Rol.COMERCIANTE && (
-                <Link href="/mi-puesto" className={enlace}>
-                  Mi puesto
+                <>
+                  <Link href="/mi-puesto" className={enlace}>
+                    Mi puesto
+                  </Link>
+                  <Link href="/mi-puesto/pedidos" className={enlace}>
+                    Pedidos
+                  </Link>
+                </>
+              )}
+              {sesion.usuario.role === Rol.CLIENTE && (
+                <Link href="/pedidos" className={enlace}>
+                  Mis pedidos
                 </Link>
               )}
               <Link href="/perfil" className={enlace}>

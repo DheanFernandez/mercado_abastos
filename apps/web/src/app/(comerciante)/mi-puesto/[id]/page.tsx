@@ -240,6 +240,7 @@ function Detalle() {
       <EnlaceBoton href={`/mi-puesto/${encodeURIComponent(datos.id)}/productos`}>
         Mis productos
       </EnlaceBoton>
+      <EnlaceBoton href="/mi-puesto/pedidos">Pedidos de mis clientes</EnlaceBoton>
       {suspendido || !datos.canEditStore ? (
         <>
           <ImagenTienda

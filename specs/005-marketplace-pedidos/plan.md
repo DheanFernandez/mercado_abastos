@@ -200,3 +200,10 @@ apps/web/e2e/  compra-multivendedor.spec.ts (375 px)
   inventario, estados y permisos, por lo que su diff se revisa explícitamente (CLAUDE.md).
 - **Ficha §7:** los estados de subpedido aquí definidos son los del recojo en el puesto; el flujo con reparto
   (`ESPERANDO_REPARTIDOR … EN_CAMINO`) llega con las specs 008 a 011 sin cambiarlos (research R7).
+
+- **T057 (Next 16, Bloque C):** en pantallas cliente los parámetros de ruta se leen con `useParams()` y los de la
+  URL con `useSearchParams()` dentro de `<Suspense>` (solo `/buscar`); `LayoutProps<'/'>` ya tipado. `/ingresar`
+  no conservaba la ruta de regreso: `SoloVisitantes` lee ahora `?siguiente=` (solo rutas propias, `destinoSeguro`)
+  y `api()` admite `cabeceras` propias (`Idempotency-Key`). `ApiError` conserva `details` (productos del 409).
+  El grupo `(cliente)` no lleva layout común: el carrito es público (confirmar sin sesión lleva a ingresar) y solo
+  `pedidos/` se protege (`RutaProtegida` CLIENTE).

@@ -63,6 +63,7 @@ Rama `005-marketplace-pedidos` (2026-11-15), creada desde `main`. Spec, plan y t
   combinaciones, 0 divergencias; ver `docs/evidencias/005.md`). Diferidos anotados en `docs/pendientes-005.md`.
 - **Bloque C (T057–T069, más T068a: e2e de SC-001, pedido en 3 toques):** pantallas móviles (leer antes `apps/web/AGENTS.md`), carrito en `localStorage`
   sobre la lógica pura de `@mercado/shared` (`carrito.ts`), e2e `compra-multivendedor` a 375 px.
+- **Bloque C (T057–T068a): hecho** (11 pruebas de navegador a 375 px en verde, capturas en `docs/evidencias/005-capturas/`). Falta T069 (guía quickstart §2–§4 a mano). **El agente se detuvo antes de T070–T072 a la espera de la revisión del usuario.**
 - **Despliegue (T070–T076):** `/speckit-analyze` y `/speckit-converge`, dry-run, `db push`, PR y merge, celular
   real, evidencia y PR de cierre.
 - Diferidos a convergencia (research R18): el ajuste manual de stock no escribe `stock_movements`; subpedidos
