@@ -1,0 +1,579 @@
+openapi: 3.1.0
+info:
+  title: Mercado de abastos — Marketplace público, carrito y pedidos (spec 005+006)
+  version: 0.5.0
+  description: |
+    Se suma a los contratos de las specs 001 a 003. Base `/api/v1`. Errores con el formato uniforme
+    `{ statusCode, code, message, details? }`. **Un código nuevo:** `STOCK_INSUFICIENTE` (409).
+    Cantidades como texto decimal (`"1.250"`). Importes en céntimos enteros (PEN). El servidor **ignora** cualquier
+    precio recibido: recalcula con el vigente.
+    Orden de validación: cuerpo/cabeceras (400) → rol (403) → recurso y propiedad (404, idéntico para ajeno e
+    inexistente) → regla de negocio (409).
+    Caché: los listados públicos llevan `Cache-Control: public, max-age=60`; todo lo demás, `no-store`.
+servers:
+  - url: /api/v1
+security:
+  - bearer: []
+paths:
+  # ---------------------------------------------------------------- Marketplace público (sin sesión)
+  /marketplace/categories:
+    get:
+      operationId: listarCategoriasPublicas
+      summary: Categorías con al menos un producto visible (FR-002, FR-003)
+      tags: [marketplace]
+      security: []
+      responses:
+        '200':
+          description: Lista (cache 60 s)
+          headers: { Cache-Control: { schema: { type: string, example: 'public, max-age=60' } } }
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/CategoriaPublica' } }
+        '429': { $ref: '#/components/responses/DemasiadasPeticiones' }
+  /marketplace/stores:
+    get:
+      operationId: listarTiendas
+      summary: Tiendas de puestos ACTIVOS con comerciante ACTIVO (FR-001)
+      tags: [marketplace]
+      security: []
+      responses:
+        '200':
+          description: Lista ordenada por nombre (cache 60 s)
+          headers: { Cache-Control: { schema: { type: string, example: 'public, max-age=60' } } }
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/TiendaPublica' } }
+        '429': { $ref: '#/components/responses/DemasiadasPeticiones' }
+  /marketplace/stores/{stallId}:
+    get:
+      operationId: verTiendaPublica
+      summary: Una tienda pública. Ausente, inactiva o con comerciante no ACTIVO → 404 idéntico
+      tags: [marketplace]
+      security: []
+      parameters: [{ $ref: '#/components/parameters/StallId' }]
+      responses:
+        '200':
+          description: Tienda (sin caché)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TiendaPublica' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '429': { $ref: '#/components/responses/DemasiadasPeticiones' }
+  /marketplace/stores/{stallId}/products:
+    get:
+      operationId: listarProductosDeTienda
+      summary: Productos ACTIVOS de la tienda; filtro por categoría y búsqueda sin mayúsculas ni tildes (FR-002)
+      tags: [marketplace]
+      security: []
+      parameters:
+        - { $ref: '#/components/parameters/StallId' }
+        - { $ref: '#/components/parameters/CategoriaId' }
+        - { $ref: '#/components/parameters/Texto' }
+        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: '#/components/parameters/Limite' }
+      responses:
+        '200':
+          description: Página (cache 60 s)
+          headers: { Cache-Control: { schema: { type: string, example: 'public, max-age=60' } } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaProductos' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '429': { $ref: '#/components/responses/DemasiadasPeticiones' }
+  /marketplace/products:
+    get:
+      operationId: buscarProductos
+      summary: Búsqueda global en todo el mercado, con filtro por categoría y paginación por cursor (FR-003)
+      tags: [marketplace]
+      security: []
+      parameters:
+        - { $ref: '#/components/parameters/CategoriaId' }
+        - { $ref: '#/components/parameters/Texto' }
+        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: '#/components/parameters/Limite' }
+      responses:
+        '200':
+          description: Página (cache 60 s)
+          headers: { Cache-Control: { schema: { type: string, example: 'public, max-age=60' } } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaProductos' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '429': { $ref: '#/components/responses/DemasiadasPeticiones' }
+  /marketplace/products/lookup:
+    get:
+      operationId: consultarProductosDelCarrito
+      summary: Precio y disponibilidad vigentes de hasta 50 productos (refresca el carrito). Solo devuelve los visibles
+      tags: [marketplace]
+      security: []
+      parameters:
+        - name: ids
+          in: query
+          required: true
+          description: UUID separados por coma (1 a 50)
+          schema: { type: string }
+      responses:
+        '200':
+          description: Productos visibles; los ausentes simplemente no aparecen (sin caché)
+          content:
+            application/json:
+              schema:
+                { type: array, items: { $ref: '#/components/schemas/ProductoPublicoResumen' } }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '429': { $ref: '#/components/responses/DemasiadasPeticiones' }
+  /marketplace/products/{productId}:
+    get:
+      operationId: verProductoPublico
+      summary: Detalle (FR-004). Inactivo, de puesto no ACTIVO o inexistente → 404 idéntico (FR-005)
+      tags: [marketplace]
+      security: []
+      parameters:
+        - { name: productId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Producto (sin caché; nunca incluye el stock)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductoPublico' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '429': { $ref: '#/components/responses/DemasiadasPeticiones' }
+
+  # ---------------------------------------------------------------- Cliente
+  /orders:
+    post:
+      operationId: crearPedido
+      summary: Crea el pedido y descuenta el stock de todos los ítems en una sola operación (RB-03). Solo CLIENTE
+      tags: [orders]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: UUID generado por el front por intento de checkout
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CrearPedidoInput' }
+      responses:
+        '201':
+          {
+            description: Pedido creado,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Pedido' } } },
+          }
+        '200':
+          {
+            description: La misma clave y el mismo contenido ya crearon este pedido; no se descuenta de nuevo,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Pedido' } } },
+          }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '409':
+          description: |
+            `STOCK_INSUFICIENTE` (con `details.productos`: `productId`, `nombre`, `solicitado`, `disponible`) o
+            `OPERACION_NO_PERMITIDA` (`details.regla`: `PRODUCTO_NO_DISPONIBLE` con `details.productos`, o
+            `CLAVE_IDEMPOTENCIA_REUTILIZADA`). En ambos casos no se descuenta nada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    get:
+      operationId: listarTodosLosPedidos
+      summary: ADMIN, solo lectura (FR-022)
+      tags: [orders]
+      parameters:
+        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: '#/components/parameters/Limite' }
+      responses:
+        '200':
+          {
+            description: Página,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/PaginaPedidos' } } },
+          }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+  /me/orders:
+    get:
+      operationId: listarMisPedidos
+      summary: Pedidos del cliente, del más reciente al más antiguo (FR-020)
+      tags: [orders]
+      parameters:
+        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: '#/components/parameters/Limite' }
+      responses:
+        '200':
+          {
+            description: Página,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/PaginaPedidos' } } },
+          }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+  /me/orders/{orderId}:
+    get:
+      operationId: verMiPedido
+      summary: Detalle con el estado de cada puesto. Pedido ajeno o inexistente → 404 idéntico
+      tags: [orders]
+      parameters: [{ $ref: '#/components/parameters/OrderId' }]
+      responses:
+        '200':
+          {
+            description: Pedido,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Pedido' } } },
+          }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+  /me/orders/{orderId}/sub-orders/{subOrderId}/cancel:
+    post:
+      operationId: cancelarSubpedido
+      summary: El cliente cancela un subpedido PENDIENTE; devuelve el stock (FR-016, FR-017)
+      tags: [orders]
+      parameters:
+        - { $ref: '#/components/parameters/OrderId' }
+        - { $ref: '#/components/parameters/SubOrderId' }
+      responses:
+        '200':
+          {
+            description: Pedido actualizado,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Pedido' } } },
+          }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/TransicionInvalida' }
+
+  # ---------------------------------------------------------------- Comerciante
+  /me/sub-orders:
+    get:
+      operationId: listarSubpedidosDelComerciante
+      summary: Bandeja de subpedidos de los puestos del comerciante, filtrable por estado (FR-021)
+      tags: [sub-orders]
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/EstadoSubpedido' }
+        - name: stallId
+          in: query
+          description: Un puesto que no sea suyo devuelve lista vacía (sin pista)
+          schema: { type: string, format: uuid }
+        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: '#/components/parameters/Limite' }
+      responses:
+        '200':
+          {
+            description: Página,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/PaginaSubpedidos' } } },
+          }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+  /me/sub-orders/{subOrderId}:
+    get:
+      operationId: verSubpedido
+      summary: Detalle. Subpedido de otro puesto o inexistente → 404 idéntico (RB-01)
+      tags: [sub-orders]
+      parameters: [{ $ref: '#/components/parameters/SubOrderId' }]
+      responses:
+        '200':
+          {
+            description: Subpedido,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Subpedido' } } },
+          }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+  /me/sub-orders/{subOrderId}/accept:
+    post:
+      operationId: aceptarSubpedido
+      summary: PENDIENTE → ACEPTADO
+      tags: [sub-orders]
+      parameters: [{ $ref: '#/components/parameters/SubOrderId' }]
+      responses:
+        '200':
+          {
+            description: Subpedido,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Subpedido' } } },
+          }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/TransicionInvalida' }
+  /me/sub-orders/{subOrderId}/reject:
+    post:
+      operationId: rechazarSubpedido
+      summary: PENDIENTE → RECHAZADO con motivo; devuelve el stock
+      tags: [sub-orders]
+      parameters: [{ $ref: '#/components/parameters/SubOrderId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RechazoInput' }
+      responses:
+        '200':
+          {
+            description: Subpedido,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Subpedido' } } },
+          }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/TransicionInvalida' }
+  /me/sub-orders/{subOrderId}/ready:
+    post:
+      operationId: marcarSubpedidoListo
+      summary: ACEPTADO → LISTO
+      tags: [sub-orders]
+      parameters: [{ $ref: '#/components/parameters/SubOrderId' }]
+      responses:
+        '200':
+          {
+            description: Subpedido,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Subpedido' } } },
+          }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/TransicionInvalida' }
+  /me/sub-orders/{subOrderId}/deliver:
+    post:
+      operationId: entregarSubpedido
+      summary: LISTO → ENTREGADO
+      tags: [sub-orders]
+      parameters: [{ $ref: '#/components/parameters/SubOrderId' }]
+      responses:
+        '200':
+          {
+            description: Subpedido,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Subpedido' } } },
+          }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/TransicionInvalida' }
+
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    StallId: { name: stallId, in: path, required: true, schema: { type: string, format: uuid } }
+    OrderId: { name: orderId, in: path, required: true, schema: { type: string, format: uuid } }
+    SubOrderId:
+      { name: subOrderId, in: path, required: true, schema: { type: string, format: uuid } }
+    CategoriaId: { name: categoryId, in: query, schema: { type: string, format: uuid } }
+    Texto:
+      {
+        name: q,
+        in: query,
+        description: 'Hasta 80 caracteres; sin distinguir mayúsculas ni tildes',
+        schema: { type: string, maxLength: 80 },
+      }
+    Cursor:
+      {
+        name: after,
+        in: query,
+        description: 'Cursor opaco de la página anterior (`nextCursor`)',
+        schema: { type: string, maxLength: 300 },
+      }
+    Limite:
+      { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+  responses:
+    Validacion:
+      {
+        description: Datos inválidos (`details.campos`),
+        content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } },
+      }
+    NoAutenticado:
+      {
+        description: Sin sesión,
+        content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } },
+      }
+    Prohibido:
+      {
+        description: Rol no permitido,
+        content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } },
+      }
+    NoEncontrado:
+      {
+        description: No existe o no es accesible (mismo cuerpo en ambos casos),
+        content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } },
+      }
+    TransicionInvalida:
+      {
+        description: 'Transición no permitida desde el estado actual (details: estadoActual, accion)',
+        content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } },
+      }
+    DemasiadasPeticiones:
+      {
+        description: Límite de peticiones por IP,
+        content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } },
+      }
+  schemas:
+    Error:
+      type: object
+      required: [statusCode, code, message]
+      properties:
+        statusCode: { type: integer }
+        code:
+          type: string
+          enum:
+            [
+              VALIDACION,
+              NO_AUTENTICADO,
+              ACCESO_DENEGADO,
+              NO_ENCONTRADO,
+              OPERACION_NO_PERMITIDA,
+              TRANSICION_INVALIDA,
+              STOCK_INSUFICIENTE,
+              DEMASIADAS_PETICIONES,
+              SERVICIO_NO_DISPONIBLE,
+              ERROR_INTERNO,
+            ]
+        message: { type: string }
+        details: { type: object, additionalProperties: true }
+    ModoVenta: { type: string, enum: [POR_UNIDAD, POR_KILO] }
+    EstadoSubpedido:
+      { type: string, enum: [PENDIENTE, ACEPTADO, LISTO, ENTREGADO, CANCELADO, RECHAZADO] }
+    EstadoPedido:
+      {
+        type: string,
+        enum: [PENDIENTE, EN_PROCESO, LISTO, ENTREGADO, CANCELADO],
+        description: Derivado de sus subpedidos,
+      }
+    Cantidad:
+      {
+        type: string,
+        pattern: '^\d{1,7}([.,]\d{1,3})?$',
+        example: '1.250',
+        description: 'POR_UNIDAD entero ≥ 1; POR_KILO ≥ 0.25 y múltiplo de 0.25; máximo 100',
+      }
+    CategoriaPublica:
+      type: object
+      required: [id, name]
+      properties: { id: { type: string, format: uuid }, name: { type: string } }
+    TiendaPublica:
+      type: object
+      required: [stallId, code, name, sectorName]
+      properties:
+        stallId: { type: string, format: uuid }
+        code: { type: string, example: FRU-01 }
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        imageUrl:
+          { type: [string, 'null'], description: 'Nulo → el front muestra el marcador genérico' }
+        sectorName: { type: string }
+    ImagenPublica:
+      type: object
+      required: [url, isPrimary]
+      properties: { url: { type: string }, isPrimary: { type: boolean } }
+    ProductoPublicoResumen:
+      type: object
+      required: [id, name, presentation, saleMode, priceCents, available, store]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        presentation: { type: string }
+        saleMode: { $ref: '#/components/schemas/ModoVenta' }
+        priceCents: { type: integer, example: 350 }
+        available: { type: boolean, description: 'Disponible/Agotado; nunca el stock exacto' }
+        imageUrl: { type: [string, 'null'], description: Imagen principal }
+        store: { $ref: '#/components/schemas/TiendaResumen' }
+    TiendaResumen:
+      type: object
+      required: [stallId, code, name]
+      properties:
+        { stallId: { type: string, format: uuid }, code: { type: string }, name: { type: string } }
+    ProductoPublico:
+      allOf:
+        - $ref: '#/components/schemas/ProductoPublicoResumen'
+        - type: object
+          required: [images, category]
+          properties:
+            description: { type: [string, 'null'] }
+            images:
+              {
+                type: array,
+                maxItems: 3,
+                items: { $ref: '#/components/schemas/ImagenPublica' },
+                description: Principal primero,
+              }
+            category: { $ref: '#/components/schemas/CategoriaPublica' }
+    PaginaProductos:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/ProductoPublicoResumen' } }
+        nextCursor: { type: [string, 'null'] }
+    CrearPedidoInput:
+      type: object
+      description: 'Los campos de precio, si llegan, se ignoran'
+      required: [items]
+      properties:
+        items:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: object
+            required: [productId, quantity]
+            properties:
+              productId: { type: string, format: uuid }
+              quantity: { $ref: '#/components/schemas/Cantidad' }
+    RechazoInput:
+      type: object
+      required: [reason]
+      properties: { reason: { type: string, minLength: 5, maxLength: 200 } }
+    ItemPedido:
+      type: object
+      required: [productId, name, saleMode, unitPriceCents, quantity, subtotalCents]
+      properties:
+        productId: { type: string, format: uuid }
+        name: { type: string }
+        saleMode: { $ref: '#/components/schemas/ModoVenta' }
+        unitPriceCents: { type: integer }
+        quantity: { type: string, example: '1.250' }
+        subtotalCents: { type: integer }
+    Subpedido:
+      type: object
+      required: [id, orderId, stall, status, subtotalCents, items, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        orderId: { type: string, format: uuid }
+        stall: { $ref: '#/components/schemas/TiendaResumen' }
+        status: { $ref: '#/components/schemas/EstadoSubpedido' }
+        subtotalCents: { type: integer }
+        reason: { type: [string, 'null'], description: Motivo del rechazo }
+        customerName: { type: string, description: 'Solo en la vista del comerciante y del admin' }
+        items: { type: array, items: { $ref: '#/components/schemas/ItemPedido' } }
+        createdAt: { type: string, format: date-time }
+    Pedido:
+      type: object
+      required: [id, status, totalCents, paymentStatus, deliveryMethod, subOrders, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/EstadoPedido' }
+        totalCents: { type: integer }
+        paymentStatus: { type: string, enum: [NO_APLICA] }
+        deliveryMethod: { type: string, enum: [RECOJO] }
+        customerName: { type: string, description: 'Solo en la vista del admin' }
+        subOrders: { type: array, items: { $ref: '#/components/schemas/Subpedido' } }
+        createdAt: { type: string, format: date-time }
+    PaginaPedidos:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Pedido' } }
+        nextCursor: { type: [string, 'null'] }
+    PaginaSubpedidos:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Subpedido' } }
+        nextCursor: { type: [string, 'null'] }

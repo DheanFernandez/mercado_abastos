@@ -293,4 +293,44 @@ export const MATRIZ: FilaMatriz[] = [
     objetivo: 'puestoPropio',
     rolesPermitidos: ['COMERCIANTE'],
   },
+  // Specs 005+006 (SC-002): 11 de las 18 operaciones son privadas; las otras 7 (marketplace) son públicas y
+  // se comprueban aparte en permisos.e2e-spec.ts. Los ids de pedido y subpedido son fijos e inexistentes:
+  // aquí solo se prueba la autorización por rol (el aislamiento está en rb01-pedidos).
+  {
+    metodo: 'post',
+    ruta: '/orders',
+    rolesPermitidos: ['CLIENTE'],
+    cuerpo: { items: [{ productId: PRODUCTO_FIJO, quantity: '1' }] },
+  },
+  { metodo: 'get', ruta: '/orders', rolesPermitidos: ['ADMIN'] },
+  { metodo: 'get', ruta: '/me/orders', rolesPermitidos: ['CLIENTE'] },
+  { metodo: 'get', ruta: `/me/orders/${PRODUCTO_FIJO}`, rolesPermitidos: ['CLIENTE'] },
+  {
+    metodo: 'post',
+    ruta: `/me/orders/${PRODUCTO_FIJO}/sub-orders/${PRODUCTO_FIJO}/cancel`,
+    rolesPermitidos: ['CLIENTE'],
+  },
+  { metodo: 'get', ruta: '/me/sub-orders', rolesPermitidos: ['COMERCIANTE'] },
+  { metodo: 'get', ruta: `/me/sub-orders/${PRODUCTO_FIJO}`, rolesPermitidos: ['COMERCIANTE'] },
+  {
+    metodo: 'post',
+    ruta: `/me/sub-orders/${PRODUCTO_FIJO}/accept`,
+    rolesPermitidos: ['COMERCIANTE'],
+  },
+  {
+    metodo: 'post',
+    ruta: `/me/sub-orders/${PRODUCTO_FIJO}/reject`,
+    rolesPermitidos: ['COMERCIANTE'],
+    cuerpo: { reason: 'Sin existencias hoy' },
+  },
+  {
+    metodo: 'post',
+    ruta: `/me/sub-orders/${PRODUCTO_FIJO}/ready`,
+    rolesPermitidos: ['COMERCIANTE'],
+  },
+  {
+    metodo: 'post',
+    ruta: `/me/sub-orders/${PRODUCTO_FIJO}/deliver`,
+    rolesPermitidos: ['COMERCIANTE'],
+  },
 ];

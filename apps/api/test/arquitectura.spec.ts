@@ -150,4 +150,64 @@ describe('arquitectura', () => {
       .filter((archivo) => !archivo.endsWith('common/storage/almacen-supabase.ts'));
     expect(usos).toEqual([]);
   });
+
+  // ---- Specs 005+006: orders, inventory y el marketplace público (plan, Complexity Tracking) ----
+  const ORDERS = join(MODULOS, 'orders');
+  const INVENTORY = join(MODULOS, 'inventory');
+
+  /** Tablas de market y auth que ningún SQL de TypeScript de orders, inventory o catalog toca. */
+  const TABLAS_AJENAS =
+    /\b(?:from|join|into|update)\s+(?:public\.)?(?:stalls|stores|sectors|users)\b/i;
+
+  it('Principio II orders e inventory solo importan de otros módulos lo permitido (AccesoPuestos, auth, audit y los esquemas para FK)', () => {
+    const PERMITIDO =
+      /(market\/application\/acceso-puestos\.service|market\/market\.module|market\/domain\/tipos|auth\/|audit\/|catalog\/infrastructure\/schema|market\/infrastructure\/schema|orders\/infrastructure\/schema|inventory\/inventory\.module|inventory\/application\/)/;
+    const violaciones = [...archivosTs(ORDERS), ...archivosTs(INVENTORY)].flatMap((archivo) =>
+      imports(readFileSync(archivo, 'utf8'))
+        .filter((e) => /\.\.\/(\.\.\/)*(market|catalog|auth|audit|orders|inventory)\//.test(e))
+        .filter((e) => !PERMITIDO.test(e))
+        .map((e) => `${relativo(archivo)} → ${e}`),
+    );
+    expect(violaciones).toEqual([]);
+  });
+
+  it('Principio II ningún SQL de orders, inventory ni catalog lee o escribe las tablas de market o auth (la visibilidad pública sale de la vista v_puestos_publicos)', () => {
+    const violaciones = [...archivosTs(ORDERS), ...archivosTs(INVENTORY), ...archivosTs(CATALOG)]
+      .filter((archivo) => !archivo.endsWith('schema.ts'))
+      .filter((archivo) => TABLAS_AJENAS.test(readFileSync(archivo, 'utf8')))
+      .map(relativo);
+    expect(violaciones).toEqual([]);
+  });
+
+  it('Principio II market no importa nada de orders ni de inventory y catalog no importa de orders', () => {
+    const importaDe = (archivo: string, modulos: RegExp) =>
+      imports(readFileSync(archivo, 'utf8')).some((e) => modulos.test(e));
+    const violaciones = [
+      ...archivosTs(MARKET).filter((a) => importaDe(a, /\/(orders|inventory)\//)),
+      ...archivosTs(CATALOG).filter((a) => importaDe(a, /\/(orders|inventory)\//)),
+    ].map(relativo);
+    expect(violaciones).toEqual([]);
+  });
+
+  it('RB-03 orders e inventory no actualizan products desde TypeScript: el stock cambia solo por las funciones SQL', () => {
+    const violaciones = [...archivosTs(ORDERS), ...archivosTs(INVENTORY)]
+      .filter((archivo) => !archivo.endsWith('schema.ts'))
+      .filter((archivo) =>
+        /\bupdate\s+(?:public\.)?products\b|\.update\(\s*products\s*\)/i.test(
+          readFileSync(archivo, 'utf8'),
+        ),
+      )
+      .map(relativo);
+    expect(violaciones).toEqual([]);
+  });
+
+  it('Principio II los casos de uso de orders obtienen los puestos del comerciante solo con AccesoPuestos', () => {
+    const violaciones = archivosTs(join(ORDERS, 'application')).flatMap((archivo) => {
+      const codigo = readFileSync(archivo, 'utf8');
+      return [/PUESTOS_REPOSITORY|PuestosRepository/, /\.buscarPropio\(/]
+        .filter((patron) => patron.test(codigo))
+        .map((patron) => `${relativo(archivo)} usa ${patron.source}`);
+    });
+    expect(violaciones).toEqual([]);
+  });
 });

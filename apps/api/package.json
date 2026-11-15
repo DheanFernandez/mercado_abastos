@@ -27,7 +27,9 @@
     "db:seed-admin-local": "nest build && node dist/scripts/seed-admin-local.js",
     "db:seed-mercado-local": "nest build && node dist/scripts/seed-mercado-local.js",
     "db:seed-catalogo-local": "nest build && node dist/scripts/seed-catalogo-local.js",
-    "storage:verificar": "nest build && node dist/scripts/verificar-storage.js"
+    "db:seed-pedidos-local": "nest build && node dist/scripts/seed-pedidos-local.js",
+    "storage:verificar": "nest build && node dist/scripts/verificar-storage.js",
+    "pedidos:verificar": "nest build && node dist/scripts/verificar-pedidos.js"
   },
   "dependencies": {
     "@mercado/shared": "workspace:*",

@@ -8,6 +8,8 @@ export class ApiError extends Error {
     mensaje: string,
     readonly campos: CampoInvalido[] = [],
     readonly reintentarEnSegundos?: number,
+    /** `details` de la respuesta (p. ej. `productos` en un 409 de pedidos). */
+    readonly detalles: Record<string, unknown> = {},
   ) {
     super(mensaje);
     this.name = 'ApiError';
@@ -41,6 +43,7 @@ const MENSAJES: Record<string, string> = {
   NO_ENCONTRADO: 'No encontramos lo que buscas.',
   // Spec 002
   NOMBRE_EN_USO: 'Ya existe un sector con ese nombre.',
+  STOCK_INSUFICIENTE: 'No hay stock suficiente de algunos productos. Revisa tu carrito.',
   CODIGO_EN_USO: 'Ya existe un puesto con ese código.',
   NUMERO_EN_USO: 'Ese número ya lo tiene otro puesto del mismo sector.',
   CONTRASENA_ACTUAL_INCORRECTA: 'La contraseña actual no es correcta.',
@@ -89,5 +92,6 @@ export function aApiError(estado: number, cuerpo: unknown, retryAfter: string | 
     typeof e.message === 'string' ? e.message : '',
     campos,
     Number.isFinite(espera) && espera > 0 ? espera : undefined,
+    e.details && typeof e.details === 'object' ? e.details : {},
   );
 }

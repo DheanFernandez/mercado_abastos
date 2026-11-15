@@ -24,7 +24,10 @@ type ClaveLimite =
   | 'AUTH_RL_REFRESH'
   | 'AUTH_RL_LOGOUT'
   | 'AUTH_RL_RECUPERACION'
-  | 'AUTH_RL_TOKEN';
+  | 'AUTH_RL_TOKEN'
+  | 'MARKETPLACE_RL_PUBLICO'
+  | 'ORDERS_RL_CREAR'
+  | 'ORDERS_RL_CREAR_IP';
 
 const VARIABLE: Record<AccionLimitada, ClaveLimite> = {
   registro: 'AUTH_RL_REGISTRO',
@@ -33,6 +36,9 @@ const VARIABLE: Record<AccionLimitada, ClaveLimite> = {
   logout: 'AUTH_RL_LOGOUT',
   recuperacion: 'AUTH_RL_RECUPERACION',
   token: 'AUTH_RL_TOKEN',
+  marketplace: 'MARKETPLACE_RL_PUBLICO',
+  pedido: 'ORDERS_RL_CREAR',
+  pedido_ip: 'ORDERS_RL_CREAR_IP',
 };
 
 const PERMITIDO: ResultadoLimite = { permitido: true, reintentarEnSegundos: 0 };
@@ -50,13 +56,13 @@ export class RedisLimiteIp implements LimiteIp {
     @Inject(APP_CONFIG) private readonly config: Pick<AppConfig, ClaveLimite>,
   ) {}
 
-  async consumir(accion: AccionLimitada, ip: string): Promise<ResultadoLimite> {
+  async consumir(accion: AccionLimitada, clave: string): Promise<ResultadoLimite> {
     const { max, ventanaSegundos } = this.config[VARIABLE[accion]];
     try {
       const [n, ttl] = (await this.redis.eval(
         SCRIPT_LIMITE,
         1,
-        `rl:${accion}:${ip}`,
+        `rl:${accion}:${clave}`,
         ventanaSegundos * 1000,
       )) as [number, number];
       return n <= max

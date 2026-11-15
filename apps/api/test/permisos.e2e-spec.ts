@@ -105,6 +105,28 @@ describe('matriz de permisos', () => {
     },
   );
 
+  it('SC-002 las 7 rutas públicas del marketplace responden sin sesión (ni 401 ni 403) y las 11 privadas de pedidos la exigen', async () => {
+    const un = '6f1c1e9e-2f7a-4d3b-9c55-0d5b1f3a7e21';
+    const publicas = [
+      '/marketplace/stores',
+      `/marketplace/stores/${un}`,
+      `/marketplace/stores/${un}/products`,
+      '/marketplace/categories',
+      '/marketplace/products',
+      `/marketplace/products/lookup?ids=${un}`,
+      `/marketplace/products/${un}`,
+    ];
+    expect(publicas).toHaveLength(7);
+    for (const ruta of publicas) {
+      const r = await request(t.http).get(`${PREFIJO}${ruta}`).set(desdeIp(ipAleatoria()));
+      expect([401, 403], ruta).not.toContain(r.status);
+    }
+    const privadasDePedidos = MATRIZ.filter(
+      (f) => f.ruta.startsWith('/orders') || /^\/me\/(orders|sub-orders)/.test(f.ruta),
+    );
+    expect(privadasDePedidos).toHaveLength(11);
+  });
+
   it('FR-032 cada 403 crea un ACCESO_DENEGADO con metodo, ruta y rolesPermitidos', async () => {
     for (const caso of casosDenegados) {
       const sesion = sesiones[caso.rol];

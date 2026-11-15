@@ -1,0 +1,70 @@
+import type { AccionSubpedido, EstadoSubpedido } from '@mercado/shared';
+import type { ContextoPeticion } from '../../../../common/contexto.js';
+import type { CursorFecha } from '../../domain/cursor.js';
+import type { PedidoDetalle, SubpedidoDetalle } from '../../domain/tipos.js';
+
+export interface LineaPedido {
+  productId: string;
+  quantity: string;
+}
+
+export interface ResultadoCrear {
+  pedidoId: string;
+  /** `true` si la clave de idempotencia ya había creado este pedido. */
+  reutilizado: boolean;
+}
+
+export interface ResultadoEstado {
+  subpedidoId: string;
+  pedidoId: string;
+  estado: EstadoSubpedido;
+}
+
+export interface FiltroPagina {
+  despues: CursorFecha | null;
+  /** Se piden `limite + 1` filas para saber si hay otra página. */
+  limite: number;
+}
+
+/**
+ * Pedidos, subpedidos e ítems (specs 005+006). Las dos operaciones de escritura llaman a las funciones SQL
+ * `crear_pedido` y `cambiar_estado_subpedido` (todo o nada, RB-03) y traducen sus excepciones a
+ * `ErrorDominio`; las lecturas solo tocan las tablas de orders.
+ */
+export interface PedidosRepository {
+  crear(
+    clienteId: string,
+    clave: string,
+    items: LineaPedido[],
+    ctx: ContextoPeticion,
+  ): Promise<ResultadoCrear>;
+
+  cambiarEstado(datos: {
+    subpedidoId: string;
+    actorId: string;
+    rol: 'CLIENTE' | 'COMERCIANTE';
+    accion: AccionSubpedido;
+    motivo: string | null;
+    pedidoId: string | null;
+    ctx: ContextoPeticion;
+  }): Promise<ResultadoEstado>;
+
+  /** Pedido del cliente (con todos sus subpedidos); `null` si no existe o no es suyo. */
+  buscarDeCliente(pedidoId: string, clienteId: string): Promise<PedidoDetalle | null>;
+  listarDeCliente(clienteId: string, filtro: FiltroPagina): Promise<PedidoDetalle[]>;
+  /** Todos los pedidos, solo para el admin (lectura). */
+  listarTodos(filtro: FiltroPagina): Promise<PedidoDetalle[]>;
+
+  /** Subpedidos de los puestos dados (el comerciante), más recientes primero. */
+  listarSubpedidosDePuestos(
+    puestoIds: string[],
+    filtro: FiltroPagina & { estado?: EstadoSubpedido },
+  ): Promise<SubpedidoDetalle[]>;
+  /** Subpedido de uno de los puestos dados; `null` si no existe o es de otro puesto. */
+  buscarSubpedidoDePuestos(
+    subpedidoId: string,
+    puestoIds: string[],
+  ): Promise<SubpedidoDetalle | null>;
+}
+
+export const PEDIDOS_REPOSITORY = Symbol('PEDIDOS_REPOSITORY');

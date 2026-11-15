@@ -120,6 +120,11 @@ const TABLAS = [
   'categories',
   'products',
   'product_images',
+  // Specs 005+006 (orders, inventory)
+  'orders',
+  'sub_orders',
+  'order_items',
+  'stock_movements',
 ];
 
 /** Arranca la API completa con `configurarApp`, contra el PostgreSQL y el Redis de Docker. */

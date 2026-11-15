@@ -71,6 +71,30 @@ const VALIDOS = {
     ruta: `puestos/${UUID}/productos/${UUID}/${UUID}.webp`,
   },
   IMAGEN_QUITADA: { puestoId: UUID, ruta: `puestos/${UUID}/tienda/${UUID}.webp` },
+  // Specs 005+006 (research R11)
+  PEDIDO_CREADO: { totalCentimos: 688, subpedidos: 2, lineas: 3 },
+  STOCK_DESCONTADO: {
+    puestoId: UUID,
+    pedidoId: UUID,
+    subpedidoId: UUID,
+    cantidad: '0.250',
+    anterior: '10.000',
+    nuevo: '9.750',
+  },
+  SUBPEDIDO_ACEPTADO: { pedidoId: UUID, puestoId: UUID },
+  SUBPEDIDO_LISTO: { pedidoId: UUID, puestoId: UUID },
+  SUBPEDIDO_ENTREGADO: { pedidoId: UUID, puestoId: UUID },
+  SUBPEDIDO_RECHAZADO: { pedidoId: UUID, puestoId: UUID, motivo: 'Sin producto fresco' },
+  PEDIDO_CANCELADO: { pedidoId: UUID, puestoId: UUID, pedidoCancelado: false },
+  STOCK_DEVUELTO: {
+    puestoId: UUID,
+    pedidoId: UUID,
+    subpedidoId: UUID,
+    cantidad: '3.000',
+    anterior: '2.000',
+    nuevo: '5.000',
+    causa: 'CANCELADO',
+  },
 } as const;
 
 // Detalles que deben rechazarse por su forma.
@@ -109,6 +133,21 @@ const INVALIDOS: [keyof typeof VALIDOS, Record<string, unknown>][] = [
   ['PRODUCTO_ACTIVADO', {}],
   ['STOCK_AJUSTADO', { puestoId: UUID, anterior: '1.000', nuevo: '2.000', motivo: 'abc' }],
   ['STOCK_AJUSTADO', { puestoId: UUID, anterior: '1.000', nuevo: '-2', motivo: 'merma' }],
+  // Specs 005+006: forma estricta y sin datos personales
+  ['PEDIDO_CREADO', { totalCentimos: 0, subpedidos: 1, lineas: 1 }],
+  ['PEDIDO_CREADO', { ...VALIDOS.PEDIDO_CREADO, nombreCliente: 'Ana' }],
+  ['PEDIDO_CREADO', { totalCentimos: 10, subpedidos: 1 }],
+  ['STOCK_DESCONTADO', { ...VALIDOS.STOCK_DESCONTADO, cantidad: '-1' }],
+  ['STOCK_DESCONTADO', { ...VALIDOS.STOCK_DESCONTADO, subpedidoId: 'x' }],
+  ['SUBPEDIDO_ACEPTADO', { pedidoId: UUID }],
+  ['SUBPEDIDO_LISTO', { ...VALIDOS.SUBPEDIDO_LISTO, nombreCliente: 'Ana' }],
+  ['SUBPEDIDO_ENTREGADO', { ...VALIDOS.SUBPEDIDO_ENTREGADO, telefono: '999' }],
+  ['SUBPEDIDO_RECHAZADO', { pedidoId: UUID, puestoId: UUID, motivo: 'no' }],
+  ['SUBPEDIDO_RECHAZADO', { pedidoId: UUID, puestoId: UUID }],
+  ['PEDIDO_CANCELADO', { pedidoId: UUID, puestoId: UUID }],
+  ['PEDIDO_CANCELADO', { ...VALIDOS.PEDIDO_CANCELADO, pedidoCancelado: 'si' }],
+  ['STOCK_DEVUELTO', { ...VALIDOS.STOCK_DEVUELTO, causa: 'OTRA' }],
+  ['STOCK_DEVUELTO', { ...VALIDOS.STOCK_DEVUELTO, cantidad: '1.2345' }],
   // FR-027: ni la dirección firmada ni su token se auditan
   ['IMAGEN_SUBIDA', { ...VALIDOS.IMAGEN_SUBIDA, uploadUrl: 'https://x/upload/sign/a?token=abc' }],
   ['IMAGEN_SUBIDA', { ...VALIDOS.IMAGEN_SUBIDA, token: 'abc' }],

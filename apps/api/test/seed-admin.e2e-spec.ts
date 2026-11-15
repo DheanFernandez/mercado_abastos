@@ -170,7 +170,9 @@ describe('script semilla del admin inicial (db:seed-admin)', () => {
     const publicas = rutasRegistradas(t)
       .filter((ruta) => ruta.publica)
       .map((ruta) => ruta.clave)
-      .filter((clave) => !clave.startsWith('GET /health'));
+      .filter((clave) => !clave.startsWith('GET /health'))
+      // Specs 005+006: el marketplace es público pero solo de lectura (ningún POST ni cambio).
+      .filter((clave) => !clave.startsWith('GET /marketplace/'));
     // Las únicas rutas públicas son las de sesión, registro, recuperación y activación (FR-031).
     for (const clave of publicas) {
       expect(clave).toMatch(

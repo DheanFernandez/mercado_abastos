@@ -176,6 +176,42 @@ export const DETALLES_POR_ACCION: Record<AccionAuditoria, z.ZodType> = {
   }),
   IMAGEN_SUBIDA: z.strictObject({ puestoId: uuid, productoId: uuid.optional(), ruta: rutaImagen }),
   IMAGEN_QUITADA: z.strictObject({ puestoId: uuid, productoId: uuid.optional(), ruta: rutaImagen }),
+  // Specs 005+006 (research R11). Solo ids y cifras: ningún dato personal.
+  PEDIDO_CREADO: z.strictObject({
+    totalCentimos: z.number().int().min(1),
+    subpedidos: z.number().int().min(1),
+    lineas: z.number().int().min(1),
+  }),
+  STOCK_DESCONTADO: z.strictObject({
+    puestoId: uuid,
+    pedidoId: uuid,
+    subpedidoId: uuid,
+    cantidad,
+    anterior: cantidad,
+    nuevo: cantidad,
+  }),
+  SUBPEDIDO_ACEPTADO: z.strictObject({ pedidoId: uuid, puestoId: uuid }),
+  SUBPEDIDO_LISTO: z.strictObject({ pedidoId: uuid, puestoId: uuid }),
+  SUBPEDIDO_ENTREGADO: z.strictObject({ pedidoId: uuid, puestoId: uuid }),
+  SUBPEDIDO_RECHAZADO: z.strictObject({
+    pedidoId: uuid,
+    puestoId: uuid,
+    motivo: z.string().min(5).max(200),
+  }),
+  PEDIDO_CANCELADO: z.strictObject({
+    pedidoId: uuid,
+    puestoId: uuid,
+    pedidoCancelado: z.boolean(),
+  }),
+  STOCK_DEVUELTO: z.strictObject({
+    puestoId: uuid,
+    pedidoId: uuid,
+    subpedidoId: uuid,
+    cantidad,
+    anterior: cantidad,
+    nuevo: cantidad,
+    causa: z.enum(['CANCELADO', 'RECHAZADO']),
+  }),
 };
 
 /** Rutas de todas las claves de secreto, a cualquier profundidad (p. ej. `cambios.name.token`). */

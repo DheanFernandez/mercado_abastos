@@ -62,6 +62,8 @@ export const products = pgTable(
     createdAt: ahora('created_at'),
     updatedAt: ahora('updated_at'),
     updatedBy: uuid('updated_by').references(() => users.id, { onDelete: 'restrict' }),
+    // Specs 005+006 (research R9): nombre sin mayúsculas ni tildes para buscar; la calcula PostgreSQL.
+    searchName: text('search_name').generatedAlwaysAs(sql`normalizar_busqueda(name)`),
   },
   (t) => [
     check('products_name_longitud', sql`char_length(${t.name}) between 2 and 80`),
@@ -92,6 +94,7 @@ export const products = pgTable(
     ),
     index('products_stall_status_idx').on(t.stallId, t.status),
     index('products_category_idx').on(t.categoryId),
+    index('products_search_name_trgm_idx').using('gin', t.searchName.op('gin_trgm_ops')),
   ],
 ).enableRLS();
 

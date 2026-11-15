@@ -193,8 +193,9 @@ describe('esquema de la spec 003', () => {
     await expect(sql`delete from stalls where id = ${puesto}`).rejects.toThrow('products_stall_id');
   });
 
-  it('FR-026 el CHECK de auditoría admite las 40 acciones y rechaza otra', async () => {
-    expect(ACCIONES_AUDITORIA).toHaveLength(40);
+  // Las specs 005+006 ampliaron la lista de 40 a 48 acciones (las 40 de la 003 se siguen admitiendo).
+  it('FR-026 el CHECK de auditoría admite las 40 acciones de la 003 (y las 8 posteriores) y rechaza otra', async () => {
+    expect(ACCIONES_AUDITORIA).toHaveLength(48);
     for (const action of ACCIONES_AUDITORIA) {
       await sql`insert into audit_log (action, actor_role, entity_type, entity_id, result, details)
                 values (${action}, 'SISTEMA', 'PRUEBA', 'x', 'OK', '{}')`.catch((error: Error) => {
@@ -227,9 +228,12 @@ describe('esquema de la spec 003', () => {
     const antes = await mkdtemp(join(tmpdir(), 'migraciones-003-'));
     try {
       const todas = (await readdir(MIGRACIONES)).filter((a) => a.endsWith('.sql')).sort();
-      const nueva = todas.at(-1)!;
+      // La spec 003 aportó su migración; las posteriores (005+006) se aplican después, en orden.
+      const posicion = todas.findIndex((a) => a.includes('productos_inventario'));
+      const nueva = todas[posicion]!;
+      const posteriores = todas.slice(posicion + 1);
       expect(nueva).toContain('productos_inventario');
-      for (const archivo of todas.slice(0, -1)) {
+      for (const archivo of todas.slice(0, posicion)) {
         await cp(join(MIGRACIONES, archivo), join(antes, archivo));
       }
       await aplicarMigraciones(db, antes);
@@ -248,7 +252,7 @@ describe('esquema de la spec 003', () => {
                values ('PUESTO_CREADO', 'ADMIN', 'PUESTO', 'x', 'OK', '{}')`;
 
       const aplicadas = await aplicarMigraciones(db, MIGRACIONES);
-      expect(aplicadas).toEqual([nueva]);
+      expect(aplicadas).toEqual([nueva, ...posteriores]);
       expect(await aplicarMigraciones(db, MIGRACIONES)).toEqual([]);
 
       const puestos = await db<{ code: string; status: string }[]>`

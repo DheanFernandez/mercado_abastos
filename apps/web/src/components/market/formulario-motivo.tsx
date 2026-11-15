@@ -3,7 +3,7 @@
 import { useId } from 'react';
 
 const MIN = 5;
-const MAX = 500;
+const MAX_DEFECTO = 500;
 
 /**
  * Motivo de un cambio que queda en el historial (FR-006, FR-014): de 5 a 500 caracteres, con contador.
@@ -15,12 +15,15 @@ export function CampoMotivo({
   onChange,
   error,
   opcional = false,
+  maximo = MAX_DEFECTO,
 }: {
   etiqueta?: string;
   value: string;
   onChange: (valor: string) => void;
   error?: string;
   opcional?: boolean;
+  /** Largo máximo; 500 por defecto (el rechazo de un pedido admite 200). */
+  maximo?: number;
 }) {
   const id = useId();
   const largo = Array.from(value.trim()).length;
@@ -35,7 +38,7 @@ export function CampoMotivo({
       <textarea
         id={id}
         rows={3}
-        maxLength={MAX + 50}
+        maxLength={maximo + 50}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={error ? true : undefined}
@@ -51,11 +54,11 @@ export function CampoMotivo({
           </span>
         ) : (
           <span className="text-zinc-600 dark:text-zinc-400">
-            Entre {MIN} y {MAX} caracteres; queda en el historial.
+            Entre {MIN} y {maximo} caracteres; queda en el historial.
           </span>
         )}
         <span className="shrink-0 text-zinc-600 tabular-nums dark:text-zinc-400">
-          {largo}/{MAX}
+          {largo}/{maximo}
         </span>
       </p>
     </div>

@@ -19,6 +19,7 @@
     "dev:seed-admin": "pnpm --filter @mercado/shared build && pnpm --filter api db:seed-admin-local",
     "dev:seed-market": "pnpm --filter @mercado/shared build && pnpm --filter api db:seed-mercado-local",
     "dev:seed-catalog": "pnpm --filter @mercado/shared build && pnpm --filter api db:seed-catalogo-local",
+    "dev:seed-orders": "pnpm --filter @mercado/shared build && pnpm --filter api db:seed-pedidos-local",
     "db:seed-admin": "pnpm --filter @mercado/shared build && pnpm --filter api db:seed-admin",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

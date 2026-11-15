@@ -16,16 +16,16 @@ Antes de trabajar, lee:
 
 ## Estructura del monorepo (pnpm workspaces)
 
-| Carpeta                 | Para qué                                                                                                           |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `apps/web`              | Frontend Next.js 16 (App Router, Tailwind, PWA). Puerto 3000                                                       |
-| `apps/api`              | Backend NestJS 12. Módulos en `src/modules/<modulo>/{domain,application,infrastructure,presentation}`. Puerto 4000 |
-| `packages/shared`       | `@mercado/shared`: tipos, enums de estados y esquemas de validación comunes                                        |
-| `supabase/migrations`   | Migraciones SQL versionadas (única vía para cambiar el esquema)                                                    |
-| `docs/`                 | Ficha maestra, arquitectura y ADR, evidencias (`docs/evidencias/NNN.md`), pruebas                                  |
-| `tests/`                | `e2e/` (Playwright), `carga/` (k6), `concurrencia/` (RB-03, RB-04)                                                 |
-| `specs/`                | Una carpeta por funcionalidad, generada por Spec Kit                                                               |
-| `.specify/`, `.claude/` | Configuración de Spec Kit. No editar a mano salvo la constitución vía `/speckit-constitution`                      |
+| Carpeta                 | Para qué                                                                                                                                                               |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web`              | Frontend Next.js 16 (App Router, Tailwind, PWA). Puerto 3000                                                                                                           |
+| `apps/api`              | Backend NestJS 12. Módulos en `src/modules/<modulo>/{domain,application,infrastructure,presentation}` (entre ellos `orders` e `inventory`, specs 005+006). Puerto 4000 |
+| `packages/shared`       | `@mercado/shared`: tipos, enums de estados y esquemas de validación comunes                                                                                            |
+| `supabase/migrations`   | Migraciones SQL versionadas (única vía para cambiar el esquema)                                                                                                        |
+| `docs/`                 | Ficha maestra, arquitectura y ADR, evidencias (`docs/evidencias/NNN.md`), pruebas                                                                                      |
+| `tests/`                | `e2e/` (Playwright), `carga/` (k6), `concurrencia/` (RB-03, RB-04)                                                                                                     |
+| `specs/`                | Una carpeta por funcionalidad, generada por Spec Kit                                                                                                                   |
+| `.specify/`, `.claude/` | Configuración de Spec Kit. No editar a mano salvo la constitución vía `/speckit-constitution`                                                                          |
 
 ## Comandos (desde la raíz)
 
@@ -38,6 +38,7 @@ pnpm format                  # Prettier (format:check para solo verificar)
 pnpm --filter api test:e2e   # pruebas de integración/e2e de la API
 pnpm dev:seed-market         # sectores, 200 puestos y comerciantes de demostración (Docker local)
 pnpm dev:seed-catalog        # categorías y productos de Frutas (FRU-01, FRU-02); requiere dev:seed-market
+pnpm dev:seed-orders         # cliente de demostración, stock de FRU-01/02 y productos de ABA-01; requiere dev:seed-catalog (--volumen: ~200 puestos y ~5 000 productos para SC-007)
 pnpm --filter api storage:verificar  # prueba manual de Supabase Storage real (apps/api/.env.supabase, ignorado)
 pnpm --filter api db:generate  # Drizzle genera supabase/migrations/<timestamp>_*.sql (ADR-006)
 supabase db push             # aplica migraciones (solo Supabase CLI)
@@ -65,7 +66,7 @@ Comprueba conexiones con `GET /health/ready` (PostgreSQL + Redis).
 - Las pruebas no se debilitan, saltan ni borran para que pasen. Las de reglas llevan su id (`"RB-03 ..."`).
 - Cualquier cambio en autenticación, permisos, inventario, pagos o máquinas de estado se revisa
   explícitamente con el usuario antes de darlo por bueno.
-- `domain/` no importa NestJS, BD ni Redis. Un módulo no toca tablas de otro módulo.
+- `domain/` no importa NestJS, BD ni Redis. Un módulo no toca tablas de otro (única excepción, aprobada: las funciones SQL `crear_pedido` y `cambiar_estado_subpedido`, frontera atómica del stock, RB-03). Un pedido o subpedido ajeno responde 404, no 403, idéntico al de un id inexistente (RB-01; decisión del usuario).
 - PostgreSQL es la fuente de verdad; Redis solo acelera (el sistema sigue siendo correcto sin él).
 - CI en verde para fusionar a `main`. Pantallas usables en 360–412 px.
 

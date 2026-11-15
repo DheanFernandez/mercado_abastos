@@ -26,6 +26,8 @@ interface Opciones {
   cuerpo?: unknown;
   /** Por defecto true: envía el Bearer y renueva ante 401. Falso en login, registro, etc. */
   autenticada?: boolean;
+  /** Cabeceras propias, p. ej. `Idempotency-Key` al crear un pedido. */
+  cabeceras?: Record<string, string>;
 }
 
 async function enviar(ruta: string, o: Opciones, token: string | null): Promise<Response> {
@@ -41,6 +43,7 @@ async function enviar(ruta: string, o: Opciones, token: string | null): Promise<
         headers: {
           ...(o.cuerpo !== undefined ? { 'Content-Type': 'application/json' } : {}),
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...o.cabeceras,
         },
         body: o.cuerpo !== undefined ? JSON.stringify(o.cuerpo) : undefined,
       });
