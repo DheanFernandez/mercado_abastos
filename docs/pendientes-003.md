@@ -16,3 +16,14 @@ explícitamente.
   queda **diferida a la convergencia del 28-nov**.
 - **Imagen de tienda en el puesto del admin:** además de "Mi tienda", el detalle del puesto del admin
   debe mostrar la imagen o el marcador genérico (spec 003, fase 9, T058).
+
+## Decisiones aceptadas en la sesión del 2026-11-14 (bloques A y B)
+
+- **Imagen de tienda:** mantiene la regla de la 002 (SUSPENDIDO solo lectura, INACTIVO editable); no se
+  unifica con la de productos (que exigen puesto ACTIVO).
+- **Caché de la CDN de Storage:** una imagen borrada puede seguir sirviéndose por su URL pública hasta
+  1 h (`cache-control: max-age=3600`). Aceptado; las rutas llevan UUID por imagen, así que nunca se sirve
+  una versión obsoleta de una imagen reemplazada.
+- **Llamada a Storage dentro de la transacción:** la confirmación de una imagen consulta `info` del objeto
+  mientras el producto (o el puesto, en la tienda) está bloqueado. Es una consulta corta; aceptado. Si
+  Storage se volviera lento, sacar `info` antes de la transacción y revalidar tras el bloqueo.
