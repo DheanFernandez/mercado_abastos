@@ -63,11 +63,15 @@ describe('rutas declaradas', () => {
     expect(sinDeclarar.map((r) => r.clave)).toEqual([]);
   });
 
-  it('VII lee los contratos de la 001 (18 rutas) y de la 002 (16 rutas)', () => {
+  it('VII lee los contratos de la 001 (18 rutas), de la 002 (16) y de la 003 (16)', () => {
     const porSpec = Object.fromEntries(
       CONTRATOS.map((c) => [c.spec, rutasDeUnContrato(c.ruta).size]),
     );
-    expect(porSpec).toMatchObject({ '001-auth-usuarios': 18, '002-mercado-puestos': 16 });
+    expect(porSpec).toMatchObject({
+      '001-auth-usuarios': 18,
+      '002-mercado-puestos': 16,
+      '003-productos-inventario': 16,
+    });
   });
 
   it('VII toda ruta publicada existe en algún contracts/openapi.yaml', () => {
