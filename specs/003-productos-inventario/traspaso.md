@@ -1,7 +1,7 @@
 # Traspaso de la spec 003 (productos-inventario)
 
 Rama `003-productos-inventario` (2026-11-14). Spec, plan y tareas aprobados; `tasks.md` marca
-T001–T060 como hechas. Quedan T061–T065 (cierre).
+T001–T062, T064 y T065 hechas. Queda solo T063 (convergencia, diferida al 28-nov).
 
 ## Estado
 

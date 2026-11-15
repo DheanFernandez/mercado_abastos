@@ -1,6 +1,6 @@
 # Implementation Plan: Productos, categorías, imágenes e inventario básico
 
-**Branch**: `003-productos-inventario` | **Date**: 2026-11-14 | **Spec**: [spec.md](spec.md) | **Estado**: Borrador (pendiente de aprobación)
+**Branch**: `003-productos-inventario` | **Date**: 2026-11-14 | **Spec**: [spec.md](spec.md) | **Estado**: Aprobada
 
 **Input**: Feature specification from `specs/003-productos-inventario/spec.md`
 
