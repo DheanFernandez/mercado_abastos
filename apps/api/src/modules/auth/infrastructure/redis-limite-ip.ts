@@ -24,7 +24,9 @@ type ClaveLimite =
   | 'AUTH_RL_REFRESH'
   | 'AUTH_RL_LOGOUT'
   | 'AUTH_RL_RECUPERACION'
-  | 'AUTH_RL_TOKEN';
+  | 'AUTH_RL_TOKEN'
+  | 'MARKETPLACE_RL_PUBLICO'
+  | 'ORDERS_RL_CREAR';
 
 const VARIABLE: Record<AccionLimitada, ClaveLimite> = {
   registro: 'AUTH_RL_REGISTRO',
@@ -33,6 +35,8 @@ const VARIABLE: Record<AccionLimitada, ClaveLimite> = {
   logout: 'AUTH_RL_LOGOUT',
   recuperacion: 'AUTH_RL_RECUPERACION',
   token: 'AUTH_RL_TOKEN',
+  marketplace: 'MARKETPLACE_RL_PUBLICO',
+  pedido: 'ORDERS_RL_CREAR',
 };
 
 const PERMITIDO: ResultadoLimite = { permitido: true, reintentarEnSegundos: 0 };

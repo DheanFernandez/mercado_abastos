@@ -22,6 +22,13 @@
       "when": 1794708690142,
       "tag": "20261115021130_productos_inventario",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794779610850,
+      "tag": "20261115215330_marketplace_pedidos",
+      "breakpoints": true
     }
   ]
 }

@@ -27,10 +27,11 @@ export class LimiteIpGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const accion = this.reflector.get<AccionLimitada | undefined>(
-      ACCION_LIMITADA,
+    // Método primero y clase después: permite declarar el límite en todo un controlador (specs 005+006).
+    const accion = this.reflector.getAllAndOverride<AccionLimitada | undefined>(ACCION_LIMITADA, [
       context.getHandler(),
-    );
+      context.getClass(),
+    ]);
     if (!accion) return true;
     const req = context.switchToHttp().getRequest<Request>();
     const ip = req.contexto?.ip ?? 'desconocida';

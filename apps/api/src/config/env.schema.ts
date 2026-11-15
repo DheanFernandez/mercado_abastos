@@ -193,6 +193,9 @@ export const baseSchema = z.object({
   AUTH_RL_LOGOUT: limite('60/900'),
   AUTH_RL_RECUPERACION: limite('5/3600'),
   AUTH_RL_TOKEN: limite('10/3600'),
+  // Specs 005+006 (IX): lecturas públicas del marketplace y creación de pedidos, por IP.
+  MARKETPLACE_RL_PUBLICO: limite('120/60'),
+  ORDERS_RL_CREAR: limite('30/900'),
 });
 
 const DEV_WEB_URL = 'http://localhost:3000';

@@ -127,6 +127,8 @@ import { RolesGuard } from './presentation/guards/roles.guard.js';
     // Puerta pública para otros módulos (spec 002, research R2).
     DirectorioUsuarios,
     RegistroRestriccionesRol,
+    // Límite por IP de los endpoints públicos de otros módulos (specs 005+006, IX).
+    LIMITE_IP,
   ],
 })
 export class AuthModule {}

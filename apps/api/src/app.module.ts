@@ -5,7 +5,9 @@ import { HealthModule } from './health/health.module.js';
 import { AuditModule } from './modules/audit/audit.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { InventoryModule } from './modules/inventory/inventory.module.js';
 import { MarketModule } from './modules/market/market.module.js';
+import { OrdersModule } from './modules/orders/orders.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { RedisModule } from './redis/redis.module.js';
 
@@ -20,6 +22,8 @@ import { RedisModule } from './redis/redis.module.js';
     AuthModule,
     MarketModule,
     CatalogModule,
+    InventoryModule,
+    OrdersModule,
   ],
 })
 export class AppModule {}

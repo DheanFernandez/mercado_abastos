@@ -7,6 +7,7 @@ import {
   index,
   jsonb,
   pgTable,
+  pgView,
   text,
   timestamp,
   uniqueIndex,
@@ -170,3 +171,16 @@ export const stores = pgTable(
     ),
   ],
 ).enableRLS();
+
+/**
+ * Contrato público de `market` (specs 005+006, research R8): puestos ACTIVO con comerciante ACTIVA, con su
+ * tienda y sector. La crea la migración a mano; `.existing()` evita que drizzle-kit la genere.
+ */
+export const vPuestosPublicos = pgView('v_puestos_publicos', {
+  stallId: uuid('stall_id').notNull(),
+  code: text('code').notNull(),
+  name: text('name').notNull(),
+  description: text('description'),
+  imagePath: text('image_path'),
+  sectorName: text('sector_name').notNull(),
+}).existing();

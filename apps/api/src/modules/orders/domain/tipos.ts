@@ -1,0 +1,47 @@
+import type { EstadoSubpedido, ModoVenta } from '@mercado/shared';
+
+// Tipos de dominio de orders (specs 005+006). Sin dependencias de framework.
+
+export interface ItemDePedido {
+  productoId: string;
+  nombre: string;
+  modoVenta: ModoVenta;
+  precioUnitarioCentimos: number;
+  /** Decimal con 3 decimales, p. ej. "1.250". */
+  cantidad: string;
+  subtotalCentimos: number;
+}
+
+export interface SubpedidoDetalle {
+  id: string;
+  pedidoId: string;
+  puestoId: string;
+  puestoCodigo: string;
+  puestoNombre: string;
+  estado: EstadoSubpedido;
+  subtotalCentimos: number;
+  motivo: string | null;
+  nombreCliente: string;
+  items: ItemDePedido[];
+  creadoEn: Date;
+  /** `created_at::text` con toda su precisión: clave del cursor de paginación. */
+  marca: string;
+}
+
+export interface PedidoDetalle {
+  id: string;
+  clienteId: string;
+  nombreCliente: string;
+  totalCentimos: number;
+  estadoPago: 'NO_APLICA';
+  metodoEntrega: 'RECOJO';
+  creadoEn: Date;
+  marca: string;
+  subpedidos: SubpedidoDetalle[];
+}
+
+export interface Pagina<T> {
+  items: T[];
+  /** Cursor opaco de la página siguiente o `null` si no hay más. */
+  siguiente: string | null;
+}

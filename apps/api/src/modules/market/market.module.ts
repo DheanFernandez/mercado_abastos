@@ -28,6 +28,12 @@ import {
 } from './application/mis-puestos/mis-puestos.use-cases.js';
 import { HISTORIAL_ESTADO_PUESTO_REPOSITORY } from './application/ports/historial-estado-puesto.repository.js';
 import { PUESTOS_REPOSITORY } from './application/ports/puestos.repository.js';
+import { TIENDAS_PUBLICAS_REPOSITORY } from './application/ports/tiendas-publicas.repository.js';
+import {
+  ListarTiendasPublicasUseCase,
+  VerTiendaPublicaUseCase,
+  VistasTiendasPublicas,
+} from './application/marketplace/tiendas-publicas.use-cases.js';
 import { SECTORES_REPOSITORY } from './application/ports/sectores.repository.js';
 import { TIENDAS_REPOSITORY } from './application/ports/tiendas.repository.js';
 import {
@@ -49,7 +55,9 @@ import { VistasPuestos } from './application/vistas.js';
 import { DrizzleHistorialEstadoPuestoRepository } from './infrastructure/drizzle-historial-estado-puesto.repository.js';
 import { DrizzlePuestosRepository } from './infrastructure/drizzle-puestos.repository.js';
 import { DrizzleSectoresRepository } from './infrastructure/drizzle-sectores.repository.js';
+import { DrizzleTiendasPublicasRepository } from './infrastructure/drizzle-tiendas-publicas.repository.js';
 import { DrizzleTiendasRepository } from './infrastructure/drizzle-tiendas.repository.js';
+import { MarketplaceStoresController } from './presentation/marketplace-stores.controller.js';
 import { MeStallsController } from './presentation/me-stalls.controller.js';
 import { SectorsController } from './presentation/sectors.controller.js';
 import { StallsController } from './presentation/stalls.controller.js';
@@ -60,12 +68,18 @@ import { StallsController } from './presentation/stalls.controller.js';
  */
 @Module({
   imports: [AuthModule, AuditModule, StorageModule],
-  controllers: [SectorsController, StallsController, MeStallsController],
+  controllers: [
+    SectorsController,
+    StallsController,
+    MeStallsController,
+    MarketplaceStoresController,
+  ],
   providers: [
     { provide: SECTORES_REPOSITORY, useClass: DrizzleSectoresRepository },
     { provide: PUESTOS_REPOSITORY, useClass: DrizzlePuestosRepository },
     { provide: TIENDAS_REPOSITORY, useClass: DrizzleTiendasRepository },
     { provide: ASOCIACIONES_REPOSITORY, useClass: DrizzleAsociacionesRepository },
+    { provide: TIENDAS_PUBLICAS_REPOSITORY, useClass: DrizzleTiendasPublicasRepository },
     {
       provide: HISTORIAL_ESTADO_PUESTO_REPOSITORY,
       useClass: DrizzleHistorialEstadoPuestoRepository,
@@ -98,6 +112,10 @@ import { StallsController } from './presentation/stalls.controller.js';
     PermisoSubidaImagenTiendaUseCase,
     ConfirmarImagenTiendaUseCase,
     QuitarImagenTiendaUseCase,
+    // Specs 005+006: tiendas públicas del marketplace (solo lectura de la vista v_puestos_publicos).
+    VistasTiendasPublicas,
+    ListarTiendasPublicasUseCase,
+    VerTiendaPublicaUseCase,
   ],
   // Spec 003: catalog obtiene el puesto propio (RB-01) solo a través de AccesoPuestos.
   exports: [AccesoPuestos],

@@ -1,5 +1,14 @@
 /** Acciones con límite por IP (FR-011). `token` agrupa activación y restablecimiento. */
-export type AccionLimitada = 'registro' | 'login' | 'refresh' | 'logout' | 'recuperacion' | 'token';
+export type AccionLimitada =
+  | 'registro'
+  | 'login'
+  | 'refresh'
+  | 'logout'
+  | 'recuperacion'
+  | 'token'
+  // Specs 005+006: lecturas públicas del marketplace y creación de pedidos.
+  | 'marketplace'
+  | 'pedido';
 
 export interface ResultadoLimite {
   permitido: boolean;

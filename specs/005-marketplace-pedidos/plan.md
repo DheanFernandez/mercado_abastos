@@ -89,8 +89,8 @@ _GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
       Drizzle, Redis ni Storage (prueba de imports). TypeScript de cada módulo sin tablas ajenas: `catalog` lee
       `market` solo por la vista `v_puestos_publicos`; `orders` obtiene los puestos del comerciante por
       `AccesoPuestos`. **Excepción acotada dentro de la BD:** las dos funciones SQL tocan `products`, `stalls`,
-      `users` y `audit_log` (ver Complexity Tracking). Dependencias sin ciclos (`orders → inventory`, `orders →
-market → auth`, `catalog → market` solo por la vista, `orders`/`inventory → audit`).
+      `users` y `audit_log` (ver Complexity Tracking). Dependencias sin ciclos (`orders → market → auth`,
+      `catalog → market` solo por la vista; `inventory` solo lee y no depende de otros módulos).
 - [x] **III. Backend como única puerta:** el navegador solo llama a la API; el carrito local no es autoridad: el
       servidor valida cantidades, recalcula precios y decide el stock.
 - [x] **IV. PostgreSQL fuente de verdad:** el descuento atómico condicional (`UPDATE … WHERE stock >= :n`) ocurre
