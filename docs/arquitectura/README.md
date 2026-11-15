@@ -126,3 +126,4 @@ sequenceDiagram
 | [ADR-005](adr/ADR-005-despliegue-y-escalabilidad.md)             | Despliegue y escalabilidad                               |
 | [ADR-006](adr/ADR-006-acceso-a-datos-drizzle.md)                 | Acceso a datos con Drizzle ORM y postgres.js             |
 | [ADR-007](adr/ADR-007-eliminar-trabajador-de-puesto.md)          | Eliminar el actor "Trabajador de puesto" de la V1        |
+| [ADR-008](adr/ADR-008-autenticacion-propia-y-sesiones.md)        | Autenticación propia en NestJS con sesiones revocables   |

@@ -111,15 +111,15 @@ Redis ni archivo `.env`: las dependencias se simulan.
 
 ## Variables de entorno
 
-| App        | Variable                    | Descripción                      |
-| ---------- | --------------------------- | -------------------------------- |
-| `apps/web` | `NEXT_PUBLIC_API_URL`       | URL base de la API               |
-| `apps/api` | `PORT`                      | Puerto HTTP (por defecto `4000`) |
-| `apps/api` | `DATABASE_URL`              | Cadena de conexión a PostgreSQL  |
-| `apps/api` | `SUPABASE_URL`              | URL del proyecto Supabase        |
-| `apps/api` | `SUPABASE_ANON_KEY`         | Clave pública de Supabase        |
-| `apps/api` | `SUPABASE_SERVICE_ROLE_KEY` | Clave de servicio de Supabase    |
-| `apps/api` | `JWT_SECRET`                | Secreto para firmar tokens       |
-| `apps/api` | `REDIS_URL`                 | URL de conexión a Redis          |
+| App        | Variable                    | Descripción                       |
+| ---------- | --------------------------- | --------------------------------- |
+| `apps/web` | `API_ORIGIN`                | Origen de la API (proxy `/api/*`) |
+| `apps/api` | `PORT`                      | Puerto HTTP (por defecto `4000`)  |
+| `apps/api` | `DATABASE_URL`              | Cadena de conexión a PostgreSQL   |
+| `apps/api` | `SUPABASE_URL`              | URL del proyecto Supabase         |
+| `apps/api` | `SUPABASE_ANON_KEY`         | Clave pública de Supabase         |
+| `apps/api` | `SUPABASE_SERVICE_ROLE_KEY` | Clave de servicio de Supabase     |
+| `apps/api` | `JWT_SECRET`                | Secreto para firmar tokens        |
+| `apps/api` | `REDIS_URL`                 | URL de conexión a Redis           |
 
 Los archivos `.env` y `.env.*` están ignorados por git; solo se versionan los `.env.example`.

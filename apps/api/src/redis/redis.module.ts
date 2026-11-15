@@ -1,5 +1,5 @@
 import { Global, Inject, Logger, Module, type OnApplicationShutdown } from '@nestjs/common';
-import { Redis } from 'ioredis';
+import { Redis, type RedisOptions } from 'ioredis';
 import { APP_CONFIG } from '../config/config.module.js';
 import type { AppConfig } from '../config/env.schema.js';
 import { redactSecrets } from '../common/redact.js';
@@ -10,7 +10,51 @@ import { redactSecrets } from '../common/redact.js';
  */
 export const REDIS = Symbol('REDIS');
 
+/**
+ * Cliente de aceleración (research R5, principio V): marca de sesión, contadores de bloqueo y
+ * límites por IP. Falla rápido en vez de esperar: sin cola offline (con Redis desconectado el
+ * comando se rechaza al instante), un solo reintento y 500 ms como máximo por comando. Así, con
+ * Redis caído o colgado, cada uso falla en menos de 1 s y se aplica el respaldo en PostgreSQL.
+ */
+export const REDIS_ACELERACION = Symbol('REDIS_ACELERACION');
+
+export const OPCIONES_ACELERACION = {
+  enableOfflineQueue: false,
+  maxRetriesPerRequest: 1,
+  commandTimeout: 500,
+  connectTimeout: 1000,
+} satisfies RedisOptions;
+
 const logger = new Logger('Redis');
+
+/** Registra los errores de conexión sin repetir el mismo mensaje más de una vez por minuto. */
+function registrarErrores(cliente: Redis, nombre: string): void {
+  let ultimo = '';
+  let ultimoEn = 0;
+  cliente.on('error', (error: Error) => {
+    const mensaje = redactSecrets(error.message || error.name);
+    const ahora = Date.now();
+    if (mensaje === ultimo && ahora - ultimoEn < 60_000) return;
+    ultimo = mensaje;
+    ultimoEn = ahora;
+    logger.warn(`${nombre}: ${mensaje}`);
+  });
+}
+
+/** Conecta en cuanto se crea: sin cola offline, un cliente sin conectar rechazaría todo. */
+export function crearClienteAceleracion(url: string): Redis {
+  const cliente = new Redis(url, OPCIONES_ACELERACION);
+  registrarErrores(cliente, 'aceleración');
+  return cliente;
+}
+
+async function cerrar(cliente: Redis): Promise<void> {
+  if (cliente.status !== 'ready') {
+    cliente.disconnect();
+    return;
+  }
+  await cliente.quit().catch(() => cliente.disconnect());
+}
 
 @Global()
 @Module({
@@ -29,18 +73,22 @@ const logger = new Logger('Redis');
         return client;
       },
     },
+    {
+      provide: REDIS_ACELERACION,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig): Redis => crearClienteAceleracion(config.REDIS_URL),
+    },
   ],
-  exports: [REDIS],
+  exports: [REDIS, REDIS_ACELERACION],
 })
 export class RedisModule implements OnApplicationShutdown {
-  constructor(@Inject(REDIS) private readonly client: Redis) {}
+  constructor(
+    @Inject(REDIS) private readonly client: Redis,
+    @Inject(REDIS_ACELERACION) private readonly aceleracion: Redis,
+  ) {}
 
   async onApplicationShutdown(): Promise<void> {
-    if (this.client.status === 'wait' || this.client.status === 'end') {
-      this.client.disconnect();
-      return;
-    }
-    await this.client.quit().catch(() => this.client.disconnect());
-    logger.log('Conexión a Redis cerrada');
+    await Promise.all([cerrar(this.client), cerrar(this.aceleracion)]);
+    logger.log('Conexiones a Redis cerradas');
   }
 }

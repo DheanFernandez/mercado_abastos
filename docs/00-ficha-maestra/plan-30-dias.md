@@ -74,25 +74,25 @@
 
 Prioridad: **Crítica** = sin ella no hay flujo; **Alta** = exigida por la ficha; **Media** = reducible a versión mínima.
 
-| Spec                  | Módulos que cubre                                                                                              | Reglas              | Prioridad |
-| --------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------- | --------- |
-| 001-auth-usuarios     | Usuarios, autenticación, roles (cliente, comerciante, repartidor, admin), permisos, suspensión, auditoría base | RB-12               | Crítica   |
-| 002-mercado-puestos   | Mercado, puestos, comerciantes (uno por puesto), tiendas virtuales                                             | RB-01               | Crítica   |
-| 003-productos         | Productos, categorías, unidad/peso/presentación, imágenes, precios                                             | RB-01               | Crítica   |
-| 004-inventario        | Stock físico/reservado/disponible, movimientos, alertas                                                        | RB-02, RB-03        | Crítica   |
-| 005-marketplace       | Catálogo, búsqueda, filtros, detalle, ubicación (caché Redis)                                                  | —                   | Crítica   |
-| 006-carrito-pedidos   | Carrito multivendedor, pedido con código único, estados, historial, idempotencia                               | RB-02               | Crítica   |
-| 007-repartidores      | Registro, documentos privados, QR Yape/Plin, verificación, suspensión                                          | RB-05, RB-06        | Crítica   |
-| 008-seleccion-reparto | Disponibilidad, selección, reserva temporal (Redis + BD), tarifa                                               | RB-04, RB-05        | Crítica   |
-| 009-pago-directo      | QR tras aceptación, aviso de pago, validación, auditoría                                                       | RB-06, RB-07, RB-08 | Crítica   |
-| 010-compra-puestos    | Lista por puestos, progreso, peso, variaciones de precio, ajustes de pago                                      | RB-09               | Crítica   |
-| 011-delivery-entrega  | Consolidación, delivery, PIN, retorno a DISPONIBLE                                                             | RB-09, RB-10, RB-11 | Crítica   |
-| 012-excepciones       | Cancelaciones, devoluciones, incidencias, reclamos, liberación de reservas                                     | RB-11, RB-12        | Alta      |
-| 013-notificaciones    | In-app por evento + WebSocket + cola BullMQ                                                                    | —                   | Alta      |
-| 014-promociones       | Descuentos por comerciante con vigencia y aislamiento                                                          | RB-01               | Media     |
-| 015-ia-busqueda       | Lenguaje natural, adaptador, límite de gasto, fallback                                                         | —                   | Alta      |
-| 016-reportes-admin    | Reportes, panel admin, parámetros, consulta de auditoría                                                       | RB-12               | Alta      |
-| 017-pwa-hardening     | PWA, observabilidad, seguridad, rate limiting, rendimiento                                                     | RNF                 | Alta      |
+| Spec                     | Módulos que cubre                                                                                                                                          | Reglas              | Prioridad |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | --------- |
+| 001-auth-usuarios        | Usuarios, autenticación, roles (cliente, comerciante, repartidor, admin), permisos, suspensión, auditoría base                                             | RB-12               | Crítica   |
+| 002-mercado-puestos      | Mercado, puestos, comerciantes (uno por puesto), tiendas virtuales                                                                                         | RB-01               | Crítica   |
+| 003-productos-inventario | Productos, categorías, unidad/peso/presentación, imágenes (Storage), precios y stock con ajuste manual auditado (fusiona 003 y 004; sin descuento atómico) | RB-01               | Crítica   |
+| 004-inventario           | Fusionada en 003. El descuento atómico sin sobreventa (RB-02, RB-03) y los movimientos pasan a la spec de pedidos y reservas                               | RB-02, RB-03        | Crítica   |
+| 005-marketplace          | Catálogo, búsqueda, filtros, detalle, ubicación (caché Redis)                                                                                              | —                   | Crítica   |
+| 006-carrito-pedidos      | Carrito multivendedor, pedido con código único, estados, historial, idempotencia                                                                           | RB-02               | Crítica   |
+| 007-repartidores         | Registro, documentos privados, QR Yape/Plin, verificación, suspensión                                                                                      | RB-05, RB-06        | Crítica   |
+| 008-seleccion-reparto    | Disponibilidad, selección, reserva temporal (Redis + BD), tarifa                                                                                           | RB-04, RB-05        | Crítica   |
+| 009-pago-directo         | QR tras aceptación, aviso de pago, validación, auditoría                                                                                                   | RB-06, RB-07, RB-08 | Crítica   |
+| 010-compra-puestos       | Lista por puestos, progreso, peso, variaciones de precio, ajustes de pago                                                                                  | RB-09               | Crítica   |
+| 011-delivery-entrega     | Consolidación, delivery, PIN, retorno a DISPONIBLE                                                                                                         | RB-09, RB-10, RB-11 | Crítica   |
+| 012-excepciones          | Cancelaciones, devoluciones, incidencias, reclamos, liberación de reservas                                                                                 | RB-11, RB-12        | Alta      |
+| 013-notificaciones       | In-app por evento + WebSocket + cola BullMQ                                                                                                                | —                   | Alta      |
+| 014-promociones          | Descuentos por comerciante con vigencia y aislamiento                                                                                                      | RB-01               | Media     |
+| 015-ia-busqueda          | Lenguaje natural, adaptador, límite de gasto, fallback                                                                                                     | —                   | Alta      |
+| 016-reportes-admin       | Reportes, panel admin, parámetros, consulta de auditoría                                                                                                   | RB-12               | Alta      |
+| 017-pwa-hardening        | PWA, observabilidad, seguridad, rate limiting, rendimiento                                                                                                 | RNF                 | Alta      |
 
 ## 6. Cronograma día a día
 

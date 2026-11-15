@@ -4,6 +4,7 @@ import postgres, { type Sql } from 'postgres';
 import { APP_CONFIG } from '../config/config.module.js';
 import type { AppConfig } from '../config/env.schema.js';
 import * as schema from './schema/index.js';
+import { TRANSACCIONES, type Transacciones } from './transaction.js';
 
 /** Cliente postgres.js (pool de conexiones). Úsalo solo para cerrar o para SQL de bajo nivel. */
 export const PG_CLIENT = Symbol('PG_CLIENT');
@@ -32,8 +33,15 @@ export type Database = PostgresJsDatabase<typeof schema>;
       inject: [PG_CLIENT],
       useFactory: (client: Sql): Database => drizzle({ client, schema }),
     },
+    {
+      provide: TRANSACCIONES,
+      inject: [DATABASE],
+      useFactory: (db: Database): Transacciones => ({
+        ejecutar: (trabajo) => db.transaction(trabajo),
+      }),
+    },
   ],
-  exports: [PG_CLIENT, DATABASE],
+  exports: [PG_CLIENT, DATABASE, TRANSACCIONES],
 })
 export class DatabaseModule implements OnApplicationShutdown {
   private readonly logger = new Logger(DatabaseModule.name);

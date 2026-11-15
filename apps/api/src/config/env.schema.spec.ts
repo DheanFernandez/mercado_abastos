@@ -75,3 +75,155 @@ describe('parseEnv', () => {
     expect(error.message).not.toContain('corta-y-secreta');
   });
 });
+
+describe('parseEnv: almacenamiento de imágenes (spec 003)', () => {
+  const produccion = {
+    ...valid,
+    NODE_ENV: 'production',
+    CORS_ORIGINS: 'https://mercado.vercel.app',
+    APP_WEB_URL: 'https://mercado.vercel.app',
+    ORIGIN_SECRET: 's'.repeat(32),
+  };
+
+  it('R4 por defecto usa el doble en memoria y el bucket mercado-imagenes', () => {
+    const config = parseEnv(valid);
+    expect(config.ALMACEN_IMAGENES).toBe('memoria');
+    expect(config.STORAGE_BUCKET).toBe('mercado-imagenes');
+  });
+
+  it('R4 en producción exige ALMACEN_IMAGENES=supabase', () => {
+    expect(problemsFor(produccion).message).toContain(
+      'ALMACEN_IMAGENES: debe ser supabase en producción',
+    );
+    expect(problemsFor({ ...produccion, ALMACEN_IMAGENES: 'memoria' }).message).toContain(
+      'ALMACEN_IMAGENES: debe ser supabase en producción',
+    );
+    expect(parseEnv({ ...produccion, ALMACEN_IMAGENES: 'supabase' }).ALMACEN_IMAGENES).toBe(
+      'supabase',
+    );
+  });
+
+  it('R4 rechaza un valor desconocido y un nombre de bucket inválido', () => {
+    expect(problemsFor({ ...valid, ALMACEN_IMAGENES: 's3' }).message).toContain('ALMACEN_IMAGENES');
+    expect(problemsFor({ ...valid, STORAGE_BUCKET: 'Mi Bucket' }).message).toContain(
+      'STORAGE_BUCKET',
+    );
+  });
+});
+
+describe('parseEnv: variables de la spec 001', () => {
+  const produccion = {
+    ...valid,
+    NODE_ENV: 'production',
+    CORS_ORIGINS: 'https://mercado.vercel.app',
+    APP_WEB_URL: 'https://mercado.vercel.app',
+    ORIGIN_SECRET: 's'.repeat(32),
+    ALMACEN_IMAGENES: 'supabase',
+  };
+
+  it('R2/R5 aplica valores por defecto a AUTH_* (TTL, inactividad admin 1800 s y resto 604800 s, máximo 30 días, 5 fallos, 15 min y los seis límites por IP: registro 5/h, login 20/15 min, refresh 120/15 min, logout 60/15 min, recuperación 5/h, activación y restablecimiento 10/h)', () => {
+    const config = parseEnv(valid);
+
+    expect(config).toMatchObject({
+      AUTH_ACCESS_TTL_SECONDS: 900,
+      AUTH_IDLE_ADMIN_SECONDS: 1800,
+      AUTH_IDLE_DEFAULT_SECONDS: 604800,
+      AUTH_SESSION_MAX_SECONDS: 2592000,
+      AUTH_REFRESH_GRACE_SECONDS: 20,
+      AUTH_LOCK_MAX_FAILURES: 5,
+      AUTH_LOCK_SECONDS: 900,
+      AUTH_ACTIVATION_TTL_SECONDS: 259200,
+      AUTH_RECOVERY_TTL_SECONDS: 1800,
+      AUTH_RL_REGISTRO: { max: 5, ventanaSegundos: 3600 },
+      AUTH_RL_LOGIN: { max: 20, ventanaSegundos: 900 },
+      AUTH_RL_REFRESH: { max: 120, ventanaSegundos: 900 },
+      AUTH_RL_LOGOUT: { max: 60, ventanaSegundos: 900 },
+      AUTH_RL_RECUPERACION: { max: 5, ventanaSegundos: 3600 },
+      AUTH_RL_TOKEN: { max: 10, ventanaSegundos: 3600 },
+      ARGON2_MEMORY_KIB: 19456,
+      ARGON2_TIME_COST: 2,
+      ARGON2_PARALLELISM: 1,
+      EMAIL_PROVIDER: 'console',
+      COOKIE_SECURE: true,
+      APP_WEB_URL: 'http://localhost:3000',
+    });
+  });
+
+  it('R2/R5 permite cambiar los valores sin tocar el código', () => {
+    const config = parseEnv({
+      ...valid,
+      AUTH_IDLE_ADMIN_SECONDS: '600',
+      AUTH_RL_LOGIN: '50/60',
+      COOKIE_SECURE: 'false',
+    });
+
+    expect(config.AUTH_IDLE_ADMIN_SECONDS).toBe(600);
+    expect(config.AUTH_RL_LOGIN).toEqual({ max: 50, ventanaSegundos: 60 });
+    expect(config.COOKIE_SECURE).toBe(false);
+    expect(problemsFor({ ...valid, AUTH_RL_LOGIN: '20' }).message).toContain('AUTH_RL_LOGIN');
+    expect(problemsFor({ ...valid, AUTH_LOCK_SECONDS: '0' }).message).toContain(
+      'AUTH_LOCK_SECONDS',
+    );
+  });
+
+  it('R4 rechaza ARGON2_* por debajo del mínimo de OWASP', () => {
+    const error = problemsFor({
+      ...valid,
+      ARGON2_MEMORY_KIB: '19455',
+      ARGON2_TIME_COST: '1',
+      ARGON2_PARALLELISM: '0',
+    });
+
+    expect(error.message).toContain('ARGON2_MEMORY_KIB');
+    expect(error.message).toContain('ARGON2_TIME_COST');
+    expect(error.message).toContain('ARGON2_PARALLELISM');
+    expect(parseEnv({ ...valid, ARGON2_MEMORY_KIB: '65536' }).ARGON2_MEMORY_KIB).toBe(65536);
+  });
+
+  it('R7 EMAIL_PROVIDER=brevo exige BREVO_API_KEY y EMAIL_FROM', () => {
+    const error = problemsFor({ ...valid, EMAIL_PROVIDER: 'brevo' });
+
+    expect(error.message).toContain('BREVO_API_KEY');
+    expect(error.message).toContain('EMAIL_FROM');
+    expect(
+      parseEnv({
+        ...valid,
+        EMAIL_PROVIDER: 'brevo',
+        BREVO_API_KEY: 'xkeysib-clave',
+        EMAIL_FROM: 'avisos@mercado.pe',
+      }).EMAIL_FROM_NAME,
+    ).toBe('Mercado de Abastos');
+    expect(problemsFor({ ...valid, EMAIL_PROVIDER: 'smtp' }).message).toContain('EMAIL_PROVIDER');
+  });
+
+  it('R3 APP_WEB_URL y ORIGIN_SECRET (≥ 32) obligatorias en producción', () => {
+    expect(parseEnv(produccion).APP_WEB_URL).toBe('https://mercado.vercel.app');
+
+    const error = problemsFor({ ...produccion, APP_WEB_URL: undefined, ORIGIN_SECRET: '' });
+    expect(error.message).toContain('APP_WEB_URL: falta (obligatoria en producción)');
+    expect(error.message).toContain('ORIGIN_SECRET: falta (obligatoria en producción)');
+
+    expect(problemsFor({ ...produccion, ORIGIN_SECRET: 'corto' }).message).toContain(
+      'ORIGIN_SECRET: debe tener al menos 32 caracteres',
+    );
+    expect(problemsFor({ ...valid, APP_WEB_URL: 'https://mercado.pe/app' }).message).toContain(
+      'APP_WEB_URL',
+    );
+    // En desarrollo ORIGIN_SECRET es opcional.
+    expect(parseEnv(valid).ORIGIN_SECRET).toBeUndefined();
+  });
+
+  it('el mensaje de error no incluye valores de las variables', () => {
+    const error = problemsFor({
+      ...produccion,
+      ORIGIN_SECRET: 'secreto-origen-corto',
+      EMAIL_PROVIDER: 'brevo',
+      EMAIL_FROM: 'no-es-email-secreto',
+      AUTH_RL_LOGIN: 'valor-secreto-raro',
+    });
+
+    expect(error.message).not.toContain('secreto-origen-corto');
+    expect(error.message).not.toContain('no-es-email-secreto');
+    expect(error.message).not.toContain('valor-secreto-raro');
+  });
+});
