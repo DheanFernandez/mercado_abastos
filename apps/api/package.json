@@ -25,7 +25,8 @@
     "db:seed-admin": "nest build && node dist/scripts/seed-admin.js",
     "db:migrate-local": "nest build && node dist/scripts/migrar-local.js",
     "db:seed-admin-local": "nest build && node dist/scripts/seed-admin-local.js",
-    "db:seed-mercado-local": "nest build && node dist/scripts/seed-mercado-local.js"
+    "db:seed-mercado-local": "nest build && node dist/scripts/seed-mercado-local.js",
+    "storage:verificar": "nest build && node dist/scripts/verificar-storage.js"
   },
   "dependencies": {
     "@mercado/shared": "workspace:*",
