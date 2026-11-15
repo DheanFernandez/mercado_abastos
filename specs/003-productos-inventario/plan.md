@@ -157,3 +157,13 @@ apps/web/e2e/  producto-con-imagen.spec.ts (375 px)
 ```
 
 **Structure Decision**: monorepo existente; módulo `catalog` nuevo con la misma disposición que `market`.
+
+## Notas
+
+- **Next 16 (T049, 2026-11-14):** `cacheComponents` está activo, así que todo hook que lee la URL
+  (`useParams`, `useSearchParams`) va dentro de `<Suspense>`, como en las pantallas de la 002. Las pantallas
+  nuevas son `'use client'` con ese patrón. Las imágenes vienen de Storage (otro origen): se usan con
+  `<img>` y marcador de respaldo (`onError`), sin `next/image` (evita configurar `remotePatterns`). Sin otro
+  cambio incompatible que afecte a estas pantallas.
+- **Mensaje de `NOMBRE_EN_USO` (web):** sector, categoría y producto comparten el código; la web muestra el
+  mensaje del servidor (que nombra cuál es) en lugar del texto fijo "sector".

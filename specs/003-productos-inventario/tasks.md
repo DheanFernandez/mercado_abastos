@@ -183,17 +183,17 @@ prevista, se detiene antes. Los puntos de control de las fases siguen siendo com
 
 **Propósito**: pantallas móviles de 360 a 412 px. Antes de empezar, leer `apps/web/AGENTS.md` y la guía de Next 16 en `node_modules/next/dist/docs/`.
 
-- [ ] T049 Leer `apps/web/AGENTS.md` y la guía pertinente de Next 16 y anotar en `plan.md` (Notas) cualquier cambio incompatible que afecte a las pantallas
-- [ ] T050 [P] Crear `apps/web/src/lib/catalogo/api.ts` (cliente tipado de las 16 operaciones con los tipos de `@mercado/shared`, errores uniformes) siguiendo `apps/web/src/lib/market/api.ts`
-- [ ] T051 [P] [US3] Crear `apps/web/src/lib/imagenes/comprimir.ts`: reduce a lado máximo 1280 px y exporta WebP (calidad 0,8 → 0,5), con aviso si supera 2 MB, y `subir.ts` que hace el `PUT` con `FormData` a la URL firmada
-- [ ] T052 [P] [US1] Crear `apps/web/src/app/(admin)/admin/categorias/page.tsx` (lista, crear, renombrar, activar y desactivar) y el enlace en `components/nav-rol.tsx`
-- [ ] T053 [P] [US2] Crear `apps/web/src/components/catalogo/` (`ProductoForm`, `MiniaturaProducto` con marcador genérico, `PrecioInput` en soles con conversión a céntimos)
-- [ ] T054 [US2] Crear `apps/web/src/app/(comerciante)/mi-puesto/[id]/productos/page.tsx` (lista con filtros, búsqueda, miniatura, stock y estado) y enlazarla desde `mi-puesto/[id]/page.tsx`
-- [ ] T055 [US2] Crear `.../productos/nuevo/page.tsx` y `.../productos/[productId]/page.tsx` (editar datos, activar o desactivar; mensajes del 409 `PUESTO_NO_ACTIVO` y 400 por campo)
-- [ ] T056 [US3] Crear `components/catalogo/SelectorImagen.tsx` y la sección de imágenes de `[productId]/page.tsx` (hasta 3, principal, quitar, progreso, errores de tipo o tamaño)
-- [ ] T057 [US4] Crear `components/catalogo/AjusteStock.tsx` y su sección en `[productId]/page.tsx` (cantidad con unidad según el modo de venta, motivo obligatorio)
-- [ ] T058 [US3] Añadir el control de imagen a la pantalla de tienda existente (`apps/web/src/app/(comerciante)/mi-puesto/[id]/page.tsx` o su componente de tienda en `components/market/`) con marcador genérico
-- [ ] T059 Revisar a mano las pantallas nuevas a 360, 375 y 412 px sin desplazamiento horizontal (SC-008) y registrar el resultado en `docs/evidencias/003.md`
+- [x] T049 Leer `apps/web/AGENTS.md` y la guía pertinente de Next 16 y anotar en `plan.md` (Notas) cualquier cambio incompatible que afecte a las pantallas
+- [x] T050 [P] Crear `apps/web/src/lib/catalogo/api.ts` (cliente tipado de las 16 operaciones con los tipos de `@mercado/shared`, errores uniformes) siguiendo `apps/web/src/lib/market/api.ts`
+- [x] T051 [P] [US3] Crear `apps/web/src/lib/imagenes/comprimir.ts`: reduce a lado máximo 1280 px y exporta WebP (calidad 0,8 → 0,5), con aviso si supera 2 MB, y `subir.ts` que hace el `PUT` con `FormData` a la URL firmada
+- [x] T052 [P] [US1] Crear `apps/web/src/app/(admin)/admin/categorias/page.tsx` (lista, crear, renombrar, activar y desactivar) y el enlace en `components/nav-rol.tsx`
+- [x] T053 [P] [US2] Crear `apps/web/src/components/catalogo/` (`ProductoForm`, `MiniaturaProducto` con marcador genérico, `PrecioInput` en soles con conversión a céntimos)
+- [x] T054 [US2] Crear `apps/web/src/app/(comerciante)/mi-puesto/[id]/productos/page.tsx` (lista con filtros, búsqueda, miniatura, stock y estado) y enlazarla desde `mi-puesto/[id]/page.tsx`
+- [x] T055 [US2] Crear `.../productos/nuevo/page.tsx` y `.../productos/[productId]/page.tsx` (editar datos, activar o desactivar; mensajes del 409 `PUESTO_NO_ACTIVO` y 400 por campo)
+- [x] T056 [US3] Crear `components/catalogo/SelectorImagen.tsx` y la sección de imágenes de `[productId]/page.tsx` (hasta 3, principal, quitar, progreso, errores de tipo o tamaño)
+- [x] T057 [US4] Crear `components/catalogo/AjusteStock.tsx` y su sección en `[productId]/page.tsx` (cantidad con unidad según el modo de venta, motivo obligatorio)
+- [x] T058 [US3] Añadir el control de imagen a la pantalla de tienda existente (`apps/web/src/app/(comerciante)/mi-puesto/[id]/page.tsx` o su componente de tienda en `components/market/`) con marcador genérico
+- [x] T059 Revisar a mano las pantallas nuevas a 360, 375 y 412 px sin desplazamiento horizontal (SC-008) y registrar el resultado en `docs/evidencias/003.md`
 
 **Punto de control**: `pnpm lint` y `pnpm build` en verde.
 
@@ -201,7 +201,7 @@ prevista, se detiene antes. Los puntos de control de las fases siguen siendo com
 
 ## Phase 10: Camino crítico, cierre y evidencia (Bloque C)
 
-- [ ] T060 [P] Escribir `apps/web/e2e/producto-con-imagen.spec.ts` (Playwright, 375 px): el comerciante entra, crea un producto, sube una foto (el `PUT` a la URL firmada se intercepta con `page.route` y el almacén en memoria da el objeto por existente), y lo ve con su miniatura como principal en la lista de su puesto; sin desplazamiento horizontal
+- [x] T060 [P] Escribir `apps/web/e2e/producto-con-imagen.spec.ts` (Playwright, 375 px): el comerciante entra, crea un producto, sube una foto (el `PUT` a la URL firmada se intercepta con `page.route` y el almacén en memoria da el objeto por existente), y lo ve con su miniatura como principal en la lista de su puesto; sin desplazamiento horizontal
 - [ ] T061 Ejecutar la guía [quickstart.md](quickstart.md) §2 a §4 completa y corregir lo que falle (si el código y la spec difieren, se corrige primero la spec)
 - [ ] T062 Verificación con Supabase real ([quickstart.md](quickstart.md) §5): `supabase db push`, bucket y ausencia de políticas, flujo completo con el despliegue, datos previos intactos (SC-009); la subida firmada ya se verificó en T034a; registrar el resultado
 - [ ] T063 `/speckit-analyze` sin problemas críticos y `/speckit-converge`; `pnpm format:check`, `pnpm lint`, `pnpm test`, `pnpm --filter api test:e2e`, `pnpm test:web:e2e` y `pnpm build` en verde

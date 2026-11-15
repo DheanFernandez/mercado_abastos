@@ -1,7 +1,7 @@
 # Traspaso de la spec 003 (productos-inventario)
 
 Rama `003-productos-inventario` (2026-11-14). Spec, plan y tareas aprobados; `tasks.md` marca
-T001–T048a como hechas. Quedan T049–T065 (bloque C).
+T001–T060 como hechas. Quedan T061–T065 (cierre).
 
 ## Estado
 
@@ -33,8 +33,9 @@ T001–T048a como hechas. Quedan T049–T065 (bloque C).
 ## Pendientes
 
 - Objetos huérfanos en Storage: limpieza diferida a la convergencia del 28-nov.
-- Bloque C: leer `apps/web/AGENTS.md` y la guía de Next 16; pantallas (admin categorías; comerciante
-  lista, crear/editar, imágenes, stock; imagen en Mi tienda y en el puesto del admin), compresión a WebP
-  1280 px en cliente, e2e Playwright a 375 px (`apps/web/e2e/producto-con-imagen.spec.ts`), revisión a
-  360/375/412 px, quickstart §2–§5, `/speckit-analyze` y `/speckit-converge`, `docs/evidencias/003.md`
-  (ya tiene T034a), PR, CI en verde, despliegue y comprobación en la URL pública.
+- **Bloque C (fases 9–10), hecho y sin commitear:** pantallas web, compresión WebP 1280 px, e2e
+  `producto-con-imagen.spec.ts`, capturas y sección en `docs/evidencias/003.md`. Web: 8/8 e2e.
+- Quedan: T061 (quickstart §3 a mano), T062 (Supabase real con el despliegue), T063 (`/speckit-analyze`,
+  `/speckit-converge`), T064 (evidencia final SC-001…SC-010, estado Aprobada), T065 (PR, CI, merge, despliegue).
+- e2e web: necesita `pnpm dev:infra:up`, `dev:db:migrate`, `dev:seed-admin` y `pnpm dev`; al terminar, parar
+  los procesos de los puertos 3000 y 4000.
