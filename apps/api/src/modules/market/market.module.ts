@@ -89,6 +89,8 @@ import { StallsController } from './presentation/stalls.controller.js';
     EditarMiTiendaUseCase,
     AbrirCerrarMiTiendaUseCase,
   ],
+  // Spec 003: catalog obtiene el puesto propio (RB-01) solo a través de AccesoPuestos.
+  exports: [AccesoPuestos],
 })
 export class MarketModule implements OnModuleInit {
   constructor(

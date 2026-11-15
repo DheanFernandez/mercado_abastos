@@ -1,3 +1,5 @@
+import { ALMACEN_IMAGENES } from '../../src/common/storage/almacen-imagenes.port.js';
+import { AlmacenImagenesMemoria } from '../../src/common/storage/almacen-memoria.js';
 import type { Server } from 'node:http';
 import type { LogLevel, Type } from '@nestjs/common';
 import { Test, type TestingModuleBuilder } from '@nestjs/testing';
@@ -132,6 +134,9 @@ export async function crearAppPrueba(opciones: OpcionesAppPrueba = {}): Promise<
   })
     .overrideProvider(APP_CONFIG)
     .useValue(config);
+  // Spec 003: el almacén de imágenes es siempre el doble en memoria SIN autoSubida; cada prueba
+  // simula la subida del navegador con `almacenDe(t).simularSubida(...)`.
+  builder = builder.overrideProvider(ALMACEN_IMAGENES).useValue(new AlmacenImagenesMemoria());
   if (opciones.reloj) builder = builder.overrideProvider(RELOJ).useValue(opciones.reloj);
   if (opciones.ajustar) builder = opciones.ajustar(builder);
 

@@ -140,6 +140,20 @@ export const baseSchema = z.object({
     z.string().default('Mercado de Abastos'),
   ),
 
+  // Almacenamiento de imágenes (spec 003, research R4): `memoria` es un doble para desarrollo local y
+  // pruebas; en producción es obligatorio `supabase`.
+  ALMACEN_IMAGENES: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.enum(['supabase', 'memoria'], { error: 'debe ser supabase o memoria' }).default('memoria'),
+  ),
+  STORAGE_BUCKET: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z
+      .string()
+      .regex(/^[a-z0-9-]{3,63}$/, 'debe ser un nombre de bucket en minúsculas')
+      .default('mercado-imagenes'),
+  ),
+
   // argon2id (research R4): nunca por debajo de los mínimos de OWASP.
   ARGON2_MEMORY_KIB: entero(
     OWASP_ARGON2.memoryKib,
@@ -191,6 +205,13 @@ export const envSchema = baseSchema
       if (env.CORS_ORIGINS === undefined) obligatoria('CORS_ORIGINS');
       if (env.APP_WEB_URL === undefined) obligatoria('APP_WEB_URL');
       if (env.ORIGIN_SECRET === undefined) obligatoria('ORIGIN_SECRET');
+      if (env.ALMACEN_IMAGENES !== 'supabase') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['ALMACEN_IMAGENES'],
+          message: 'debe ser supabase en producción',
+        });
+      }
     }
     if (env.EMAIL_PROVIDER === 'brevo') {
       for (const path of ['BREVO_API_KEY', 'EMAIL_FROM'] as const) {

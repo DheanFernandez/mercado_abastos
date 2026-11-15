@@ -85,4 +85,69 @@ describe('arquitectura', () => {
       .filter((archivo) => !PERMITIDOS.has(archivo));
     expect(usos).toEqual([]);
   });
+
+  // ---------- Spec 003 (catalog) ----------
+
+  const CATALOG = join(MODULOS, 'catalog');
+  const COMUN_STORAGE = fileURLToPath(new URL('../src/common/storage/', import.meta.url));
+
+  it('Principio II catalog solo toca market a través de AccesoPuestos: ningún import de infrastructure, puertos ni repositorios de market', () => {
+    const violaciones = archivosTs(CATALOG).flatMap((archivo) =>
+      imports(readFileSync(archivo, 'utf8'))
+        .filter(
+          (especificador) =>
+            /\/market\//.test(especificador) || /^\.\.\/market\//.test(especificador),
+        )
+        .filter(
+          (especificador) =>
+            !/market\/(application\/acceso-puestos\.service|market\.module|domain\/tipos)\.js$/.test(
+              especificador,
+            ) &&
+            // Excepción documentada (plan, Complexity Tracking): la FK hacia `stalls` del esquema.
+            !(
+              relativo(archivo) === 'catalog/infrastructure/schema.ts' &&
+              /market\/infrastructure\/schema\.js$/.test(especificador)
+            ),
+        )
+        .map((especificador) => `${relativo(archivo)} → ${especificador}`),
+    );
+    expect(violaciones).toEqual([]);
+  });
+
+  it('RB-01 los casos de uso de catalog obtienen puestos solo con AccesoPuestos (nunca PuestosRepository)', () => {
+    const violaciones = archivosTs(join(CATALOG, 'application')).flatMap((archivo) => {
+      const codigo = readFileSync(archivo, 'utf8');
+      return [/PUESTOS_REPOSITORY|PuestosRepository/, /\.porId\(/, /\.buscarPropio\(/]
+        .filter((patron) => patron.test(codigo))
+        .map((patron) => `${relativo(archivo)} usa ${patron.source}`);
+    });
+    expect(violaciones).toEqual([]);
+  });
+
+  it('Principio II market no importa nada de catalog', () => {
+    const violaciones = archivosTs(MARKET)
+      .filter((archivo) =>
+        imports(readFileSync(archivo, 'utf8')).some((e) => /\/catalog\//.test(e)),
+      )
+      .map(relativo);
+    expect(violaciones).toEqual([]);
+  });
+
+  it('Principio II ruta-imagen.ts (reglas puras de Storage) no importa NestJS, Drizzle ni el SDK de Storage', () => {
+    const codigo = readFileSync(join(COMUN_STORAGE, 'ruta-imagen.ts'), 'utf8');
+    const prohibidos = imports(codigo).filter(
+      (e) => PAQUETES_PROHIBIDOS.test(e) || e.startsWith('@supabase/') || e.startsWith('../../'),
+    );
+    expect(prohibidos).toEqual([]);
+  });
+
+  it('Principio III solo el adaptador de Supabase importa el SDK de Storage', () => {
+    const usos = archivosTs(fileURLToPath(new URL('../src/', import.meta.url)))
+      .filter((archivo) =>
+        imports(readFileSync(archivo, 'utf8')).some((e) => e.startsWith('@supabase/')),
+      )
+      .map((archivo) => archivo.split(sep).join('/'))
+      .filter((archivo) => !archivo.endsWith('common/storage/almacen-supabase.ts'));
+    expect(usos).toEqual([]);
+  });
 });
