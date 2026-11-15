@@ -50,7 +50,7 @@ prevista, se detiene antes. Los puntos de control de las fases siguen siendo com
 
 **Propósito**: tipos, esquemas, acciones de auditoría, esquema de BD y migración aditiva.
 
-- [x] T001 [P] Crear `packages/shared/src/catalog/enums.ts` con `ModoVenta` (`POR_UNIDAD`, `POR_KILO`), `EstadoProducto` (`ACTIVO`, `INACTIVO`), `ReglaCatalogo` (`PUESTO_NO_ACTIVO`, `CATEGORIA_INACTIVA`, `LIMITE_IMAGENES`, `MODO_VENTA_INMUTABLE`) y las constantes de límites (precio máx. 9 999 999, imágenes 3, 2 097 152 B, tipos MIME) como `as const`
+- [x] T001 [P] Crear `packages/shared/src/catalog/enums.ts` con `ModoVenta` (`POR_UNIDAD`, `POR_KILO`), `EstadoProducto` (`ACTIVO`, `INACTIVO`), `ReglaCatalogo` (`PUESTO_NO_ACTIVO`, `CATEGORIA_INACTIVA`, `LIMITE_IMAGENES`) y las constantes de límites (precio máx. 9 999 999, imágenes 3, 2 097 152 B, tipos MIME) como `as const`
 - [x] T002 [P] Escribir `packages/shared/src/catalog/schemas.spec.ts` (debe fallar): categoría 2–50 recortada; `CategoriaPatch` rechaza el objeto vacío; `ProductoInput` nombre 2–80, descripción ≤ 500, presentación 1–30, `priceCents` entero 1…9 999 999 (rechaza 3.5, 0, −1, 10 000 000); `Cantidad` texto con ≤ 3 decimales y ≤ 9 999 999.999; `AjusteStock` motivo 5–200; `PermisoSubidaInput` solo JPG/PNG/WebP y ≤ 2 MB; `ConfirmarImagenInput` ruta ≤ 200; mensajes en español (FR-030)
 - [x] T003 Implementar `packages/shared/src/catalog/schemas.ts` con zod hasta que pase T002
 - [x] T004 [P] Crear `packages/shared/src/catalog/types.ts` con los DTOs del contrato (`Categoria`, `ProductoResumen`, `Producto`, `ImagenProducto`, `PermisoSubida`) y exportar `catalog/` desde `packages/shared/src/index.ts`

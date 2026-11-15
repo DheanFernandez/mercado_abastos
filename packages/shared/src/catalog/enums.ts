@@ -21,7 +21,6 @@ export const ESTADOS_PRODUCTO = Object.values(EstadoProducto) as [
 export const ReglaCatalogo = {
   CATEGORIA_INACTIVA: 'CATEGORIA_INACTIVA',
   LIMITE_IMAGENES: 'LIMITE_IMAGENES',
-  MODO_VENTA_INMUTABLE: 'MODO_VENTA_INMUTABLE',
 } as const;
 export type ReglaCatalogo = (typeof ReglaCatalogo)[keyof typeof ReglaCatalogo];
 export const REGLAS_CATALOGO = Object.values(ReglaCatalogo) as [ReglaCatalogo, ...ReglaCatalogo[]];
