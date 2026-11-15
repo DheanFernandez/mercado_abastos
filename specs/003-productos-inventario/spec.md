@@ -4,7 +4,7 @@
 
 **Creada**: 2026-11-14
 
-**Estado**: Borrador (pendiente de aprobación)
+**Estado**: Aprobada
 
 **Entrada**: descripción del usuario: "Spec 003 productos-inventario (fusión de 003 y 004, MODO RÁPIDO: sin
 ronda de clarify, decisiones ya tomadas). Categorías globales del admin; productos por puesto con modo de venta

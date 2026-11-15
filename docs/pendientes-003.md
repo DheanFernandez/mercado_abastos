@@ -45,3 +45,11 @@ Se resuelven en el cierre (T064) o en la convergencia del 28-nov.
 - **BAJO, pruebas de la web:** `apps/web` no tiene runner unitario; `solesACentimos` y `dimensionesFinales`
   solo se cubren por el e2e. Valorar Vitest en la web cuando haya más lógica de cliente.
 - **BAJO, SC-003** (producto con foto en menos de 2 min) no se mide; el e2e lo recorre en unos 20 s.
+
+## Hallazgos de la verificación en producción (2026-11-15)
+
+Para la convergencia del 28-nov (T063).
+
+- **BAJO, formato del stock:** mostrar el stock sin ceros sobrantes ("18 kg" en vez de "18.000 kg"). Afecta a
+  `formatoStock` en `apps/web/src/lib/catalogo/precio.ts` (modo por kilo; conservar los decimales
+  significativos, p. ej. "8.5 kg") y a las pantallas de lista, detalle y ajuste de stock.

@@ -203,10 +203,10 @@ prevista, se detiene antes. Los puntos de control de las fases siguen siendo com
 
 - [x] T060 [P] Escribir `apps/web/e2e/producto-con-imagen.spec.ts` (Playwright, 375 px): el comerciante entra, crea un producto, sube una foto (el `PUT` a la URL firmada se intercepta con `page.route` y el almacén en memoria da el objeto por existente), y lo ve con su miniatura como principal en la lista de su puesto; sin desplazamiento horizontal
 - [x] T061 Ejecutar la guía [quickstart.md](quickstart.md) §2 a §4 completa y corregir lo que falle (si el código y la spec difieren, se corrige primero la spec) — **cubierto por la integración** (decisión del usuario, 2026-11-14): §2 por la suite y §4 por el e2e; el recorrido manual de §3 no se hizo a mano, lo cubren `catalog-*.e2e-spec.ts` y `rb01-productos.e2e-spec.ts`
-- [ ] T062 Verificación con Supabase real ([quickstart.md](quickstart.md) §5): `supabase db push`, bucket y ausencia de políticas, flujo completo con el despliegue, datos previos intactos (SC-009); la subida firmada ya se verificó en T034a; registrar el resultado
+- [x] T062 Verificación con Supabase real ([quickstart.md](quickstart.md) §5): `supabase db push`, bucket y ausencia de políticas, flujo completo con el despliegue, datos previos intactos (SC-009); la subida firmada ya se verificó en T034a; registrar el resultado
 - [ ] T063 `/speckit-analyze` sin problemas críticos y `/speckit-converge`; `pnpm format:check`, `pnpm lint`, `pnpm test`, `pnpm --filter api test:e2e`, `pnpm test:web:e2e` y `pnpm build` en verde
-- [ ] T064 Escribir `docs/evidencias/003.md` (criterios SC-001 a SC-010 comprobados uno por uno, matriz RB-01, capturas a 375 px, resultado de Storage real) y actualizar el estado de la spec a Aprobada
-- [ ] T065 Abrir el PR `003-productos-inventario` con commits convencionales `feat(003): …`, esperar CI en verde, fusionar, desplegar y comprobar `GET /health/ready` y el flujo en la URL pública
+- [x] T064 Escribir `docs/evidencias/003.md` (criterios SC-001 a SC-010 comprobados uno por uno, matriz RB-01, capturas a 375 px, resultado de Storage real) y actualizar el estado de la spec a Aprobada
+- [x] T065 Abrir el PR `003-productos-inventario` con commits convencionales `feat(003): …`, esperar CI en verde, fusionar, desplegar y comprobar `GET /health/ready` y el flujo en la URL pública
 
 ---
 
