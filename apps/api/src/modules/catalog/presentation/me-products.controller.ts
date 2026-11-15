@@ -8,10 +8,12 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import {
+  ajusteStockSchema,
   edicionProductoSchema,
   estadoProductoRequestSchema,
   filtroProductosSchema,
   productoSchema,
+  type AjusteStockInput,
   type EdicionProductoInput,
   type EstadoProductoRequest,
   type FiltroProductosInput,
@@ -34,6 +36,7 @@ import {
   ListarProductosUseCase,
   VerProductoUseCase,
 } from '../application/productos/productos.use-cases.js';
+import { AjustarStockUseCase } from '../application/stock/ajustar-stock.use-case.js';
 import { aProductoDto, aProductoResumenDto } from './dto.js';
 
 const PUESTO_AJENO = {
@@ -66,6 +69,7 @@ export class MeProductsController {
     private readonly verProducto: VerProductoUseCase,
     private readonly editarProducto: EditarProductoUseCase,
     private readonly cambiarEstado: CambiarEstadoProductoUseCase,
+    private readonly ajustarStockProducto: AjustarStockUseCase,
   ) {}
 
   @Get()
@@ -166,6 +170,33 @@ export class MeProductsController {
   ): Promise<Producto> {
     return aProductoDto(
       await this.cambiarEstado.ejecutar(stallId, productId, body.status, comerciante, ctx),
+    );
+  }
+
+  @Put(':productId/stock')
+  @ApiOperation({
+    operationId: 'ajustarStock',
+    summary:
+      'Fija el stock con motivo; el mismo valor responde 200 sin cambios ni auditoría (FR-012)',
+  })
+  @ApiParam({ name: 'productId', format: 'uuid' })
+  @ApiBody({ schema: esquemaOpenApi(ajusteStockSchema) })
+  @ApiResponse({ status: 400, description: '`VALIDACION`', schema: ESQUEMA_ERROR })
+  @ApiResponse({ status: 404, description: '`NO_ENCONTRADO`', schema: ESQUEMA_ERROR })
+  @ApiResponse({
+    status: 409,
+    description: '`OPERACION_NO_PERMITIDA` con `regla: PUESTO_NO_ACTIVO`',
+    schema: ESQUEMA_ERROR,
+  })
+  async ajustarStock(
+    @Param('stallId') stallId: string,
+    @Param('productId') productId: string,
+    @Body(new ZodValidationPipe(ajusteStockSchema)) body: AjusteStockInput,
+    @UsuarioActual() comerciante: UsuarioAutenticado,
+    @Contexto() ctx: ContextoPeticion,
+  ): Promise<Producto> {
+    return aProductoDto(
+      await this.ajustarStockProducto.ejecutar(stallId, productId, body, comerciante, ctx),
     );
   }
 }

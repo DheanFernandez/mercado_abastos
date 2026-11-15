@@ -19,6 +19,7 @@ import {
   ListarProductosUseCase,
   VerProductoUseCase,
 } from './application/productos/productos.use-cases.js';
+import { AjustarStockUseCase } from './application/stock/ajustar-stock.use-case.js';
 import { VistasCatalogo } from './application/vistas.js';
 import { DrizzleCategoriasRepository } from './infrastructure/drizzle-categorias.repository.js';
 import { DrizzleImagenesRepository } from './infrastructure/drizzle-imagenes.repository.js';
@@ -49,6 +50,8 @@ import { MeProductsController } from './presentation/me-products.controller.js';
     VerProductoUseCase,
     EditarProductoUseCase,
     CambiarEstadoProductoUseCase,
+    // Historia 4: ajuste de stock.
+    AjustarStockUseCase,
   ],
 })
 export class CatalogModule {}
