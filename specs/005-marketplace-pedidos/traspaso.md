@@ -1,14 +1,14 @@
 # Traspaso de las specs 005+006 (marketplace-pedidos)
 
 Rama `005-marketplace-pedidos` (2026-11-15), creada desde `main`. Spec, plan y tareas aprobados por el usuario.
-`tasks.md` marca **T001–T043 hechas** (Bloque A completo). Quedan los Bloques B y C. Último commit del Bloque A:
-`8a03619`. **El agente se detuvo en el checkpoint A a la espera de la revisión del usuario.**
+`tasks.md` marca **T001–T056 hechas** (Bloques A y B completos). Queda el Bloque C. Último commit del Bloque A:
+`8a03619`. **El agente se detuvo en el checkpoint B a la espera de la revisión del usuario** (resultados en `docs/evidencias/005.md`, «Bloque B»).
 
 ## Estado
 
 - **Bloque A (fases 1–4), hecho:** contratos compartidos, migración, funciones SQL, verificación en Supabase
   real, marketplace público y pedidos por API (camino principal) con auditoría.
-- Pruebas: 376 unitarias (api) + las de shared; **592 e2e** en 47 archivos, en verde. `lint`, `build`,
+- Pruebas (tras el Bloque B): 376 unitarias (api) + 54 de shared; **699 e2e** en 54 archivos, en verde. `lint`, `build`,
   `format:check` en verde; `pnpm --filter api db:generate` sin cambios pendientes.
 - Commits: `6916426` (plan y tareas), `7dd7f03` (correcciones de `/speckit-analyze`), `8a03619` (Bloque A).
 - `docs/evidencias/005.md` ya tiene T018 y los resultados del Bloque A; se completa en el cierre (T075).
@@ -41,9 +41,10 @@ Rama `005-marketplace-pedidos` (2026-11-15), creada desde `main`. Spec, plan y t
   `extensions`); **no** se aplica el plan B de columna normalizada con `translate`.
 - **`stock_movements`:** el trigger de solo inserción bloquea `UPDATE` y `DELETE`, pero **no `TRUNCATE`**
   (las pruebas de otras specs vacían `products` y `users` con `CASCADE`).
-- **Límite de peticiones al crear pedido:** por IP (`ORDERS_RL_CREAR`), no por usuario como decía la tarea.
-  `LimiteIpGuard` ahora también lee el límite declarado en la clase del controlador y `AuthModule` exporta
-  `LIMITE_IP`.
+- **Límite de peticiones al crear pedido (corregido en el Bloque B por decisión del usuario):** por usuario
+  autenticado (`LimiteUsuarioGuard`, clave `userId`, `ORDERS_RL_CREAR` 30/900) y un tope alto por IP
+  (`ORDERS_RL_CREAR_IP` 300/900). `LimiteIpGuard` también lee el límite declarado en la clase y `AuthModule`
+  exporta `LIMITE_IP`.
 - `crear_pedido` lleva un cuarto parámetro `p_ctx` (IP e id de petición) para la auditoría escrita desde SQL;
   `cambiar_estado_subpedido` lleva `p_pedido_id` opcional (cancelación del cliente por pedido + subpedido).
 - La misma clave de idempotencia con otro contenido → 409 `OPERACION_NO_PERMITIDA`
@@ -58,17 +59,15 @@ Rama `005-marketplace-pedidos` (2026-11-15), creada desde `main`. Spec, plan y t
 
 ## Pendientes
 
-- **Bloque B (T044–T056):** matriz exhaustiva de transiciones SQL vs dominio (T044), precio manipulado y
-  reglas (T045), RB-01 con 404 idéntico (T047), permisos 401/403 de las 18 operaciones (T048), idempotencia
-  incluida la concurrente (T050), concurrencia RB-03 20 sobre stock 5 repetida 10 veces (T052–T053), semilla
-  `dev:seed-orders` (T054–T055), medir SC-007 (T055a), actualizar `CLAUDE.md` y `plan-30-dias.md` (T056).
-- **Bloque C (T057–T069):** pantallas móviles (leer antes `apps/web/AGENTS.md`), carrito en `localStorage`
+- **Bloque B (T044–T056): hecho** (concurrencia 20/5: 5 éxitos, 15 `STOCK_INSUFICIENTE`, stock final 0; matriz T044: 60
+  combinaciones, 0 divergencias; ver `docs/evidencias/005.md`). Diferidos anotados en `docs/pendientes-005.md`.
+- **Bloque C (T057–T069, más T068a: e2e de SC-001, pedido en 3 toques):** pantallas móviles (leer antes `apps/web/AGENTS.md`), carrito en `localStorage`
   sobre la lógica pura de `@mercado/shared` (`carrito.ts`), e2e `compra-multivendedor` a 375 px.
 - **Despliegue (T070–T076):** `/speckit-analyze` y `/speckit-converge`, dry-run, `db push`, PR y merge, celular
   real, evidencia y PR de cierre.
 - Diferidos a convergencia (research R18): el ajuste manual de stock no escribe `stock_movements`; subpedidos
   pendientes de un puesto sin comerciante solo los cancela el cliente; expiración de pendientes (008+009).
-- Hallazgos MEDIUM/LOW de `/speckit-analyze` sin tocar: SC-001 (3 toques) sin prueba propia; el contrato
+- Hallazgos MEDIUM/LOW de `/speckit-analyze` sin tocar: SC-001 (3 toques): su prueba e2e es la T068a del Bloque C; el contrato
   `openapi.yaml` dice `[.,]` en la cantidad y el esquema acepta ambos.
 
 ## Cómo reanudar

@@ -56,7 +56,7 @@ import { CambiarContrasenaUseCase } from './application/cambiar-contrasena.use-c
 import { EditarPerfilUseCase } from './application/editar-perfil.use-case.js';
 import { VerPerfilUseCase } from './application/ver-perfil.use-case.js';
 import { JwtSessionGuard } from './presentation/guards/jwt-session.guard.js';
-import { LimiteIpGuard } from './presentation/guards/limite-ip.guard.js';
+import { LimiteIpGuard, LimiteUsuarioGuard } from './presentation/guards/limite-ip.guard.js';
 import { RolesGuard } from './presentation/guards/roles.guard.js';
 
 /**
@@ -110,6 +110,7 @@ import { RolesGuard } from './presentation/guards/roles.guard.js';
     EditarPerfilUseCase,
     CambiarContrasenaUseCase,
     LimiteIpGuard,
+    LimiteUsuarioGuard,
     MismoOrigenGuard,
     AccesoDenegadoFilter,
     DirectorioUsuarios,

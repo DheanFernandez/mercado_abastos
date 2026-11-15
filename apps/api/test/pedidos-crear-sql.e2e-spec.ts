@@ -106,7 +106,8 @@ describe('crear_pedido (SQL)', () => {
     expect(mov.every((m) => m.type === 'DESCUENTO' && m.reason === 'Pedido creado')).toBe(true);
 
     const acciones = await sql<{ action: string }[]>`
-      select action from audit_log where action in ('PEDIDO_CREADO', 'STOCK_DESCONTADO')`;
+      select action from audit_log where action in ('PEDIDO_CREADO', 'STOCK_DESCONTADO')
+        and actor_id = ${e.cliente}`; // audit_log no se vacía: se acota a este cliente
     expect(acciones.filter((a) => a.action === 'PEDIDO_CREADO')).toHaveLength(1);
     expect(acciones.filter((a) => a.action === 'STOCK_DESCONTADO')).toHaveLength(2);
   });

@@ -19,7 +19,7 @@ import {
   UsuarioActual,
   type UsuarioAutenticado,
 } from '../../auth/presentation/decorators/usuario-actual.decorator.js';
-import { LimitePorIp } from '../../auth/presentation/guards/limite-ip.guard.js';
+import { LimitePorIp, LimitePorUsuario } from '../../auth/presentation/guards/limite-ip.guard.js';
 import {
   CrearPedidoUseCase,
   ListarPedidosAdminUseCase,
@@ -46,7 +46,8 @@ export class OrdersController {
 
   @Post()
   @Roles('CLIENTE')
-  @LimitePorIp('pedido')
+  @LimitePorIp('pedido_ip')
+  @LimitePorUsuario('pedido')
   @HttpCode(201)
   @ApiOperation({
     operationId: 'crearPedido',

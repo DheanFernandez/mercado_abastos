@@ -195,7 +195,9 @@ export const baseSchema = z.object({
   AUTH_RL_TOKEN: limite('10/3600'),
   // Specs 005+006 (IX): lecturas públicas del marketplace y creación de pedidos, por IP.
   MARKETPLACE_RL_PUBLICO: limite('120/60'),
+  // Crear pedido: por usuario autenticado (30 cada 15 min) y un tope alto por IP como protección.
   ORDERS_RL_CREAR: limite('30/900'),
+  ORDERS_RL_CREAR_IP: limite('300/900'),
 });
 
 const DEV_WEB_URL = 'http://localhost:3000';

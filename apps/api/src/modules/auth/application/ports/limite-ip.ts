@@ -8,7 +8,9 @@ export type AccionLimitada =
   | 'token'
   // Specs 005+006: lecturas públicas del marketplace y creación de pedidos.
   | 'marketplace'
-  | 'pedido';
+  // `pedido` se cuenta por usuario autenticado (clave userId); `pedido_ip` es el tope alto por IP.
+  | 'pedido'
+  | 'pedido_ip';
 
 export interface ResultadoLimite {
   permitido: boolean;
@@ -18,7 +20,8 @@ export interface ResultadoLimite {
 
 /** Ventana fija en Redis. Si Redis falla, el límite se desactiva (research R5, degradación aceptada). */
 export interface LimiteIp {
-  consumir(accion: AccionLimitada, ip: string): Promise<ResultadoLimite>;
+  /** `clave` es la IP o, en `pedido`, el id del usuario. */
+  consumir(accion: AccionLimitada, clave: string): Promise<ResultadoLimite>;
 }
 
 export const LIMITE_IP = Symbol('LIMITE_IP');
