@@ -261,6 +261,13 @@ cambio y que otros roles no acceden.
 - **FR-025**: Los cambios de esquema DEBEN ser aditivos (sin alterar ni borrar datos existentes) y aplicarse en
   remoto antes de fusionar.
 
+**Idempotencia y límites** (añadido por el plan, 2026-11-15)
+
+- **FR-026**: Confirmar un pedido DEBE ser idempotente: el cliente envía un identificador único por intento de
+  confirmación; repetir la misma petición devuelve el pedido ya creado sin descontar stock de nuevo, y usar ese
+  identificador con un contenido distinto se rechaza con 409 OPERACION_NO_PERMITIDA.
+- **FR-027**: Un pedido admite de 1 a 50 líneas de producto distinto y hasta 100 (unidades o kilos) por línea.
+
 ### Entidades clave
 
 - **Pedido**: compra de un cliente; total, estado general derivado, estado de pago ("no aplica" por ahora), fecha.
@@ -308,3 +315,27 @@ cambio y que otros roles no acceden.
   todos sus subpedidos están cancelados o rechazados.
 - Si el carrito guardado contiene productos que ya no se pueden comprar, el cliente lo ve al confirmar (409) y
   puede corregirlo.
+
+### Supuestos añadidos por el plan (2026-11-15)
+
+- **Redondeo:** el subtotal de cada línea es precio unitario × cantidad redondeado al céntimo (la mitad sube; 350 ×
+  0,25 = 88; nunca menos de 1 céntimo); el total del pedido es la suma de los subtotales ya redondeados.
+- **Disponible/Agotado:** un producto figura "Disponible" si su stock alcanza la cantidad mínima de compra (1 unidad
+  o 0,25 kg); con menos, figura "Agotado" aunque el stock no sea cero.
+- **Producto inexistente al confirmar:** se trata como no disponible (409 OPERACION_NO_PERMITIDA con la lista de
+  productos), igual que uno inactivo; el 404 es solo para el detalle público.
+- **Prioridad de errores al confirmar:** primero datos inválidos (400), luego productos no disponibles (409
+  OPERACION_NO_PERMITIDA) y por último falta de stock (409 STOCK_INSUFICIENTE); en cada caso se informan todos los
+  productos afectados. La respuesta por falta de stock incluye lo solicitado y lo disponible de cada producto
+  afectado.
+- **Quién ve los subpedidos de un puesto:** los subpedidos pertenecen al puesto; los ve quien es su comerciante en
+  ese momento. Un comerciante puede operarlos aunque el puesto se suspenda después, para cerrar los pedidos en curso.
+  Si el puesto se queda sin comerciante, los pendientes solo pueden ser cancelados por el cliente (pendiente para la
+  convergencia).
+- **Pedido ajeno:** un pedido o subpedido que no es del usuario responde 404 idéntico al de uno inexistente (RB-01),
+  no 403.
+- **Filtro de categorías público:** muestra las categorías con al menos un producto visible, estén activas o no.
+- **Auditoría de cancelación:** la cancelación del cliente (por subpedido) se registra como PEDIDO_CANCELADO e indica
+  si con ella el pedido quedó cancelado por completo; el stock devuelto y descontado se registra por producto.
+- **Comerciante en la bandeja:** ve el nombre del cliente para saber para quién preparar el pedido; no ve su
+  correo ni su teléfono.
