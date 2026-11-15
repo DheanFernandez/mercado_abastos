@@ -20,6 +20,8 @@ const USAR_MENSAJE_DEL_SERVIDOR = new Set<string>([
   'EMAIL_NO_EDITABLE',
   'OPERACION_NO_PERMITIDA',
   'TRANSICION_INVALIDA',
+  // Sector, categoría y producto comparten el código: el servidor dice cuál es (spec 003).
+  'NOMBRE_EN_USO',
 ]);
 
 const GENERICO = 'Ocurrió un error inesperado. Inténtalo de nuevo.';

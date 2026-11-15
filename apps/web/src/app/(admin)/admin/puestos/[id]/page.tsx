@@ -15,6 +15,7 @@ import { useParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { Campo, Selector } from '@/components/form/campo';
 import { useFormulario } from '@/components/form/use-formulario';
+import { MiniaturaProducto } from '@/components/catalogo/miniatura-producto';
 import { InsigniaEstadoPuesto, InsigniaTienda } from '@/components/market/insignia-estado';
 import { CampoMotivo } from '@/components/market/formulario-motivo';
 import { Alerta, Boton, Cargando, Pantalla, Tarjeta } from '@/components/ui/ui';
@@ -417,7 +418,10 @@ function Detalle() {
         <InsigniaEstadoPuesto estado={datos.status} />
         <InsigniaTienda abierta={datos.store.isOpenEffective} motivo={datos.store.closedReason} />
       </div>
-      <p className="text-sm break-words">Tienda: {datos.store.name}</p>
+      <div className="flex items-center gap-3">
+        <MiniaturaProducto url={datos.store.imageUrl} alt={`Imagen de ${datos.store.name}`} />
+        <p className="text-sm break-words">Tienda: {datos.store.name}</p>
+      </div>
       <Comerciante key={`c|${version}`} puesto={datos} alCambiar={recargar} />
       <Estado key={`e|${version}`} puesto={datos} alCambiar={recargar} />
       <Datos key={`d|${version}`} puesto={datos} alCambiar={recargar} />

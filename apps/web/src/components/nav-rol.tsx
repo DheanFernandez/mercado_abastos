@@ -29,6 +29,9 @@ export function NavRol() {
                   <Link href="/admin/sectores" className={enlace}>
                     Sectores
                   </Link>
+                  <Link href="/admin/categorias" className={enlace}>
+                    Categorías
+                  </Link>
                   <Link href="/admin/usuarios" className={enlace}>
                     Usuarios
                   </Link>
