@@ -219,7 +219,7 @@ aprobación expresa del usuario en el momento.**
 
 - [x] T068 [P] Escribir `apps/web/e2e/compra-multivendedor.spec.ts` (Playwright, 375 px; preparación de datos con los helpers de `apps/web/e2e/helpers.ts`: dos comerciantes con puesto y productos con stock, un cliente): `"SC-009 tienda → carrito con 2 puestos → pedido → el comerciante acepta → el cliente ve el estado"`; el carrito sobrevive a recargar la página; sin sesión, confirmar lleva a ingresar y vuelve con el carrito; un producto sin stock muestra el 409 con los productos afectados y no vacía el carrito; sin desplazamiento horizontal en las pantallas del recorrido
 - [x] T068a [P] [US3] Escribir `apps/web/e2e/pedido-tres-toques.spec.ts` (Playwright, 375 px; mismos helpers): `"SC-001 pedido en 3 toques desde el carrito"` — con el cliente ya con sesión y el carrito con productos de 2 puestos cargado (precargado en `localStorage` con la versión vigente), desde `/carrito` el pedido se confirma con **como máximo 3 toques** (contados con un contador de clics/toques de la prueba: p. ej. «Confirmar pedido» → «Sí, confirmar» → ver el pedido), sin escribir datos; el pedido existe en la API (`GET /me/orders`) con el total correcto y el carrito queda vacío. Si el diseño de T063 exige más toques, se corrige el diseño de la pantalla, no la prueba
-- [ ] T069 Ejecutar la guía [quickstart.md](quickstart.md) §2 a §4 y corregir lo que falle (si el código y la spec difieren, se corrige primero la spec); `pnpm test:web:e2e` en verde
+- [x] T069 Ejecutar la guía [quickstart.md](quickstart.md) §2 a §4 y corregir lo que falle (si el código y la spec difieren, se corrige primero la spec); `pnpm test:web:e2e` en verde **Cubierta por la verificación en producción (T074, celular real), por decisión del usuario; `pnpm test:web:e2e` ya está en verde (11 pruebas).**
 
 **Punto de control C (revisión del usuario)**: `pnpm format:check`, `pnpm lint`, `pnpm test`, `pnpm --filter api test:e2e`, `pnpm test:web:e2e` y `pnpm build` en verde; el usuario prueba el flujo en local. **Fin del Bloque C de implementación: detenerse antes de desplegar.**
 
@@ -257,3 +257,8 @@ aprobación expresa del usuario en el momento.**
 1. **MVP:** bloque A completo (marketplace público y pedidos por API) ya permite comprar y gestionar por API; el bloque B lo blinda; el C lo hace usable desde el celular.
 2. Cerrar RB-03 (fases 5, 7 y 8) y RB-01 (fase 6) antes de construir pantallas, para que la web consuma una API ya blindada.
 3. Un bloque cada vez, deteniéndose a revisión al final de cada uno (CLAUDE.md, aprobación de la 003 replicada aquí).
+
+## Phase 12: Convergence
+
+- [ ] T077 Añadir a `apps/web/e2e/compra-multivendedor.spec.ts` una aserción de que de la portada al detalle de un producto bastan 3 toques o menos (contador de clics, como en T068a), y corregir en la spec la redacción de SC-001 si se decide que SC-001 es «pedido en 3 toques desde el carrito» (así lo nombran T068a y `docs/evidencias/005.md`) per SC-001 (partial)
+- [ ] T078 Medir con el reloj de la prueba `compra-multivendedor` el tiempo de la compra de 2 puestos (de abrir la tienda a pedido creado) y exigir menos de 3 minutos per SC-002 (partial)

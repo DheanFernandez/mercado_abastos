@@ -14,3 +14,6 @@ incorpora cada línea o descártala explícitamente.
   no hay migración entre versiones.
 - **Límite por usuario con Redis caído:** el límite de crear pedido (por usuario y por IP) se desactiva si
   Redis no responde (degradación aceptada, igual que el de login); la idempotencia y RB-03 no dependen de él.
+- **Límite de login por IP (riesgo CGNAT en el mercado):** revisar el límite de login por IP, porque varias
+  personas detrás de la misma IP compartida (CGNAT de la red móvil del mercado) podrían bloquearse entre sí;
+  evaluar clave IP + correo. Se vio al repetir pruebas de navegador (429 en `/auth/login` desde una sola IP).
