@@ -13,6 +13,8 @@ export interface IdsObjetivo {
   puesto: string;
   /** Puesto asociado al comerciante que hace la petición (RB-01, spec 002). */
   puestoPropio: string;
+  /** Categoría existente (spec 003). */
+  categoria: string;
 }
 
 export interface FilaMatriz {
@@ -29,6 +31,9 @@ const SEMANA = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', '
 
 /** Horario de 7 días cerrados, cuerpo válido para las filas de la tienda. */
 export const HORARIO_CERRADO = SEMANA.map((day) => ({ day, closed: true }));
+
+/** Id de producto o imagen que no existe (las filas de la 003 prueban solo la autorización por rol). */
+const PRODUCTO_FIJO = '6f1c1e9e-2f7a-4d3b-9c55-0d5b1f3a7e21';
 
 export const MATRIZ: FilaMatriz[] = [
   // Fase 4 (H2): lectura de usuarios, solo admin (FR-025).
@@ -172,5 +177,120 @@ export const MATRIZ: FilaMatriz[] = [
     objetivo: 'puestoPropio',
     rolesPermitidos: ['COMERCIANTE'],
     cuerpo: { isOpen: true },
+  },
+  // Spec 003, fase 7 (H5): categorías (solo admin; el comerciante solo lista) y las operaciones de
+  // comerciante sobre productos, imágenes y stock de SU puesto (`puestoPropio`: no recibe el 403 de
+  // RB-01, que prueba rb01-productos.e2e-spec.ts). Los ids de producto e imagen son fijos e inexistentes:
+  // el rol permitido recibe 404, nunca 401 ni 403.
+  { metodo: 'get', ruta: '/categories', rolesPermitidos: ['ADMIN', 'COMERCIANTE'] },
+  {
+    metodo: 'post',
+    ruta: '/categories',
+    rolesPermitidos: ['ADMIN'],
+    cuerpo: { name: 'Categoría de la matriz' },
+  },
+  {
+    metodo: 'patch',
+    ruta: '/categories/{id}',
+    objetivo: 'categoria',
+    rolesPermitidos: ['ADMIN'],
+    cuerpo: { isActive: true },
+  },
+  {
+    metodo: 'get',
+    ruta: '/me/stalls/{id}/products',
+    objetivo: 'puestoPropio',
+    rolesPermitidos: ['COMERCIANTE'],
+  },
+  {
+    metodo: 'post',
+    ruta: '/me/stalls/{id}/products',
+    objetivo: 'puestoPropio',
+    rolesPermitidos: ['COMERCIANTE'],
+    cuerpo: (ids) => ({
+      name: 'Producto de la matriz',
+      categoryId: ids.categoria,
+      saleMode: 'POR_KILO',
+      presentation: 'kg',
+      priceCents: 350,
+      stock: '1.000',
+    }),
+  },
+  {
+    metodo: 'get',
+    ruta: `/me/stalls/{id}/products/${PRODUCTO_FIJO}`,
+    objetivo: 'puestoPropio',
+    rolesPermitidos: ['COMERCIANTE'],
+  },
+  {
+    metodo: 'patch',
+    ruta: `/me/stalls/{id}/products/${PRODUCTO_FIJO}`,
+    objetivo: 'puestoPropio',
+    rolesPermitidos: ['COMERCIANTE'],
+    cuerpo: { priceCents: 400 },
+  },
+  {
+    metodo: 'put',
+    ruta: `/me/stalls/{id}/products/${PRODUCTO_FIJO}/status`,
+    objetivo: 'puestoPropio',
+    rolesPermitidos: ['COMERCIANTE'],
+    cuerpo: { status: 'INACTIVO' },
+  },
+  {
+    metodo: 'put',
+    ruta: `/me/stalls/{id}/products/${PRODUCTO_FIJO}/stock`,
+    objetivo: 'puestoPropio',
+    rolesPermitidos: ['COMERCIANTE'],
+    cuerpo: { stock: '2.000', reason: 'recuento de la matriz' },
+  },
+  {
+    metodo: 'post',
+    ruta: `/me/stalls/{id}/products/${PRODUCTO_FIJO}/images/upload-url`,
+    objetivo: 'puestoPropio',
+    rolesPermitidos: ['COMERCIANTE'],
+    cuerpo: { contentType: 'image/webp', sizeBytes: 100 },
+  },
+  {
+    metodo: 'post',
+    ruta: `/me/stalls/{id}/products/${PRODUCTO_FIJO}/images`,
+    objetivo: 'puestoPropio',
+    rolesPermitidos: ['COMERCIANTE'],
+    cuerpo: (ids) => ({
+      path: `puestos/${ids.puestoPropio}/productos/${PRODUCTO_FIJO}/6f1c1e9e-2f7a-4d3b-9c55-0d5b1f3a7e22.webp`,
+    }),
+  },
+  {
+    metodo: 'put',
+    ruta: `/me/stalls/{id}/products/${PRODUCTO_FIJO}/images/${PRODUCTO_FIJO}/primary`,
+    objetivo: 'puestoPropio',
+    rolesPermitidos: ['COMERCIANTE'],
+  },
+  {
+    metodo: 'delete',
+    ruta: `/me/stalls/{id}/products/${PRODUCTO_FIJO}/images/${PRODUCTO_FIJO}`,
+    objetivo: 'puestoPropio',
+    rolesPermitidos: ['COMERCIANTE'],
+  },
+  {
+    metodo: 'post',
+    ruta: '/me/stalls/{id}/store/image/upload-url',
+    objetivo: 'puestoPropio',
+    rolesPermitidos: ['COMERCIANTE'],
+    cuerpo: { contentType: 'image/webp', sizeBytes: 100 },
+  },
+  {
+    metodo: 'put',
+    ruta: '/me/stalls/{id}/store/image',
+    objetivo: 'puestoPropio',
+    rolesPermitidos: ['COMERCIANTE'],
+    cuerpo: (ids) => ({
+      path: `puestos/${ids.puestoPropio}/tienda/6f1c1e9e-2f7a-4d3b-9c55-0d5b1f3a7e23.webp`,
+    }),
+  },
+  {
+    metodo: 'delete',
+    ruta: '/me/stalls/{id}/store/image',
+    objetivo: 'puestoPropio',
+    rolesPermitidos: ['COMERCIANTE'],
   },
 ];

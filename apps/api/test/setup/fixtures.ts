@@ -125,7 +125,10 @@ export async function huellaDelSistema(t: AppPrueba): Promise<string> {
       (select string_agg(row_to_json(p)::text, ',' order by p.id) from stalls p),
       (select string_agg(row_to_json(h)::text, ',' order by h.id) from stall_status_log h),
       (select string_agg(row_to_json(a)::text, ',' order by a.id) from stall_assignments a),
-      (select string_agg(row_to_json(st)::text, ',' order by st.stall_id) from stores st)
+      (select string_agg(row_to_json(st)::text, ',' order by st.stall_id) from stores st),
+      (select string_agg(row_to_json(c)::text, ',' order by c.id) from categories c),
+      (select string_agg(row_to_json(pr)::text, ',' order by pr.id) from products pr),
+      (select string_agg(row_to_json(im)::text, ',' order by im.id) from product_images im)
     )) as huella`;
   return fila!.huella;
 }

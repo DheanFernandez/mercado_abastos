@@ -11,6 +11,7 @@ import {
 import { desdeIp, ipAleatoria } from './setup/ip.js';
 import type { Usuario } from '../src/modules/auth/domain/usuario.js';
 import { MATRIZ, type FilaMatriz, type IdsObjetivo } from './permisos/matriz.js';
+import { crearCategoria } from './setup/catalogo.js';
 import { asociarDirecto, crearPuesto, crearSector } from './setup/mercado.js';
 import { crearAppPrueba, type AppPrueba } from './setup/test-app.js';
 
@@ -56,7 +57,14 @@ describe('matriz de permisos', () => {
       adminId: sesiones.ADMIN.usuario.id,
       estado: 'ACTIVO',
     });
-    ids = { usuario: objetivo.id, sector: sector.id, puesto: puesto.id, puestoPropio: propio.id };
+    const categoria = await crearCategoria(t, sesiones.ADMIN, 'Categoría objetivo de la matriz');
+    ids = {
+      usuario: objetivo.id,
+      sector: sector.id,
+      puesto: puesto.id,
+      puestoPropio: propio.id,
+      categoria: categoria.id,
+    };
   });
 
   afterAll(async () => {
@@ -185,6 +193,7 @@ describe('matriz de permisos con la auditoría caída', () => {
         sector: id,
         puesto: id,
         puestoPropio: id,
+        categoria: id,
       })
         .set(sesiones[caso!.rol].auth)
         .expect(403);

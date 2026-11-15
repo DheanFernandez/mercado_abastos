@@ -3,7 +3,7 @@ info:
   title: Mercado de abastos — Productos, categorías, imágenes e inventario (spec 003)
   version: 0.3.0
   description: |
-    Se suma a los contratos de las specs 001 y 002. Base `/api/v1`. Errores con el formato uniforme
+    Se suma a los contratos de las specs 001 y 002. Las rutas de la imagen de la tienda usan `{id}` como las demás de `/me/stalls/{id}/store` (spec 002). Base `/api/v1`. Errores con el formato uniforme
     `{ statusCode, code, message, details? }`. Sin códigos de error nuevos.
     Orden: cuerpo (400) → rol (403) → propiedad del puesto (403) → puesto ACTIVO (409) → recurso (404).
 servers:
@@ -305,11 +305,11 @@ paths:
         '403': { $ref: '#/components/responses/Prohibido' }
         '404': { description: NO_ENCONTRADO }
         '409': { description: OPERACION_NO_PERMITIDA (PUESTO_NO_ACTIVO) }
-  /me/stalls/{stallId}/store/image/upload-url:
+  /me/stalls/{id}/store/image/upload-url:
     post:
       operationId: permisoSubidaImagenTienda
       tags: [me-stalls]
-      parameters: [{ $ref: '#/components/parameters/StallId' }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
       requestBody:
         {
           required: true,
@@ -326,12 +326,12 @@ paths:
         '400': { $ref: '#/components/responses/Validacion' }
         '403': { $ref: '#/components/responses/Prohibido' }
         '503': { description: SERVICIO_NO_DISPONIBLE }
-  /me/stalls/{stallId}/store/image:
+  /me/stalls/{id}/store/image:
     put:
       operationId: confirmarImagenTienda
       summary: Registra la imagen de la tienda y borra la anterior
       tags: [me-stalls]
-      parameters: [{ $ref: '#/components/parameters/StallId' }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
       requestBody:
         {
           required: true,
@@ -346,7 +346,7 @@ paths:
     delete:
       operationId: quitarImagenTienda
       tags: [me-stalls]
-      parameters: [{ $ref: '#/components/parameters/StallId' }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
       responses:
         '200': { description: Tienda sin imagen }
         '403': { $ref: '#/components/responses/Prohibido' }
