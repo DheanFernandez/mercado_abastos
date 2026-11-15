@@ -27,3 +27,21 @@ explícitamente.
 - **Llamada a Storage dentro de la transacción:** la confirmación de una imagen consulta `info` del objeto
   mientras el producto (o el puesto, en la tienda) está bloqueado. Es una consulta corta; aceptado. Si
   Storage se volviera lento, sacar `info` antes de la transacción y revalidar tras el bloqueo.
+
+## Hallazgos de `/speckit-analyze` (2026-11-14, bloque C cerrado; sin críticos ni altos)
+
+Se resuelven en el cierre (T064) o en la convergencia del 28-nov.
+
+- **MEDIO, decisiones no recogidas en spec/plan:** la imagen de la tienda sigue la regla de la 002
+  (SUSPENDIDO solo lectura, INACTIVO editable) mientras FR-010 exige puesto ACTIVO para productos; cambiar la
+  imagen principal se audita como `PRODUCTO_ACTUALIZADO` (`cambios.imagenPrincipal`) y reemplazar la imagen
+  de tienda audita `IMAGEN_QUITADA` + `IMAGEN_SUBIDA`. FR-019 y FR-026 no lo dicen. Añadirlo a la spec en T064.
+- **MEDIO, SC-007 sin comprobación:** la lista de 200 productos con miniaturas en menos de 3 s no tiene tarea
+  ni medición (solo el diseño de una consulta sin N+1). Medirla con la semilla en la convergencia.
+- **BAJO, FR-020:** la spec dice "avisar" si la imagen comprimida supera 2 MB; la web lo trata como error y no
+  sube. Alinear el texto de FR-020 con el comportamiento.
+- **BAJO, estado de la spec y del plan:** ambos dicen "Borrador (pendiente de aprobación)"; pasar a
+  Aprobada en T064.
+- **BAJO, pruebas de la web:** `apps/web` no tiene runner unitario; `solesACentimos` y `dimensionesFinales`
+  solo se cubren por el e2e. Valorar Vitest en la web cuando haya más lógica de cliente.
+- **BAJO, SC-003** (producto con foto en menos de 2 min) no se mide; el e2e lo recorre en unos 20 s.
