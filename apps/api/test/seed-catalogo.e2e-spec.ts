@@ -76,11 +76,14 @@ describe('semilla del catálogo local (dev:seed-catalog)', () => {
       }
       expect(Object.values(PRODUCTOS_SEMILLA).flat()).toHaveLength(10);
 
-      // Pasó por los casos de uso: cada producto y categoría quedó auditado.
+      // Pasó por los casos de uso: cada producto y categoría quedó auditado (audit_log no se vacía entre
+      // pruebas, así que se cuentan solo los registros de las filas actuales).
       const [{ n: productos }] = await t.sql<{ n: number }[]>`
-      select count(*)::int as n from audit_log where action = 'PRODUCTO_CREADO'`;
+      select count(*)::int as n from audit_log where action = 'PRODUCTO_CREADO'
+        and entity_id in (select id::text from products)`;
       const [{ n: cats }] = await t.sql<{ n: number }[]>`
-      select count(*)::int as n from audit_log where action = 'CATEGORIA_CREADA'`;
+      select count(*)::int as n from audit_log where action = 'CATEGORIA_CREADA'
+        and entity_id in (select id::text from categories)`;
       expect([productos, cats]).toEqual([10, 4]);
     },
   );
