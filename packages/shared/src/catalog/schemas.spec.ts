@@ -84,6 +84,19 @@ describe('esquemas de catalog (spec 003)', () => {
     }
   });
 
+  it('FR-011 en un producto por unidad la cantidad debe ser entera (400 sobre stock, antes de cualquier propiedad)', () => {
+    expect(productoSchema.parse({ ...producto, saleMode: 'POR_UNIDAD', stock: '12' }).stock).toBe(
+      '12',
+    );
+    expect(
+      productoSchema.parse({ ...producto, saleMode: 'POR_UNIDAD', stock: '12.000' }).stock,
+    ).toBe('12.000');
+    const errores = campos(productoSchema, { ...producto, saleMode: 'POR_UNIDAD', stock: '2.500' });
+    expect(errores).toHaveLength(1);
+    expect(errores[0]?.campo).toBe('stock');
+    expect(productoSchema.parse({ ...producto, stock: '2.350' }).stock).toBe('2.350');
+  });
+
   it('FR-008 la edición no admite el modo de venta ni el stock y exige al menos un campo', () => {
     expect(edicionProductoSchema.safeParse({}).success).toBe(false);
     expect(edicionProductoSchema.safeParse({ saleMode: 'POR_UNIDAD' }).success).toBe(false);

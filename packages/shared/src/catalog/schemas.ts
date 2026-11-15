@@ -87,7 +87,7 @@ export const estadoProductoSchema = z.enum(ESTADOS_PRODUCTO, {
   error: 'El estado debe ser ACTIVO o INACTIVO.',
 });
 
-export const productoSchema = objetoEstricto({
+const productoBase = objetoEstricto({
   name: nombreProducto,
   description: descripcionProducto.optional(),
   categoryId: uuid('La categoría'),
@@ -95,6 +95,26 @@ export const productoSchema = objetoEstricto({
   presentation: presentacion,
   priceCents: precio,
   stock: cantidadSchema,
+});
+
+const FORMATO_CANTIDAD = /^\d{1,7}(\.\d{1,3})?$/;
+
+/**
+ * FR-011: en un producto por unidad la cantidad es entera. Va en el esquema (depende solo del cuerpo)
+ * para que este 400 preceda a la comprobación de propiedad (FR-024).
+ */
+export const productoSchema = productoBase.superRefine((producto, ctx) => {
+  if (
+    producto.saleMode === 'POR_UNIDAD' &&
+    FORMATO_CANTIDAD.test(producto.stock) &&
+    cantidadAMilesimas(producto.stock) % 1000 !== 0
+  ) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['stock'],
+      message: 'En un producto por unidad la cantidad debe ser un número entero.',
+    });
+  }
 });
 
 /** El modo de venta y el stock no se editan aquí (FR-008, FR-012): se rechazan como desconocidos. */
