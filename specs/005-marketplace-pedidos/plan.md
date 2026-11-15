@@ -1,6 +1,6 @@
 # Implementation Plan: Marketplace público, carrito multivendedor y pedidos
 
-**Branch**: `005-marketplace-pedidos` | **Date**: 2026-11-15 | **Spec**: [spec.md](spec.md) | **Estado**: Borrador (pendiente de aprobación)
+**Branch**: `005-marketplace-pedidos` | **Date**: 2026-11-15 | **Spec**: [spec.md](spec.md) | **Estado**: Aprobada (2026-11-15)
 
 **Input**: Feature specification from `specs/005-marketplace-pedidos/spec.md`
 
@@ -104,8 +104,8 @@ market → auth`, `catalog → market` solo por la vista, `orders`/`inventory �
       en `POST /orders`.
 - [x] **VIII. Estados explícitos y auditados:** máquina del subpedido en `orders/domain` y en la función SQL, con
       prueba de equivalencia; toda transición y todo movimiento de stock audita (8 acciones nuevas, 48 en total).
-- [ ] **IX. Seguridad por defecto:** rol por `RolesGuard` (403) y límite de peticiones en públicos y en crear
-      pedido. **Desviación:** la propiedad de un pedido o subpedido ajeno responde **404**, no 403 (decisión del
+- [x] **IX. Seguridad por defecto:** rol por `RolesGuard` (403) y límite de peticiones en públicos y en crear
+      pedido. **Desviación:** la propiedad de un pedido o subpedido ajeno responde **404**, no 403 (decisión y desviación aprobadas por el usuario, 2026-11-15; el puesto ajeno sigue en 403; decisión del
       usuario, RB-01). Ver Complexity Tracking.
 - [x] **X. Dependencias externas:** el marketplace y los pedidos no dependen de Storage para funcionar (sin imagen →
       marcador genérico); ningún servicio externo en el camino del pedido.

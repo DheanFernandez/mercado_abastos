@@ -4,7 +4,7 @@
 
 **Creada**: 2026-11-15
 
-**Estado**: Borrador
+**Estado**: Aprobada (2026-11-15)
 
 **Entrada**: descripción del usuario: "Spec 005+006 — Marketplace público del cliente + carrito multivendedor y
 pedidos. Modo rápido: las decisiones ya están resueltas, no hacer ronda de clarify." (alcance 005: listado de

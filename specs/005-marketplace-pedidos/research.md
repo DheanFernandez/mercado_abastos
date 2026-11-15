@@ -196,9 +196,11 @@ ampliarán el pedido sin cambiar estos.
   y `products.search_name text GENERATED ALWAYS AS (normalizar_busqueda(name)) STORED` con índice
   `GIN (search_name gin_trgm_ops)` (extensión `pg_trgm`) para `LIKE '%texto%'`.
 
-- **Esquema de la extensión:** en Supabase las extensiones viven en el esquema `extensions`; en la BD local de
-  Docker, en `public`. La migración crea la extensión si falta (`CREATE EXTENSION IF NOT EXISTS unaccent`,
-  `pg_trgm`) y el envoltorio resuelve el esquema real (se verifica en la tarea temprana, R15).
+- **Esquema de la extensión:** en Supabase las extensiones viven en el esquema `extensions`. Para que el
+  envoltorio sea idéntico en todas partes, la migración hace `CREATE SCHEMA IF NOT EXISTS extensions` y
+  `CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA extensions` (y `pg_trgm`): en Supabase ya existen y no hace
+  nada; en la BD local de Docker las crea en `extensions`. `normalizar_busqueda` siempre llama a
+  `extensions.unaccent` (se confirma en la verificación temprana, R15).
 - **Plan B (del usuario):** si `unaccent` o `pg_trgm` no estuvieran disponibles en Supabase, `normalizar_busqueda`
   usa `translate(lower($1), 'áéíóúüñ', 'aeiouun')` (sin extensión, `IMMUTABLE`) y el índice pasa a un `btree`
   con `text_pattern_ops` para búsqueda por prefijo más `LIKE` sin índice para subcadena; con el volumen del piloto
