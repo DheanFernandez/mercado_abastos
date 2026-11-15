@@ -23,11 +23,11 @@ prevista, se detiene antes. Los puntos de control de las fases siguen siendo com
 
 ## Bloques de implementación (agrupación de fases)
 
-| Bloque | Fases | Qué deja funcionando |
-| --- | --- | --- |
+| Bloque                          | Fases         | Qué deja funcionando                                                                 |
+| ------------------------------- | ------------- | ------------------------------------------------------------------------------------ |
 | **A. Datos y catálogo por API** | 1, 2, 3, 4, 5 | Migración, puerto de Storage, categorías, productos y stock por API, con sus pruebas |
-| **B. Imágenes y aislamiento** | 6, 7, 8 | Imágenes de producto y tienda, matriz RB-01 completa y semilla local |
-| **C. Pantallas y cierre** | 9, 10 | Pantallas móviles, e2e a 375 px, evidencia y cierre |
+| **B. Imágenes y aislamiento**   | 6, 7, 8       | Imágenes de producto y tienda, matriz RB-01 completa y semilla local                 |
+| **C. Pantallas y cierre**       | 9, 10         | Pantallas móviles, e2e a 375 px, evidencia y cierre                                  |
 
 ## Formato: `[ID] [P?] [Historia] Descripción`
 
@@ -50,17 +50,17 @@ prevista, se detiene antes. Los puntos de control de las fases siguen siendo com
 
 **Propósito**: tipos, esquemas, acciones de auditoría, esquema de BD y migración aditiva.
 
-- [ ] T001 [P] Crear `packages/shared/src/catalog/enums.ts` con `ModoVenta` (`POR_UNIDAD`, `POR_KILO`), `EstadoProducto` (`ACTIVO`, `INACTIVO`), `ReglaCatalogo` (`PUESTO_NO_ACTIVO`, `CATEGORIA_INACTIVA`, `LIMITE_IMAGENES`, `MODO_VENTA_INMUTABLE`) y las constantes de límites (precio máx. 9 999 999, imágenes 3, 2 097 152 B, tipos MIME) como `as const`
-- [ ] T002 [P] Escribir `packages/shared/src/catalog/schemas.spec.ts` (debe fallar): categoría 2–50 recortada; `CategoriaPatch` rechaza el objeto vacío; `ProductoInput` nombre 2–80, descripción ≤ 500, presentación 1–30, `priceCents` entero 1…9 999 999 (rechaza 3.5, 0, −1, 10 000 000); `Cantidad` texto con ≤ 3 decimales y ≤ 9 999 999.999; `AjusteStock` motivo 5–200; `PermisoSubidaInput` solo JPG/PNG/WebP y ≤ 2 MB; `ConfirmarImagenInput` ruta ≤ 200; mensajes en español (FR-030)
-- [ ] T003 Implementar `packages/shared/src/catalog/schemas.ts` con zod hasta que pase T002
-- [ ] T004 [P] Crear `packages/shared/src/catalog/types.ts` con los DTOs del contrato (`Categoria`, `ProductoResumen`, `Producto`, `ImagenProducto`, `PermisoSubida`) y exportar `catalog/` desde `packages/shared/src/index.ts`
-- [ ] T005 [P] Añadir las 11 acciones nuevas (`CATEGORIA_CREADA`, `CATEGORIA_RENOMBRADA`, `CATEGORIA_ACTIVADA`, `CATEGORIA_DESACTIVADA`, `PRODUCTO_CREADO`, `PRODUCTO_ACTUALIZADO`, `PRODUCTO_DESACTIVADO`, `PRODUCTO_ACTIVADO`, `STOCK_AJUSTADO`, `IMAGEN_SUBIDA`, `IMAGEN_QUITADA`) a `packages/shared/src/audit/acciones.ts`
-- [ ] T006 [P] Ampliar `apps/api/src/modules/audit/domain/detalles-por-accion.spec.ts` (debe fallar) con el detalle válido e inválido de cada acción nueva: `STOCK_AJUSTADO { anterior, nuevo, motivo }`, `PRODUCTO_ACTUALIZADO { cambios }` (precio antes/después e `imagenPrincipal`), `IMAGEN_*` con `puestoId`, `productoId?` y `ruta`; objetos estrictos y rechazo de `uploadUrl` y `token` (FR-027)
-- [ ] T007 Añadir en `apps/api/src/modules/audit/domain/detalles-por-accion.ts` los esquemas de las 11 acciones hasta que pase T006
-- [ ] T008 Crear `apps/api/src/modules/catalog/infrastructure/schema.ts` (Drizzle: `categories`, `products`, `product_images` con sus `CHECK`, FK e índices de [data-model.md](data-model.md)) y exportarlo desde `apps/api/src/database/schema/index.ts`
-- [ ] T009 Generar la migración con `pnpm --filter api db:generate` (ADR-006) y completar a mano en el mismo archivo `supabase/migrations/<timestamp>_productos_inventario.sql`: `DROP`/`ADD` del `CHECK audit_log_action_valida` con las **40** acciones (copiar las 29 de `20261112034004_mercado_puestos.sql` y sumar las 11), RLS sin políticas en las tablas nuevas y el bloque de Storage dentro de `DO $$ … IF to_regclass('storage.buckets') IS NOT NULL` (bucket `mercado-imagenes` público, 2 MB, tres tipos MIME, `ON CONFLICT DO UPDATE`, sin políticas para `anon`/`authenticated`, con `COMMENT`)
-- [ ] T010 [P] Escribir `apps/api/test/catalog-esquema.e2e-spec.ts`: `CHECK` de precio, stock negativo, `POR_UNIDAD` con fracción, estado y modo; `UNIQUE` de nombre + presentación por puesto sin distinguir mayúsculas; 4.ª imagen y 2.ª principal rechazadas por la BD; formato de `path`; el `CHECK` de auditoría admite las 40 acciones y rechaza otra; la migración es aditiva (datos previos de puestos, tiendas y auditoría intactos, SC-009); idempotencia de `aplicarMigraciones` y bloque de Storage omitido en BD sin esquema `storage`
-- [ ] T011 Ajustar las pruebas existentes que fijen la lista o el número de acciones de auditoría o de tablas (`apps/api/test/esquema.e2e-spec.ts`, `market-esquema.e2e-spec.ts`, `auditoria.e2e-spec.ts` si aplica) sin debilitarlas
+- [x] T001 [P] Crear `packages/shared/src/catalog/enums.ts` con `ModoVenta` (`POR_UNIDAD`, `POR_KILO`), `EstadoProducto` (`ACTIVO`, `INACTIVO`), `ReglaCatalogo` (`PUESTO_NO_ACTIVO`, `CATEGORIA_INACTIVA`, `LIMITE_IMAGENES`, `MODO_VENTA_INMUTABLE`) y las constantes de límites (precio máx. 9 999 999, imágenes 3, 2 097 152 B, tipos MIME) como `as const`
+- [x] T002 [P] Escribir `packages/shared/src/catalog/schemas.spec.ts` (debe fallar): categoría 2–50 recortada; `CategoriaPatch` rechaza el objeto vacío; `ProductoInput` nombre 2–80, descripción ≤ 500, presentación 1–30, `priceCents` entero 1…9 999 999 (rechaza 3.5, 0, −1, 10 000 000); `Cantidad` texto con ≤ 3 decimales y ≤ 9 999 999.999; `AjusteStock` motivo 5–200; `PermisoSubidaInput` solo JPG/PNG/WebP y ≤ 2 MB; `ConfirmarImagenInput` ruta ≤ 200; mensajes en español (FR-030)
+- [x] T003 Implementar `packages/shared/src/catalog/schemas.ts` con zod hasta que pase T002
+- [x] T004 [P] Crear `packages/shared/src/catalog/types.ts` con los DTOs del contrato (`Categoria`, `ProductoResumen`, `Producto`, `ImagenProducto`, `PermisoSubida`) y exportar `catalog/` desde `packages/shared/src/index.ts`
+- [x] T005 [P] Añadir las 11 acciones nuevas (`CATEGORIA_CREADA`, `CATEGORIA_RENOMBRADA`, `CATEGORIA_ACTIVADA`, `CATEGORIA_DESACTIVADA`, `PRODUCTO_CREADO`, `PRODUCTO_ACTUALIZADO`, `PRODUCTO_DESACTIVADO`, `PRODUCTO_ACTIVADO`, `STOCK_AJUSTADO`, `IMAGEN_SUBIDA`, `IMAGEN_QUITADA`) a `packages/shared/src/audit/acciones.ts`
+- [x] T006 [P] Ampliar `apps/api/src/modules/audit/domain/detalles-por-accion.spec.ts` (debe fallar) con el detalle válido e inválido de cada acción nueva: `STOCK_AJUSTADO { anterior, nuevo, motivo }`, `PRODUCTO_ACTUALIZADO { cambios }` (precio antes/después e `imagenPrincipal`), `IMAGEN_*` con `puestoId`, `productoId?` y `ruta`; objetos estrictos y rechazo de `uploadUrl` y `token` (FR-027)
+- [x] T007 Añadir en `apps/api/src/modules/audit/domain/detalles-por-accion.ts` los esquemas de las 11 acciones hasta que pase T006
+- [x] T008 Crear `apps/api/src/modules/catalog/infrastructure/schema.ts` (Drizzle: `categories`, `products`, `product_images` con sus `CHECK`, FK e índices de [data-model.md](data-model.md)) y exportarlo desde `apps/api/src/database/schema/index.ts`
+- [x] T009 Generar la migración con `pnpm --filter api db:generate` (ADR-006) y completar a mano en el mismo archivo `supabase/migrations/<timestamp>_productos_inventario.sql`: `DROP`/`ADD` del `CHECK audit_log_action_valida` con las **40** acciones (copiar las 29 de `20261112034004_mercado_puestos.sql` y sumar las 11), RLS sin políticas en las tablas nuevas y el bloque de Storage dentro de `DO $$ … IF to_regclass('storage.buckets') IS NOT NULL` (bucket `mercado-imagenes` público, 2 MB, tres tipos MIME, `ON CONFLICT DO UPDATE`, sin políticas para `anon`/`authenticated`, con `COMMENT`)
+- [x] T010 [P] Escribir `apps/api/test/catalog-esquema.e2e-spec.ts`: `CHECK` de precio, stock negativo, `POR_UNIDAD` con fracción, estado y modo; `UNIQUE` de nombre + presentación por puesto sin distinguir mayúsculas; 4.ª imagen y 2.ª principal rechazadas por la BD; formato de `path`; el `CHECK` de auditoría admite las 40 acciones y rechaza otra; la migración es aditiva (datos previos de puestos, tiendas y auditoría intactos, SC-009); idempotencia de `aplicarMigraciones` y bloque de Storage omitido en BD sin esquema `storage`
+- [x] T011 Ajustar las pruebas existentes que fijen la lista o el número de acciones de auditoría o de tablas (`apps/api/test/esquema.e2e-spec.ts`, `market-esquema.e2e-spec.ts`, `auditoria.e2e-spec.ts` si aplica) sin debilitarlas
 
 **Punto de control (revisión explícita)**: `pnpm test`, `pnpm --filter api test:e2e` y `pnpm build` en verde; revisar el SQL de la migración.
 
@@ -70,16 +70,16 @@ prevista, se detiene antes. Los puntos de control de las fases siguen siendo com
 
 **Propósito**: puerto de almacenamiento, doble en memoria, adaptador Supabase y esqueleto del módulo.
 
-- [ ] T012 [P] Escribir `apps/api/src/common/storage/ruta-imagen.spec.ts` (debe fallar): construir y validar `puestos/{puestoId}/productos/{productoId}/{uuid}.{ext}` y `puestos/{puestoId}/tienda/{uuid}.{ext}`; rechazo de `..`, `//`, mayúsculas en UUID, otro puesto, otro producto, extensión desconocida, longitud > 200; extensión derivada del MIME (RB-01, FR-015, FR-016)
-- [ ] T013 Implementar `apps/api/src/common/storage/ruta-imagen.ts` (funciones puras, sin dependencias) hasta que pase T012
-- [ ] T014 [P] Crear el puerto `apps/api/src/common/storage/almacen-imagenes.port.ts` (`firmarSubida`, `info`, `borrar`, `urlPublica`; token `ALMACEN_IMAGENES`) y el doble `almacen-memoria.ts` con `simularSubida(ruta, tipo, bytes)`, registro de borrados y fallo inyectable; con `almacen-memoria.spec.ts`
-- [ ] T015 [P] Añadir `ALMACEN_IMAGENES` (`supabase` | `memoria`, `memoria` por defecto salvo producción donde exige `supabase`) y `STORAGE_BUCKET` en `apps/api/src/config/env.schema.ts`, `apps/api/.env.example` y `env.schema.spec.ts`
-- [ ] T016 Añadir la dependencia `@supabase/storage-js` a `apps/api` y crear el adaptador `apps/api/src/common/storage/almacen-supabase.ts` (firma con `upsert: false`, `info`, borrado, URL pública; errores → `ErrorDominio('SERVICIO_NO_DISPONIBLE')`) con `almacen-supabase.spec.ts` sobre un cliente simulado
-- [ ] T017 Crear `apps/api/src/common/storage/storage.module.ts` que elija el adaptador por entorno y exportarlo
-- [ ] T018 Crear `apps/api/src/modules/catalog/catalog.module.ts` (importa `AuthModule`, `AuditModule`, `MarketModule`, `StorageModule`), `application/auditar.ts` (`AuditoriaCatalogo`, entidades `CATEGORIA` y `PRODUCTO`), registrar el módulo en `apps/api/src/app.module.ts` y exportar `AccesoPuestos` desde `MarketModule`
-- [ ] T019 [P] Ampliar `apps/api/test/arquitectura.spec.ts`: `catalog/domain` y `common/storage/ruta-imagen.ts` sin importar NestJS, Drizzle, Redis ni el SDK de Storage; `catalog` no importa repositorios ni tablas de `market`; los casos de uso de `catalog` obtienen puestos solo por `AccesoPuestos`
-- [ ] T020 [P] Crear `apps/api/src/modules/catalog/application/puesto-operable.ts` con su `puesto-operable.spec.ts` (debe fallar primero): un puesto no ACTIVO lanza `OPERACION_NO_PERMITIDA` con `details.regla = 'PUESTO_NO_ACTIVO'` (FR-010)
-- [ ] T021 [P] Crear los ayudantes de prueba `apps/api/test/catalogo-helpers.ts`: categorías, productos y puestos con comerciante, almacén en memoria y subida simulada
+- [x] T012 [P] Escribir `apps/api/src/common/storage/ruta-imagen.spec.ts` (debe fallar): construir y validar `puestos/{puestoId}/productos/{productoId}/{uuid}.{ext}` y `puestos/{puestoId}/tienda/{uuid}.{ext}`; rechazo de `..`, `//`, mayúsculas en UUID, otro puesto, otro producto, extensión desconocida, longitud > 200; extensión derivada del MIME (RB-01, FR-015, FR-016)
+- [x] T013 Implementar `apps/api/src/common/storage/ruta-imagen.ts` (funciones puras, sin dependencias) hasta que pase T012
+- [x] T014 [P] Crear el puerto `apps/api/src/common/storage/almacen-imagenes.port.ts` (`firmarSubida`, `info`, `borrar`, `urlPublica`; token `ALMACEN_IMAGENES`) y el doble `almacen-memoria.ts` con `simularSubida(ruta, tipo, bytes)`, registro de borrados y fallo inyectable; con `almacen-memoria.spec.ts`
+- [x] T015 [P] Añadir `ALMACEN_IMAGENES` (`supabase` | `memoria`, `memoria` por defecto salvo producción donde exige `supabase`) y `STORAGE_BUCKET` en `apps/api/src/config/env.schema.ts`, `apps/api/.env.example` y `env.schema.spec.ts`
+- [x] T016 Añadir la dependencia `@supabase/storage-js` a `apps/api` y crear el adaptador `apps/api/src/common/storage/almacen-supabase.ts` (firma con `upsert: false`, `info`, borrado, URL pública; errores → `ErrorDominio('SERVICIO_NO_DISPONIBLE')`) con `almacen-supabase.spec.ts` sobre un cliente simulado
+- [x] T017 Crear `apps/api/src/common/storage/storage.module.ts` que elija el adaptador por entorno y exportarlo
+- [x] T018 Crear `apps/api/src/modules/catalog/catalog.module.ts` (importa `AuthModule`, `AuditModule`, `MarketModule`, `StorageModule`), `application/auditar.ts` (`AuditoriaCatalogo`, entidades `CATEGORIA` y `PRODUCTO`), registrar el módulo en `apps/api/src/app.module.ts` y exportar `AccesoPuestos` desde `MarketModule`
+- [x] T019 [P] Ampliar `apps/api/test/arquitectura.spec.ts`: `catalog/domain` y `common/storage/ruta-imagen.ts` sin importar NestJS, Drizzle, Redis ni el SDK de Storage; `catalog` no importa repositorios ni tablas de `market`; los casos de uso de `catalog` obtienen puestos solo por `AccesoPuestos`
+- [x] T020 [P] Crear `apps/api/src/modules/catalog/application/puesto-operable.ts` con su `puesto-operable.spec.ts` (debe fallar primero): un puesto no ACTIVO lanza `OPERACION_NO_PERMITIDA` con `details.regla = 'PUESTO_NO_ACTIVO'` (FR-010)
+- [x] T021 [P] Crear los ayudantes de prueba `apps/api/test/catalogo-helpers.ts`: categorías, productos y puestos con comerciante, almacén en memoria y subida simulada
 
 **Punto de control**: pruebas unitarias en verde; el módulo arranca (`/health/ready`).
 
@@ -91,10 +91,10 @@ prevista, se detiene antes. Los puntos de control de las fases siguen siendo com
 
 **Prueba independiente**: [quickstart.md](quickstart.md) §3 pasos 1–2.
 
-- [ ] T022 [P] [US1] Escribir `apps/api/test/catalog-categorias.e2e-spec.ts` (debe fallar): crear (201 activa, auditoría `CATEGORIA_CREADA`), `NOMBRE_EN_USO` sin distinguir mayúsculas ni espacios, renombrar, activar, desactivar con su auditoría, `PATCH {}` → 400, comerciante lista solo activas, cliente y repartidor reciben 403 en todo, comerciante recibe 403 al crear o cambiar (FR-001, FR-002, FR-025)
-- [ ] T023 [US1] Crear el puerto `application/ports/categorias.repository.ts` y `infrastructure/drizzle-categorias.repository.ts` (mapeo del `UNIQUE` a `NOMBRE_EN_USO`)
-- [ ] T024 [US1] Crear los casos de uso de categorías en `application/categorias/categorias.use-cases.ts` (crear, listar según rol, editar; transacción + auditoría; un `PATCH` sin cambios → 200 sin auditoría)
-- [ ] T025 [US1] Crear `presentation/categories.controller.ts` (`GET`/`POST /categories`, `PATCH /categories/{id}`; `@Roles('ADMIN')` salvo el listado `ADMIN`/`COMERCIANTE`) y `presentation/dto.ts`; registrar en `catalog.module.ts`
+- [x] T022 [P] [US1] Escribir `apps/api/test/catalog-categorias.e2e-spec.ts` (debe fallar): crear (201 activa, auditoría `CATEGORIA_CREADA`), `NOMBRE_EN_USO` sin distinguir mayúsculas ni espacios, renombrar, activar, desactivar con su auditoría, `PATCH {}` → 400, comerciante lista solo activas, cliente y repartidor reciben 403 en todo, comerciante recibe 403 al crear o cambiar (FR-001, FR-002, FR-025)
+- [x] T023 [US1] Crear el puerto `application/ports/categorias.repository.ts` y `infrastructure/drizzle-categorias.repository.ts` (mapeo del `UNIQUE` a `NOMBRE_EN_USO`)
+- [x] T024 [US1] Crear los casos de uso de categorías en `application/categorias/categorias.use-cases.ts` (crear, listar según rol, editar; transacción + auditoría; un `PATCH` sin cambios → 200 sin auditoría)
+- [x] T025 [US1] Crear `presentation/categories.controller.ts` (`GET`/`POST /categories`, `PATCH /categories/{id}`; `@Roles('ADMIN')` salvo el listado `ADMIN`/`COMERCIANTE`) y `presentation/dto.ts`; registrar en `catalog.module.ts`
 
 **Punto de control**: T022 en verde.
 
@@ -106,12 +106,12 @@ prevista, se detiene antes. Los puntos de control de las fases siguen siendo com
 
 **Prueba independiente**: [quickstart.md](quickstart.md) §3 pasos 3–4 y 9.
 
-- [ ] T026 [P] [US2] Escribir `apps/api/src/modules/catalog/domain/producto.spec.ts` (debe fallar): normalización de espacios y mayúsculas para duplicados; `Cantidad` en milésimas enteras; `POR_UNIDAD` exige entero; rechazo de cambio del modo de venta; precio y stock en rango (FR-005, FR-008, FR-011)
-- [ ] T027 [US2] Implementar `domain/producto.ts` y `domain/cantidad.ts` (sin dependencias de framework) hasta que pase T026
-- [ ] T028 [P] [US2] Escribir `apps/api/test/catalog-productos.e2e-spec.ts` (debe fallar): crear (201 ACTIVO, auditoría `PRODUCTO_CREADO` con stock inicial); 400 con campo para precio 3.5/0/−1, modo desconocido, stock con fracción en `POR_UNIDAD`; `NOMBRE_EN_USO` con misma presentación y éxito con otra; categoría inactiva → 409 `CATEGORIA_INACTIVA`; editar precio (auditoría 350→380) y cambio de modo rechazado; desactivar/reactivar con auditoría, mismo estado → 200 sin auditoría; puesto SUSPENDIDO/INACTIVO → 409 `PUESTO_NO_ACTIVO` en escrituras y lectura permitida; lista con filtros de estado, categoría y búsqueda por nombre; producto de otro puesto → 404 `NO_ENCONTRADO`; categoría inactiva conserva productos existentes (FR-003 a FR-010)
-- [ ] T029 [US2] Crear el puerto `application/ports/productos.repository.ts` y `infrastructure/drizzle-productos.repository.ts`: `WHERE id AND stall_id`, bloqueo `FOR UPDATE` del producto, lista con imagen principal por unión lateral sin N+1
-- [ ] T030 [US2] Crear los casos de uso en `application/productos/productos.use-cases.ts` (crear, listar, ver, editar, cambiar estado): `AccesoPuestos.exigirPropio` con `tx` en escrituras, luego `puesto-operable`, categoría activa, transacción y auditoría
-- [ ] T031 [US2] Crear `presentation/me-products.controller.ts` con las seis rutas de producto bajo `/me/stalls/{stallId}/products` (`@Roles('COMERCIANTE')`, `ZodValidationPipe` antes de la propiedad, documentación OpenAPI) y ampliar `dto.ts`; registrar en `catalog.module.ts`
+- [x] T026 [P] [US2] Escribir `apps/api/src/modules/catalog/domain/producto.spec.ts` (debe fallar): normalización de espacios y mayúsculas para duplicados; `Cantidad` en milésimas enteras; `POR_UNIDAD` exige entero; rechazo de cambio del modo de venta; precio y stock en rango (FR-005, FR-008, FR-011)
+- [x] T027 [US2] Implementar `domain/producto.ts` y `domain/cantidad.ts` (sin dependencias de framework) hasta que pase T026
+- [x] T028 [P] [US2] Escribir `apps/api/test/catalog-productos.e2e-spec.ts` (debe fallar): crear (201 ACTIVO, auditoría `PRODUCTO_CREADO` con stock inicial); 400 con campo para precio 3.5/0/−1, modo desconocido, stock con fracción en `POR_UNIDAD`; `NOMBRE_EN_USO` con misma presentación y éxito con otra; categoría inactiva → 409 `CATEGORIA_INACTIVA`; editar precio (auditoría 350→380) y cambio de modo rechazado; desactivar/reactivar con auditoría, mismo estado → 200 sin auditoría; puesto SUSPENDIDO/INACTIVO → 409 `PUESTO_NO_ACTIVO` en escrituras y lectura permitida; lista con filtros de estado, categoría y búsqueda por nombre; producto de otro puesto → 404 `NO_ENCONTRADO`; categoría inactiva conserva productos existentes (FR-003 a FR-010)
+- [x] T029 [US2] Crear el puerto `application/ports/productos.repository.ts` y `infrastructure/drizzle-productos.repository.ts`: `WHERE id AND stall_id`, bloqueo `FOR UPDATE` del producto, lista con imagen principal por unión lateral sin N+1
+- [x] T030 [US2] Crear los casos de uso en `application/productos/productos.use-cases.ts` (crear, listar, ver, editar, cambiar estado): `AccesoPuestos.exigirPropio` con `tx` en escrituras, luego `puesto-operable`, categoría activa, transacción y auditoría
+- [x] T031 [US2] Crear `presentation/me-products.controller.ts` con las seis rutas de producto bajo `/me/stalls/{stallId}/products` (`@Roles('COMERCIANTE')`, `ZodValidationPipe` antes de la propiedad, documentación OpenAPI) y ampliar `dto.ts`; registrar en `catalog.module.ts`
 
 **Punto de control**: T022, T026 y T028 en verde.
 
@@ -123,8 +123,8 @@ prevista, se detiene antes. Los puntos de control de las fases siguen siendo com
 
 **Prueba independiente**: [quickstart.md](quickstart.md) §3 paso 5.
 
-- [ ] T032 [P] [US4] Escribir `apps/api/test/catalog-stock.e2e-spec.ts` (debe fallar): ajuste válido con auditoría `STOCK_AJUSTADO` anterior→nuevo→motivo; 400 por stock negativo, > 3 decimales, fuera de rango, fracción en `POR_UNIDAD`, motivo corto o vacío; mismo valor → 200 sin cambios ni auditoría; puesto no ACTIVO → 409; `"SC-010"` dos ajustes simultáneos dejan la cadena anterior→nuevo y el stock del último; `"FR-014"` ninguna operación de esta spec descuenta stock
-- [ ] T033 [US4] Crear el caso de uso `application/stock/ajustar-stock.use-case.ts` (`exigirPropio` con `tx`, bloqueo del producto, dominio, `UPDATE`, auditoría en la misma transacción) y la ruta `PUT /me/stalls/{stallId}/products/{productId}/stock` en `me-products.controller.ts`
+- [x] T032 [P] [US4] Escribir `apps/api/test/catalog-stock.e2e-spec.ts` (debe fallar): ajuste válido con auditoría `STOCK_AJUSTADO` anterior→nuevo→motivo; 400 por stock negativo, > 3 decimales, fuera de rango, fracción en `POR_UNIDAD`, motivo corto o vacío; mismo valor → 200 sin cambios ni auditoría; puesto no ACTIVO → 409; `"SC-010"` dos ajustes simultáneos dejan la cadena anterior→nuevo y el stock del último; `"FR-014"` ninguna operación de esta spec descuenta stock
+- [x] T033 [US4] Crear el caso de uso `application/stock/ajustar-stock.use-case.ts` (`exigirPropio` con `tx`, bloqueo del producto, dominio, `UPDATE`, auditoría en la misma transacción) y la ruta `PUT /me/stalls/{stallId}/products/{productId}/stock` en `me-products.controller.ts`
 
 **Punto de control (revisión explícita: inventario)**: T032 en verde; fin del **Bloque A**.
 

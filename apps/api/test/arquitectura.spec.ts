@@ -96,7 +96,7 @@ describe('arquitectura', () => {
       imports(readFileSync(archivo, 'utf8'))
         .filter(
           (especificador) =>
-            /\/market\//.test(especificador) || /^\.\.\/market\//.test(especificador),
+            /\/market\//.test(especificador) || especificador.startsWith('../market/'),
         )
         .filter(
           (especificador) =>
@@ -106,7 +106,7 @@ describe('arquitectura', () => {
             // Excepción documentada (plan, Complexity Tracking): la FK hacia `stalls` del esquema.
             !(
               relativo(archivo) === 'catalog/infrastructure/schema.ts' &&
-              /market\/infrastructure\/schema\.js$/.test(especificador)
+              especificador.endsWith('market/infrastructure/schema.js')
             ),
         )
         .map((especificador) => `${relativo(archivo)} → ${especificador}`),

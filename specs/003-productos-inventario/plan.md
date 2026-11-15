@@ -100,11 +100,11 @@ _GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
 ### Complexity Tracking
 
-| Desviación | Por qué | Alternativa descartada |
-| --- | --- | --- |
-| El stock vive en `catalog` y no hay módulo `inventory` | El usuario fijó el stock en el producto; separar módulo sin tabla propia sería vacío (II exige no tocar tablas ajenas) | `inventory` con tabla `product_stock` 1:1: más tablas y uniones sin beneficio hasta la 006 |
-| Dependencia nueva `@supabase/storage-js` | Cliente oficial: firma de subida, `info` y borrado ya probados | `fetch` manual contra la API REST: más código propio y riesgo de forma errónea |
-| Puerto de Storage en `common/storage` compartido por `catalog` y `market` | La imagen de tienda pertenece a `market` y la de producto a `catalog`; duplicar el adaptador sería peor | Módulo `media` nuevo: exige enmienda de la constitución (II) |
+| Desviación                                                                | Por qué                                                                                                                | Alternativa descartada                                                                     |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| El stock vive en `catalog` y no hay módulo `inventory`                    | El usuario fijó el stock en el producto; separar módulo sin tabla propia sería vacío (II exige no tocar tablas ajenas) | `inventory` con tabla `product_stock` 1:1: más tablas y uniones sin beneficio hasta la 006 |
+| Dependencia nueva `@supabase/storage-js`                                  | Cliente oficial: firma de subida, `info` y borrado ya probados                                                         | `fetch` manual contra la API REST: más código propio y riesgo de forma errónea             |
+| Puerto de Storage en `common/storage` compartido por `catalog` y `market` | La imagen de tienda pertenece a `market` y la de producto a `catalog`; duplicar el adaptador sería peor                | Módulo `media` nuevo: exige enmienda de la constitución (II)                               |
 
 ## Project Structure
 

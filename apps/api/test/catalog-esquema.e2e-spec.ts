@@ -13,15 +13,6 @@ const sql = postgres(process.env.DATABASE_URL!, { max: 2, onnotice: () => {} });
 const MIGRACIONES = resolve(__dirname, '../../../supabase/migrations');
 const TABLAS = ['categories', 'products', 'product_images'];
 
-async function insertarComerciante() {
-  const [usuario] = await sql<{ id: string }[]>`
-    insert into users (email, name, phone, role, status, created_via)
-    values (${`c-${randomUUID()}@mail.com`}, 'Rosa Mamani', '987654321', 'COMERCIANTE',
-            'PENDIENTE_ACTIVACION', 'ADMIN')
-    returning id`;
-  return usuario!.id;
-}
-
 async function insertarPuesto() {
   const [sector] = await sql<{ id: string }[]>`
     insert into sectors (name) values (${`Sector ${randomUUID().slice(0, 8)}`}) returning id`;

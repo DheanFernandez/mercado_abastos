@@ -38,6 +38,7 @@ No quedan marcadores `NEEDS CLARIFICATION`. Cada punto registra la decisión, el
   producto/tienda** (los UUID deben coincidir con los de la URL), pide `info(path)` al almacenamiento y
   comprueba tipo y tamaño reales; con producto bloqueado `FOR UPDATE` cuenta imágenes (< 3) e inserta con
   `UNIQUE(path)`.
+
 - **Efectos de un fallo:** objeto inexistente → 400 `VALIDACION` (campo `path`); tipo o tamaño reales
   inválidos → se borra el objeto y 400; ruta ajena o mal formada → 400 (la ruta de otro puesto no es un
   recurso, es un valor del cuerpo; la propiedad del puesto de la URL ya se comprobó); confirmación repetida →
@@ -115,7 +116,7 @@ No quedan marcadores `NEEDS CLARIFICATION`. Cada punto registra la decisión, el
   El bloque va dentro de `DO $$ … IF to_regclass('storage.buckets') IS NOT NULL THEN … END IF $$`:
   - `INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)` con
     `'mercado-imagenes'`, `true`, `2097152` y `{image/jpeg,image/png,image/webp}`, `ON CONFLICT (id) DO
-    UPDATE` para los mismos valores (idempotente).
+UPDATE` para los mismos valores (idempotente).
   - **Sin políticas** de INSERT/UPDATE/DELETE/SELECT sobre `storage.objects` para `anon` ni
     `authenticated`: un bucket público se sirve por URL pública sin política, y sin política de SELECT no
     se puede listar ni leer por la API autenticada. La escritura solo ocurre con la clave de servicio de la

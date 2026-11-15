@@ -6,31 +6,31 @@ activado y sin políticas (solo la API accede, principio III). Drizzle define el
 
 ## `categories`
 
-| Columna | Tipo | Reglas |
-| --- | --- | --- |
-| `id` | uuid PK | `gen_random_uuid()` |
-| `name` | text NOT NULL | `CHECK char_length between 2 and 50`; `CHECK name = btrim(name)` |
-| `is_active` | boolean NOT NULL | default `true` |
-| `created_at`, `updated_at` | timestamptz NOT NULL | default `now()` |
+| Columna                    | Tipo                 | Reglas                                                           |
+| -------------------------- | -------------------- | ---------------------------------------------------------------- |
+| `id`                       | uuid PK              | `gen_random_uuid()`                                              |
+| `name`                     | text NOT NULL        | `CHECK char_length between 2 and 50`; `CHECK name = btrim(name)` |
+| `is_active`                | boolean NOT NULL     | default `true`                                                   |
+| `created_at`, `updated_at` | timestamptz NOT NULL | default `now()`                                                  |
 
 Índice: `UNIQUE (lower(name))` → `categories_name_uidx`.
 
 ## `products`
 
-| Columna | Tipo | Reglas |
-| --- | --- | --- |
-| `id` | uuid PK | `gen_random_uuid()` |
-| `stall_id` | uuid NOT NULL | FK → `stalls(id)` ON DELETE RESTRICT |
-| `category_id` | uuid NOT NULL | FK → `categories(id)` ON DELETE RESTRICT |
-| `name` | text NOT NULL | `CHECK char_length between 2 and 80`; `CHECK name = btrim(name)` |
-| `description` | text | `CHECK description is null or char_length <= 500` |
-| `sale_mode` | text NOT NULL | `CHECK in ('POR_UNIDAD','POR_KILO')`; inmutable (lo exige el caso de uso) |
-| `presentation` | text NOT NULL | `CHECK char_length between 1 and 30`; `CHECK = btrim` |
-| `price_cents` | integer NOT NULL | `CHECK price_cents > 0 and price_cents <= 9999999` |
-| `status` | text NOT NULL | default `'ACTIVO'`; `CHECK in ('ACTIVO','INACTIVO')` |
-| `stock` | numeric(10,3) NOT NULL | default `0`; `CHECK stock >= 0`; `CHECK sale_mode <> 'POR_UNIDAD' or stock = trunc(stock)` |
-| `created_at`, `updated_at` | timestamptz NOT NULL | default `now()` |
-| `updated_by` | uuid | FK → `users(id)` |
+| Columna                    | Tipo                   | Reglas                                                                                     |
+| -------------------------- | ---------------------- | ------------------------------------------------------------------------------------------ |
+| `id`                       | uuid PK                | `gen_random_uuid()`                                                                        |
+| `stall_id`                 | uuid NOT NULL          | FK → `stalls(id)` ON DELETE RESTRICT                                                       |
+| `category_id`              | uuid NOT NULL          | FK → `categories(id)` ON DELETE RESTRICT                                                   |
+| `name`                     | text NOT NULL          | `CHECK char_length between 2 and 80`; `CHECK name = btrim(name)`                           |
+| `description`              | text                   | `CHECK description is null or char_length <= 500`                                          |
+| `sale_mode`                | text NOT NULL          | `CHECK in ('POR_UNIDAD','POR_KILO')`; inmutable (lo exige el caso de uso)                  |
+| `presentation`             | text NOT NULL          | `CHECK char_length between 1 and 30`; `CHECK = btrim`                                      |
+| `price_cents`              | integer NOT NULL       | `CHECK price_cents > 0 and price_cents <= 9999999`                                         |
+| `status`                   | text NOT NULL          | default `'ACTIVO'`; `CHECK in ('ACTIVO','INACTIVO')`                                       |
+| `stock`                    | numeric(10,3) NOT NULL | default `0`; `CHECK stock >= 0`; `CHECK sale_mode <> 'POR_UNIDAD' or stock = trunc(stock)` |
+| `created_at`, `updated_at` | timestamptz NOT NULL   | default `now()`                                                                            |
+| `updated_by`               | uuid                   | FK → `users(id)`                                                                           |
 
 Índices:
 
@@ -40,14 +40,14 @@ activado y sin políticas (solo la API accede, principio III). Drizzle define el
 
 ## `product_images`
 
-| Columna | Tipo | Reglas |
-| --- | --- | --- |
-| `id` | uuid PK | `gen_random_uuid()` |
-| `product_id` | uuid NOT NULL | FK → `products(id)` ON DELETE RESTRICT |
-| `path` | text NOT NULL | `CHECK path ~ '^puestos/<uuid>/productos/<uuid>/<uuid>\.(webp\|jpg\|png)$'`; `UNIQUE` |
-| `position` | smallint NOT NULL | `CHECK between 1 and 3` (máximo 3 imágenes) |
-| `is_primary` | boolean NOT NULL | default `false` |
-| `created_at` | timestamptz NOT NULL | default `now()` |
+| Columna      | Tipo                 | Reglas                                                                                |
+| ------------ | -------------------- | ------------------------------------------------------------------------------------- |
+| `id`         | uuid PK              | `gen_random_uuid()`                                                                   |
+| `product_id` | uuid NOT NULL        | FK → `products(id)` ON DELETE RESTRICT                                                |
+| `path`       | text NOT NULL        | `CHECK path ~ '^puestos/<uuid>/productos/<uuid>/<uuid>\.(webp\|jpg\|png)$'`; `UNIQUE` |
+| `position`   | smallint NOT NULL    | `CHECK between 1 and 3` (máximo 3 imágenes)                                           |
+| `is_primary` | boolean NOT NULL     | default `false`                                                                       |
+| `created_at` | timestamptz NOT NULL | default `now()`                                                                       |
 
 Índices: `UNIQUE (product_id, position)`; `UNIQUE (product_id) WHERE is_primary` (una principal como
 máximo; "al menos una" la mantiene el caso de uso bajo el bloqueo del producto).
@@ -80,10 +80,10 @@ para `anon` ni `authenticated` (ver research R8).
 
 ## Transiciones
 
-| Entidad | Transición | Quién | Auditoría |
-| --- | --- | --- | --- |
-| Categoría | activa ⇄ inactiva | admin | `CATEGORIA_ACTIVADA` / `CATEGORIA_DESACTIVADA` |
-| Producto | ACTIVO ⇄ INACTIVO | comerciante dueño, puesto ACTIVO | `PRODUCTO_DESACTIVADO` / `PRODUCTO_ACTIVADO` |
+| Entidad   | Transición        | Quién                            | Auditoría                                      |
+| --------- | ----------------- | -------------------------------- | ---------------------------------------------- |
+| Categoría | activa ⇄ inactiva | admin                            | `CATEGORIA_ACTIVADA` / `CATEGORIA_DESACTIVADA` |
+| Producto  | ACTIVO ⇄ INACTIVO | comerciante dueño, puesto ACTIVO | `PRODUCTO_DESACTIVADO` / `PRODUCTO_ACTIVADO`   |
 
 ## Relaciones
 

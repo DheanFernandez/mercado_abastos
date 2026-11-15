@@ -207,7 +207,7 @@ describe('productos del puesto (H2)', () => {
       presentation: 'malla',
     });
     const [registro] = await auditoriaDe(t, 'PRODUCTO_ACTUALIZADO', producto.id);
-    expect(Object.keys((registro?.details as { cambios: object }).cambios).sort()).toEqual([
+    expect(Object.keys((registro!.details as { cambios: object }).cambios).sort()).toEqual([
       'categoryId',
       'description',
       'name',
