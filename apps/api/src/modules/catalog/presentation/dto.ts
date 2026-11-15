@@ -4,7 +4,7 @@ import type {
   Producto as ProductoDto,
   ProductoResumen as ProductoResumenDto,
 } from '@mercado/shared';
-import type { VistaProducto, VistaProductoResumen } from '../application/vistas.js';
+import type { ImagenConUrl, VistaProducto, VistaProductoResumen } from '../application/vistas.js';
 import { aCantidad } from '../domain/producto.js';
 import type { Categoria, Producto } from '../domain/tipos.js';
 
@@ -32,14 +32,16 @@ const resumen = (producto: Producto, primaryImageUrl: string | null): ProductoRe
 export const aProductoResumenDto = (vista: VistaProductoResumen): ProductoResumenDto =>
   resumen(vista.producto, vista.imagenPrincipalUrl);
 
+export const aImagenDto = (imagen: ImagenConUrl): ImagenProductoDto => ({
+  id: imagen.id,
+  path: imagen.ruta,
+  url: imagen.url,
+  position: imagen.posicion,
+  isPrimary: imagen.principal,
+});
+
 export const aProductoDto = (vista: VistaProducto): ProductoDto => {
-  const images: ImagenProductoDto[] = vista.imagenes.map((imagen) => ({
-    id: imagen.id,
-    path: imagen.ruta,
-    url: imagen.url,
-    position: imagen.posicion,
-    isPrimary: imagen.principal,
-  }));
+  const images = vista.imagenes.map(aImagenDto);
   return {
     ...resumen(vista.producto, images.find((i) => i.isPrimary)?.url ?? null),
     description: vista.producto.descripcion,

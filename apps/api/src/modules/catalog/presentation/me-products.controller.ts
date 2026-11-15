@@ -1,4 +1,17 @@
-import { Body, Controller, Get, HttpCode, Param, Patch, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Put,
+  Query,
+  Res,
+} from '@nestjs/common';
+import type { Response } from 'express';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -9,11 +22,17 @@ import {
 } from '@nestjs/swagger';
 import {
   ajusteStockSchema,
+  confirmarImagenSchema,
   edicionProductoSchema,
   estadoProductoRequestSchema,
   filtroProductosSchema,
+  permisoSubidaSchema,
   productoSchema,
   type AjusteStockInput,
+  type ConfirmarImagenInput,
+  type ImagenProducto,
+  type PermisoSubida,
+  type PermisoSubidaInput,
   type EdicionProductoInput,
   type EstadoProductoRequest,
   type FiltroProductosInput,
@@ -36,8 +55,14 @@ import {
   ListarProductosUseCase,
   VerProductoUseCase,
 } from '../application/productos/productos.use-cases.js';
+import {
+  ConfirmarImagenProductoUseCase,
+  MarcarImagenPrincipalUseCase,
+  PermisoSubidaImagenProductoUseCase,
+  QuitarImagenProductoUseCase,
+} from '../application/imagenes/imagenes.use-cases.js';
 import { AjustarStockUseCase } from '../application/stock/ajustar-stock.use-case.js';
-import { aProductoDto, aProductoResumenDto } from './dto.js';
+import { aImagenDto, aProductoDto, aProductoResumenDto } from './dto.js';
 
 const PUESTO_AJENO = {
   status: 403,
@@ -70,6 +95,10 @@ export class MeProductsController {
     private readonly editarProducto: EditarProductoUseCase,
     private readonly cambiarEstado: CambiarEstadoProductoUseCase,
     private readonly ajustarStockProducto: AjustarStockUseCase,
+    private readonly permisoSubida: PermisoSubidaImagenProductoUseCase,
+    private readonly confirmarImagen: ConfirmarImagenProductoUseCase,
+    private readonly marcarPrincipal: MarcarImagenPrincipalUseCase,
+    private readonly quitarImagen: QuitarImagenProductoUseCase,
   ) {}
 
   @Get()
@@ -197,6 +226,123 @@ export class MeProductsController {
   ): Promise<Producto> {
     return aProductoDto(
       await this.ajustarStockProducto.ejecutar(stallId, productId, body, comerciante, ctx),
+    );
+  }
+
+  @Post(':productId/images/upload-url')
+  @HttpCode(200)
+  @ApiOperation({
+    operationId: 'permisoSubidaImagenProducto',
+    summary: 'Emite la URL firmada de subida de una imagen (FR-015)',
+  })
+  @ApiParam({ name: 'productId', format: 'uuid' })
+  @ApiBody({ schema: esquemaOpenApi(permisoSubidaSchema) })
+  @ApiResponse({ status: 400, description: '`VALIDACION`', schema: ESQUEMA_ERROR })
+  @ApiResponse({ status: 404, description: '`NO_ENCONTRADO`', schema: ESQUEMA_ERROR })
+  @ApiResponse({
+    status: 409,
+    description: '`OPERACION_NO_PERMITIDA` con `regla: PUESTO_NO_ACTIVO` o `LIMITE_IMAGENES`',
+    schema: ESQUEMA_ERROR,
+  })
+  @ApiResponse({ status: 503, description: '`SERVICIO_NO_DISPONIBLE`', schema: ESQUEMA_ERROR })
+  async permisoSubidaImagen(
+    @Param('stallId') stallId: string,
+    @Param('productId') productId: string,
+    @Body(new ZodValidationPipe(permisoSubidaSchema)) body: PermisoSubidaInput,
+    @UsuarioActual() comerciante: UsuarioAutenticado,
+    @Contexto() ctx: ContextoPeticion,
+  ): Promise<PermisoSubida> {
+    return this.permisoSubida.ejecutar(stallId, productId, body, comerciante, ctx);
+  }
+
+  @Post(':productId/images')
+  @ApiOperation({
+    operationId: 'confirmarImagenProducto',
+    summary:
+      'Registra la imagen subida; repetir la misma ruta responde 200 con la existente (FR-016)',
+  })
+  @ApiParam({ name: 'productId', format: 'uuid' })
+  @ApiBody({ schema: esquemaOpenApi(confirmarImagenSchema) })
+  @ApiResponse({ status: 201, description: 'Registrada' })
+  @ApiResponse({ status: 200, description: 'Ya registrada' })
+  @ApiResponse({
+    status: 400,
+    description: '`VALIDACION`: ruta ajena o mal formada, objeto inexistente o inválido',
+    schema: ESQUEMA_ERROR,
+  })
+  @ApiResponse({ status: 404, description: '`NO_ENCONTRADO`', schema: ESQUEMA_ERROR })
+  @ApiResponse({
+    status: 409,
+    description: '`OPERACION_NO_PERMITIDA` con `regla: PUESTO_NO_ACTIVO` o `LIMITE_IMAGENES`',
+    schema: ESQUEMA_ERROR,
+  })
+  @ApiResponse({ status: 503, description: '`SERVICIO_NO_DISPONIBLE`', schema: ESQUEMA_ERROR })
+  async confirmar(
+    @Param('stallId') stallId: string,
+    @Param('productId') productId: string,
+    @Body(new ZodValidationPipe(confirmarImagenSchema)) body: ConfirmarImagenInput,
+    @UsuarioActual() comerciante: UsuarioAutenticado,
+    @Contexto() ctx: ContextoPeticion,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<ImagenProducto> {
+    const { imagen, creada } = await this.confirmarImagen.ejecutar(
+      stallId,
+      productId,
+      body,
+      comerciante,
+      ctx,
+    );
+    res.status(creada ? 201 : 200);
+    return aImagenDto(imagen);
+  }
+
+  @Put(':productId/images/:imageId/primary')
+  @ApiOperation({
+    operationId: 'marcarImagenPrincipal',
+    summary: 'Designa la imagen principal; siempre hay exactamente una (FR-017)',
+  })
+  @ApiParam({ name: 'productId', format: 'uuid' })
+  @ApiParam({ name: 'imageId', format: 'uuid' })
+  @ApiResponse({ status: 404, description: '`NO_ENCONTRADO`', schema: ESQUEMA_ERROR })
+  @ApiResponse({
+    status: 409,
+    description: '`OPERACION_NO_PERMITIDA` con `regla: PUESTO_NO_ACTIVO`',
+    schema: ESQUEMA_ERROR,
+  })
+  async principal(
+    @Param('stallId') stallId: string,
+    @Param('productId') productId: string,
+    @Param('imageId') imageId: string,
+    @UsuarioActual() comerciante: UsuarioAutenticado,
+    @Contexto() ctx: ContextoPeticion,
+  ): Promise<Producto> {
+    return aProductoDto(
+      await this.marcarPrincipal.ejecutar(stallId, productId, imageId, comerciante, ctx),
+    );
+  }
+
+  @Delete(':productId/images/:imageId')
+  @ApiOperation({
+    operationId: 'quitarImagenProducto',
+    summary: 'Desasocia la imagen y borra su objeto; otra pasa a ser la principal (FR-018)',
+  })
+  @ApiParam({ name: 'productId', format: 'uuid' })
+  @ApiParam({ name: 'imageId', format: 'uuid' })
+  @ApiResponse({ status: 404, description: '`NO_ENCONTRADO`', schema: ESQUEMA_ERROR })
+  @ApiResponse({
+    status: 409,
+    description: '`OPERACION_NO_PERMITIDA` con `regla: PUESTO_NO_ACTIVO`',
+    schema: ESQUEMA_ERROR,
+  })
+  async quitar(
+    @Param('stallId') stallId: string,
+    @Param('productId') productId: string,
+    @Param('imageId') imageId: string,
+    @UsuarioActual() comerciante: UsuarioAutenticado,
+    @Contexto() ctx: ContextoPeticion,
+  ): Promise<Producto> {
+    return aProductoDto(
+      await this.quitarImagen.ejecutar(stallId, productId, imageId, comerciante, ctx),
     );
   }
 }

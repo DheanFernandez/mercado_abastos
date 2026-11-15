@@ -9,6 +9,12 @@ import {
   EditarCategoriaUseCase,
   ListarCategoriasUseCase,
 } from './application/categorias/categorias.use-cases.js';
+import {
+  ConfirmarImagenProductoUseCase,
+  MarcarImagenPrincipalUseCase,
+  PermisoSubidaImagenProductoUseCase,
+  QuitarImagenProductoUseCase,
+} from './application/imagenes/imagenes.use-cases.js';
 import { CATEGORIAS_REPOSITORY } from './application/ports/categorias.repository.js';
 import { IMAGENES_REPOSITORY } from './application/ports/imagenes.repository.js';
 import { PRODUCTOS_REPOSITORY } from './application/ports/productos.repository.js';
@@ -52,6 +58,11 @@ import { MeProductsController } from './presentation/me-products.controller.js';
     CambiarEstadoProductoUseCase,
     // Historia 4: ajuste de stock.
     AjustarStockUseCase,
+    // Historia 3: imágenes del producto.
+    PermisoSubidaImagenProductoUseCase,
+    ConfirmarImagenProductoUseCase,
+    MarcarImagenPrincipalUseCase,
+    QuitarImagenProductoUseCase,
   ],
 })
 export class CatalogModule {}
