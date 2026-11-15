@@ -8,3 +8,6 @@ export * from './audit/acciones.js';
 export * from './market/enums.js';
 export * from './market/schemas.js';
 export type * from './market/types.js';
+export * from './catalog/enums.js';
+export * from './catalog/schemas.js';
+export type * from './catalog/types.js';

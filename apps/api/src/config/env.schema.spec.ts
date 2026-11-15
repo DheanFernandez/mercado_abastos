@@ -76,6 +76,41 @@ describe('parseEnv', () => {
   });
 });
 
+describe('parseEnv: almacenamiento de imágenes (spec 003)', () => {
+  const produccion = {
+    ...valid,
+    NODE_ENV: 'production',
+    CORS_ORIGINS: 'https://mercado.vercel.app',
+    APP_WEB_URL: 'https://mercado.vercel.app',
+    ORIGIN_SECRET: 's'.repeat(32),
+  };
+
+  it('R4 por defecto usa el doble en memoria y el bucket mercado-imagenes', () => {
+    const config = parseEnv(valid);
+    expect(config.ALMACEN_IMAGENES).toBe('memoria');
+    expect(config.STORAGE_BUCKET).toBe('mercado-imagenes');
+  });
+
+  it('R4 en producción exige ALMACEN_IMAGENES=supabase', () => {
+    expect(problemsFor(produccion).message).toContain(
+      'ALMACEN_IMAGENES: debe ser supabase en producción',
+    );
+    expect(problemsFor({ ...produccion, ALMACEN_IMAGENES: 'memoria' }).message).toContain(
+      'ALMACEN_IMAGENES: debe ser supabase en producción',
+    );
+    expect(parseEnv({ ...produccion, ALMACEN_IMAGENES: 'supabase' }).ALMACEN_IMAGENES).toBe(
+      'supabase',
+    );
+  });
+
+  it('R4 rechaza un valor desconocido y un nombre de bucket inválido', () => {
+    expect(problemsFor({ ...valid, ALMACEN_IMAGENES: 's3' }).message).toContain('ALMACEN_IMAGENES');
+    expect(problemsFor({ ...valid, STORAGE_BUCKET: 'Mi Bucket' }).message).toContain(
+      'STORAGE_BUCKET',
+    );
+  });
+});
+
 describe('parseEnv: variables de la spec 001', () => {
   const produccion = {
     ...valid,
@@ -83,6 +118,7 @@ describe('parseEnv: variables de la spec 001', () => {
     CORS_ORIGINS: 'https://mercado.vercel.app',
     APP_WEB_URL: 'https://mercado.vercel.app',
     ORIGIN_SECRET: 's'.repeat(32),
+    ALMACEN_IMAGENES: 'supabase',
   };
 
   it('R2/R5 aplica valores por defecto a AUTH_* (TTL, inactividad admin 1800 s y resto 604800 s, máximo 30 días, 5 fallos, 15 min y los seis límites por IP: registro 5/h, login 20/15 min, refresh 120/15 min, logout 60/15 min, recuperación 5/h, activación y restablecimiento 10/h)', () => {

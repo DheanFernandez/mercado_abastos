@@ -25,7 +25,9 @@
     "db:seed-admin": "nest build && node dist/scripts/seed-admin.js",
     "db:migrate-local": "nest build && node dist/scripts/migrar-local.js",
     "db:seed-admin-local": "nest build && node dist/scripts/seed-admin-local.js",
-    "db:seed-mercado-local": "nest build && node dist/scripts/seed-mercado-local.js"
+    "db:seed-mercado-local": "nest build && node dist/scripts/seed-mercado-local.js",
+    "db:seed-catalogo-local": "nest build && node dist/scripts/seed-catalogo-local.js",
+    "storage:verificar": "nest build && node dist/scripts/verificar-storage.js"
   },
   "dependencies": {
     "@mercado/shared": "workspace:*",
@@ -34,6 +36,7 @@
     "@nestjs/platform-express": "^12.4.0",
     "@nestjs/swagger": "^12.0.2",
     "@node-rs/argon2": "^2.2.2",
+    "@supabase/storage-js": "^2.119.0",
     "bullmq": "^6.3.12",
     "cookie-parser": "^1.4.7",
     "drizzle-orm": "^0.45.4",

@@ -1,4 +1,4 @@
-/** Acciones auditables de FR-034 de la 001 y FR-029 de la 002 (valores del CHECK de `audit_log.action`). */
+/** Acciones auditables de FR-034 de la 001 y FR-029 de la 002 y FR-026 de la 003 (valores del CHECK de `audit_log.action`). */
 export const AccionAuditoria = {
   REGISTRO: 'REGISTRO',
   LOGIN_OK: 'LOGIN_OK',
@@ -30,6 +30,18 @@ export const AccionAuditoria = {
   TIENDA_EDITADA: 'TIENDA_EDITADA',
   TIENDA_ABIERTA: 'TIENDA_ABIERTA',
   TIENDA_CERRADA: 'TIENDA_CERRADA',
+  // Spec 003 (research R7)
+  CATEGORIA_CREADA: 'CATEGORIA_CREADA',
+  CATEGORIA_RENOMBRADA: 'CATEGORIA_RENOMBRADA',
+  CATEGORIA_ACTIVADA: 'CATEGORIA_ACTIVADA',
+  CATEGORIA_DESACTIVADA: 'CATEGORIA_DESACTIVADA',
+  PRODUCTO_CREADO: 'PRODUCTO_CREADO',
+  PRODUCTO_ACTUALIZADO: 'PRODUCTO_ACTUALIZADO',
+  PRODUCTO_DESACTIVADO: 'PRODUCTO_DESACTIVADO',
+  PRODUCTO_ACTIVADO: 'PRODUCTO_ACTIVADO',
+  STOCK_AJUSTADO: 'STOCK_AJUSTADO',
+  IMAGEN_SUBIDA: 'IMAGEN_SUBIDA',
+  IMAGEN_QUITADA: 'IMAGEN_QUITADA',
 } as const;
 export type AccionAuditoria = (typeof AccionAuditoria)[keyof typeof AccionAuditoria];
 export const ACCIONES_AUDITORIA = Object.values(AccionAuditoria) as [

@@ -65,5 +65,10 @@ services:
       # La cookie de refresh debe ser Secure en producción.
       - key: COOKIE_SECURE
         value: 'true'
+      # --- Spec 003: imágenes en Supabase Storage (obligatorio en producción) ---
+      - key: ALMACEN_IMAGENES
+        value: supabase
+      - key: STORAGE_BUCKET
+        value: mercado-imagenes
       # AUTH_* y ARGON2_* no se declaran: se usan los valores por defecto (los de la spec).
       # El worker de recuperación (BullMQ) corre dentro de este mismo proceso: no hay servicio aparte.

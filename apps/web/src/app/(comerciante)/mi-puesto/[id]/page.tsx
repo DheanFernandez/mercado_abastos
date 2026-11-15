@@ -10,6 +10,7 @@ import {
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Suspense, useId, useState } from 'react';
+import { ImagenTienda } from '@/components/catalogo/imagen-tienda';
 import { Campo } from '@/components/form/campo';
 import { EditorHorario, aEditable, aHorario } from '@/components/market/editor-horario';
 import { InsigniaEstadoPuesto, InsigniaTienda } from '@/components/market/insignia-estado';
@@ -236,11 +237,30 @@ function Detalle() {
           El puesto no está activo: puedes preparar tu tienda, pero no abrirla todavía.
         </Alerta>
       )}
+      <EnlaceBoton href={`/mi-puesto/${encodeURIComponent(datos.id)}/productos`}>
+        Mis productos
+      </EnlaceBoton>
       {suspendido || !datos.canEditStore ? (
-        <TiendaSoloLectura tienda={datos.store} />
+        <>
+          <ImagenTienda
+            puestoId={datos.id}
+            nombre={datos.store.name}
+            imageUrl={datos.store.imageUrl}
+            editable={false}
+            alCambiar={recargar}
+          />
+          <TiendaSoloLectura tienda={datos.store} />
+        </>
       ) : (
         <>
           <Apertura puesto={datos} alCambiar={recargar} />
+          <ImagenTienda
+            puestoId={datos.id}
+            nombre={datos.store.name}
+            imageUrl={datos.store.imageUrl}
+            editable
+            alCambiar={recargar}
+          />
           {/* Sin remontar al guardar: el formulario ya tiene lo guardado y conserva el aviso. */}
           <EdicionTienda key={datos.id} puesto={datos} alCambiar={recargar} />
         </>

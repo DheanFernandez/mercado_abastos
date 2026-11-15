@@ -1,0 +1,477 @@
+openapi: 3.1.0
+info:
+  title: Mercado de abastos — Productos, categorías, imágenes e inventario (spec 003)
+  version: 0.3.0
+  description: |
+    Se suma a los contratos de las specs 001 y 002. Las rutas de la imagen de la tienda usan `{id}` como las demás de `/me/stalls/{id}/store` (spec 002). Base `/api/v1`. Errores con el formato uniforme
+    `{ statusCode, code, message, details? }`. Sin códigos de error nuevos.
+    Orden: cuerpo (400) → rol (403) → propiedad del puesto (403) → puesto ACTIVO (409) → recurso (404).
+servers:
+  - url: /api/v1
+security:
+  - bearer: []
+paths:
+  /categories:
+    get:
+      operationId: listarCategorias
+      summary: ADMIN ve todas; COMERCIANTE solo las activas (FR-001, FR-002)
+      tags: [categories]
+      responses:
+        '200':
+          {
+            description: Lista,
+            content:
+              {
+                application/json:
+                  { schema: { type: array, items: { $ref: '#/components/schemas/Categoria' } } },
+              },
+          }
+        '403': { $ref: '#/components/responses/Prohibido' }
+    post:
+      operationId: crearCategoria
+      summary: ADMIN crea una categoría activa
+      tags: [categories]
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/CategoriaInput' } } },
+        }
+      responses:
+        '201':
+          {
+            description: Creada,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Categoria' } } },
+          }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '409': { description: NOMBRE_EN_USO }
+  /categories/{id}:
+    patch:
+      operationId: editarCategoria
+      summary: ADMIN renombra y/o activa o desactiva (al menos un campo)
+      tags: [categories]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/CategoriaPatch' } } },
+        }
+      responses:
+        '200':
+          {
+            description: Actualizada,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Categoria' } } },
+          }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { description: NO_ENCONTRADO }
+        '409': { description: NOMBRE_EN_USO }
+  /me/stalls/{stallId}/products:
+    get:
+      operationId: listarProductos
+      summary: Productos del puesto con imagen principal (FR-009)
+      tags: [me-products]
+      parameters:
+        - { $ref: '#/components/parameters/StallId' }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/EstadoProducto' } }
+        - { name: categoryId, in: query, schema: { type: string, format: uuid } }
+        - { name: q, in: query, schema: { type: string, maxLength: 80 } }
+      responses:
+        '200':
+          {
+            description: Lista,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      { type: array, items: { $ref: '#/components/schemas/ProductoResumen' } },
+                  },
+              },
+          }
+        '403': { $ref: '#/components/responses/Prohibido' }
+    post:
+      operationId: crearProducto
+      summary: Crea un producto ACTIVO (FR-004)
+      tags: [me-products]
+      parameters: [{ $ref: '#/components/parameters/StallId' }]
+      requestBody:
+        {
+          required: true,
+          content: { application/json: { schema: { $ref: '#/components/schemas/ProductoInput' } } },
+        }
+      responses:
+        '201':
+          {
+            description: Creado,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Producto' } } },
+          }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '409':
+          {
+            description: NOMBRE_EN_USO,
+            OPERACION_NO_PERMITIDA (PUESTO_NO_ACTIVO,
+            CATEGORIA_INACTIVA),
+          }
+  /me/stalls/{stallId}/products/{productId}:
+    parameters:
+      [{ $ref: '#/components/parameters/StallId' }, { $ref: '#/components/parameters/ProductId' }]
+    get:
+      operationId: verProducto
+      tags: [me-products]
+      responses:
+        '200':
+          {
+            description: Producto con imágenes,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Producto' } } },
+          }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { description: NO_ENCONTRADO (inexistente o de otro puesto) }
+    patch:
+      operationId: editarProducto
+      summary: Edita nombre, descripción, categoría, presentación y precio; no el modo de venta (FR-008)
+      tags: [me-products]
+      requestBody:
+        {
+          required: true,
+          content: { application/json: { schema: { $ref: '#/components/schemas/ProductoPatch' } } },
+        }
+      responses:
+        '200':
+          {
+            description: Actualizado,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Producto' } } },
+          }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { description: NO_ENCONTRADO }
+        '409': { description: NOMBRE_EN_USO, OPERACION_NO_PERMITIDA }
+  /me/stalls/{stallId}/products/{productId}/status:
+    put:
+      operationId: cambiarEstadoProducto
+      summary: Activa o desactiva; mismo estado → 200 sin cambios (FR-006)
+      tags: [me-products]
+      parameters:
+        [{ $ref: '#/components/parameters/StallId' }, { $ref: '#/components/parameters/ProductId' }]
+      requestBody:
+        {
+          required: true,
+          content:
+            {
+              application/json:
+                {
+                  schema:
+                    {
+                      type: object,
+                      additionalProperties: false,
+                      required: [status],
+                      properties: { status: { $ref: '#/components/schemas/EstadoProducto' } },
+                    },
+                },
+            },
+        }
+      responses:
+        '200':
+          {
+            description: Producto,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Producto' } } },
+          }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { description: NO_ENCONTRADO }
+        '409': { description: OPERACION_NO_PERMITIDA (PUESTO_NO_ACTIVO) }
+  /me/stalls/{stallId}/products/{productId}/stock:
+    put:
+      operationId: ajustarStock
+      summary: Fija el stock con motivo; igual al actual → 200 sin cambios ni auditoría (FR-012)
+      tags: [me-products]
+      parameters:
+        [{ $ref: '#/components/parameters/StallId' }, { $ref: '#/components/parameters/ProductId' }]
+      requestBody:
+        {
+          required: true,
+          content: { application/json: { schema: { $ref: '#/components/schemas/AjusteStock' } } },
+        }
+      responses:
+        '200':
+          {
+            description: Producto,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Producto' } } },
+          }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { description: NO_ENCONTRADO }
+        '409': { description: OPERACION_NO_PERMITIDA (PUESTO_NO_ACTIVO) }
+  /me/stalls/{stallId}/products/{productId}/images/upload-url:
+    post:
+      operationId: permisoSubidaImagenProducto
+      summary: Emite la URL firmada de subida (FR-015)
+      tags: [me-products]
+      parameters:
+        [{ $ref: '#/components/parameters/StallId' }, { $ref: '#/components/parameters/ProductId' }]
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/PermisoSubidaInput' } } },
+        }
+      responses:
+        '200':
+          {
+            description: Permiso,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/PermisoSubida' } } },
+          }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { description: NO_ENCONTRADO }
+        '409': { description: OPERACION_NO_PERMITIDA (PUESTO_NO_ACTIVO, LIMITE_IMAGENES) }
+        '503': { description: SERVICIO_NO_DISPONIBLE }
+  /me/stalls/{stallId}/products/{productId}/images:
+    post:
+      operationId: confirmarImagenProducto
+      summary: Registra la imagen subida; repetir la misma ruta → 200 con la existente (FR-016)
+      tags: [me-products]
+      parameters:
+        [{ $ref: '#/components/parameters/StallId' }, { $ref: '#/components/parameters/ProductId' }]
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/ConfirmarImagenInput' } } },
+        }
+      responses:
+        '201':
+          {
+            description: Registrada,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/ImagenProducto' } } },
+          }
+        '200':
+          {
+            description: Ya registrada,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/ImagenProducto' } } },
+          }
+        '400':
+          {
+            description: VALIDACION (ruta ajena o mal formada,
+            objeto inexistente,
+            tipo o tamaño inválido),
+          }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { description: NO_ENCONTRADO }
+        '409': { description: OPERACION_NO_PERMITIDA (PUESTO_NO_ACTIVO, LIMITE_IMAGENES) }
+        '503': { description: SERVICIO_NO_DISPONIBLE }
+  /me/stalls/{stallId}/products/{productId}/images/{imageId}/primary:
+    put:
+      operationId: marcarImagenPrincipal
+      tags: [me-products]
+      parameters:
+        [
+          { $ref: '#/components/parameters/StallId' },
+          { $ref: '#/components/parameters/ProductId' },
+          { name: imageId, in: path, required: true, schema: { type: string, format: uuid } },
+        ]
+      responses:
+        '200':
+          {
+            description: Producto,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Producto' } } },
+          }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { description: NO_ENCONTRADO }
+        '409': { description: OPERACION_NO_PERMITIDA (PUESTO_NO_ACTIVO) }
+  /me/stalls/{stallId}/products/{productId}/images/{imageId}:
+    delete:
+      operationId: quitarImagenProducto
+      summary: Desasocia y borra el objeto; si era la principal, otra pasa a serlo (FR-018)
+      tags: [me-products]
+      parameters:
+        [
+          { $ref: '#/components/parameters/StallId' },
+          { $ref: '#/components/parameters/ProductId' },
+          { name: imageId, in: path, required: true, schema: { type: string, format: uuid } },
+        ]
+      responses:
+        '200':
+          {
+            description: Producto,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Producto' } } },
+          }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { description: NO_ENCONTRADO }
+        '409': { description: OPERACION_NO_PERMITIDA (PUESTO_NO_ACTIVO) }
+  /me/stalls/{id}/store/image/upload-url:
+    post:
+      operationId: permisoSubidaImagenTienda
+      tags: [me-stalls]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/PermisoSubidaInput' } } },
+        }
+      responses:
+        '200':
+          {
+            description: Permiso,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/PermisoSubida' } } },
+          }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '503': { description: SERVICIO_NO_DISPONIBLE }
+  /me/stalls/{id}/store/image:
+    put:
+      operationId: confirmarImagenTienda
+      summary: Registra la imagen de la tienda y borra la anterior
+      tags: [me-stalls]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        {
+          required: true,
+          content:
+            { application/json: { schema: { $ref: '#/components/schemas/ConfirmarImagenInput' } } },
+        }
+      responses:
+        '200': { description: Tienda actualizada }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '503': { description: SERVICIO_NO_DISPONIBLE }
+    delete:
+      operationId: quitarImagenTienda
+      tags: [me-stalls]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { description: Tienda sin imagen }
+        '403': { $ref: '#/components/responses/Prohibido' }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    StallId: { name: stallId, in: path, required: true, schema: { type: string, format: uuid } }
+    ProductId: { name: productId, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Validacion: { description: 'VALIDACION (details.campos); precede al 403 de propiedad' }
+    Prohibido:
+      {
+        description: 'ACCESO_DENEGADO: rol no permitido, o puesto ajeno, inexistente o recién quitado (RB-01); idéntico y sin details',
+      }
+  schemas:
+    EstadoProducto: { type: string, enum: [ACTIVO, INACTIVO] }
+    ModoVenta: { type: string, enum: [POR_UNIDAD, POR_KILO] }
+    Categoria:
+      type: object
+      required: [id, name, isActive]
+      properties:
+        { id: { type: string, format: uuid }, name: { type: string }, isActive: { type: boolean } }
+    CategoriaInput:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties: { name: { type: string, minLength: 2, maxLength: 50 } }
+    CategoriaPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        { name: { type: string, minLength: 2, maxLength: 50 }, isActive: { type: boolean } }
+    ProductoInput:
+      type: object
+      additionalProperties: false
+      required: [name, categoryId, saleMode, presentation, priceCents, stock]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 80 }
+        description: { type: [string, 'null'], maxLength: 500 }
+        categoryId: { type: string, format: uuid }
+        saleMode: { $ref: '#/components/schemas/ModoVenta' }
+        presentation: { type: string, minLength: 1, maxLength: 30 }
+        priceCents: { type: integer, minimum: 1, maximum: 9999999 }
+        stock: { $ref: '#/components/schemas/Cantidad' }
+    ProductoPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 2, maxLength: 80 }
+        description: { type: [string, 'null'], maxLength: 500 }
+        categoryId: { type: string, format: uuid }
+        presentation: { type: string, minLength: 1, maxLength: 30 }
+        priceCents: { type: integer, minimum: 1, maximum: 9999999 }
+    Cantidad:
+      type: string
+      pattern: '^\d{1,7}(\.\d{1,3})?$'
+      description: Decimal de hasta 3 decimales, 0 a 9999999.999 (enteros en POR_UNIDAD)
+    AjusteStock:
+      type: object
+      additionalProperties: false
+      required: [stock, reason]
+      properties:
+        {
+          stock: { $ref: '#/components/schemas/Cantidad' },
+          reason: { type: string, minLength: 5, maxLength: 200 },
+        }
+    ImagenProducto:
+      type: object
+      required: [id, path, url, position, isPrimary]
+      properties:
+        id: { type: string, format: uuid }
+        path: { type: string }
+        url: { type: string, format: uri, description: URL pública }
+        position: { type: integer, minimum: 1, maximum: 3 }
+        isPrimary: { type: boolean }
+    ProductoResumen:
+      type: object
+      required: [id, stallId, name, categoryId, saleMode, presentation, priceCents, status, stock]
+      properties:
+        id: { type: string, format: uuid }
+        stallId: { type: string, format: uuid }
+        name: { type: string }
+        categoryId: { type: string, format: uuid }
+        saleMode: { $ref: '#/components/schemas/ModoVenta' }
+        presentation: { type: string }
+        priceCents: { type: integer }
+        status: { $ref: '#/components/schemas/EstadoProducto' }
+        stock: { $ref: '#/components/schemas/Cantidad' }
+        primaryImageUrl: { type: [string, 'null'], format: uri }
+    Producto:
+      allOf:
+        - $ref: '#/components/schemas/ProductoResumen'
+        - type: object
+          required: [description, images, updatedAt]
+          properties:
+            description: { type: [string, 'null'] }
+            images:
+              { type: array, maxItems: 3, items: { $ref: '#/components/schemas/ImagenProducto' } }
+            updatedAt: { type: string, format: date-time }
+    PermisoSubidaInput:
+      type: object
+      additionalProperties: false
+      required: [contentType, sizeBytes]
+      properties:
+        contentType: { type: string, enum: [image/jpeg, image/png, image/webp] }
+        sizeBytes: { type: integer, minimum: 1, maximum: 2097152 }
+    PermisoSubida:
+      type: object
+      required: [uploadUrl, token, path, expiresAt]
+      properties:
+        uploadUrl:
+          {
+            type: string,
+            format: uri,
+            description: URL firmada de un solo objeto; no se audita ni se registra,
+          }
+        token: { type: string }
+        path: { type: string, description: 'puestos/{puestoId}/…' }
+        expiresAt: { type: string, format: date-time }
+    ConfirmarImagenInput:
+      type: object
+      additionalProperties: false
+      required: [path]
+      properties: { path: { type: string, maxLength: 200 } }

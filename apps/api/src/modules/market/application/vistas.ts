@@ -1,4 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
+import {
+  ALMACEN_IMAGENES,
+  type AlmacenImagenes,
+} from '../../../common/storage/almacen-imagenes.port.js';
 import type { MotivoCerrada } from '@mercado/shared';
 import {
   DirectorioUsuarios,
@@ -20,6 +24,8 @@ export interface VistaPuesto<
   puesto: Puesto;
   sectorNombre: string;
   tienda: T;
+  /** URL pública de la imagen de la tienda (spec 003); `null` si no tiene o la vista es un resumen. */
+  imagenTiendaUrl: string | null;
   comerciante: ResumenUsuario | null;
   apertura: AperturaEfectiva;
 }
@@ -30,7 +36,10 @@ export interface VistaPuesto<
  */
 @Injectable()
 export class VistasPuestos {
-  constructor(@Inject(DirectorioUsuarios) private readonly directorio: DirectorioUsuarios) {}
+  constructor(
+    @Inject(DirectorioUsuarios) private readonly directorio: DirectorioUsuarios,
+    @Inject(ALMACEN_IMAGENES) private readonly almacen: AlmacenImagenes,
+  ) {}
 
   async componer<T extends Pick<Tienda, 'nombre' | 'abierta'>>(
     filas: readonly (Omit<FilaPlano, 'tienda'> & { tienda: T })[],
@@ -51,10 +60,16 @@ export class VistasPuestos {
         puesto: fila.puesto,
         sectorNombre: fila.sectorNombre,
         tienda: fila.tienda,
+        imagenTiendaUrl: this.urlImagenTienda(fila.tienda),
         comerciante,
         apertura: { abiertaEfectiva: motivo === null, motivoCerrada: motivo },
       };
     });
+  }
+
+  private urlImagenTienda(tienda: Pick<Tienda, 'nombre' | 'abierta'>): string | null {
+    const imagen = (tienda as Partial<Pick<Tienda, 'imagen'>>).imagen;
+    return imagen ? this.almacen.urlPublica(imagen) : null;
   }
 
   async componerUna<T extends Pick<Tienda, 'nombre' | 'abierta'>>(

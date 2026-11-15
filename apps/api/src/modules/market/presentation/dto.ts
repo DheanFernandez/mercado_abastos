@@ -52,7 +52,10 @@ export function aPuestoPlanoDto(vista: VistaPuesto): PuestoPlano {
   };
 }
 
-export function aTiendaDto(tienda: TiendaDominio, vista: Pick<VistaPuesto, 'apertura'>): Tienda {
+export function aTiendaDto(
+  tienda: TiendaDominio,
+  vista: Pick<VistaPuesto, 'apertura' | 'imagenTiendaUrl'>,
+): Tienda {
   return {
     name: tienda.nombre,
     description: tienda.descripcion,
@@ -60,8 +63,7 @@ export function aTiendaDto(tienda: TiendaDominio, vista: Pick<VistaPuesto, 'aper
     isOpen: tienda.abierta,
     isOpenEffective: vista.apertura.abiertaEfectiva,
     closedReason: vista.apertura.motivoCerrada,
-    // La subida de imágenes es de la spec 003: hasta entonces no hay URL pública que dar.
-    imageUrl: null,
+    imageUrl: vista.imagenTiendaUrl,
     updatedAt: tienda.actualizadoEn.toISOString(),
   };
 }

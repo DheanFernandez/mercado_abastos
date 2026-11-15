@@ -45,6 +45,32 @@ const VALIDOS = {
   TIENDA_EDITADA: { cambios: { name: { antes: 'Puesto C-01', despues: 'Carnes Rosa' } } },
   TIENDA_ABIERTA: { causa: 'COMERCIANTE' },
   TIENDA_CERRADA: { causa: 'REASIGNACION' },
+  // Spec 003 (research R7)
+  CATEGORIA_CREADA: { nombre: 'Frutas' },
+  CATEGORIA_RENOMBRADA: { antes: 'Fruta', despues: 'Frutas' },
+  CATEGORIA_ACTIVADA: { nombre: 'Frutas' },
+  CATEGORIA_DESACTIVADA: { nombre: 'Frutas' },
+  PRODUCTO_CREADO: {
+    puestoId: UUID,
+    nombre: 'Plátano de seda',
+    categoriaId: UUID,
+    modoVenta: 'POR_KILO',
+    precioCentimos: 350,
+    stock: '10.000',
+  },
+  PRODUCTO_ACTUALIZADO: {
+    puestoId: UUID,
+    cambios: { priceCents: { antes: 350, despues: 380 } },
+  },
+  PRODUCTO_DESACTIVADO: { puestoId: UUID },
+  PRODUCTO_ACTIVADO: { puestoId: UUID },
+  STOCK_AJUSTADO: { puestoId: UUID, anterior: '10.000', nuevo: '8.500', motivo: 'merma' },
+  IMAGEN_SUBIDA: {
+    puestoId: UUID,
+    productoId: UUID,
+    ruta: `puestos/${UUID}/productos/${UUID}/${UUID}.webp`,
+  },
+  IMAGEN_QUITADA: { puestoId: UUID, ruta: `puestos/${UUID}/tienda/${UUID}.webp` },
 } as const;
 
 // Detalles que deben rechazarse por su forma.
@@ -73,6 +99,21 @@ const INVALIDOS: [keyof typeof VALIDOS, Record<string, unknown>][] = [
   ['TIENDA_EDITADA', { cambios: { isOpen: { antes: false, despues: true } } }],
   ['TIENDA_ABIERTA', {}],
   ['TIENDA_CERRADA', { causa: 'OTRA' }],
+  ['CATEGORIA_CREADA', {}],
+  ['CATEGORIA_RENOMBRADA', { antes: 'Fruta' }],
+  ['PRODUCTO_CREADO', { puestoId: UUID, nombre: 'Papaya' }],
+  ['PRODUCTO_CREADO', { ...VALIDOS.PRODUCTO_CREADO, modoVenta: 'POR_CAJA' }],
+  ['PRODUCTO_CREADO', { ...VALIDOS.PRODUCTO_CREADO, stock: '10,5' }],
+  ['PRODUCTO_ACTUALIZADO', { puestoId: UUID, cambios: { stock: { antes: '1', despues: '2' } } }],
+  ['PRODUCTO_ACTUALIZADO', { puestoId: UUID, cambios: { priceCents: { antes: 350 } } }],
+  ['PRODUCTO_ACTIVADO', {}],
+  ['STOCK_AJUSTADO', { puestoId: UUID, anterior: '1.000', nuevo: '2.000', motivo: 'abc' }],
+  ['STOCK_AJUSTADO', { puestoId: UUID, anterior: '1.000', nuevo: '-2', motivo: 'merma' }],
+  // FR-027: ni la dirección firmada ni su token se auditan
+  ['IMAGEN_SUBIDA', { ...VALIDOS.IMAGEN_SUBIDA, uploadUrl: 'https://x/upload/sign/a?token=abc' }],
+  ['IMAGEN_SUBIDA', { ...VALIDOS.IMAGEN_SUBIDA, token: 'abc' }],
+  ['IMAGEN_SUBIDA', { ...VALIDOS.IMAGEN_SUBIDA, ruta: 'puestos/x.webp?token=abc' }],
+  ['IMAGEN_QUITADA', { puestoId: UUID }],
   // ACCESO_DENEGADO: ni una mezcla de las dos variantes ni una causa desconocida.
   [
     'ACCESO_DENEGADO',
