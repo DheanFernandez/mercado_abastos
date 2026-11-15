@@ -114,6 +114,10 @@ const TABLAS = [
   'stall_status_log',
   'stall_assignments',
   'stores',
+  // Spec 003 (catalog)
+  'categories',
+  'products',
+  'product_images',
 ];
 
 /** Arranca la API completa con `configurarApp`, contra el PostgreSQL y el Redis de Docker. */

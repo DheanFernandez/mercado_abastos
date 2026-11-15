@@ -15,6 +15,13 @@
       "when": 1794454804867,
       "tag": "20261112034004_mercado_puestos",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794708690142,
+      "tag": "20261115021130_productos_inventario",
+      "breakpoints": true
     }
   ]
 }

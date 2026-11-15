@@ -1,5 +1,7 @@
 import {
   ESTADOS_CUENTA,
+  MODOS_VENTA,
+  PRECIO_MAXIMO_CENTIMOS,
   ESTADOS_PUESTO,
   horarioSchema,
   ROLES,
@@ -27,6 +29,20 @@ const cambioNullable = z.strictObject({
 });
 const estadoPuesto = z.enum(ESTADOS_PUESTO);
 const uuid = z.uuid();
+// Spec 003: cantidades como texto decimal de hasta 3 decimales; precio como entero de céntimos.
+const cantidad = z.string().regex(/^\d{1,7}(\.\d{1,3})?$/);
+const nombreCatalogo = z.string().min(2).max(80);
+// Ruta pública relativa del objeto: nunca una URL firmada (sin `?`, `:` ni `//`, FR-027).
+const rutaImagen = z
+  .string()
+  .min(1)
+  .max(200)
+  .regex(/^[A-Za-z0-9/._-]+$/)
+  .refine((r) => !r.includes('//'));
+const cambioProducto = z.strictObject({
+  antes: z.union([z.string(), z.number(), z.null()]),
+  despues: z.union([z.string(), z.number(), z.null()]),
+});
 
 export const DETALLES_POR_ACCION: Record<AccionAuditoria, z.ZodType> = {
   REGISTRO: z.strictObject({}),
@@ -120,6 +136,46 @@ export const DETALLES_POR_ACCION: Record<AccionAuditoria, z.ZodType> = {
       'REASIGNACION',
     ]),
   }),
+  // Spec 003 (research R7)
+  CATEGORIA_CREADA: z.strictObject({ nombre: z.string().min(2).max(50) }),
+  CATEGORIA_RENOMBRADA: z.strictObject({
+    antes: z.string().min(2).max(50),
+    despues: z.string().min(2).max(50),
+  }),
+  CATEGORIA_ACTIVADA: z.strictObject({ nombre: z.string().min(2).max(50) }),
+  CATEGORIA_DESACTIVADA: z.strictObject({ nombre: z.string().min(2).max(50) }),
+  PRODUCTO_CREADO: z.strictObject({
+    puestoId: uuid,
+    nombre: nombreCatalogo,
+    categoriaId: uuid,
+    modoVenta: z.enum(MODOS_VENTA),
+    precioCentimos: z.number().int().min(1).max(PRECIO_MAXIMO_CENTIMOS),
+    stock: cantidad,
+  }),
+  PRODUCTO_ACTUALIZADO: z.strictObject({
+    puestoId: uuid,
+    cambios: z.partialRecord(
+      z.enum([
+        'name',
+        'description',
+        'categoryId',
+        'presentation',
+        'priceCents',
+        'imagenPrincipal',
+      ]),
+      cambioProducto,
+    ),
+  }),
+  PRODUCTO_DESACTIVADO: z.strictObject({ puestoId: uuid }),
+  PRODUCTO_ACTIVADO: z.strictObject({ puestoId: uuid }),
+  STOCK_AJUSTADO: z.strictObject({
+    puestoId: uuid,
+    anterior: cantidad,
+    nuevo: cantidad,
+    motivo: z.string().min(5).max(200),
+  }),
+  IMAGEN_SUBIDA: z.strictObject({ puestoId: uuid, productoId: uuid.optional(), ruta: rutaImagen }),
+  IMAGEN_QUITADA: z.strictObject({ puestoId: uuid, productoId: uuid.optional(), ruta: rutaImagen }),
 };
 
 /** Rutas de todas las claves de secreto, a cualquier profundidad (p. ej. `cambios.name.token`). */
