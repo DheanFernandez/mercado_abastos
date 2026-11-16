@@ -1,7 +1,7 @@
 # Evidencia de producción de la 005 (T074)
 
-Capturas de la verificación en celular real sobre la URL pública (T074).
-aporta el usuario; este directorio queda listo para ellas.
+Capturas de la verificación en celular real sobre la URL pública (T074), aportadas por el usuario. Hay un primer
+lote (pedido aceptado, productos del comerciante); T074 sigue abierta hasta completar el recorrido.
 
 Nombres sugeridos: `01-portada.png`, `02-tienda.png`, `03-carrito-2-puestos.png`, `04-pedido-creado.png`,
 `05-comerciante-acepta.png`, `06-estado-cliente.png`, `07-cancelacion-stock.png`, `08-409-stock.png`.
