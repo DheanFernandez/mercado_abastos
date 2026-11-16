@@ -282,3 +282,15 @@ export async function cabeEnCelulares(page: Page, pantalla: string) {
   }
   await page.setViewportSize({ width: 375, height: 812 });
 }
+
+/** Cuenta los toques (clics) de la página; los reinicia al cargar de nuevo. Se lee con `leerToques`. */
+export async function contarToques(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { toques: number };
+    w.toques = 0;
+    document.addEventListener('click', () => void w.toques++, true);
+  });
+}
+
+export const leerToques = (page: Page) =>
+  page.evaluate(() => (window as unknown as { toques: number }).toques);

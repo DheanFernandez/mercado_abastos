@@ -23,8 +23,16 @@ export type Database = PostgresJsDatabase<typeof schema>;
       useFactory: (config: AppConfig): Sql =>
         postgres(config.DATABASE_URL, {
           max: 10,
-          connect_timeout: 10,
-          idle_timeout: 30,
+          // Una conexión muerta (el pooler la cerró por inactividad, Render despertó) debe fallar rápido y no
+          // dejar la petición colgada: se cierran las inactivas antes que el pooler, se renuevan las viejas y
+          // el keep-alive TCP detecta las caídas.
+          connect_timeout: config.DB_CONNECT_TIMEOUT_SECONDS,
+          idle_timeout: config.DB_IDLE_TIMEOUT_SECONDS,
+          max_lifetime: config.DB_MAX_LIFETIME_SECONDS,
+          keep_alive: config.DB_KEEP_ALIVE_SECONDS,
+          ...(config.DB_STATEMENT_TIMEOUT_MS > 0 && {
+            connection: { statement_timeout: config.DB_STATEMENT_TIMEOUT_MS },
+          }),
           onnotice: () => {},
         }),
     },

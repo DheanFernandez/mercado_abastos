@@ -4,6 +4,8 @@ import {
   CLAVE,
   cabeEnCelulares,
   captura,
+  contarToques,
+  leerToques,
   lineaGuardada,
   pedidosDelCliente,
   precargarCarrito,
@@ -42,6 +44,7 @@ test('SC-009 tienda → carrito con 2 puestos → pedido → el comerciante acep
   await cabeEnCelulares(cli, 'Portada');
   await captura(cli, '01-portada');
 
+  const inicioCompra = Date.now(); // SC-002: de abrir la tienda a pedido creado
   await cli.getByRole('link', { name: e.a.tienda }).click();
   await expect(cli.getByRole('heading', { name: e.a.tienda })).toBeVisible();
   await cli.getByRole('button', { name: `Agregar ${e.platano.nombre} al carrito` }).click();
@@ -106,6 +109,8 @@ test('SC-009 tienda → carrito con 2 puestos → pedido → el comerciante acep
   await cli.getByRole('button', { name: 'Sí, confirmar' }).click();
   await expect(cli).toHaveURL(/\/pedidos\/[0-9a-f-]{36}$/);
   await expect(cli.getByRole('heading', { name: 'Tu pedido' })).toBeVisible();
+  // SC-002: la compra de 2 puestos, desde abrir la tienda hasta el pedido creado, tarda menos de 3 minutos.
+  expect(Date.now() - inicioCompra, 'duración de la compra en ms').toBeLessThan(180_000);
   await expect(seccion(cli, e.a.tienda).getByText('Pendiente')).toBeVisible();
   await expect(seccion(cli, e.b.tienda).getByText('Pendiente')).toBeVisible();
   await expect(cli.getByText('S/ 5.75').first()).toBeVisible();
@@ -154,6 +159,20 @@ test('SC-009 tienda → carrito con 2 puestos → pedido → el comerciante acep
   await cabeEnCelulares(admin, 'Pedidos del admin');
   await captura(admin, '10-admin-pedidos');
 
+  await e.api.dispose();
+});
+
+test('SC-001 del listado de tiendas al detalle de un producto en 3 toques o menos', async ({
+  browser,
+}) => {
+  const e = await prepararEscenario();
+  const cli = await paginaNueva(browser);
+  await contarToques(cli);
+  await cli.goto('/', { waitUntil: 'domcontentloaded' });
+  await cli.getByRole('link', { name: e.b.tienda }).click(); // toque 1: la tienda
+  await cli.getByRole('link', { name: e.palta.nombre }).click(); // toque 2: el producto
+  await expect(cli.getByRole('heading', { name: e.palta.nombre })).toBeVisible();
+  expect(await leerToques(cli), 'toques del listado de tiendas al detalle').toBeLessThanOrEqual(3);
   await e.api.dispose();
 });
 

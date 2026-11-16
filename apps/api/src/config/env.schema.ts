@@ -198,6 +198,16 @@ export const baseSchema = z.object({
   // Crear pedido: por usuario autenticado (30 cada 15 min) y un tope alto por IP como protección.
   ORDERS_RL_CREAR: limite('30/900'),
   ORDERS_RL_CREAR_IP: limite('300/900'),
+
+  // Pool de PostgreSQL: una conexión muerta debe fallar rápido (incidente de producción de la 005).
+  // Segundos; `idle_timeout` va por debajo del corte por inactividad del pooler de Supabase.
+  DB_CONNECT_TIMEOUT_SECONDS: entero(10, 1),
+  DB_IDLE_TIMEOUT_SECONDS: entero(20, 1),
+  DB_MAX_LIFETIME_SECONDS: entero(1200, 60),
+  DB_KEEP_ALIVE_SECONDS: entero(30, 1),
+  // Milisegundos; 0 = no se envía. Es un parámetro de arranque: actívalo solo tras comprobar que tu
+  // pooler lo acepta (el directo de Supabase sí).
+  DB_STATEMENT_TIMEOUT_MS: entero(0, 0),
 });
 
 const DEV_WEB_URL = 'http://localhost:3000';

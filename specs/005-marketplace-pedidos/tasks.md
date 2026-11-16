@@ -260,5 +260,5 @@ aprobación expresa del usuario en el momento.**
 
 ## Phase 12: Convergence
 
-- [ ] T077 Añadir a `apps/web/e2e/compra-multivendedor.spec.ts` una aserción de que de la portada al detalle de un producto bastan 3 toques o menos (contador de clics, como en T068a), y corregir en la spec la redacción de SC-001 si se decide que SC-001 es «pedido en 3 toques desde el carrito» (así lo nombran T068a y `docs/evidencias/005.md`) per SC-001 (partial)
-- [ ] T078 Medir con el reloj de la prueba `compra-multivendedor` el tiempo de la compra de 2 puestos (de abrir la tienda a pedido creado) y exigir menos de 3 minutos per SC-002 (partial)
+- [x] T077 Añadir a `apps/web/e2e/compra-multivendedor.spec.ts` una aserción de que de la portada al detalle de un producto bastan 3 toques o menos (contador de clics, como en T068a), y corregir en la spec la redacción de SC-001 si se decide que SC-001 es «pedido en 3 toques desde el carrito» (así lo nombran T068a y `docs/evidencias/005.md`) per SC-001 (partial) **Hecho: aserción de ≤3 toques; la redacción de SC-001 se mantiene (decisión del usuario).**
+- [x] T078 Medir con el reloj de la prueba `compra-multivendedor` el tiempo de la compra de 2 puestos (de abrir la tienda a pedido creado) y exigir menos de 3 minutos per SC-002 (partial)
