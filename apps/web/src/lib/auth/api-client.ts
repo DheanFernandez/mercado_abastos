@@ -28,6 +28,8 @@ interface Opciones {
   autenticada?: boolean;
   /** Cabeceras propias, p. ej. `Idempotency-Key` al crear un pedido. */
   cabeceras?: Record<string, string>;
+  /** Si el servidor no responde en este tiempo se corta la espera (`ApiError` con código `TIEMPO`). */
+  tiempoLimiteMs?: number;
 }
 
 async function enviar(ruta: string, o: Opciones, token: string | null): Promise<Response> {
@@ -46,13 +48,18 @@ async function enviar(ruta: string, o: Opciones, token: string | null): Promise<
           ...o.cabeceras,
         },
         body: o.cuerpo !== undefined ? JSON.stringify(o.cuerpo) : undefined,
+        signal: o.tiempoLimiteMs ? AbortSignal.timeout(o.tiempoLimiteMs) : undefined,
       });
       if (i < intentos && [502, 503, 504].includes(respuesta.status)) {
         await dormir(2000 * i);
         continue;
       }
       return respuesta;
-    } catch {
+    } catch (e) {
+      // Cortar la espera no cancela lo que el servidor ya hizo: quien llama debe poder reintentar con la
+      // misma `Idempotency-Key` y revisar «Mis pedidos».
+      if (e instanceof DOMException && e.name === 'TimeoutError')
+        throw new ApiError(0, 'TIEMPO', '');
       if (i >= intentos) throw new ApiError(0, 'RED', '');
       await dormir(2000 * i);
     }

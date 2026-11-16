@@ -21,12 +21,16 @@ function pagina(cursor?: string, extra: Record<string, string | undefined> = {})
   return texto ? `?${texto}` : '';
 }
 
+/** Tiempo máximo de espera al confirmar un pedido (la respuesta puede perderse; ver `claveDeCarrito`). */
+export const TIEMPO_CREAR_PEDIDO_MS = 15_000;
+
 /** Crea el pedido. La misma `claveIdempotencia` con el mismo contenido devuelve el mismo pedido (200). */
 export const crearPedido = (datos: CrearPedidoInput, claveIdempotencia: string) =>
   api<Pedido>('/orders', {
     metodo: 'POST',
     cuerpo: datos,
     cabeceras: { 'Idempotency-Key': claveIdempotencia },
+    tiempoLimiteMs: TIEMPO_CREAR_PEDIDO_MS,
   });
 
 // Cliente

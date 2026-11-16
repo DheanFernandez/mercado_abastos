@@ -17,3 +17,10 @@ incorpora cada línea o descártala explícitamente.
 - **Límite de login por IP (riesgo CGNAT en el mercado):** revisar el límite de login por IP, porque varias
   personas detrás de la misma IP compartida (CGNAT de la red móvil del mercado) podrían bloquearse entre sí;
   evaluar clave IP + correo. Se vio al repetir pruebas de navegador (429 en `/auth/login` desde una sola IP).
+- **Incidente «Confirmar pedido» colgado ~30 s (producción, 2026-11-15):** el reintento funcionó y no hubo pedido
+  duplicado. Causas probables, sin confirmar con los logs de Render: (1) arranque en frío de Render Free (el plan
+  se duerme y tarda hasta ~1 min; los POST no se reintentan en el front); (2) una conexión del pool que el pooler de
+  Supabase ya había cerrado por inactividad (`idle_timeout` era 30 s y no había `max_lifetime` ni `keep_alive`
+  explícitos). Mitigado en `005-cierre`. **Pendiente:** revisar los logs de esa hora y decidir un ping de
+  mantenimiento (o plan sin suspensión) si fue arranque en frío; probar `DB_STATEMENT_TIMEOUT_MS=10000` en Render
+  (no verificado contra el pooler: desactivado por defecto) y comprobar `GET /health/ready`.

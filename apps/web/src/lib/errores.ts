@@ -4,7 +4,7 @@ import type { CampoInvalido, CodigoError, ErrorResponse } from '@mercado/shared'
 export class ApiError extends Error {
   constructor(
     readonly estado: number,
-    readonly codigo: CodigoError | 'RED' | 'DESCONOCIDO',
+    readonly codigo: CodigoError | 'RED' | 'TIEMPO' | 'DESCONOCIDO',
     mensaje: string,
     readonly campos: CampoInvalido[] = [],
     readonly reintentarEnSegundos?: number,
@@ -49,6 +49,7 @@ const MENSAJES: Record<string, string> = {
   CONTRASENA_ACTUAL_INCORRECTA: 'La contraseña actual no es correcta.',
   SERVICIO_NO_DISPONIBLE: 'El servicio no está disponible por ahora. Inténtalo en unos minutos.',
   ERROR_INTERNO: GENERICO,
+  TIEMPO: 'La petición tardó demasiado en responder. Inténtalo de nuevo.',
   RED: 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.',
 };
 

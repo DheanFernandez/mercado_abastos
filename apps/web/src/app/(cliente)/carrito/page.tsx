@@ -5,7 +5,6 @@ import {
   agruparPorPuesto,
   cantidadAMilesimas,
   totalCarrito,
-  type Carrito,
   type ProductoSinStock,
 } from '@mercado/shared';
 import Link from 'next/link';
@@ -14,19 +13,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alerta, Boton, EnlaceBoton, Pantalla } from '@/components/ui/ui';
 import { FilaCarrito, type AvisoLinea } from '@/components/pedidos/linea-carrito';
 import { useAuth } from '@/lib/auth/use-auth';
-import { formatoCantidadTexto, milesimasATexto, nuevaClave } from '@/lib/carrito/cantidad';
+import { formatoCantidadTexto, milesimasATexto } from '@/lib/carrito/cantidad';
+import { claveDeCarrito, olvidarClave } from '@/lib/carrito/clave';
 import { useCarrito } from '@/lib/carrito/use-carrito';
 import { formatoPrecio } from '@/lib/catalogo/precio';
 import { ApiError, mensajeDeError } from '@/lib/errores';
 import { consultarProductosDelCarrito } from '@/lib/marketplace/api';
 import { crearPedido } from '@/lib/pedidos/api';
-
-/** Misma huella = mismo pedido: la `Idempotency-Key` solo se reutiliza si el carrito no cambió. */
-const firmaDe = (carrito: Carrito) =>
-  carrito.lineas
-    .map((l) => `${l.productId}:${l.cantidadMilesimas}`)
-    .sort()
-    .join('|');
 
 type Avisos = Record<string, AvisoLinea>;
 
@@ -51,7 +44,7 @@ export default function PaginaCarrito() {
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errorCantidad, setErrorCantidad] = useState<string | null>(null);
-  const clave = useRef<{ id: string; firma: string } | null>(null);
+  const [sinRespuesta, setSinRespuesta] = useState(false);
   const enCurso = useRef(false);
   const carritoActual = useRef(carrito);
   useEffect(() => {
@@ -123,7 +116,8 @@ export default function PaginaCarrito() {
   const alEditar = (productId: string) => {
     setConfirmando(false);
     setError(null);
-    clave.current = null;
+    setSinRespuesta(false);
+    olvidarClave();
     setAvisosPedido((a) => {
       const copia = { ...a };
       delete copia[productId];
@@ -145,7 +139,8 @@ export default function PaginaCarrito() {
 
   const abrirConfirmacion = () => {
     setError(null);
-    clave.current = { id: nuevaClave(), firma: firmaDe(carrito) };
+    setSinRespuesta(false);
+    claveDeCarrito(carrito); // queda guardada: si se recarga la página, el reintento usa la misma
     setConfirmando(true);
   };
 
@@ -176,8 +171,9 @@ export default function PaginaCarrito() {
     enCurso.current = true;
     setEnviando(true);
     setError(null);
-    const firma = firmaDe(carrito);
-    if (clave.current?.firma !== firma) clave.current = { id: nuevaClave(), firma };
+    setSinRespuesta(false);
+    // Misma clave mientras el carrito no cambie, incluso tras recargar (la respuesta pudo perderse).
+    const clave = claveDeCarrito(carrito);
     try {
       const pedido = await crearPedido(
         {
@@ -186,19 +182,24 @@ export default function PaginaCarrito() {
             quantity: milesimasATexto(l.cantidadMilesimas),
           })),
         },
-        clave.current.id,
+        clave,
       );
       // 201 (nuevo) o 200 (ya creado con esta clave): el carrito se vacía y se va al pedido.
       vaciar();
+      olvidarClave();
       router.push(`/pedidos/${pedido.id}`);
     } catch (e) {
-      if (e instanceof ApiError && e.codigo === 'RED') {
-        // Sin respuesta: se conserva la clave, así reintentar no puede duplicar el pedido.
+      if (e instanceof ApiError && (e.codigo === 'RED' || e.codigo === 'TIEMPO')) {
+        // Sin respuesta: puede que el pedido sí se haya creado. Se conserva la clave: reintentar devuelve ese
+        // mismo pedido en vez de crear otro.
+        setSinRespuesta(true);
         setError(
-          'No hay conexión con el servidor. Tu carrito sigue igual: toca «Sí, confirmar» para reintentar sin duplicar el pedido.',
+          e.codigo === 'TIEMPO'
+            ? 'No pudimos confirmar tu pedido.'
+            : 'No hay conexión con el servidor.',
         );
       } else {
-        clave.current = null;
+        olvidarClave();
         setConfirmando(false);
         if (e instanceof ApiError && (e.estado === 409 || e.estado === 400)) marcarAfectados(e);
         setError(mensajeDeError(e));
@@ -233,7 +234,22 @@ export default function PaginaCarrito() {
           Tu navegador no permite guardar el carrito: se perderá si recargas o cierras la página.
         </Alerta>
       )}
-      {error && <Alerta>{error}</Alerta>}
+      {error && (
+        <Alerta>
+          {error}
+          {sinRespuesta && (
+            <>
+              {' '}
+              Revisa{' '}
+              <Link href="/pedidos" className="font-medium underline">
+                Mis pedidos
+              </Link>{' '}
+              antes de reintentar. Si el pedido ya se creó, al reintentar verás ese mismo pedido y
+              no se duplicará.
+            </>
+          )}
+        </Alerta>
+      )}
       {errorCantidad && <Alerta>{errorCantidad}</Alerta>}
       {hayAfectados && (
         <Alerta tipo="info">
@@ -324,10 +340,7 @@ export default function PaginaCarrito() {
               <Boton
                 variante="secundario"
                 disabled={enviando}
-                onClick={() => {
-                  setConfirmando(false);
-                  clave.current = null;
-                }}
+                onClick={() => setConfirmando(false)}
               >
                 Volver al carrito
               </Boton>
