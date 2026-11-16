@@ -1,6 +1,6 @@
 # Evidencia de producción de la 005 (T074)
 
-Aquí van las capturas de la verificación en celular real sobre la URL pública (T074). **Pendiente de recibir**: las
+Capturas de la verificación en celular real sobre la URL pública (T074).
 aporta el usuario; este directorio queda listo para ellas.
 
 Nombres sugeridos: `01-portada.png`, `02-tienda.png`, `03-carrito-2-puestos.png`, `04-pedido-creado.png`,
