@@ -184,18 +184,18 @@ describe('cambiar_estado_subpedido (SQL)', () => {
     expect(fallo(await cambiarEstadoSql(sql, e.subA, m, 'COMERCIANTE', 'ENTREGAR')).codigo).toBe(
       'TRANSICION_INVALIDA',
     );
-    expect(
-      fallo(await cambiarEstadoSql(sql, e.subA, m, 'COMERCIANTE', 'MARCAR_LISTO')).codigo,
-    ).toBe('TRANSICION_INVALIDA');
+    // Spec 008: PENDIENTE → LISTO directo ya es válido (ACEPTADO es opcional); se prueba en pagos-funciones-sql.
     ok(await cambiarEstadoSql(sql, e.subA, m, 'COMERCIANTE', 'ACEPTAR'));
     expect(
       fallo(await cambiarEstadoSql(sql, e.subA, e.cliente, 'CLIENTE', 'CANCELAR')).codigo,
     ).toBe('TRANSICION_INVALIDA');
+    // Spec 008: desde ACEPTADO el comerciante sí puede rechazar (y el stock vuelve); un RECHAZADO es final.
+    ok(await cambiarEstadoSql(sql, e.subA, m, 'COMERCIANTE', 'RECHAZAR', 'Ya no tengo'));
     expect(
       fallo(await cambiarEstadoSql(sql, e.subA, m, 'COMERCIANTE', 'RECHAZAR', 'Ya no tengo'))
         .codigo,
     ).toBe('TRANSICION_INVALIDA');
-    expect(await stockDe(sql, e.platano)).toBe('7.500');
+    expect(await stockDe(sql, e.platano)).toBe('10.000');
   });
 
   it('RB-01 un subpedido de otro puesto, de otro cliente o inexistente → NO_ENCONTRADO', async () => {

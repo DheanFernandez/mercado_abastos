@@ -9,7 +9,11 @@ import { usePaginado } from '@/lib/use-paginado';
 export default function PaginaPedidosAdmin() {
   const lista = usePaginado(listarTodosLosPedidos, 'admin-pedidos');
   return (
-    <Pantalla titulo="Pedidos" descripcion="Solo lectura." ancho="max-w-3xl">
+    <Pantalla
+      titulo="Pedidos"
+      descripcion="Solo lectura. Cada pedido muestra su estado de pago."
+      ancho="max-w-3xl"
+    >
       {lista.cargando && <Cargando />}
       {lista.error && <Alerta>{lista.error}</Alerta>}
       {!lista.cargando && !lista.error && lista.items.length === 0 && (

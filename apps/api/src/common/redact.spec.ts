@@ -62,3 +62,13 @@ describe('redact', () => {
     });
   });
 });
+
+describe('redactSecrets: tokens de Mercado Pago', () => {
+  it('oculta APP_USR-… y TEST-… aunque no lleven nombre de clave', () => {
+    const texto = redactSecrets(
+      'falló con TEST-1234567890123456-abcdef y APP_USR-9999999999999999-xyz',
+    );
+    expect(texto).not.toContain('1234567890123456');
+    expect(texto).not.toContain('9999999999999999');
+  });
+});

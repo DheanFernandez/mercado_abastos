@@ -8,6 +8,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { InventoryModule } from './modules/inventory/inventory.module.js';
 import { MarketModule } from './modules/market/market.module.js';
 import { OrdersModule } from './modules/orders/orders.module.js';
+import { PaymentsModule } from './modules/payments/payments.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { RedisModule } from './redis/redis.module.js';
 
@@ -24,6 +25,7 @@ import { RedisModule } from './redis/redis.module.js';
     CatalogModule,
     InventoryModule,
     OrdersModule,
+    PaymentsModule,
   ],
 })
 export class AppModule {}

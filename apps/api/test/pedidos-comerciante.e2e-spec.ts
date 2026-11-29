@@ -113,7 +113,8 @@ describe('subpedidos del comerciante (H4)', () => {
       details: { estadoActual: 'PENDIENTE', accion: 'ENTREGAR' },
     });
     await accion(sub.id, 'accept').expect(200);
-    await accion(sub.id, 'reject', { reason: 'Ya no lo tengo' }).expect(409);
+    // Spec 008: rechazar también es posible desde ACEPTADO; un RECHAZADO es final.
+    await accion(sub.id, 'reject', { reason: 'Ya no lo tengo' }).expect(200);
     await accion(sub.id, 'accept').expect(409);
   });
 

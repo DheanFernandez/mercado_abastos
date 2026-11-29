@@ -95,10 +95,43 @@ const VALIDOS = {
     nuevo: '5.000',
     causa: 'CANCELADO',
   },
+  // Spec 008
+  PAGO_PREFERENCIA_CREADA: { pedidoId: UUID, preferenciaId: '123-abc' },
+  PAGO_PENDIENTE: { pedidoId: UUID, mpPaymentId: '1001', estado: 'pending' },
+  PAGO_APROBADO: { pedidoId: UUID, mpPaymentId: '1001', montoCents: 3500 },
+  PAGO_RECHAZADO: { pedidoId: UUID, mpPaymentId: '1001', estado: 'rejected' },
+  PAGO_INCIDENCIA: {
+    pedidoId: UUID,
+    mpPaymentId: '1001',
+    motivo: 'MONTO',
+    esperadoCents: 3500,
+    recibidoCents: 100,
+  },
+  PAGO_DUPLICADO: { pedidoId: UUID, mpPaymentId: '1002', reembolsoId: UUID },
+  PAGO_TARDIO: { pedidoId: UUID, mpPaymentId: '1003', reembolsoId: UUID, causa: 'EXPIRADO' },
+  PEDIDO_EXPIRADO: { pedidoId: UUID, via: 'BARRIDO', subpedidos: 2 },
+  PEDIDO_CANCELADO_SIN_PAGO: { pedidoId: UUID, subpedidos: 2 },
+  REEMBOLSO_SOLICITADO: { pedidoId: UUID, reembolsoId: UUID, tipo: 'SUBPEDIDO', montoCents: 1200 },
+  REEMBOLSO_COMPLETADO: {
+    pedidoId: UUID,
+    reembolsoId: UUID,
+    mpRefundId: '9001',
+    estadoPago: 'REEMBOLSADO_PARCIAL',
+  },
+  REEMBOLSO_FALLIDO: { pedidoId: UUID, reembolsoId: UUID, codigoError: 'PROVEEDOR_NO_DISPONIBLE' },
+  REEMBOLSO_REINTENTADO: { pedidoId: UUID, reembolsoId: UUID, intentos: 2 },
+  WEBHOOK_FIRMA_INVALIDA: { motivo: 'FIRMA' },
 } as const;
 
 // Detalles que deben rechazarse por su forma.
 const INVALIDOS: [keyof typeof VALIDOS, Record<string, unknown>][] = [
+  ['PAGO_APROBADO', { pedidoId: UUID, mpPaymentId: '1', montoCents: 1, token: 'x' }],
+  ['PAGO_INCIDENCIA', { pedidoId: UUID, mpPaymentId: '1', motivo: 'OTRO' }],
+  [
+    'REEMBOLSO_SOLICITADO',
+    { pedidoId: UUID, reembolsoId: UUID, tipo: 'SUBPEDIDO', montoCents: 1.5 },
+  ],
+  ['WEBHOOK_FIRMA_INVALIDA', { motivo: 'FIRMA', firma: 'abc' }],
   ['LOGIN_FALLIDO', {}],
   ['LOGIN_FALLIDO', { causa: 'OTRA' }],
   ['CUENTA_SUSPENDIDA', {}],

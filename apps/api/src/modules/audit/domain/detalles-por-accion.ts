@@ -39,6 +39,10 @@ const rutaImagen = z
   .max(200)
   .regex(/^[A-Za-z0-9/._-]+$/)
   .refine((r) => !r.includes('//'));
+// Spec 008: identificadores del proveedor (texto corto), estados y montos en céntimos.
+const idProveedor = z.string().min(1).max(100);
+const estadoProveedor = z.string().min(1).max(30);
+const centimos = z.number().int().min(0);
 const cambioProducto = z.strictObject({
   antes: z.union([z.string(), z.number(), z.null()]),
   despues: z.union([z.string(), z.number(), z.null()]),
@@ -212,6 +216,65 @@ export const DETALLES_POR_ACCION: Record<AccionAuditoria, z.ZodType> = {
     nuevo: cantidad,
     causa: z.enum(['CANCELADO', 'RECHAZADO']),
   }),
+  // Spec 008 (pago con Mercado Pago). Solo ids, montos en céntimos, estados y códigos: nunca token, secreto ni firma.
+  PAGO_PREFERENCIA_CREADA: z.strictObject({ pedidoId: uuid, preferenciaId: idProveedor }),
+  PAGO_PENDIENTE: z.strictObject({
+    pedidoId: uuid,
+    mpPaymentId: idProveedor,
+    estado: estadoProveedor,
+  }),
+  PAGO_APROBADO: z.strictObject({ pedidoId: uuid, mpPaymentId: idProveedor, montoCents: centimos }),
+  PAGO_RECHAZADO: z.strictObject({
+    pedidoId: uuid,
+    mpPaymentId: idProveedor,
+    estado: estadoProveedor,
+  }),
+  PAGO_INCIDENCIA: z.strictObject({
+    pedidoId: uuid.nullable(),
+    mpPaymentId: idProveedor,
+    motivo: z.enum(['MONTO', 'MONEDA', 'REFERENCIA', 'SIN_COBRO']),
+    esperadoCents: centimos.optional(),
+    recibidoCents: centimos.optional(),
+  }),
+  PAGO_DUPLICADO: z.strictObject({ pedidoId: uuid, mpPaymentId: idProveedor, reembolsoId: uuid }),
+  PAGO_TARDIO: z.strictObject({
+    pedidoId: uuid,
+    mpPaymentId: idProveedor,
+    reembolsoId: uuid,
+    causa: z.enum(['EXPIRADO', 'VENCIDO_AL_APROBAR']),
+  }),
+  PEDIDO_EXPIRADO: z.strictObject({
+    pedidoId: uuid,
+    via: z.enum(['BARRIDO', 'PEREZOSA']),
+    subpedidos: z.number().int().min(0),
+  }),
+  PEDIDO_CANCELADO_SIN_PAGO: z.strictObject({
+    pedidoId: uuid,
+    subpedidos: z.number().int().min(0),
+  }),
+  REEMBOLSO_SOLICITADO: z.strictObject({
+    pedidoId: uuid,
+    reembolsoId: uuid,
+    tipo: z.enum(['SUBPEDIDO', 'ENVIO', 'TOTAL', 'DUPLICADO']),
+    montoCents: centimos,
+  }),
+  REEMBOLSO_COMPLETADO: z.strictObject({
+    pedidoId: uuid,
+    reembolsoId: uuid,
+    mpRefundId: idProveedor,
+    estadoPago: z.string().min(1).max(30),
+  }),
+  REEMBOLSO_FALLIDO: z.strictObject({
+    pedidoId: uuid,
+    reembolsoId: uuid,
+    codigoError: z.string().min(1).max(60),
+  }),
+  REEMBOLSO_REINTENTADO: z.strictObject({
+    pedidoId: uuid,
+    reembolsoId: uuid,
+    intentos: z.number().int().min(0),
+  }),
+  WEBHOOK_FIRMA_INVALIDA: z.strictObject({ motivo: z.enum(['CABECERAS', 'FIRMA', 'TS_ANTIGUO']) }),
 };
 
 /** Rutas de todas las claves de secreto, a cualquier profundidad (p. ej. `cambios.name.token`). */

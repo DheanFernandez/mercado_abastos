@@ -22,7 +22,9 @@ export const aSubpedidoDto = (s: SubpedidoDetalle, incluirCliente = false): Subp
   status: s.estado,
   subtotalCents: s.subtotalCentimos,
   reason: s.motivo,
-  ...(incluirCliente ? { customerName: s.nombreCliente } : {}),
+  ...(incluirCliente
+    ? { customerName: s.nombreCliente, orderPaymentStatus: s.estadoPagoPedido }
+    : {}),
   items: s.items.map(aItemDto),
   createdAt: s.creadoEn.toISOString(),
 });
@@ -31,7 +33,9 @@ export const aPedidoDto = (p: PedidoDetalle, incluirCliente = false): Pedido => 
   id: p.id,
   status: derivarEstadoPedido(p.subpedidos.map((s) => s.estado)),
   totalCents: p.totalCentimos,
+  shippingCents: p.envioCentimos,
   paymentStatus: p.estadoPago,
+  paymentExpiresAt: p.expiraPagoEn ? p.expiraPagoEn.toISOString() : null,
   deliveryMethod: p.metodoEntrega,
   ...(incluirCliente ? { customerName: p.nombreCliente } : {}),
   subOrders: p.subpedidos.map((s) => aSubpedidoDto(s)),

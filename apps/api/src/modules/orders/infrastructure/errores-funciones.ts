@@ -58,7 +58,9 @@ export function traducirErrorFuncion(error: unknown): ErrorDominio | null {
         'OPERACION_NO_PERMITIDA',
         datos.regla === 'CLAVE_IDEMPOTENCIA_REUTILIZADA'
           ? 'Esa clave de confirmación ya se usó con otro contenido.'
-          : 'Algunos productos ya no están disponibles.',
+          : datos.regla === 'PEDIDO_SIN_PAGAR'
+            ? 'El pedido aún no está pagado: cancela el pedido completo.'
+            : 'Algunos productos ya no están disponibles.',
         datos,
       );
     case 'VALIDACION':

@@ -161,10 +161,12 @@ describe('arquitectura', () => {
 
   it('Principio II orders e inventory solo importan de otros módulos lo permitido (AccesoPuestos, auth, audit y los esquemas para FK)', () => {
     const PERMITIDO =
-      /(market\/application\/acceso-puestos\.service|market\/market\.module|market\/domain\/tipos|auth\/|audit\/|catalog\/infrastructure\/schema|market\/infrastructure\/schema|orders\/infrastructure\/schema|inventory\/inventory\.module|inventory\/application\/)/;
+      /(market\/application\/acceso-puestos\.service|market\/market\.module|market\/domain\/tipos|auth\/|audit\/|catalog\/infrastructure\/schema|market\/infrastructure\/schema|orders\/infrastructure\/schema|inventory\/inventory\.module|inventory\/application\/|payments\/payments\.module|payments\/application\/ejecutar-reembolsos\.use-case)/;
     const violaciones = [...archivosTs(ORDERS), ...archivosTs(INVENTORY)].flatMap((archivo) =>
       imports(readFileSync(archivo, 'utf8'))
-        .filter((e) => /\.\.\/(\.\.\/)*(market|catalog|auth|audit|orders|inventory)\//.test(e))
+        .filter((e) =>
+          /\.\.\/(\.\.\/)*(market|catalog|auth|audit|orders|inventory|payments)\//.test(e),
+        )
         .filter((e) => !PERMITIDO.test(e))
         .map((e) => `${relativo(archivo)} → ${e}`),
     );
@@ -208,6 +210,53 @@ describe('arquitectura', () => {
         .filter((patron) => patron.test(codigo))
         .map((patron) => `${relativo(archivo)} usa ${patron.source}`);
     });
+    expect(violaciones).toEqual([]);
+  });
+
+  // ---- Spec 008: payments (plan, Constitution Check II y X) ----
+  const PAYMENTS = join(MODULOS, 'payments');
+
+  it('Principio II payments solo importa de otros módulos auth, audit y los esquemas (FK) de orders: nunca sus casos de uso ni repositorios', () => {
+    const PERMITIDO = /(auth\/|audit\/|orders\/infrastructure\/schema)/;
+    const violaciones = archivosTs(PAYMENTS).flatMap((archivo) =>
+      imports(readFileSync(archivo, 'utf8'))
+        .filter((e) => /\.\.\/(\.\.\/)*(market|catalog|auth|audit|orders|inventory)\//.test(e))
+        .filter((e) => !PERMITIDO.test(e))
+        .map((e) => `${relativo(archivo)} → ${e}`),
+    );
+    expect(violaciones).toEqual([]);
+  });
+
+  it('Principio II ningún SQL de payments lee o escribe tablas de otros módulos: lo cruzado son las funciones SQL de pago', () => {
+    const AJENAS =
+      /(?:from|join|into|update)\s+(?:public\.)?(?:orders|sub_orders|order_items|products|stock_movements|stalls|stores|sectors|users)/i;
+    const violaciones = archivosTs(PAYMENTS)
+      .filter((archivo) => !archivo.endsWith('schema.ts'))
+      .filter((archivo) => AJENAS.test(readFileSync(archivo, 'utf8')))
+      .map(relativo);
+    expect(violaciones).toEqual([]);
+  });
+
+  it('Principio X el SDK de Mercado Pago solo lo importa su adaptador (y nada del dominio ni de application)', () => {
+    const usan = archivosTs(MODULOS)
+      .filter((archivo) => imports(readFileSync(archivo, 'utf8')).some((e) => e === 'mercadopago'))
+      .map(relativo);
+    expect(usan).toEqual(['payments/infrastructure/mercadopago-pasarela.ts']);
+  });
+
+  it('FR-005 el dominio de payments no importa nada de NestJS, BD, Redis ni del SDK', () => {
+    const violaciones = archivosTs(join(PAYMENTS, 'domain')).flatMap((archivo) =>
+      imports(readFileSync(archivo, 'utf8'))
+        .filter((e) => PAQUETES_PROHIBIDOS.test(e) || e === 'mercadopago')
+        .map((e) => `${relativo(archivo)} → ${e}`),
+    );
+    expect(violaciones).toEqual([]);
+  });
+
+  it('Principio II ni market, catalog ni inventory importan de payments, y payments no usa el repositorio de orders', () => {
+    const violaciones = [...archivosTs(MARKET), ...archivosTs(CATALOG), ...archivosTs(INVENTORY)]
+      .filter((a) => imports(readFileSync(a, 'utf8')).some((e) => /\/payments\//.test(e)))
+      .map(relativo);
     expect(violaciones).toEqual([]);
   });
 });

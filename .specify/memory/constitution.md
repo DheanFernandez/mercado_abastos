@@ -1,6 +1,38 @@
 <!--
 Sync Impact Report
 ==================
+Cambio de versión: 1.0.0 → 1.1.0 (MINOR)
+Fecha de la enmienda: 2026-11-29. Aprobada por el usuario para la spec 008 (pago con Mercado Pago).
+Motivo: la spec 008 introduce una pasarela de pago (Checkout Pro, Sandbox) y un webhook de tercero.
+
+Principios modificados:
+  VII. Contratos de API explícitos — la idempotencia de crear pedido, validar pago y confirmar entrega
+       sigue siendo obligatoria; `Idempotency-Key` aplica a las operaciones de nuestros clientes y los
+       callbacks de terceros usan idempotencia equivalente por identificadores del proveedor
+       (UNIQUE(mp_payment_id) y UNIQUE(x-request-id)).
+
+Secciones modificadas:
+  - Restricciones tecnológicas: fila "Pagos V1" (antes: Yape/Plin directos al repartidor; sin pasarela
+    bancaria; ahora: pago único del pedido a la plataforma con Mercado Pago Checkout Pro, Sandbox en V1;
+    el repartidor paga a cada puesto fuera del sistema y el sistema registra la liquidación, spec 009).
+
+Secciones añadidas / eliminadas: ninguna.
+
+Referencia: docs/arquitectura/adr/ADR-009-pasarela-mercado-pago.md.
+
+Plantillas:
+  ✅ .specify/templates/plan-template.md — línea VII del "Constitution Check" aclarada
+  ✅ .specify/templates/spec-template.md — revisada; sin cambios necesarios
+  ✅ .specify/templates/tasks-template.md — revisada; sin cambios necesarios
+  ✅ CLAUDE.md — descripción del proyecto ajustada (pago a la plataforma; liquidación al repartidor)
+  ⚠ docs/00-ficha-maestra/ficha-maestra.md (RB-06 a RB-08 y sección 7) — pendiente: tarea T083 de la spec 008
+
+TODO diferidos: actualizar la ficha maestra (T083).
+-->
+
+<!--
+Sync Impact Report
+==================
 Cambio de versión: (plantilla sin versión) → 1.0.0
 Motivo: primera ratificación; se reemplazan todos los marcadores de la plantilla.
 
@@ -121,8 +153,11 @@ extraerse como servicio cuando las métricas lo justifiquen.
   (`@mercado/shared`), que también contiene tipos y enums de estados comunes a web y api.
 - Todos los errores usan el formato uniforme `{ statusCode, code, message, details? }`.
 - Los eventos en tiempo real (pedido, repartidor, notificaciones) se emiten por WebSocket.
-- Crear pedido, validar pago y confirmar entrega MUST ser idempotentes mediante la cabecera
-  `Idempotency-Key`; un reintento nunca duplica la operación.
+- Crear pedido, validar pago y confirmar entrega MUST ser idempotentes; un reintento nunca duplica la
+  operación. Las operaciones iniciadas por nuestros clientes (web, apps) usan la cabecera
+  `Idempotency-Key`. Los callbacks de terceros (p. ej. el webhook de Mercado Pago), que no pueden
+  enviarla, usan idempotencia equivalente por los identificadores del proveedor: `UNIQUE(mp_payment_id)`
+  y `UNIQUE(x-request-id)`.
 
 ### VIII. Estados explícitos y auditados
 
@@ -187,7 +222,7 @@ extraerse como servicio cuando las métricas lo justifiquen.
 | Caché y colas | Redis en Upstash; BullMQ para colas |
 | Borde | Cloudflare (DNS, HTTPS/TLS, CDN) |
 | Despliegue | Vercel (web), Render (api); CI en GitHub Actions |
-| Pagos V1 | Yape/Plin directos al repartidor; sin pasarela bancaria |
+| Pagos V1 | El cliente paga el pedido completo a la plataforma con Mercado Pago Checkout Pro (Sandbox en V1); el repartidor paga a cada puesto con Yape/Plin o efectivo fuera del sistema y el sistema registra la liquidación (Spec 009) |
 
 - Sustituir cualquier elemento de esta tabla requiere un ADR en `docs/arquitectura/adr/` y una
   enmienda MINOR de esta constitución.
@@ -227,4 +262,4 @@ extraerse como servicio cuando las métricas lo justifiquen.
   constitución. Al cerrar cada semana (domingo de convergencia) se revisa si alguna regla quedó
   obsoleta. La guía operativa para el agente vive en `CLAUDE.md`, que debe remitir a este documento.
 
-**Versión**: 1.0.0 | **Ratificada**: 2026-10-10 | **Última enmienda**: 2026-10-10
+**Versión**: 1.1.0 | **Ratificada**: 2026-10-10 | **Última enmienda**: 2026-11-29

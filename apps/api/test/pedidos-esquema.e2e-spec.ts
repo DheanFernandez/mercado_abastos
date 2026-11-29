@@ -62,10 +62,10 @@ describe('esquema de las specs 005+006', () => {
     expect(await sql`select 1 from pg_policies where tablename in ${sql(TABLAS)}`).toHaveLength(0);
   });
 
-  it('FR-015 payment_status solo admite NO_APLICA y delivery_method solo RECOJO', async () => {
+  it('FR-015 payment_status solo admite los 7 estados de pago (spec 008) y delivery_method solo RECOJO', async () => {
     const e = await pedidoBase();
     await expect(
-      sql`update orders set payment_status = 'PAGADO' where id = ${e.pedido}`,
+      sql`update orders set payment_status = 'OTRO', payment_expires_at = now() where id = ${e.pedido}`,
     ).rejects.toThrow('orders_payment_status_valido');
     await expect(
       sql`update orders set delivery_method = 'DELIVERY' where id = ${e.pedido}`,
@@ -82,10 +82,10 @@ describe('esquema de las specs 005+006', () => {
     ).rejects.toThrow('sub_orders_status_valido');
     await expect(
       sql`update sub_orders set status = 'RECHAZADO' where id = ${e.sub}`,
-    ).rejects.toThrow('sub_orders_reason_solo_rechazo');
+    ).rejects.toThrow('sub_orders_reason_por_estado');
     await expect(
       sql`update sub_orders set reason = 'motivo suelto' where id = ${e.sub}`,
-    ).rejects.toThrow('sub_orders_reason_solo_rechazo');
+    ).rejects.toThrow('sub_orders_reason_por_estado');
     await expect(
       sql`update sub_orders set status = 'RECHAZADO', reason = 'no' where id = ${e.sub}`,
     ).rejects.toThrow('sub_orders_reason_longitud');
@@ -152,12 +152,12 @@ describe('esquema de las specs 005+006', () => {
     );
   });
 
-  it('FR-025 el CHECK de auditoría admite las 48 acciones y rechaza otra', async () => {
-    expect(ACCIONES_AUDITORIA).toHaveLength(48);
+  it('FR-025 el CHECK de auditoría admite las 62 acciones y rechaza otra', async () => {
+    expect(ACCIONES_AUDITORIA).toHaveLength(62);
     const [{ def }] = await sql<{ def: string }[]>`
       select pg_get_constraintdef(oid) as def from pg_constraint where conname = 'audit_log_action_valida'`;
     for (const accion of ACCIONES_AUDITORIA) expect(def, accion).toContain(`'${accion}'`);
-    expect(def.match(/'[A-Z_]+'::text/g)).toHaveLength(48);
+    expect(def.match(/'[A-Z_]+'::text/g)).toHaveLength(62);
     await expect(
       sql`insert into audit_log (action, entity_type, entity_id, result) values ('NO_EXISTE', 'X', 'x', 'OK')`,
     ).rejects.toThrow('audit_log_action_valida');
@@ -230,9 +230,10 @@ describe('esquema de las specs 005+006', () => {
     const antes = await mkdtemp(join(tmpdir(), 'migraciones-005-'));
     try {
       const todas = (await readdir(MIGRACIONES)).filter((a) => a.endsWith('.sql')).sort();
-      const nueva = todas.at(-1)!;
-      expect(nueva).toContain('marketplace_pedidos');
-      for (const archivo of todas.slice(0, -1))
+      // La migración de la 005 es la que se prueba; las posteriores (spec 008) no se aplican en esta prueba.
+      const posicion = todas.findIndex((a) => a.includes('marketplace_pedidos'));
+      expect(posicion).toBeGreaterThan(0);
+      for (const archivo of todas.slice(0, posicion))
         await cp(join(MIGRACIONES, archivo), join(antes, archivo));
       await aplicarMigraciones(db, antes);
 
@@ -254,7 +255,8 @@ describe('esquema de las specs 005+006', () => {
       await db`insert into audit_log (action, actor_role, entity_type, entity_id, result, details)
                values ('STOCK_AJUSTADO', 'COMERCIANTE', 'PRODUCTO', 'x', 'OK', '{}')`;
 
-      expect(await aplicarMigraciones(db, MIGRACIONES)).toEqual([nueva]);
+      // Se aplican la de la 005 y las posteriores (spec 008), sin tocar los datos previos.
+      expect(await aplicarMigraciones(db, MIGRACIONES)).toEqual(todas.slice(posicion));
       expect(await aplicarMigraciones(db, MIGRACIONES)).toEqual([]);
 
       expect(await db`select 1 from users`).toHaveLength(1);

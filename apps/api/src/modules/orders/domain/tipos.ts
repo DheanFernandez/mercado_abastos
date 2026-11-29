@@ -1,4 +1,4 @@
-import type { EstadoSubpedido, ModoVenta } from '@mercado/shared';
+import type { EstadoPago, EstadoSubpedido, ModoVenta } from '@mercado/shared';
 
 // Tipos de dominio de orders (specs 005+006). Sin dependencias de framework.
 
@@ -22,6 +22,8 @@ export interface SubpedidoDetalle {
   subtotalCentimos: number;
   motivo: string | null;
   nombreCliente: string;
+  /** Estado de pago del pedido al que pertenece (la bandeja del comerciante muestra "Reembolsado"). */
+  estadoPagoPedido: EstadoPago;
   items: ItemDePedido[];
   creadoEn: Date;
   /** `created_at::text` con toda su precisión: clave del cursor de paginación. */
@@ -32,8 +34,13 @@ export interface PedidoDetalle {
   id: string;
   clienteId: string;
   nombreCliente: string;
+  /** Σ subtotales + envío. */
   totalCentimos: number;
-  estadoPago: 'NO_APLICA';
+  /** Envío fijo guardado en el pedido (spec 008); 0 en pedidos anteriores. */
+  envioCentimos: number;
+  estadoPago: EstadoPago;
+  /** Hora límite de pago; `null` si el pago no aplica. */
+  expiraPagoEn: Date | null;
   metodoEntrega: 'RECOJO';
   creadoEn: Date;
   marca: string;

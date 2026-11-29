@@ -18,6 +18,8 @@ export interface ResultadoEstado {
   subpedidoId: string;
   pedidoId: string;
   estado: EstadoSubpedido;
+  /** Reembolsos SOLICITADO que creó la transición (spec 008); la API los ejecuta tras confirmar. */
+  reembolsos: string[];
 }
 
 export interface FiltroPagina {
@@ -64,6 +66,8 @@ export interface PedidosRepository {
   buscarSubpedidoDePuestos(
     subpedidoId: string,
     puestoIds: string[],
+    /** `true` solo para responder a una acción que acaba de hacer el propio comerciante (spec 008). */
+    incluirNoPagados?: boolean,
   ): Promise<SubpedidoDetalle | null>;
 }
 

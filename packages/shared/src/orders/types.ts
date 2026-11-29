@@ -29,6 +29,8 @@ export interface Subpedido {
   reason: string | null;
   /** Solo en la vista del comerciante y del admin. */
   customerName?: string;
+  /** Solo en la vista del comerciante y del admin: estado de pago del pedido ("Reembolsado", spec 008). */
+  orderPaymentStatus?: EstadoPago;
   items: ItemPedido[];
   createdAt: string;
 }
@@ -36,8 +38,13 @@ export interface Subpedido {
 export interface Pedido {
   id: string;
   status: EstadoPedido;
+  /** Σ subtotales + `shippingCents`. */
   totalCents: number;
+  /** Envío fijo guardado en el pedido (spec 008); 0 en pedidos anteriores. */
+  shippingCents: number;
   paymentStatus: EstadoPago;
+  /** Hora límite de pago; `null` si el pago no aplica. */
+  paymentExpiresAt: string | null;
   deliveryMethod: MetodoEntrega;
   /** Solo en la vista del admin. */
   customerName?: string;

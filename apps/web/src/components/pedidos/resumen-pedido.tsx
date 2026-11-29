@@ -3,7 +3,18 @@ import type { ReactNode } from 'react';
 import { formatoCantidadTexto } from '@/lib/carrito/cantidad';
 import { formatoPrecio } from '@/lib/catalogo/precio';
 import { fechaLima } from '@/lib/formato';
+import { InsigniaEstadoPago } from '@/components/pagos/insignia-estado-pago';
 import { InsigniaEstadoPedido } from './insignia-estado-pedido';
+
+/**
+ * "Reembolsado" en un subpedido (spec 008): el pedido se reembolsó por completo, o se reembolsó este puesto
+ * (rechazado o cancelado dentro de un pedido pagado).
+ */
+export function subpedidoReembolsado(sub: Subpedido): boolean {
+  const p = sub.orderPaymentStatus;
+  if (p === 'REEMBOLSADO') return true;
+  return p === 'REEMBOLSADO_PARCIAL' && (sub.status === 'RECHAZADO' || sub.status === 'CANCELADO');
+}
 
 /** Ítems, subtotal y motivo de un subpedido. `children` son las acciones (cancelar, aceptar…). */
 export function ResumenSubpedido({
@@ -25,7 +36,10 @@ export function ResumenSubpedido({
         <h3 className="font-medium break-words">
           {mostrarPuesto ? `${subpedido.stall.name} (${subpedido.stall.code})` : 'Pedido'}
         </h3>
-        <InsigniaEstadoPedido estado={subpedido.status} />
+        <span className="flex flex-wrap items-center gap-1">
+          <InsigniaEstadoPedido estado={subpedido.status} />
+          {subpedidoReembolsado(subpedido) && <InsigniaEstadoPago estado="REEMBOLSADO" />}
+        </span>
       </div>
       {subpedido.customerName && (
         <p className="text-sm break-words">Cliente: {subpedido.customerName}</p>
@@ -63,8 +77,17 @@ export function CabeceraPedido({ pedido }: { pedido: Pedido }) {
           {fechaLima(pedido.createdAt)}
           {pedido.customerName ? ` · ${pedido.customerName}` : ''}
         </span>
-        <InsigniaEstadoPedido estado={pedido.status} />
+        <span className="flex flex-wrap items-center gap-1">
+          <InsigniaEstadoPedido estado={pedido.status} />
+          <InsigniaEstadoPago estado={pedido.paymentStatus} />
+        </span>
       </p>
+      {pedido.shippingCents > 0 && (
+        <p className="flex justify-between gap-3 text-sm text-zinc-600 dark:text-zinc-400">
+          <span>Incluye envío</span>
+          <span className="tabular-nums">{formatoPrecio(pedido.shippingCents)}</span>
+        </p>
+      )}
       <p className="flex justify-between gap-3 text-lg font-semibold">
         <span>Total</span>
         <span className="tabular-nums">{formatoPrecio(pedido.totalCents)}</span>

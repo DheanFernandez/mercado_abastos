@@ -1,0 +1,347 @@
+openapi: 3.1.0
+info:
+  title: Mercado de Abastos API — Pagos (spec 008)
+  version: 1.0.0
+  description: |
+    Operaciones nuevas o modificadas por la spec 008. Todas bajo `/api/v1`. Errores en el formato uniforme
+    `{ statusCode, code, message, details? }`. Dinero en céntimos enteros (PEN).
+servers:
+  - url: /api/v1
+tags:
+  - name: payments
+paths:
+  /orders:
+    post:
+      operationId: crearPedido
+      summary: (modificado) Crea el pedido con estado de pago PENDIENTE_PAGO y envío fijo
+      description: |
+        Igual que en la spec 005. Con `MP_MODO=sandbox` el pedido nace `PENDIENTE_PAGO`, con `shippingCents`,
+        `paymentExpiresAt` y `totalCents` = subtotales + envío. Con `MP_MODO=deshabilitado` nace `NO_APLICA`, sin envío.
+      tags: [payments]
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201':
+          {
+            description: Pedido creado,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Pedido' } } },
+          }
+        '200': { description: Misma clave de idempotencia }
+        '409': { $ref: '#/components/responses/Error' }
+  /orders/{orderId}/pagar:
+    post:
+      operationId: iniciarPago
+      summary: Crea (o reutiliza) la preferencia de pago y devuelve la dirección a la que redirigir
+      tags: [payments]
+      security: [{ bearerAuth: [] }]
+      x-roles: [CLIENTE]
+      x-rate-limit: por usuario (PAGOS_RL_USUARIO)
+      parameters: [{ $ref: '#/components/parameters/OrderId' }]
+      responses:
+        '200':
+          description: Preferencia lista
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IniciarPagoRespuesta' }
+        '404':
+          {
+            description: 'Pedido ajeno o inexistente (idénticos, RB-01)',
+            content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } },
+          }
+        '409':
+          {
+            description: '`PEDIDO_EXPIRADO` o `PEDIDO_NO_PAGABLE` (ya pagado, reembolsado o sin pago)',
+            content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } },
+          }
+        '429': { $ref: '#/components/responses/Error' }
+        '502':
+          {
+            description: '`PAGO_PROVEEDOR_NO_DISPONIBLE` (tiempo máximo 10 s)',
+            content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } },
+          }
+  /orders/{orderId}/verificar-pago:
+    post:
+      operationId: verificarPago
+      summary: Consulta al proveedor por external_reference y aplica la misma lógica idempotente que el webhook
+      tags: [payments]
+      security: [{ bearerAuth: [] }]
+      x-roles: [CLIENTE]
+      x-rate-limit: por usuario (PAGOS_RL_USUARIO)
+      parameters: [{ $ref: '#/components/parameters/OrderId' }]
+      responses:
+        '200':
+          {
+            description: Estado tras verificar,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: '#/components/schemas/VerificarPagoRespuesta' } },
+              },
+          }
+        '404': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+        '502': { $ref: '#/components/responses/Error' }
+  /orders/{orderId}/pago:
+    get:
+      operationId: verPagoPedido
+      summary: Estado de pago, expiración y reembolsos de un pedido del cliente
+      tags: [payments]
+      security: [{ bearerAuth: [] }]
+      x-roles: [CLIENTE]
+      parameters: [{ $ref: '#/components/parameters/OrderId' }]
+      responses:
+        '200':
+          {
+            description: OK,
+            content: { application/json: { schema: { $ref: '#/components/schemas/PagoPedido' } } },
+          }
+        '404': { $ref: '#/components/responses/Error' }
+  /orders/{orderId}/cancelar:
+    post:
+      operationId: cancelarPedidoNoPagado
+      summary: Cancela un pedido sin pagar (expiración anticipada; sin reembolso)
+      tags: [payments]
+      security: [{ bearerAuth: [] }]
+      x-roles: [CLIENTE]
+      parameters: [{ $ref: '#/components/parameters/OrderId' }]
+      responses:
+        '200':
+          {
+            description: Pedido en `EXPIRADO`,
+            content: { application/json: { schema: { $ref: '#/components/schemas/PagoPedido' } } },
+          }
+        '404': { $ref: '#/components/responses/Error' }
+        '409':
+          {
+            description: '`PEDIDO_NO_PAGABLE` si ya estaba pagado (se cancelan subpedidos, no el pedido)',
+            content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } },
+          }
+  /payments/webhook:
+    post:
+      operationId: webhookPagos
+      summary: Notificación de pago de Mercado Pago (pública, con firma)
+      description: |
+        Sin sesión. Cabeceras `x-signature` (`ts=…,v1=…`) y `x-request-id`; el id del pago va en la query `data.id`.
+        Firma: HMAC-SHA256 hex con `MP_WEBHOOK_SECRET` sobre `id:<data.id>;request-id:<x-request-id>;ts:<ts>;`.
+        El cuerpo NO se usa como verdad: se consulta el pago al proveedor.
+      tags: [payments]
+      security: []
+      x-rate-limit: por IP (PAGOS_RL_WEBHOOK)
+      parameters:
+        - { name: data.id, in: query, required: true, schema: { type: string } }
+        - { name: type, in: query, required: false, schema: { type: string } }
+        - { name: x-signature, in: header, required: true, schema: { type: string } }
+        - { name: x-request-id, in: header, required: true, schema: { type: string } }
+      requestBody:
+        content: { application/json: { schema: { type: object, additionalProperties: true } } }
+      responses:
+        '200': { description: Procesado, repetido o ignorado }
+        '401':
+          {
+            description: '`FIRMA_WEBHOOK_INVALIDA`',
+            content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } },
+          }
+        '429': { $ref: '#/components/responses/Error' }
+        '502': { description: '`PAGO_PROVEEDOR_NO_DISPONIBLE`: Mercado Pago reintenta (no es 2xx)' }
+  /admin/refunds:
+    get:
+      operationId: listarReembolsosAdmin
+      summary: Lista de reembolsos (por defecto FALLIDOS y SOLICITADOS de más de 2 min)
+      tags: [payments]
+      security: [{ bearerAuth: [] }]
+      x-roles: [ADMIN]
+      parameters:
+        - {
+            name: estado,
+            in: query,
+            required: false,
+            schema: { type: string, enum: [SOLICITADO, COMPLETADO, FALLIDO] },
+          }
+      responses:
+        '200':
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema: { type: array, items: { $ref: '#/components/schemas/ReembolsoAdmin' } },
+                  },
+              },
+          }
+  /admin/refunds/{id}/reintentar:
+    post:
+      operationId: reintentarReembolso
+      summary: Reintenta un reembolso FALLIDO (misma clave de idempotencia)
+      tags: [payments]
+      security: [{ bearerAuth: [] }]
+      x-roles: [ADMIN]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200':
+          {
+            description: Resultado del reintento,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/ReembolsoAdmin' } } },
+          }
+        '404': { $ref: '#/components/responses/Error' }
+        '409':
+          {
+            description: 'TRANSICION_INVALIDA si ya está COMPLETADO',
+            content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } },
+          }
+        '502': { $ref: '#/components/responses/Error' }
+  /me/sub-orders/{subOrderId}/ready:
+    post:
+      operationId: marcarListoSubpedido
+      summary: (modificado) El comerciante marca LISTO desde PENDIENTE o ACEPTADO
+      description: |
+        Antes solo desde ACEPTADO. Solo sobre pedidos `PAGADO` o `REEMBOLSADO_PARCIAL` (o `NO_APLICA`); si no, 404.
+      tags: [payments]
+      security: [{ bearerAuth: [] }]
+      x-roles: [COMERCIANTE]
+      parameters:
+        [{ name: subOrderId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Subpedido en LISTO }
+        '404': { $ref: '#/components/responses/Error' }
+        '409':
+          {
+            description: '`TRANSICION_INVALIDA`',
+            content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } },
+          }
+  /me/sub-orders/{subOrderId}/reject:
+    post:
+      operationId: rechazarSubpedido
+      summary: (modificado) Rechazar con motivo desde PENDIENTE o ACEPTADO; crea el reembolso
+      description: |
+        Devuelve el stock y crea el reembolso del subtotal (más el envío si ya no queda ningún subpedido vivo). La API
+        ejecuta el reembolso tras confirmar; si el proveedor falla queda FALLIDO para el admin. Mismas reglas de
+        visibilidad que `ready`. `accept` y `deliver` no cambian (ENTREGADO sigue siendo del comerciante hasta la 009).
+      tags: [payments]
+      security: [{ bearerAuth: [] }]
+      x-roles: [COMERCIANTE]
+      parameters:
+        [{ name: subOrderId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Subpedido RECHAZADO }
+        '404': { $ref: '#/components/responses/Error' }
+        '409':
+          {
+            description: '`TRANSICION_INVALIDA`',
+            content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } },
+          }
+  /me/orders/{orderId}/sub-orders/{subOrderId}/cancel:
+    post:
+      operationId: cancelarSubpedidoCliente
+      summary: (modificado) El cliente cancela un subpedido PENDIENTE de un pedido pagado; crea el reembolso
+      description: |
+        Solo con el pedido `PAGADO`/`REEMBOLSADO_PARCIAL`. Con el pedido sin pagar responde 409
+        `OPERACION_NO_PERMITIDA` (regla `PEDIDO_SIN_PAGAR`): se usa `POST /orders/{id}/cancelar`.
+      tags: [payments]
+      security: [{ bearerAuth: [] }]
+      x-roles: [CLIENTE]
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: subOrderId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Subpedido CANCELADO }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  parameters:
+    OrderId: { name: orderId, in: path, required: true, schema: { type: string, format: uuid } }
+    Id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Error:
+      {
+        description: Error uniforme,
+        content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } },
+      }
+  schemas:
+    Error:
+      type: object
+      required: [statusCode, code, message]
+      properties:
+        statusCode: { type: integer }
+        code:
+          type: string
+          enum:
+            [
+              VALIDACION,
+              NO_ENCONTRADO,
+              OPERACION_NO_PERMITIDA,
+              TRANSICION_INVALIDA,
+              DEMASIADAS_PETICIONES,
+              PEDIDO_NO_PAGABLE,
+              PEDIDO_EXPIRADO,
+              PAGO_PROVEEDOR_NO_DISPONIBLE,
+              FIRMA_WEBHOOK_INVALIDA,
+            ]
+        message: { type: string }
+        details: { type: object, additionalProperties: true }
+    EstadoPago:
+      type: string
+      enum:
+        [
+          NO_APLICA,
+          PENDIENTE_PAGO,
+          PAGADO,
+          RECHAZADO_PAGO,
+          EXPIRADO,
+          REEMBOLSADO_PARCIAL,
+          REEMBOLSADO,
+        ]
+    Pedido:
+      type: object
+      description: Pedido de la spec 005 más los campos de pago.
+      properties:
+        id: { type: string, format: uuid }
+        totalCents: { type: integer, description: 'Σ subtotales + shippingCents' }
+        shippingCents: { type: integer }
+        paymentStatus: { $ref: '#/components/schemas/EstadoPago' }
+        paymentExpiresAt: { type: [string, 'null'], format: date-time }
+    IniciarPagoRespuesta:
+      type: object
+      required: [urlPago, expiraEn]
+      properties:
+        urlPago: { type: string, format: uri, description: 'sandbox_init_point en MP_MODO=sandbox' }
+        expiraEn: { type: string, format: date-time }
+        reutilizada: { type: boolean }
+    VerificarPagoRespuesta:
+      type: object
+      required: [estadoPago, pagado]
+      properties:
+        estadoPago: { $ref: '#/components/schemas/EstadoPago' }
+        pagado: { type: boolean }
+        pagoEnProceso:
+          { type: boolean, description: 'Hay un pago pendiente/en proceso en el proveedor' }
+    Reembolso:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        tipo: { type: string, enum: [SUBPEDIDO, ENVIO, TOTAL, DUPLICADO] }
+        subpedidoId: { type: [string, 'null'], format: uuid }
+        montoCents: { type: integer }
+        estado: { type: string, enum: [SOLICITADO, COMPLETADO, FALLIDO] }
+        creadoEn: { type: string, format: date-time }
+    ReembolsoAdmin:
+      allOf:
+        - $ref: '#/components/schemas/Reembolso'
+        - type: object
+          properties:
+            pedidoId: { type: string, format: uuid }
+            intentos: { type: integer }
+            codigoError: { type: [string, 'null'] }
+    PagoPedido:
+      type: object
+      properties:
+        pedidoId: { type: string, format: uuid }
+        estadoPago: { $ref: '#/components/schemas/EstadoPago' }
+        totalCents: { type: integer }
+        shippingCents: { type: integer }
+        expiraEn: { type: [string, 'null'], format: date-time }
+        reembolsos:
+          type: array
+          items: { $ref: '#/components/schemas/Reembolso' }

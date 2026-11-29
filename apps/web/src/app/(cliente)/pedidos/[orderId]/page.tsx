@@ -3,9 +3,13 @@
 import type { Pedido } from '@mercado/shared';
 import { useParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
+import { BotonPagar } from '@/components/pagos/boton-pagar';
+import { ContadorExpiracion } from '@/components/pagos/contador-expiracion';
+import { ListaReembolsos } from '@/components/pagos/lista-reembolsos';
 import { Alerta, Boton, Cargando, EnlaceBoton, Pantalla } from '@/components/ui/ui';
 import { CabeceraPedido, ResumenSubpedido } from '@/components/pedidos/resumen-pedido';
 import { mensajeDeError } from '@/lib/errores';
+import { cancelarPedidoNoPagado, verPagoPedido } from '@/lib/pagos/api';
 import { cancelarSubpedido, verMiPedido } from '@/lib/pedidos/api';
 import { useCarga } from '@/lib/use-carga';
 
@@ -65,12 +69,84 @@ function CancelarSubpedido({
   );
 }
 
-/** Detalle de un pedido (FR-020): estado por puesto, ítems, total y "Cancelar" en los PENDIENTES. */
+/** "Cancelar pedido" de un pedido sin pagar: el stock vuelve y no hay nada que reembolsar (spec 008, FR-022). */
+function CancelarPedidoNoPagado({
+  orderId,
+  alCancelar,
+}: {
+  orderId: string;
+  alCancelar: () => void;
+}) {
+  const [confirmando, setConfirmando] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const cancelar = async () => {
+    if (enviando) return;
+    setEnviando(true);
+    setError(null);
+    try {
+      await cancelarPedidoNoPagado(orderId);
+      alCancelar();
+    } catch (e) {
+      setError(mensajeDeError(e));
+      setConfirmando(false);
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-2">
+      {error && <Alerta>{error}</Alerta>}
+      {!confirmando ? (
+        <Boton variante="secundario" onClick={() => setConfirmando(true)}>
+          Cancelar pedido
+        </Boton>
+      ) : (
+        <div
+          role="group"
+          aria-label="Confirmar cancelación del pedido"
+          className="flex flex-col gap-2"
+        >
+          <p className="text-sm font-medium">
+            ¿Cancelar todo el pedido? Aún no lo pagaste: los productos vuelven a estar disponibles.
+          </p>
+          <Boton
+            variante="peligro"
+            cargando={enviando}
+            textoCargando="Cancelando…"
+            onClick={() => void cancelar()}
+          >
+            Sí, cancelar el pedido
+          </Boton>
+          <Boton variante="secundario" disabled={enviando} onClick={() => setConfirmando(false)}>
+            No, mantener
+          </Boton>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Detalle de un pedido (FR-020): estado por puesto, pago, reembolsos, ítems, total y "Cancelar" donde se puede. */
 function DetallePedido() {
   const { orderId } = useParams<{ orderId: string }>();
-  const { datos, error, cargando } = useCarga(() => verMiPedido(orderId), `pedido-${orderId}`);
+  const { datos, error, cargando, recargar } = useCarga(
+    () => verMiPedido(orderId),
+    `pedido-${orderId}`,
+  );
+  const pago = useCarga(() => verPagoPedido(orderId), `pago-${orderId}`);
   const [actualizado, setActualizado] = useState<Pedido | null>(null);
   const pedido = actualizado?.id === orderId ? actualizado : datos;
+  const refrescar = () => {
+    setActualizado(null);
+    recargar();
+    pago.recargar();
+  };
+  // Un pedido sin pagar solo se cancela entero; los puestos se cancelan una vez que el pedido está pagado.
+  const sinPagar =
+    pedido?.paymentStatus === 'PENDIENTE_PAGO' || pedido?.paymentStatus === 'RECHAZADO_PAGO';
 
   if (cargando) return <Cargando />;
   if (error || !pedido) {
@@ -84,10 +160,40 @@ function DetallePedido() {
   return (
     <Pantalla titulo="Tu pedido" ancho="max-w-3xl">
       <CabeceraPedido pedido={pedido} />
+      {sinPagar && (
+        <section
+          aria-label="Pago pendiente"
+          className="flex flex-col gap-3 rounded-2xl border border-amber-600/40 p-4"
+        >
+          <h2 className="text-lg font-semibold">
+            {pedido.paymentStatus === 'RECHAZADO_PAGO'
+              ? 'Tu pago fue rechazado'
+              : 'Falta pagar tu pedido'}
+          </h2>
+          <p className="text-sm">
+            Los puestos empiezan a preparar tu pedido cuando se confirma el pago de todo el pedido
+            (productos de todos los puestos más el envío).
+          </p>
+          {pedido.paymentExpiresAt && (
+            <ContadorExpiracion expiraEn={pedido.paymentExpiresAt} alVencer={refrescar} />
+          )}
+          <BotonPagar
+            orderId={pedido.id}
+            alCambiar={refrescar}
+            texto={
+              pedido.paymentStatus === 'RECHAZADO_PAGO'
+                ? 'Reintentar el pago'
+                : 'Pagar con Mercado Pago'
+            }
+          />
+          <CancelarPedidoNoPagado orderId={pedido.id} alCancelar={refrescar} />
+        </section>
+      )}
+      {pago.datos && <ListaReembolsos reembolsos={pago.datos.reembolsos} />}
       <div className="flex flex-col gap-3">
         {pedido.subOrders.map((sub) => (
           <ResumenSubpedido key={sub.id} subpedido={sub}>
-            {sub.status === 'PENDIENTE' && (
+            {sub.status === 'PENDIENTE' && !sinPagar && (
               <CancelarSubpedido
                 pedido={pedido}
                 subOrderId={sub.id}

@@ -11,6 +11,8 @@ import path from 'node:path';
  */
 export default defineConfig({
   testDir: './e2e',
+  // El pago con Mercado Pago (simulado) tiene su propia configuración y su propio entorno: playwright.pagos.config.ts.
+  testIgnore: 'pago-mercadopago.spec.ts',
   // Fuera del repo: Turbopack vigila todo el monorepo y, si los resultados se escriben dentro, recarga la página
   // en bucle (y cada recarga gasta el límite de refresh por IP).
   outputDir: path.join(os.tmpdir(), 'mercado-playwright'),

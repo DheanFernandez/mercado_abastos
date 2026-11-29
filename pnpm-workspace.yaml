@@ -6,6 +6,7 @@ allowBuilds:
   '@scarf/scarf': false
   esbuild: false
   msgpackr-extract: false
+  msw: false # su postinstall solo copia el service worker del navegador; en Node no hace falta
   sharp: false
   unrs-resolver: false
 
