@@ -260,7 +260,8 @@ export const baseSchema = z.object({
   ),
   PLATAFORMA_COMISION_PCT: porcentaje('0', 'debe ser un porcentaje de 0 a 100'),
   PAGOS_RL_WEBHOOK: limite('120/60'),
-  PAGOS_RL_USUARIO: limite('30/900'),
+  // La pantalla "Resultado del pago" verifica cada 3 s hasta 30 s (≈ 11 llamadas por visita): 60 cada 15 min.
+  PAGOS_RL_USUARIO: limite('60/900'),
 
   // Pool de PostgreSQL: una conexión muerta debe fallar rápido (incidente de producción de la 005).
   // Segundos; `idle_timeout` va por debajo del corte por inactividad del pooler de Supabase.

@@ -225,7 +225,7 @@ en `MP_MODO=sandbox`.
 | `PAGO_EXPIRACION_MIN`                                                                     | 30              | entero ≥ 5                                                                          |
 | `ENVIO_TARIFA_FIJA`                                                                       | 5.00            | decimal ≥ 0, 2 decimales                                                            |
 | `PLATAFORMA_COMISION_PCT`                                                                 | 0               | decimal de 0 a 100                                                                  |
-| `PAGOS_RL_WEBHOOK` / `PAGOS_RL_USUARIO`                                                   | 120/60 / 30/900 | "peticiones/segundos" (como `AUTH_RL_*`)                                            |
+| `PAGOS_RL_WEBHOOK` / `PAGOS_RL_USUARIO`                                                   | 120/60 / 60/900 | "peticiones/segundos" (como `AUTH_RL_*`)                                            |
 
 `MP_MODO` por defecto `deshabilitado` para que el desarrollo y la CI no necesiten credenciales (la spec lo permite:
 secretos sin valor por defecto, obligatorios solo con `sandbox`). **Con `NODE_ENV=production`, `deshabilitado` hace

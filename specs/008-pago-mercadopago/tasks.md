@@ -257,11 +257,11 @@ Resumir lo hecho, mostrar el diff de reglas, funciones SQL y permisos (pagos, in
 
 **Prueba independiente**: a 375 px, carrito → "Pagar con Mercado Pago" (redirección) → Mis pedidos con contador → detalle con estado de pago y reembolsos.
 
-- [ ] T070 [US6] Leer `apps/web/AGENTS.md` y la guía correspondiente en `node_modules/next/dist/docs/` (parámetros de ruta, `useParams`, `<Suspense>` para `useSearchParams`); anotar en el traspaso lo que aplique a las pantallas de pago.
-- [ ] T071 [P] [US6] `apps/web/src/lib/pagos/api.ts` (`iniciarPago`, `verificarPago`, `verPagoPedido`, `cancelarPedidoNoPagado` con los tipos de `@mercado/shared`) y componentes `apps/web/src/components/pagos/{boton-pagar,contador-expiracion,insignia-estado-pago,lista-reembolsos}.tsx` (estados vacío, cargando, error y proveedor no disponible con "Reintentar"; sin desplazamiento horizontal a 360–412 px).
-- [ ] T072 [US6] Ajustar `apps/web/src/app/(cliente)/carrito/page.tsx`: tras confirmar el pedido (clave de idempotencia persistente de la 005) mostrar el envío y el total, llamar a `iniciarPago` y redirigir a `urlPago`; si el proveedor falla, ir al detalle del pedido con "Pagar" disponible.
-- [ ] T073 [US6] `apps/web/src/app/(cliente)/pedidos/[orderId]/resultado-pago/page.tsx` ("Resultado del pago"): al llegar llama a `verificarPago` y consulta cada 3 s hasta 30 s; muestra aprobado, rechazado (con "Reintentar el pago" mientras no expire), pendiente (con aviso de que se actualizará) o vencido; la URL de retorno de las `back_urls` (`FRONT_URL_PAGO_RESULTADO`) apunta aquí.
-- [ ] T074 [US6] Ajustar `apps/web/src/app/(cliente)/pedidos/page.tsx` y `pedidos/[orderId]/page.tsx` (y `components/pedidos/{insignia-estado-pedido,resumen-pedido}.tsx`): etiqueta de estado de pago, botón "Pagar con Mercado Pago" y contador de expiración en `PENDIENTE_PAGO`/`RECHAZADO_PAGO`, "Cancelar pedido" en pedidos sin pagar, envío en el resumen y lista de reembolsos con su estado.
+- [x] T070 [US6] Leer `apps/web/AGENTS.md` y la guía correspondiente en `node_modules/next/dist/docs/` (parámetros de ruta, `useParams`, `<Suspense>` para `useSearchParams`); anotar en el traspaso lo que aplique a las pantallas de pago.
+- [x] T071 [P] [US6] `apps/web/src/lib/pagos/api.ts` (`iniciarPago`, `verificarPago`, `verPagoPedido`, `cancelarPedidoNoPagado` con los tipos de `@mercado/shared`) y componentes `apps/web/src/components/pagos/{boton-pagar,contador-expiracion,insignia-estado-pago,lista-reembolsos}.tsx` (estados vacío, cargando, error y proveedor no disponible con "Reintentar"; sin desplazamiento horizontal a 360–412 px).
+- [x] T072 [US6] Ajustar `apps/web/src/app/(cliente)/carrito/page.tsx`: tras confirmar el pedido (clave de idempotencia persistente de la 005) mostrar el envío y el total, llamar a `iniciarPago` y redirigir a `urlPago`; si el proveedor falla, ir al detalle del pedido con "Pagar" disponible.
+- [x] T073 [US6] `apps/web/src/app/(cliente)/pedidos/[orderId]/resultado-pago/page.tsx` ("Resultado del pago"): al llegar llama a `verificarPago` y consulta cada 3 s hasta 30 s; muestra aprobado, rechazado (con "Reintentar el pago" mientras no expire), pendiente (con aviso de que se actualizará) o vencido; la URL de retorno de las `back_urls` (`FRONT_URL_PAGO_RESULTADO`) apunta aquí.
+- [x] T074 [US6] Ajustar `apps/web/src/app/(cliente)/pedidos/page.tsx` y `pedidos/[orderId]/page.tsx` (y `components/pedidos/{insignia-estado-pedido,resumen-pedido}.tsx`): etiqueta de estado de pago, botón "Pagar con Mercado Pago" y contador de expiración en `PENDIENTE_PAGO`/`RECHAZADO_PAGO`, "Cancelar pedido" en pedidos sin pagar, envío en el resumen y lista de reembolsos con su estado.
 
 **Punto de control (Fase 11)**: pantallas del cliente usables a 360, 375 y 412 px (comprobación manual y de la 12).
 
@@ -269,8 +269,8 @@ Resumir lo hecho, mostrar el diff de reglas, funciones SQL y permisos (pagos, in
 
 ## Phase 12: Comerciante y admin (Bloque C)
 
-- [ ] T075 [P] [US4] Ajustar `apps/web/src/app/(comerciante)/mi-puesto/pedidos/page.tsx` y `apps/web/src/components/pedidos/acciones-subpedido.tsx`: solo pedidos pagados (la API ya filtra); botón "Marcar LISTO" directo desde PENDIENTE, "En preparación" (ACEPTADO) opcional y "Rechazar" con motivo desde PENDIENTE y ACEPTADO; ENTREGADO sigue disponible.
-- [ ] T076 [P] [US5] `apps/web/src/app/(admin)/admin/pedidos/page.tsx`: columna "Estado de pago"; nueva `apps/web/src/app/(admin)/admin/reembolsos/page.tsx` con la lista de reembolsos FALLIDOS (y SOLICITADOS viejos) y el botón "Reintentar" con estado de carga y error; enlace en el menú del admin.
+- [x] T075 [P] [US4] Ajustar `apps/web/src/app/(comerciante)/mi-puesto/pedidos/page.tsx` y `apps/web/src/components/pedidos/acciones-subpedido.tsx`: solo pedidos pagados (la API ya filtra); botón "Marcar LISTO" directo desde PENDIENTE, "En preparación" (ACEPTADO) opcional y "Rechazar" con motivo desde PENDIENTE y ACEPTADO; ENTREGADO sigue disponible.
+- [x] T076 [P] [US5] `apps/web/src/app/(admin)/admin/pedidos/page.tsx`: columna "Estado de pago"; nueva `apps/web/src/app/(admin)/admin/reembolsos/page.tsx` con la lista de reembolsos FALLIDOS (y SOLICITADOS viejos) y el botón "Reintentar" con estado de carga y error; enlace en el menú del admin.
 
 **Punto de control (Fase 12)**: flujos de comerciante y admin comprobados a mano contra la API local.
 
@@ -278,8 +278,8 @@ Resumir lo hecho, mostrar el diff de reglas, funciones SQL y permisos (pagos, in
 
 ## Phase 13: e2e Playwright (Bloque C)
 
-- [ ] T077 [US6] `apps/web/e2e/pago-mercadopago.spec.ts` a 375 px (patrón de `compra-multivendedor.spec.ts` y `pedidos-helpers.ts`): con el proveedor simulado (la API de pruebas con `MP_MODO=sandbox` y `PasarelaMemoria`, o interceptando la navegación a `sandbox_init_point`), carrito con 2 puestos → "Pagar con Mercado Pago" → se llega a la dirección de pago; "Resultado del pago" aprobado, rechazado con reintento y pendiente (simulando el retorno); el comerciante ve el subpedido solo tras pagar y marca LISTO; el admin ve un reembolso FALLIDO y lo reintenta; sin desplazamiento horizontal a 360, 375 y 412 px (`"SC-008 ..."`).
-- [ ] T078 Ejecutar `pnpm --filter web exec playwright test` y `pnpm lint`, `pnpm build`, `pnpm test` en verde; ampliar `apps/web/e2e/compra-multivendedor.spec.ts` si el flujo de confirmación cambió (adaptar, no debilitar).
+- [x] T077 [US6] `apps/web/e2e/pago-mercadopago.spec.ts` a 375 px (patrón de `compra-multivendedor.spec.ts` y `pedidos-helpers.ts`): con el proveedor simulado (la API de pruebas con `MP_MODO=sandbox` y `PasarelaMemoria`, o interceptando la navegación a `sandbox_init_point`), carrito con 2 puestos → "Pagar con Mercado Pago" → se llega a la dirección de pago; "Resultado del pago" aprobado, rechazado con reintento y pendiente (simulando el retorno); el comerciante ve el subpedido solo tras pagar y marca LISTO; el admin ve un reembolso FALLIDO y lo reintenta; sin desplazamiento horizontal a 360, 375 y 412 px (`"SC-008 ..."`).
+- [x] T078 Ejecutar `pnpm --filter web exec playwright test` y `pnpm lint`, `pnpm build`, `pnpm test` en verde; ampliar `apps/web/e2e/compra-multivendedor.spec.ts` si el flujo de confirmación cambió (adaptar, no debilitar).
 
 **Punto de control (Fase 13)**: e2e en verde.
 

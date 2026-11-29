@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test:web:e2e": "playwright test"
+    "test:web:e2e": "playwright test",
+    "test:web:e2e:pagos": "playwright test -c playwright.pagos.config.ts"
   },
   "dependencies": {
     "@mercado/shared": "workspace:*",

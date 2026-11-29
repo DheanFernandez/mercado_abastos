@@ -54,6 +54,9 @@ export function NavRol() {
                   <Link href="/admin/pedidos" className={enlace}>
                     Pedidos
                   </Link>
+                  <Link href="/admin/reembolsos" className={enlace}>
+                    Reembolsos
+                  </Link>
                 </>
               )}
               {sesion.usuario.role === Rol.COMERCIANTE && (

@@ -70,5 +70,31 @@ services:
         value: supabase
       - key: STORAGE_BUCKET
         value: mercado-imagenes
+      # --- Spec 008: pago con Mercado Pago Checkout Pro (Sandbox). Ver docs/despliegue-pagos-008.md ---
+      # En producción MP_MODO debe ser sandbox: con `deshabilitado` la API no arranca.
+      - key: MP_MODO
+        value: sandbox
+      # Token de acceso de las credenciales de PRUEBA de la aplicación (vendedor de prueba). Secreto.
+      - key: MP_ACCESS_TOKEN
+        sync: false
+      # Clave secreta del webhook (panel de Mercado Pago → Webhooks). Secreto.
+      - key: MP_WEBHOOK_SECRET
+        sync: false
+      # URL pública de la API + /api/v1/payments/webhook (https). La misma que se registra en el panel.
+      - key: MP_NOTIFICATION_URL
+        sync: false
+      # Origen público de la web + /pedidos (la API añade /<pedido>/resultado-pago), p. ej. https://<web>.vercel.app/pedidos
+      - key: FRONT_URL_PAGO_RESULTADO
+        sync: false
+      - key: PAGO_EXPIRACION_MIN
+        value: '30'
+      - key: ENVIO_TARIFA_FIJA
+        value: '5.00'
+      - key: PLATAFORMA_COMISION_PCT
+        value: '0'
+      - key: PAGOS_RL_WEBHOOK
+        value: 120/60
+      - key: PAGOS_RL_USUARIO
+        value: 60/900
       # AUTH_* y ARGON2_* no se declaran: se usan los valores por defecto (los de la spec).
       # El worker de recuperación (BullMQ) corre dentro de este mismo proceso: no hay servicio aparte.

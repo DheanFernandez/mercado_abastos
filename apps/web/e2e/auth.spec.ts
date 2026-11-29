@@ -100,6 +100,9 @@ test('FR-040 el perfil y el ingreso caben en 375 px sin desplazamiento horizonta
   await sinDesplazamientoHorizontal(page);
 
   await ingresar(page, ADMIN.email, ADMIN.password);
+  // Esperar a que el ingreso termine: navegar a /perfil con el inicio de sesión aún en vuelo lo cancelaba y la
+  // pantalla quedaba sin sesión (carrera de la propia prueba; fallaba solo a veces en la corrida completa).
+  await page.waitForURL((url) => !url.pathname.startsWith('/ingresar'));
   await page.goto('/perfil', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('heading', { name: 'Mi perfil' })).toBeVisible();
   await sinDesplazamientoHorizontal(page);

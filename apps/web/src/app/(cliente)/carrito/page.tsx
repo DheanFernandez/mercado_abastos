@@ -19,6 +19,8 @@ import { useCarrito } from '@/lib/carrito/use-carrito';
 import { formatoPrecio } from '@/lib/catalogo/precio';
 import { ApiError, mensajeDeError } from '@/lib/errores';
 import { consultarProductosDelCarrito } from '@/lib/marketplace/api';
+import { irAMercadoPago } from '@/components/pagos/boton-pagar';
+import { iniciarPago } from '@/lib/pagos/api';
 import { crearPedido } from '@/lib/pedidos/api';
 
 type Avisos = Record<string, AvisoLinea>;
@@ -187,6 +189,17 @@ export default function PaginaCarrito() {
       // 201 (nuevo) o 200 (ya creado con esta clave): el carrito se vacía y se va al pedido.
       vaciar();
       olvidarClave();
+      // Spec 008: con el pago habilitado el pedido nace PENDIENTE_PAGO (stock reservado) y se pasa a pagar UNA vez
+      // el total (todos los puestos + envío) en Mercado Pago. Si no se pudo abrir, el pedido sigue pagable en su
+      // detalle (botón "Pagar" y cuenta regresiva).
+      if (pedido.paymentStatus === 'PENDIENTE_PAGO') {
+        try {
+          irAMercadoPago((await iniciarPago(pedido.id)).urlPago);
+          return;
+        } catch {
+          // se sigue al detalle del pedido
+        }
+      }
       router.push(`/pedidos/${pedido.id}`);
     } catch (e) {
       if (e instanceof ApiError && (e.codigo === 'RED' || e.codigo === 'TIEMPO')) {
@@ -329,6 +342,10 @@ export default function PaginaCarrito() {
               <p className="font-medium">
                 Vas a pedir en {grupos.length} {grupos.length === 1 ? 'puesto' : 'puestos'} por un
                 total de {formatoPrecio(total)}.
+              </p>
+              <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                Si el pago en línea está habilitado, se suma el envío y pasas a pagar todo junto con
+                Mercado Pago.
               </p>
               <Boton
                 cargando={enviando}

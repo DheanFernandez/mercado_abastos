@@ -15,9 +15,10 @@ import {
 type Accion = 'aceptar' | 'listo' | 'entregar' | 'rechazar';
 
 /**
- * Acciones del comerciante sobre un subpedido según su estado (FR-013): PENDIENTE → aceptar o rechazar (con
- * motivo), ACEPTADO → marcar listo, LISTO → entregar. La API decide si la transición es válida; si otro
- * cambió el estado, se muestra su mensaje.
+ * Acciones del comerciante sobre un subpedido según su estado (FR-013, spec 008): PENDIENTE → marcar LISTO
+ * directo, aceptar ("en preparación", opcional) o rechazar con motivo; ACEPTADO → marcar listo o rechazar;
+ * LISTO → entregar. Rechazar un subpedido pagado reembolsa su subtotal al cliente. La API decide si la transición
+ * es válida; si otro cambió el estado, se muestra su mensaje.
  */
 export function AccionesSubpedido({
   subpedido,
@@ -58,21 +59,36 @@ export function AccionesSubpedido({
 
   const { status, id } = subpedido;
   if (status !== 'PENDIENTE' && status !== 'ACEPTADO' && status !== 'LISTO') return null;
+  // Un pedido reembolsado por completo es de solo lectura (el historial se conserva, spec 008, FR-012).
+  if (subpedido.orderPaymentStatus === 'REEMBOLSADO') return null;
+  const puedeRechazar = status === 'PENDIENTE' || status === 'ACEPTADO';
 
   return (
     <div className="flex flex-col gap-2">
       {error && <Alerta>{error}</Alerta>}
-      {status === 'PENDIENTE' && !rechazando && (
+      {puedeRechazar && !rechazando && (
         <div className="flex flex-wrap gap-2">
           <Boton
             className="flex-1"
-            cargando={enCurso === 'aceptar'}
-            textoCargando="Aceptando…"
+            cargando={enCurso === 'listo'}
+            textoCargando="Guardando…"
             disabled={enCurso !== null}
-            onClick={() => void ejecutar('aceptar', () => aceptarSubpedido(id))}
+            onClick={() => void ejecutar('listo', () => marcarSubpedidoListo(id))}
           >
-            Aceptar
+            Marcar listo
           </Boton>
+          {status === 'PENDIENTE' && (
+            <Boton
+              className="flex-1"
+              variante="secundario"
+              cargando={enCurso === 'aceptar'}
+              textoCargando="Aceptando…"
+              disabled={enCurso !== null}
+              onClick={() => void ejecutar('aceptar', () => aceptarSubpedido(id))}
+            >
+              Aceptar
+            </Boton>
+          )}
           <Boton
             className="flex-1"
             variante="secundario"
@@ -83,7 +99,12 @@ export function AccionesSubpedido({
           </Boton>
         </div>
       )}
-      {status === 'PENDIENTE' && rechazando && (
+      {status === 'PENDIENTE' && !rechazando && (
+        <p className="text-xs text-zinc-600 dark:text-zinc-400">
+          &ldquo;Aceptar&rdquo; la deja en preparación; puedes marcarla lista directamente.
+        </p>
+      )}
+      {puedeRechazar && rechazando && (
         <div className="flex flex-col gap-2">
           <CampoMotivo
             etiqueta="Motivo del rechazo"
@@ -92,6 +113,9 @@ export function AccionesSubpedido({
             error={errorMotivo}
             maximo={200}
           />
+          <p className="text-xs text-zinc-600 dark:text-zinc-400">
+            Se devuelve el stock y, si el cliente ya pagó, se le reembolsa este puesto.
+          </p>
           <Boton
             variante="peligro"
             cargando={enCurso === 'rechazar'}
@@ -109,14 +133,8 @@ export function AccionesSubpedido({
           </Boton>
         </div>
       )}
-      {status === 'ACEPTADO' && (
-        <Boton
-          cargando={enCurso === 'listo'}
-          textoCargando="Guardando…"
-          onClick={() => void ejecutar('listo', () => marcarSubpedidoListo(id))}
-        >
-          Marcar listo
-        </Boton>
+      {status === 'ACEPTADO' && !rechazando && (
+        <p className="text-xs text-zinc-600 dark:text-zinc-400">En preparación.</p>
       )}
       {status === 'LISTO' && (
         <Boton

@@ -1,3 +1,4 @@
+import { PAGO_TIMEOUT_MS } from '@mercado/shared';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -219,15 +220,20 @@ describe('MercadoPagoPasarela (adaptador real con msw)', () => {
     });
   });
 
-  it('FR-018 una respuesta sin tiempo (más de 10 s) es PAGO_PROVEEDOR_NO_DISPONIBLE', async () => {
+  it('FR-018 una respuesta que no llega a tiempo es PAGO_PROVEEDOR_NO_DISPONIBLE (el tope por defecto es de 10 s)', async () => {
+    // El tope de 10 s es el de producción (PAGO_TIMEOUT_MS); la prueba acorta el del adaptador para no depender
+    // de esperar 10 s reales (que en una máquina cargada era la única prueba inestable).
+    expect(PAGO_TIMEOUT_MS).toBe(10_000);
     servidor.use(
       http.get(`${BASE}/v1/payments/lento`, async () => {
-        await new Promise((r) => setTimeout(r, 11_500));
+        await new Promise((r) => setTimeout(r, 1_500));
         return HttpResponse.json({ id: 1 });
       }),
     );
-    await expect(pasarela.obtenerPago('lento')).rejects.toMatchObject({
+    const inicio = Date.now();
+    await expect(new MercadoPagoPasarela(TOKEN, 300).obtenerPago('lento')).rejects.toMatchObject({
       codigo: 'PAGO_PROVEEDOR_NO_DISPONIBLE',
     });
-  }, 15_000);
+    expect(Date.now() - inicio).toBeLessThan(1_400);
+  });
 });

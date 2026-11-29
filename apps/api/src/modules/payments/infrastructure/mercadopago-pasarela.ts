@@ -32,10 +32,10 @@ function noDisponible(): ErrorDominio {
 }
 
 /** `Promise.race` con un tope duro de 10 s, además del tiempo máximo del SDK. */
-async function conTope<T>(promesa: Promise<T>): Promise<T> {
+async function conTope<T>(promesa: Promise<T>, tiempoMaximoMs: number): Promise<T> {
   let temporizador: NodeJS.Timeout | undefined;
   const tope = new Promise<never>((_, rechazar) => {
-    temporizador = setTimeout(() => rechazar(noDisponible()), PAGO_TIMEOUT_MS);
+    temporizador = setTimeout(() => rechazar(noDisponible()), tiempoMaximoMs);
   });
   try {
     return await Promise.race([promesa, tope]);
@@ -80,11 +80,18 @@ function aPagoProveedor(r: RespuestaPago): PagoProveedor {
 export class MercadoPagoPasarela implements PasarelaPagos {
   private readonly config: MercadoPagoConfig;
 
-  constructor(accessToken: string) {
+  /** `tiempoMaximoMs` es el tope por llamada (10 s por decisión 13); solo las pruebas lo acortan. */
+  constructor(
+    accessToken: string,
+    private readonly tiempoMaximoMs: number = PAGO_TIMEOUT_MS,
+  ) {
     // Sin reintentos automáticos del SDK: el tope total es de 10 s por llamada.
     this.config = new MercadoPagoConfig({
       accessToken,
-      options: { timeout: PAGO_TIMEOUT_MS - 1000, maxRetries: 0 },
+      options: {
+        timeout: tiempoMaximoMs >= 2000 ? tiempoMaximoMs - 1000 : tiempoMaximoMs,
+        maxRetries: 0,
+      },
     });
   }
 
@@ -104,7 +111,10 @@ export class MercadoPagoPasarela implements PasarelaPagos {
       expires: true,
       expiration_date_to: datos.expiraEn.toISOString(),
     };
-    const respuesta = await conTope(new Preference(this.config).create({ body: cuerpo }));
+    const respuesta = await conTope(
+      new Preference(this.config).create({ body: cuerpo }),
+      this.tiempoMaximoMs,
+    );
     if (!respuesta.id || !respuesta.init_point || !respuesta.sandbox_init_point)
       throw noDisponible();
     return {
@@ -115,7 +125,10 @@ export class MercadoPagoPasarela implements PasarelaPagos {
   }
 
   async obtenerPago(mpPaymentId: string): Promise<PagoProveedor> {
-    const respuesta = await conTope(new Payment(this.config).get({ id: mpPaymentId }));
+    const respuesta = await conTope(
+      new Payment(this.config).get({ id: mpPaymentId }),
+      this.tiempoMaximoMs,
+    );
     return aPagoProveedor(respuesta as RespuestaPago);
   }
 
@@ -124,6 +137,7 @@ export class MercadoPagoPasarela implements PasarelaPagos {
       new Payment(this.config).search({
         options: { external_reference: pedidoId, sort: 'date_created', criteria: 'asc', limit: 50 },
       }),
+      this.tiempoMaximoMs,
     );
     return (respuesta.results ?? []).map((r) => aPagoProveedor(r as RespuestaPago));
   }
@@ -135,6 +149,7 @@ export class MercadoPagoPasarela implements PasarelaPagos {
         body: { amount: centimosAMonto(solicitud.montoCents) },
         requestOptions: { idempotencyKey: solicitud.claveIdempotencia },
       }),
+      this.tiempoMaximoMs,
     );
     if (respuesta.id === undefined || respuesta.id === null) throw noDisponible();
     return { mpRefundId: String(respuesta.id) };

@@ -101,8 +101,8 @@ describe('esquemas de pedidos (specs 005+006)', () => {
     expect(ESTADO_HTTP_POR_CODIGO.STOCK_INSUFICIENTE).toBe(409);
   });
 
-  it('FR-024 hay 48 acciones de auditoría (40 + 8)', () => {
-    expect(ACCIONES_AUDITORIA).toHaveLength(48);
+  it('FR-024 hay 62 acciones de auditoría (40 de la 003 + 8 de la 005 + 14 de pago de la 008)', () => {
+    expect(ACCIONES_AUDITORIA).toHaveLength(62);
     for (const a of [
       'PEDIDO_CREADO',
       'SUBPEDIDO_ACEPTADO',
