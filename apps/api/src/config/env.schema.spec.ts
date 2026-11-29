@@ -302,6 +302,20 @@ describe('parseEnv: pago con Mercado Pago (spec 008)', () => {
     ).toContain('MP_NOTIFICATION_URL: debe ser https:// en producción');
   });
 
+  it('fail fast: MP_NOTIFICATION_URL debe terminar en /api/v1/payments/webhook y FRONT_URL_PAGO_RESULTADO en /pedidos', () => {
+    expect(
+      problemsFor({ ...sandbox, MP_NOTIFICATION_URL: 'https://api.ejemplo.pe/payments/webhook' })
+        .message,
+    ).toContain('MP_NOTIFICATION_URL: debe terminar en /api/v1/payments/webhook');
+    expect(
+      problemsFor({ ...sandbox, FRONT_URL_PAGO_RESULTADO: 'http://localhost:3000' }).message,
+    ).toContain('FRONT_URL_PAGO_RESULTADO: debe terminar en /pedidos');
+    expect(
+      parseEnv({ ...sandbox, FRONT_URL_PAGO_RESULTADO: 'http://localhost:3000/pedidos/' })
+        .FRONT_URL_PAGO_RESULTADO,
+    ).toBeDefined();
+  });
+
   it('FR-002 valida la tarifa de envío, la comisión y la expiración', () => {
     expect(parseEnv({ ...valid, ENVIO_TARIFA_FIJA: '7.5' }).ENVIO_TARIFA_FIJA).toBe(750);
     expect(parseEnv({ ...valid, PLATAFORMA_COMISION_PCT: '2.5' }).PLATAFORMA_COMISION_PCT).toBe(

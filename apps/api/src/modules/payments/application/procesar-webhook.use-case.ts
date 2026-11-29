@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { ContextoPeticion } from '../../../common/contexto.js';
 import { ErrorDominio } from '../../../common/domain/error-dominio.js';
 import { APP_CONFIG } from '../../../config/config.module.js';
@@ -28,6 +28,8 @@ export type SalidaWebhook = 'PROCESADO' | 'REPETIDO' | 'IGNORADO';
  */
 @Injectable()
 export class ProcesarWebhookUseCase {
+  private readonly log = new Logger(ProcesarWebhookUseCase.name);
+
   constructor(
     @Inject(PAGOS_REPOSITORY) private readonly pagos: PagosRepository,
     @Inject(PASARELA_PAGOS) private readonly pasarela: PasarelaPagos,
@@ -37,6 +39,13 @@ export class ProcesarWebhookUseCase {
   ) {}
 
   async ejecutar(entrada: EntradaWebhook, ctx: ContextoPeticion): Promise<SalidaWebhook> {
+    // Mercado Pago también avisa de `merchant_order` y del formato IPN: no cambian nada y no traen firma
+    // válida. Se responde 200 (sin reintentos) sin validar firma ni tocar datos. Solo `payment` exige firma.
+    if (entrada.tipo !== 'payment') {
+      this.log.log(`webhook ignorado: tipo=${(entrada.tipo ?? 'ausente').slice(0, 40)}`);
+      return 'IGNORADO';
+    }
+
     const firma = validarFirma({
       xSignature: entrada.xSignature,
       xRequestId: entrada.xRequestId,
@@ -46,6 +55,9 @@ export class ProcesarWebhookUseCase {
     });
     // Sin secreto configurado (modo deshabilitado) ninguna firma puede ser válida.
     if (!firma.valida || !this.config.MP_WEBHOOK_SECRET) {
+      this.log.warn(
+        `webhook rechazado: firma inválida (motivo=${firma.valida ? 'FIRMA' : firma.motivo}, requestId=${ctx.requestId})`,
+      );
       await this.auditoria.registrar({
         accion: 'WEBHOOK_FIRMA_INVALIDA',
         entidadTipo: 'WEBHOOK',
@@ -58,17 +70,24 @@ export class ProcesarWebhookUseCase {
       throw new ErrorDominio('FIRMA_WEBHOOK_INVALIDA', 'La notificación no es válida.');
     }
 
-    if (entrada.tipo !== 'payment') return 'IGNORADO';
-
     const requestId = entrada.xRequestId!.trim();
     const dataId = entrada.dataId!.trim().toLowerCase();
     const evento = await this.pagos.registrarEventoWebhook(requestId, dataId, 'payment');
     if (!evento.nuevo && evento.procesado) return 'REPETIDO';
 
     // La verdad es la respuesta del proveedor, nunca el cuerpo de la notificación.
-    const pago = await this.pasarela.obtenerPago(dataId);
+    let pago;
+    try {
+      pago = await this.pasarela.obtenerPago(dataId);
+    } catch (error) {
+      this.log.warn(
+        `webhook: no se pudo consultar el pago ${dataId.slice(0, 40)} (no encontrado o proveedor caído)`,
+      );
+      throw error;
+    }
 
     if (!pago.referenciaExterna || !esUuid(pago.referenciaExterna)) {
+      this.log.warn(`webhook: pago ${pago.id.slice(0, 40)} sin referencia de pedido válida`);
       await this.auditoria.registrar({
         accion: 'PAGO_INCIDENCIA',
         entidadTipo: 'PAGO',
@@ -83,6 +102,11 @@ export class ProcesarWebhookUseCase {
     }
 
     const resultado = await this.aplicar.ejecutar(pago.referenciaExterna, pago, ctx);
+    if (resultado.resultado === 'INCIDENCIA') {
+      this.log.warn(
+        `webhook: incidencia al aplicar el pago ${pago.id.slice(0, 40)} (pedido no pagable, monto o moneda distintos)`,
+      );
+    }
     const etiqueta =
       resultado.resultado === 'INCIDENCIA'
         ? 'INCIDENCIA'

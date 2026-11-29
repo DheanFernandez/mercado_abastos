@@ -5,6 +5,7 @@ import { BotonPagar } from '@/components/pagos/boton-pagar';
 import { ContadorExpiracion } from '@/components/pagos/contador-expiracion';
 import { Alerta, Boton, Cargando, EnlaceBoton, Pantalla } from '@/components/ui/ui';
 import { CabeceraPedido } from '@/components/pedidos/resumen-pedido';
+import { useAutoVerificarPago } from '@/lib/pagos/use-auto-verificar-pago';
 import { listarMisPedidos } from '@/lib/pedidos/api';
 import { usePaginado } from '@/lib/use-paginado';
 
@@ -26,6 +27,8 @@ function recargarUnaVez(pedidoId: string): void {
 /** Mis pedidos (FR-020): del más reciente al más antiguo, con el estado general derivado de sus puestos. */
 export default function PaginaMisPedidos() {
   const lista = usePaginado(listarMisPedidos, 'mis-pedidos');
+  // Si el aviso de Mercado Pago no llegó, se verifica una vez al cargar y se recarga si el pago ya estaba aprobado.
+  useAutoVerificarPago(lista.items, () => window.location.reload());
   return (
     <Pantalla titulo="Mis pedidos" ancho="max-w-3xl">
       {lista.cargando && <Cargando />}
