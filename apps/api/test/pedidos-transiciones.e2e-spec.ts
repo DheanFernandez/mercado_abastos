@@ -1,4 +1,4 @@
-import type { AccionSubpedido, EstadoSubpedido } from '@mercado/shared';
+import { ACCIONES_SUBPEDIDO, type AccionSubpedido, type EstadoSubpedido } from '@mercado/shared';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { derivarEstadoPedido } from '../src/modules/orders/domain/estado-pedido.js';
@@ -20,6 +20,15 @@ import {
   stockDe,
   subpedidosDe,
 } from './setup/pedidos-sql.js';
+import {
+  entregarComoRepartidor,
+  marcarPagado,
+  pinDe,
+  recogerApi,
+  repartidor,
+  tomarApi,
+} from './setup/entregas.js';
+import { entregarApi } from './setup/entregas.js';
 import { API } from './setup/mercado.js';
 import {
   escenarioPedidos,
@@ -38,11 +47,13 @@ const ESTADOS: EstadoSubpedido[] = [
   'PENDIENTE',
   'ACEPTADO',
   'LISTO',
+  'RECOGIDO',
   'ENTREGADO',
   'CANCELADO',
   'RECHAZADO',
 ];
-const ACCIONES: AccionSubpedido[] = ['ACEPTAR', 'RECHAZAR', 'MARCAR_LISTO', 'ENTREGAR', 'CANCELAR'];
+// Spec 009: ENTREGAR ya no es una acción del comerciante; se sigue probando para comprobar que la función SQL la rechaza.
+const ACCIONES = [...ACCIONES_SUBPEDIDO, 'ENTREGAR'] as unknown as AccionSubpedido[];
 const ROLES: RolDeTransicion[] = ['CLIENTE', 'COMERCIANTE'];
 
 const sql = conectar();
@@ -76,7 +87,7 @@ describe('VIII matriz exhaustiva de transiciones: SQL contra dominio', () => {
 
   const total = ESTADOS.length * ACCIONES.length * ROLES.length;
 
-  it(`VIII ${total} combinaciones (6 estados × 5 acciones × 2 roles): la función SQL permite y rechaza exactamente lo que dice transiciones.ts`, async () => {
+  it(`VIII ${total} combinaciones (7 estados × 5 acciones × 2 roles): la función SQL permite y rechaza exactamente lo que dice transiciones.ts`, async () => {
     const divergencias: string[] = [];
     let permitidas = 0;
     let rechazadas = 0;
@@ -129,7 +140,7 @@ describe('VIII matriz exhaustiva de transiciones: SQL contra dominio', () => {
     console.info(
       `[T044] ${total} combinaciones: ${permitidas} permitidas, ${rechazadas} rechazadas, ${divergencias.length} divergencias`,
     );
-    expect(permitidas).toBe(7); // 5 de la 005 + PENDIENTE→LISTO y ACEPTADO→RECHAZADO (spec 008)
+    expect(permitidas).toBe(6); // 5 de la 005 + PENDIENTE→LISTO y ACEPTADO→RECHAZADO (spec 008) − ENTREGAR (spec 009)
     expect(divergencias).toEqual([]);
   });
 
@@ -192,13 +203,24 @@ describe('VIII transiciones por API: 409, devolución única, subpedidos indepen
   it('FR-016 una transición inválida responde 409 TRANSICION_INVALIDA con details { estadoActual, accion }', async () => {
     const p = await pedidoDeDos(t, e);
     const sa = subpedidoDe(p, e.puestoA.id).id;
-    // Spec 008: PENDIENTE sí pasa a LISTO directo; lo que no se puede es entregar sin estar LISTO.
-    const r = await comerciante(sa, 'deliver').expect(409);
+    await comerciante(sa, 'accept').expect(200);
+    const r = await comerciante(sa, 'accept').expect(409);
     expect(r.body).toMatchObject({
       statusCode: 409,
       code: 'TRANSICION_INVALIDA',
-      details: { estadoActual: 'PENDIENTE', accion: 'ENTREGAR' },
+      details: { estadoActual: 'ACEPTADO', accion: 'ACEPTAR' },
     });
+  });
+
+  it('FR-007 spec 009: el comerciante ya no puede entregar (la acción no existe) y el subpedido sigue como estaba', async () => {
+    const p = await pedidoDeDos(t, e);
+    const sa = subpedidoDe(p, e.puestoA.id).id;
+    await comerciante(sa, 'ready').expect(200);
+    await comerciante(sa, 'deliver').expect(404);
+    const [fila] = await t.sql<
+      { status: string }[]
+    >`select status from sub_orders where id = ${sa}`;
+    expect(fila!.status).toBe('LISTO');
   });
 
   it('FR-017 el stock se devuelve una sola vez: repetir cancelar o rechazar → 409 y el stock no vuelve a subir', async () => {
@@ -231,15 +253,14 @@ describe('VIII transiciones por API: 409, devolución única, subpedidos indepen
     expect(Number(await stockEnBd(t, e.platano.id))).toBeCloseTo(platano0, 3); // A volvió
     expect(Number(await stockEnBd(t, e.palta.id))).toBe(palta0 - 2); // B sigue descontado
 
-    // B sigue operativo: aceptar, listo y entregar no devuelven nada.
+    // B sigue operativo: aceptar y listo no devuelven nada.
     const sb = subpedidoDe(p, e.puestoB.id).id;
     await comerciante(sb, 'accept', e.b).expect(200);
     await comerciante(sb, 'ready', e.b).expect(200);
-    await comerciante(sb, 'deliver', e.b).expect(200);
     expect(Number(await stockEnBd(t, e.palta.id))).toBe(palta0 - 2);
   });
 
-  it('FR-018 el estado del pedido recorre PENDIENTE → EN_PROCESO → LISTO → ENTREGADO', async () => {
+  it('FR-018 el estado del pedido recorre PENDIENTE → EN_PROCESO → LISTO → EN_PROCESO (recogido) → ENTREGADO', async () => {
     const p = await pedidoDeDos(t, e);
     const sa = subpedidoDe(p, e.puestoA.id).id;
     const sb = subpedidoDe(p, e.puestoB.id).id;
@@ -251,9 +272,15 @@ describe('VIII transiciones por API: 409, devolución única, subpedidos indepen
     await comerciante(sb, 'accept', e.b).expect(200);
     await comerciante(sb, 'ready', e.b).expect(200);
     expect(await estadoDePedido(p.id)).toBe('LISTO');
-    await comerciante(sa, 'deliver').expect(200);
-    expect(await estadoDePedido(p.id)).toBe('LISTO'); // B aún LISTO
-    await comerciante(sb, 'deliver', e.b).expect(200);
+    // Spec 009: el repartidor recoge en cada puesto y entrega con el PIN del cliente.
+    await marcarPagado(t, p.id);
+    const rep = await repartidor(t);
+    await tomarApi(t, rep, p.id).expect(200);
+    await recogerApi(t, rep, p.id, sa).expect(200);
+    expect(await estadoDePedido(p.id)).toBe('EN_PROCESO'); // A recogido, B aún LISTO
+    await recogerApi(t, rep, p.id, sb).expect(200);
+    expect(await estadoDePedido(p.id)).toBe('EN_PROCESO'); // todo recogido, aún sin entregar
+    await entregarApi(t, rep, p.id, await pinDe(t, p.id)).expect(200);
     expect(await estadoDePedido(p.id)).toBe('ENTREGADO');
   });
 
@@ -270,10 +297,10 @@ describe('VIII transiciones por API: 409, devolución única, subpedidos indepen
     const sa = subpedidoDe(p2, e.puestoA.id).id;
     await comerciante(sa, 'accept').expect(200);
     await comerciante(sa, 'ready').expect(200);
-    await comerciante(sa, 'deliver').expect(200);
     await comerciante(subpedidoDe(p2, e.puestoB.id).id, 'reject', e.b, {
       reason: 'Sin existencias hoy',
     }).expect(200);
+    await entregarComoRepartidor(t, p2.id);
     expect(await estadoDePedido(p2.id)).toBe('ENTREGADO');
   });
 

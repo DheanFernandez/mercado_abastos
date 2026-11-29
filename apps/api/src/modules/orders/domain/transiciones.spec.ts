@@ -17,10 +17,20 @@ describe('máquina de estados del subpedido (FR-016)', () => {
     expect(resolverTransicion('PENDIENTE', 'MARCAR_LISTO', 'CLIENTE')).toBeNull();
   });
 
-  it('FR-016 el comerciante recorre PENDIENTE → ACEPTADO → LISTO → ENTREGADO', () => {
+  it('FR-016 el comerciante recorre PENDIENTE → ACEPTADO → LISTO y ahí termina su parte (spec 009)', () => {
     expect(resolverTransicion('PENDIENTE', 'ACEPTAR', 'COMERCIANTE')).toBe('ACEPTADO');
     expect(resolverTransicion('ACEPTADO', 'MARCAR_LISTO', 'COMERCIANTE')).toBe('LISTO');
-    expect(resolverTransicion('LISTO', 'ENTREGAR', 'COMERCIANTE')).toBe('ENTREGADO');
+    for (const accion of ACCIONES_SUBPEDIDO) {
+      expect(resolverTransicion('LISTO', accion, 'COMERCIANTE'), accion).toBeNull();
+    }
+  });
+
+  it('FR-006 spec 009: un subpedido RECOGIDO no admite rechazo ni cancelación ni ninguna acción de comerciante o cliente', () => {
+    for (const accion of ACCIONES_SUBPEDIDO) {
+      for (const rol of ROLES) {
+        expect(resolverTransicion('RECOGIDO', accion, rol), `${accion} ${rol}`).toBeNull();
+      }
+    }
   });
 
   it('FR-016 el cliente cancela solo desde PENDIENTE y el comerciante rechaza solo desde PENDIENTE o ACEPTADO', () => {
@@ -50,7 +60,7 @@ describe('máquina de estados del subpedido (FR-016)', () => {
     }
   });
 
-  it('FR-019 matriz completa: solo las 7 transiciones de la tabla están permitidas (5 de la 005 + 2 de la spec 008)', () => {
+  it('FR-019 matriz completa: solo las 6 transiciones de la tabla están permitidas (5 de la 005 + 2 de la spec 008 − ENTREGAR de la spec 009)', () => {
     let permitidas = 0;
     for (const estado of ESTADOS_SUBPEDIDO) {
       for (const accion of ACCIONES_SUBPEDIDO) {
@@ -59,8 +69,8 @@ describe('máquina de estados del subpedido (FR-016)', () => {
         }
       }
     }
-    expect(permitidas).toBe(7);
-    expect(TRANSICIONES).toHaveLength(7);
+    expect(permitidas).toBe(6);
+    expect(TRANSICIONES).toHaveLength(6);
   });
 
   it('FR-017 solo CANCELADO y RECHAZADO devuelven el stock', () => {

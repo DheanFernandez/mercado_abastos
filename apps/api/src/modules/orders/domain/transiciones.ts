@@ -1,6 +1,7 @@
 import type { AccionSubpedido, EstadoSubpedido } from '@mercado/shared';
 
-// Máquina de estados del subpedido (specs 005+006, FR-016, data-model.md). Sin dependencias de
+// Máquina de estados del subpedido (specs 005+006+008+009, FR-016, data-model.md). Las acciones del repartidor viven
+// en `entrega.ts`. Sin dependencias de
 // framework. La función SQL `cambiar_estado_subpedido` repite esta misma tabla: una prueba exhaustiva
 // (pedidos-transiciones.e2e-spec.ts) comprueba que ambas coinciden.
 
@@ -21,7 +22,8 @@ export const TRANSICIONES: readonly Transicion[] = [
   { desde: 'PENDIENTE', accion: 'MARCAR_LISTO', rol: 'COMERCIANTE', hacia: 'LISTO' },
   { desde: 'PENDIENTE', accion: 'CANCELAR', rol: 'CLIENTE', hacia: 'CANCELADO' },
   { desde: 'ACEPTADO', accion: 'MARCAR_LISTO', rol: 'COMERCIANTE', hacia: 'LISTO' },
-  { desde: 'LISTO', accion: 'ENTREGAR', rol: 'COMERCIANTE', hacia: 'ENTREGADO' },
+  // Spec 009: LISTO → RECOGIDO y RECOGIDO → ENTREGADO son del repartidor (`recoger_subpedido`, `entregar_pedido`);
+  // el comerciante ya no entrega y un RECOGIDO no admite rechazo ni cancelación.
 ];
 
 /** Estados finales: no admiten ninguna transición. */

@@ -328,9 +328,27 @@ export const MATRIZ: FilaMatriz[] = [
     ruta: `/me/sub-orders/${PRODUCTO_FIJO}/ready`,
     rolesPermitidos: ['COMERCIANTE'],
   },
+  // Spec 009: la entrega con PIN es del repartidor y el resumen/liberación, del admin.
+  { metodo: 'get', ruta: '/me/deliveries/available', rolesPermitidos: ['REPARTIDOR'] },
+  { metodo: 'get', ruta: '/me/deliveries', rolesPermitidos: ['REPARTIDOR'] },
+  { metodo: 'get', ruta: `/me/deliveries/${PRODUCTO_FIJO}`, rolesPermitidos: ['REPARTIDOR'] },
+  { metodo: 'post', ruta: `/me/deliveries/${PRODUCTO_FIJO}/take`, rolesPermitidos: ['REPARTIDOR'] },
   {
     metodo: 'post',
-    ruta: `/me/sub-orders/${PRODUCTO_FIJO}/deliver`,
-    rolesPermitidos: ['COMERCIANTE'],
+    ruta: `/me/deliveries/${PRODUCTO_FIJO}/sub-orders/${PRODUCTO_FIJO}/pickup`,
+    rolesPermitidos: ['REPARTIDOR'],
+  },
+  {
+    metodo: 'post',
+    ruta: `/me/deliveries/${PRODUCTO_FIJO}/deliver`,
+    rolesPermitidos: ['REPARTIDOR'],
+    cuerpo: { pin: '0000' },
+  },
+  { metodo: 'get', ruta: '/admin/summary', rolesPermitidos: ['ADMIN'] },
+  { metodo: 'post', ruta: `/admin/orders/${PRODUCTO_FIJO}/release`, rolesPermitidos: ['ADMIN'] },
+  {
+    metodo: 'post',
+    ruta: `/admin/orders/${PRODUCTO_FIJO}/unlock-delivery`,
+    rolesPermitidos: ['ADMIN'],
   },
 ];

@@ -23,13 +23,22 @@ export const aSubpedidoDto = (s: SubpedidoDetalle, incluirCliente = false): Subp
   subtotalCents: s.subtotalCentimos,
   reason: s.motivo,
   ...(incluirCliente
-    ? { customerName: s.nombreCliente, orderPaymentStatus: s.estadoPagoPedido }
+    ? {
+        customerName: s.nombreCliente,
+        orderPaymentStatus: s.estadoPagoPedido,
+        settledCents: s.montoLiquidadoCentimos,
+      }
     : {}),
   items: s.items.map(aItemDto),
   createdAt: s.creadoEn.toISOString(),
 });
 
-export const aPedidoDto = (p: PedidoDetalle, incluirCliente = false): Pedido => ({
+/** `incluirPin`: solo el cliente dueño ve el PIN de entrega (spec 009, FR-009). */
+export const aPedidoDto = (
+  p: PedidoDetalle,
+  incluirCliente = false,
+  incluirPin = false,
+): Pedido => ({
   id: p.id,
   status: derivarEstadoPedido(p.subpedidos.map((s) => s.estado)),
   totalCents: p.totalCentimos,
@@ -38,6 +47,7 @@ export const aPedidoDto = (p: PedidoDetalle, incluirCliente = false): Pedido => 
   paymentExpiresAt: p.expiraPagoEn ? p.expiraPagoEn.toISOString() : null,
   deliveryMethod: p.metodoEntrega,
   ...(incluirCliente ? { customerName: p.nombreCliente } : {}),
+  ...(incluirPin ? { deliveryPin: p.pinEntrega } : {}),
   subOrders: p.subpedidos.map((s) => aSubpedidoDto(s)),
   createdAt: p.creadoEn.toISOString(),
 });

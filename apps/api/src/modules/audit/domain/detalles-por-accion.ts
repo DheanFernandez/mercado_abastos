@@ -275,6 +275,24 @@ export const DETALLES_POR_ACCION: Record<AccionAuditoria, z.ZodType> = {
     intentos: z.number().int().min(0),
   }),
   WEBHOOK_FIRMA_INVALIDA: z.strictObject({ motivo: z.enum(['CABECERAS', 'FIRMA', 'TS_ANTIGUO']) }),
+  // Spec 009 (repartidor, liquidación y entrega con PIN). Nunca incluyen el PIN ni datos del cliente.
+  PEDIDO_TOMADO: z.strictObject({ pedidoId: uuid, repartidorId: uuid }),
+  PEDIDO_LIBERADO: z.strictObject({ pedidoId: uuid, repartidorId: uuid }),
+  SUBPEDIDO_RECOGIDO: z.strictObject({ pedidoId: uuid, puestoId: uuid, repartidorId: uuid }),
+  LIQUIDACION_REGISTRADA: z.strictObject({
+    pedidoId: uuid,
+    puestoId: uuid,
+    repartidorId: uuid,
+    montoCents: centimos,
+  }),
+  PEDIDO_ENTREGADO: z.strictObject({
+    pedidoId: uuid,
+    repartidorId: uuid,
+    subpedidos: z.number().int().min(1),
+  }),
+  PIN_INCORRECTO: z.strictObject({ pedidoId: uuid, intentos: z.number().int().min(1) }),
+  ENTREGA_BLOQUEADA: z.strictObject({ pedidoId: uuid, intentos: z.number().int().min(1) }),
+  ENTREGA_DESBLOQUEADA: z.strictObject({ pedidoId: uuid }),
 };
 
 /** Rutas de todas las claves de secreto, a cualquier profundidad (p. ej. `cambios.name.token`). */

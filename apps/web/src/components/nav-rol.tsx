@@ -57,6 +57,9 @@ export function NavRol() {
                   <Link href="/admin/reembolsos" className={enlace}>
                     Reembolsos
                   </Link>
+                  <Link href="/admin/resumen" className={enlace}>
+                    Resumen
+                  </Link>
                 </>
               )}
               {sesion.usuario.role === Rol.COMERCIANTE && (
@@ -66,6 +69,16 @@ export function NavRol() {
                   </Link>
                   <Link href="/mi-puesto/pedidos" className={enlace}>
                     Pedidos
+                  </Link>
+                </>
+              )}
+              {sesion.usuario.role === Rol.REPARTIDOR && (
+                <>
+                  <Link href="/entregas/disponibles" className={enlace}>
+                    Disponibles
+                  </Link>
+                  <Link href="/entregas" className={enlace}>
+                    Mis entregas
                   </Link>
                 </>
               )}

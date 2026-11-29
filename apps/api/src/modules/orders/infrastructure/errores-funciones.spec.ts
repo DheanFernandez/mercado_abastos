@@ -9,6 +9,22 @@ const raise = (message: string, detail?: unknown, code = 'P0001') => ({
 });
 
 describe('traducirErrorFuncion (research R12)', () => {
+  it('FR-002 FR-003 spec 009: asignación y entrega se traducen a sus códigos estables', () => {
+    expect(traducirErrorFuncion(raise('PEDIDO_YA_ASIGNADO', {}))).toMatchObject({
+      codigo: 'PEDIDO_YA_ASIGNADO',
+    });
+    expect(traducirErrorFuncion(raise('LIMITE_ENTREGAS_ACTIVAS', { maximo: 3 }))).toMatchObject({
+      codigo: 'LIMITE_ENTREGAS_ACTIVAS',
+      details: { maximo: 3 },
+    });
+    expect(traducirErrorFuncion(raise('ENTREGA_NO_LISTA', { pendientes: 1 }))).toMatchObject({
+      codigo: 'ENTREGA_NO_LISTA',
+    });
+    expect(
+      traducirErrorFuncion(raise('OPERACION_NO_PERMITIDA', { regla: 'YA_RECOGIDO' })),
+    ).toMatchObject({ codigo: 'OPERACION_NO_PERMITIDA', details: { regla: 'YA_RECOGIDO' } });
+  });
+
   it('FR-013 STOCK_INSUFICIENTE conserva la lista de productos', () => {
     const productos = [
       { productId: 'p1', nombre: 'Palta', solicitado: '13.000', disponible: '12.000' },

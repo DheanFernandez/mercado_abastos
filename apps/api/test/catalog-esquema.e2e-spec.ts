@@ -193,9 +193,9 @@ describe('esquema de la spec 003', () => {
     await expect(sql`delete from stalls where id = ${puesto}`).rejects.toThrow('products_stall_id');
   });
 
-  // Las specs 005+006 ampliaron la lista de 40 a 48 acciones y la spec 008 a 62 (las 40 de la 003 se siguen admitiendo).
+  // Las specs 005+006 ampliaron la lista de 40 a 48 acciones y la spec 008 a 62 y la spec 009 a 70 (las 40 de la 003 se siguen admitiendo).
   it('FR-026 el CHECK de auditoría admite las 40 acciones de la 003 (y las 22 posteriores) y rechaza otra', async () => {
-    expect(ACCIONES_AUDITORIA).toHaveLength(62);
+    expect(ACCIONES_AUDITORIA).toHaveLength(70);
     for (const action of ACCIONES_AUDITORIA) {
       await sql`insert into audit_log (action, actor_role, entity_type, entity_id, result, details)
                 values (${action}, 'SISTEMA', 'PRUEBA', 'x', 'OK', '{}')`.catch((error: Error) => {

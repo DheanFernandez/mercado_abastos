@@ -113,7 +113,7 @@ describe('pedidos pagados: visibles y operables (FR-012, FR-013)', () => {
     ]);
   });
 
-  it('FR-013 PENDIENTE → LISTO directo (sin ACEPTADO) y luego ENTREGADO; ACEPTADO sigue siendo opcional', async () => {
+  it('FR-013 PENDIENTE → LISTO directo (sin ACEPTADO); ACEPTADO sigue siendo opcional; la entrega ya no es del comerciante (spec 009)', async () => {
     const e = await escenarioConPedido(app.t);
     await pagar(e);
     const a = subDe(e, e.puestoA.id).id;
@@ -122,14 +122,7 @@ describe('pedidos pagados: visibles y operables (FR-012, FR-013)', () => {
       .set(e.a.auth)
       .expect(200);
     expect(listo.body.status).toBe('LISTO');
-    expect(
-      (
-        await request(app.t.http)
-          .post(`${API}/me/sub-orders/${a}/deliver`)
-          .set(e.a.auth)
-          .expect(200)
-      ).body.status,
-    ).toBe('ENTREGADO');
+    await request(app.t.http).post(`${API}/me/sub-orders/${a}/deliver`).set(e.a.auth).expect(404);
 
     const b = subDe(e, e.puestoB.id).id;
     await request(app.t.http).post(`${API}/me/sub-orders/${b}/accept`).set(e.b.auth).expect(200);
@@ -148,7 +141,7 @@ describe('pedidos pagados: visibles y operables (FR-012, FR-013)', () => {
       .set(e.a.auth)
       .send({ reason: 'Sin producto hoy' })
       .expect(200);
-    for (const accion of ['accept', 'ready', 'deliver']) {
+    for (const accion of ['accept', 'ready']) {
       await request(app.t.http)
         .post(`${API}/me/sub-orders/${a}/${accion}`)
         .set(e.a.auth)

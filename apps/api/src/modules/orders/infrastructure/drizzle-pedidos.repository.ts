@@ -19,7 +19,7 @@ import type {
 } from '../application/ports/pedidos.repository.js';
 import type { PedidoDetalle, SubpedidoDetalle } from '../domain/tipos.js';
 import { traducirErrorFuncion } from './errores-funciones.js';
-import { orderItems, orders, subOrders } from './schema.js';
+import { orderItems, orders, settlements, subOrders } from './schema.js';
 
 type FilaPedido = typeof orders.$inferSelect & { marca: string };
 type FilaSub = typeof subOrders.$inferSelect & { marca: string };
@@ -230,6 +230,11 @@ export class DrizzlePedidosRepository implements PedidosRepository {
       estadoPago: p.paymentStatus as EstadoPago,
       expiraPagoEn: p.paymentExpiresAt,
       metodoEntrega: 'RECOJO',
+      pinEntrega:
+        (p.paymentStatus === 'PAGADO' || p.paymentStatus === 'REEMBOLSADO_PARCIAL') &&
+        p.deliveredAt === null
+          ? p.deliveryPin
+          : null,
       creadoEn: p.createdAt,
       marca: p.marca,
       subpedidos: detalles.filter((s) => s.pedidoId === p.id),
@@ -247,6 +252,11 @@ export class DrizzlePedidosRepository implements PedidosRepository {
       .from(orderItems)
       .where(inArray(orderItems.subOrderId, ids))
       .orderBy(orderItems.productName, orderItems.id);
+    const liquidaciones = await this.db
+      .select({ subId: settlements.subOrderId, monto: settlements.amountCents })
+      .from(settlements)
+      .where(inArray(settlements.subOrderId, ids));
+    const liquidado = new Map(liquidaciones.map((l) => [l.subId, l.monto]));
     let clientes = pedidosInfo;
     if (!clientes) {
       const pedidos = await this.db
@@ -268,6 +278,7 @@ export class DrizzlePedidosRepository implements PedidosRepository {
       motivo: s.reason,
       nombreCliente: clientes.get(s.orderId)?.nombre ?? '',
       estadoPagoPedido: (clientes.get(s.orderId)?.estadoPago ?? 'NO_APLICA') as EstadoPago,
+      montoLiquidadoCentimos: liquidado.get(s.id) ?? null,
       creadoEn: s.createdAt,
       marca: s.marca,
       items: items

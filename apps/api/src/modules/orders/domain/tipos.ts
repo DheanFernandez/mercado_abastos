@@ -24,6 +24,8 @@ export interface SubpedidoDetalle {
   nombreCliente: string;
   /** Estado de pago del pedido al que pertenece (la bandeja del comerciante muestra "Reembolsado"). */
   estadoPagoPedido: EstadoPago;
+  /** Monto que el repartidor pagó al puesto al recoger (spec 009); `null` si aún no hay liquidación. */
+  montoLiquidadoCentimos: number | null;
   items: ItemDePedido[];
   creadoEn: Date;
   /** `created_at::text` con toda su precisión: clave del cursor de paginación. */
@@ -42,6 +44,8 @@ export interface PedidoDetalle {
   /** Hora límite de pago; `null` si el pago no aplica. */
   expiraPagoEn: Date | null;
   metodoEntrega: 'RECOJO';
+  /** PIN de entrega (spec 009): solo se expone al cliente dueño, mientras el pedido está pagado y sin entregar. */
+  pinEntrega: string | null;
   creadoEn: Date;
   marca: string;
   subpedidos: SubpedidoDetalle[];

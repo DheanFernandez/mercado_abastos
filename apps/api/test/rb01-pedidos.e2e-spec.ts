@@ -73,7 +73,6 @@ describe('RB-01 aislamiento de pedidos y subpedidos', () => {
       cuerpo: { reason: 'Sin existencias hoy' },
     },
     { nombre: 'marcar listo', metodo: 'post', ruta: '/ready', cuerpo: undefined },
-    { nombre: 'entregar', metodo: 'post', ruta: '/deliver', cuerpo: undefined },
   ] as const;
 
   const comoComerciante = async (

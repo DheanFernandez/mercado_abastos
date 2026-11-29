@@ -5,19 +5,14 @@ import { useState } from 'react';
 import { CampoMotivo } from '@/components/market/formulario-motivo';
 import { Alerta, Boton } from '@/components/ui/ui';
 import { mensajeDeError } from '@/lib/errores';
-import {
-  aceptarSubpedido,
-  entregarSubpedido,
-  marcarSubpedidoListo,
-  rechazarSubpedido,
-} from '@/lib/pedidos/api';
+import { aceptarSubpedido, marcarSubpedidoListo, rechazarSubpedido } from '@/lib/pedidos/api';
 
-type Accion = 'aceptar' | 'listo' | 'entregar' | 'rechazar';
+type Accion = 'aceptar' | 'listo' | 'rechazar';
 
 /**
  * Acciones del comerciante sobre un subpedido según su estado (FR-013, spec 008): PENDIENTE → marcar LISTO
  * directo, aceptar ("en preparación", opcional) o rechazar con motivo; ACEPTADO → marcar listo o rechazar;
- * LISTO → entregar. Rechazar un subpedido pagado reembolsa su subtotal al cliente. La API decide si la transición
+ * LISTO → espera al repartidor (la entrega con PIN es suya, spec 009). Rechazar un subpedido pagado reembolsa su subtotal al cliente. La API decide si la transición
  * es válida; si otro cambió el estado, se muestra su mensaje.
  */
 export function AccionesSubpedido({
@@ -137,13 +132,9 @@ export function AccionesSubpedido({
         <p className="text-xs text-zinc-600 dark:text-zinc-400">En preparación.</p>
       )}
       {status === 'LISTO' && (
-        <Boton
-          cargando={enCurso === 'entregar'}
-          textoCargando="Guardando…"
-          onClick={() => void ejecutar('entregar', () => entregarSubpedido(id))}
-        >
-          Entregar
-        </Boton>
+        <p className="text-xs text-zinc-600 dark:text-zinc-400">
+          Esperando al repartidor: lo recoge y te paga.
+        </p>
       )}
     </div>
   );

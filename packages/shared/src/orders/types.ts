@@ -31,6 +31,8 @@ export interface Subpedido {
   customerName?: string;
   /** Solo en la vista del comerciante y del admin: estado de pago del pedido ("Reembolsado", spec 008). */
   orderPaymentStatus?: EstadoPago;
+  /** Solo en la vista del comerciante (spec 009): monto que el repartidor pagó al puesto al recoger; `null` si aún no. */
+  settledCents?: number | null;
   items: ItemPedido[];
   createdAt: string;
 }
@@ -48,6 +50,8 @@ export interface Pedido {
   deliveryMethod: MetodoEntrega;
   /** Solo en la vista del admin. */
   customerName?: string;
+  /** Solo en la vista del cliente dueño (spec 009): PIN de 4 dígitos para recibir; `null` si el pedido no está pagado. */
+  deliveryPin?: string | null;
   subOrders: Subpedido[];
   createdAt: string;
 }

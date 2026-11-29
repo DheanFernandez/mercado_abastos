@@ -63,6 +63,11 @@ export function ResumenSubpedido({
           <span className="font-medium">Motivo:</span> {subpedido.reason}
         </p>
       )}
+      {subpedido.settledCents !== undefined && subpedido.settledCents !== null && (
+        <p className="text-sm font-medium" data-testid="recogido-pagado">
+          Recogido · pagado {formatoPrecio(subpedido.settledCents)}
+        </p>
+      )}
       {children}
     </section>
   );

@@ -11,6 +11,8 @@ export function inicioDe(rol: Rol): string {
   if (rol === Rol.ADMIN) return '/admin/usuarios';
   // Spec 002 (T068): el comerciante empieza en su puesto.
   if (rol === Rol.COMERCIANTE) return '/mi-puesto';
+  // Spec 009: el repartidor empieza en sus entregas.
+  if (rol === Rol.REPARTIDOR) return '/entregas';
   return '/perfil';
 }
 

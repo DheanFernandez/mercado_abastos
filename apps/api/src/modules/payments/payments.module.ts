@@ -12,6 +12,7 @@ import {
 } from './application/pagos-cliente.use-cases.js';
 import { PAGOS_REPOSITORY } from './application/ports/pagos.repository.js';
 import { PASARELA_PAGOS, type PasarelaPagos } from './application/ports/pasarela-pagos.js';
+import { TotalesPagosUseCase } from './application/totales-pagos.use-case.js';
 import { PrepararPagoUseCase } from './application/preparar-pago.use-case.js';
 import { ProcesarWebhookUseCase } from './application/procesar-webhook.use-case.js';
 import {
@@ -53,7 +54,8 @@ import { PaymentsWebhookController } from './presentation/payments-webhook.contr
     EjecutarReembolsosUseCase,
     ListarReembolsosAdminUseCase,
     ReintentarReembolsoUseCase,
+    TotalesPagosUseCase,
   ],
-  exports: [EjecutarReembolsosUseCase],
+  exports: [EjecutarReembolsosUseCase, TotalesPagosUseCase],
 })
 export class PaymentsModule {}

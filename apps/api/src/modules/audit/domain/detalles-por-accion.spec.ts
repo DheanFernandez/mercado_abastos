@@ -121,6 +121,14 @@ const VALIDOS = {
   REEMBOLSO_FALLIDO: { pedidoId: UUID, reembolsoId: UUID, codigoError: 'PROVEEDOR_NO_DISPONIBLE' },
   REEMBOLSO_REINTENTADO: { pedidoId: UUID, reembolsoId: UUID, intentos: 2 },
   WEBHOOK_FIRMA_INVALIDA: { motivo: 'FIRMA' },
+  PEDIDO_TOMADO: { pedidoId: UUID, repartidorId: UUID },
+  PEDIDO_LIBERADO: { pedidoId: UUID, repartidorId: UUID },
+  SUBPEDIDO_RECOGIDO: { pedidoId: UUID, puestoId: UUID, repartidorId: UUID },
+  LIQUIDACION_REGISTRADA: { pedidoId: UUID, puestoId: UUID, repartidorId: UUID, montoCents: 1200 },
+  PEDIDO_ENTREGADO: { pedidoId: UUID, repartidorId: UUID, subpedidos: 2 },
+  PIN_INCORRECTO: { pedidoId: UUID, intentos: 1 },
+  ENTREGA_BLOQUEADA: { pedidoId: UUID, intentos: 5 },
+  ENTREGA_DESBLOQUEADA: { pedidoId: UUID },
 } as const;
 
 // Detalles que deben rechazarse por su forma.
@@ -132,6 +140,11 @@ const INVALIDOS: [keyof typeof VALIDOS, Record<string, unknown>][] = [
     { pedidoId: UUID, reembolsoId: UUID, tipo: 'SUBPEDIDO', montoCents: 1.5 },
   ],
   ['WEBHOOK_FIRMA_INVALIDA', { motivo: 'FIRMA', firma: 'abc' }],
+  ['PEDIDO_ENTREGADO', { pedidoId: UUID, repartidorId: UUID, subpedidos: 2, pin: '1234' }],
+  [
+    'LIQUIDACION_REGISTRADA',
+    { pedidoId: UUID, puestoId: UUID, repartidorId: UUID, montoCents: -1 },
+  ],
   ['LOGIN_FALLIDO', {}],
   ['LOGIN_FALLIDO', { causa: 'OTRA' }],
   ['CUENTA_SUSPENDIDA', {}],

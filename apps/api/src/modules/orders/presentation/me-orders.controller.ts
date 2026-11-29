@@ -49,7 +49,7 @@ export class MeOrdersController {
     @UsuarioActual() usuario: UsuarioAutenticado,
   ): Promise<PaginaPedidos> {
     const r = await this.listarMisPedidos.ejecutar(usuario, pagina);
-    return { items: r.items.map((p) => aPedidoDto(p)), nextCursor: r.siguiente };
+    return { items: r.items.map((p) => aPedidoDto(p, false, true)), nextCursor: r.siguiente };
   }
 
   @Get(':orderId')
@@ -59,7 +59,7 @@ export class MeOrdersController {
     @Param('orderId') orderId: string,
     @UsuarioActual() usuario: UsuarioAutenticado,
   ): Promise<Pedido> {
-    return aPedidoDto(await this.verMiPedido.ejecutar(usuario, orderId));
+    return aPedidoDto(await this.verMiPedido.ejecutar(usuario, orderId), false, true);
   }
 
   @Post(':orderId/sub-orders/:subOrderId/cancel')
@@ -77,6 +77,10 @@ export class MeOrdersController {
     @UsuarioActual() usuario: UsuarioAutenticado,
     @Contexto() ctx: ContextoPeticion,
   ): Promise<Pedido> {
-    return aPedidoDto(await this.cancelarSubpedido.ejecutar(usuario, orderId, subOrderId, ctx));
+    return aPedidoDto(
+      await this.cancelarSubpedido.ejecutar(usuario, orderId, subOrderId, ctx),
+      false,
+      true,
+    );
   }
 }

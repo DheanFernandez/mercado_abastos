@@ -110,6 +110,11 @@ export interface PagosRepository {
   reintentarReembolso(id: string, adminId: string, ctx: ContextoPeticion): Promise<void>;
   listarReembolsos(estados: EstadoReembolso[]): Promise<ReembolsoAdminFila[]>;
   buscarReembolsoAdmin(id: string): Promise<ReembolsoAdminFila | null>;
+  /** Totales del rango [desde, hasta) para el resumen del admin (spec 009): pagos aplicados y reembolsos completados. */
+  totalesDelPeriodo(
+    desde: Date,
+    hasta: Date,
+  ): Promise<{ cobradoCents: number; reembolsadoCents: number }>;
 }
 
 export const PAGOS_REPOSITORY = Symbol('PAGOS_REPOSITORY');
