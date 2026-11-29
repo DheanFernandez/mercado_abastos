@@ -82,8 +82,9 @@ export class VerificarPagoUseCase {
     ctx: ContextoPeticion,
   ): Promise<VerificarPagoRespuesta> {
     if (!esUuid(pedidoId)) throw pedidoNoEncontrado();
-    // Propiedad (y expiración perezosa) antes de salir al proveedor: ajeno → 404 sin consultar nada.
-    await this.pagos.obtenerPagoPedido(pedidoId, clienteId);
+    // Propiedad antes de salir al proveedor (ajeno → 404 sin consultar nada). SIN expirar: un pago aprobado a tiempo
+    // no debe perderse porque la verificación llegó tarde; la expiración se aplica al leer el resultado final.
+    await this.pagos.obtenerPagoPedido(pedidoId, clienteId, false);
 
     const encontrados = await this.pasarela.buscarPagosPorReferencia(pedidoId);
     // Del más antiguo al más reciente: un rechazo anterior no pisa a un pago aprobado posterior.

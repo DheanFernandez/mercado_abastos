@@ -31,7 +31,7 @@ export class ListarReembolsosAdminUseCase {
     if (estado) return this.pagos.listarReembolsos([estado]);
     const filas = await this.pagos.listarReembolsos(['FALLIDO', 'SOLICITADO']);
     const limite = Date.now() - REEMBOLSO_ATASCADO_MS;
-    return filas.filter((f) => f.estado === 'FALLIDO' || f.creadoEn.getTime() < limite);
+    return filas.filter((f) => f.estado === 'FALLIDO' || f.actualizadoEn.getTime() < limite);
   }
 }
 

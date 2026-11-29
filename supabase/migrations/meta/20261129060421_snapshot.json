@@ -1,5 +1,5 @@
 {
-  "id": "a335fba3-9fc2-4f78-923e-09c8b176dd67",
+  "id": "a8164817-6d8e-470a-b17b-d3bf40515a31",
   "prevId": "2ad9c964-c533-4dce-9ae8-43f3f3be25a9",
   "version": "7",
   "dialect": "postgresql",
@@ -2137,6 +2137,12 @@
         },
         "payment_expires_at": {
           "name": "payment_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "paid_at": {
+          "name": "paid_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false

@@ -32,8 +32,12 @@ auditoría), spec 001 (roles, errores uniformes), constitución (principios III,
 4. **Estado de pago** del pedido: `NO_APLICA` (pedidos antiguos), `PENDIENTE_PAGO`, `PAGADO`, `RECHAZADO_PAGO` (último
    intento rechazado; puede reintentar mientras no expire), `EXPIRADO`, `REEMBOLSADO_PARCIAL`, `REEMBOLSADO`. Las
    transiciones ocurren solo en el servidor, de forma atómica y con auditoría.
-5. **Visibilidad**: el comerciante no ve ni puede actuar sobre subpedidos de pedidos que no estén `PAGADO` (ni
-   `REEMBOLSADO_PARCIAL`). El cliente ve su pedido `PENDIENTE_PAGO` con botón "Pagar" y contador de expiración.
+5. **Visibilidad**: el comerciante no ve ni puede actuar sobre subpedidos de pedidos que nunca se pagaron
+   (`PENDIENTE_PAGO`, `RECHAZADO_PAGO`, `EXPIRADO`, y `REEMBOLSADO` sin pago aplicado). Sí conserva su **historial**: los
+   subpedidos de pedidos pagados (`PAGADO`, `REEMBOLSADO_PARCIAL`) y los de pedidos pagados que luego se reembolsaron por
+   completo (`REEMBOLSADO` con pago aplicado) siguen en su bandeja con su estado y la etiqueta "Reembolsado" (de solo
+   lectura). _Ajuste del usuario, 2026-11-29._ El cliente ve su pedido `PENDIENTE_PAGO` con botón "Pagar" y contador de
+   expiración.
 6. **Notificación de pago (webhook)**: endpoint público que valida la firma (HMAC-SHA256 con secreto compartido sobre
    el manifiesto `id:[data.id];request-id:[x-request-id];ts:[ts];`, comparación en tiempo constante; inválida → 401),
    responde 200 rápido, **no confía en el cuerpo** (consulta el pago en Mercado Pago y usa esa respuesta como verdad) y
@@ -180,8 +184,9 @@ puede marcarlo LISTO sin pasar por ACEPTADO.
 
 **Escenarios de aceptación**:
 
-1. **Dado** un pedido no pagado, **cuando** el comerciante lista o abre su subpedido, **entonces** no aparece (404 si
-   accede por id).
+1. **Dado** un pedido nunca pagado (sin pagar, expirado o cancelado antes de pagar), **cuando** el comerciante lista o
+   abre su subpedido, **entonces** no aparece (404 si accede por id); y **dado** un pedido pagado y luego reembolsado,
+   **entonces** su subpedido sigue visible con la etiqueta "Reembolsado".
 2. **Dado** un subpedido PENDIENTE de pedido `PAGADO`, **cuando** pulsa "Marcar LISTO", **entonces** pasa a LISTO.
 3. **Dado** un subpedido PENDIENTE o ACEPTADO, **cuando** lo rechaza con motivo (≤ 200), **entonces** queda RECHAZADO,
    el stock se devuelve y se solicita el reembolso.
@@ -272,8 +277,10 @@ subtotal − comisión`, y reservar `repartidor_id` en el pedido, sin usar estos
 - **FR-011**: El sistema DEBE expirar pedidos `PENDIENTE_PAGO`/`RECHAZADO_PAGO` pasado el tiempo límite (30 min por
   defecto): pedido `EXPIRADO`, subpedidos `CANCELADO` con motivo "Pago no realizado" y stock devuelto, con ejecución
   programada cada 5 min y verificación perezosa al consultar o pagar.
-- **FR-012**: El sistema DEBE ocultar al comerciante los subpedidos de pedidos que no estén `PAGADO` ni
-  `REEMBOLSADO_PARCIAL` y rechazar sus acciones sobre ellos (404).
+- **FR-012**: El sistema DEBE ocultar al comerciante los subpedidos de pedidos que nunca se pagaron y rechazar sus
+  acciones sobre ellos (404). DEBE conservar su historial: los subpedidos de pedidos pagados (incluidos los
+  reembolsados total o parcialmente) siguen visibles con su estado y la etiqueta "Reembolsado", en la bandeja y en el
+  filtro "Historial"; sobre un pedido reembolsado por completo no se puede actuar.
 - **FR-013**: El sistema DEBE permitir al comerciante pasar PENDIENTE → LISTO directamente, mantener ACEPTADO como paso
   opcional, rechazar desde PENDIENTE o ACEPTADO con motivo (≤ 200) y marcar ENTREGADO hasta la Spec 009. Los estados
   finales siguen inmutables.

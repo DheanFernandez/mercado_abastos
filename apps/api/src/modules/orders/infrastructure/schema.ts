@@ -40,6 +40,9 @@ export const orders = pgTable(
     paymentStatus: text('payment_status').notNull().default('NO_APLICA'),
     // Hora límite de pago; NULL si el pago no aplica.
     paymentExpiresAt: timestamp('payment_expires_at', { withTimezone: true }),
+    // Momento en que el pedido se pagó (pago aplicado). Distingue "pagado y luego reembolsado" (el comerciante
+    // conserva su historial) de "nunca pagado" (no lo ve): ambos pueden acabar en REEMBOLSADO (spec 008, FR-012).
+    paidAt: timestamp('paid_at', { withTimezone: true }),
     mpPreferenceId: text('mp_preference_id'),
     mpInitPoint: text('mp_init_point'),
     mpSandboxInitPoint: text('mp_sandbox_init_point'),

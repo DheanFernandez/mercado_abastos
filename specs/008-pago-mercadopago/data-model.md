@@ -9,13 +9,14 @@ columnas en inglés, dinero en **céntimos** (`bigint`), PEN, `timestamptz`, RLS
 
 ### `orders` (añade)
 
-| Columna                                  | Tipo                      | Notas                                                                                                                                                  |
-| ---------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `shipping_cents`                         | bigint NOT NULL DEFAULT 0 | Copia fija del envío. `CHECK >= 0`. `total_cents` = Σ subtotales + `shipping_cents`                                                                    |
-| `courier_id`                             | uuid NULL                 | FK `users(id)`; reservado para la Spec 009, sin uso aquí. **Equivalencia: `courier_id` = `repartidor_id` de la spec** (la base usa columnas en inglés) |
-| `payment_expires_at`                     | timestamptz NULL          | `created_at + PAGO_EXPIRACION_MIN`; NULL en `NO_APLICA`                                                                                                |
-| `mp_preference_id`                       | text NULL                 | Preferencia reutilizable                                                                                                                               |
-| `mp_init_point`, `mp_sandbox_init_point` | text NULL                 | Direcciones de pago (no son secretos)                                                                                                                  |
+| Columna                                  | Tipo                      | Notas                                                                                                                                                                      |
+| ---------------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shipping_cents`                         | bigint NOT NULL DEFAULT 0 | Copia fija del envío. `CHECK >= 0`. `total_cents` = Σ subtotales + `shipping_cents`                                                                                        |
+| `courier_id`                             | uuid NULL                 | FK `users(id)`; reservado para la Spec 009, sin uso aquí. **Equivalencia: `courier_id` = `repartidor_id` de la spec** (la base usa columnas en inglés)                     |
+| `payment_expires_at`                     | timestamptz NULL          | `created_at + PAGO_EXPIRACION_MIN`; NULL en `NO_APLICA`                                                                                                                    |
+| `paid_at`                                | timestamptz NULL          | Cuándo se aplicó el pago. Distingue "pagado y luego reembolsado" (el comerciante conserva su historial) de "nunca pagado" (no lo ve): ambos pueden acabar en `REEMBOLSADO` |
+| `mp_preference_id`                       | text NULL                 | Preferencia reutilizable                                                                                                                                                   |
+| `mp_init_point`, `mp_sandbox_init_point` | text NULL                 | Direcciones de pago (no son secretos)                                                                                                                                      |
 
 - `payment_status`: `CHECK` ampliado a `NO_APLICA`, `PENDIENTE_PAGO`, `PAGADO`, `RECHAZADO_PAGO`, `EXPIRADO`,
   `REEMBOLSADO_PARCIAL`, `REEMBOLSADO` (se hace DROP + ADD del `orders_payment_status_valido`).

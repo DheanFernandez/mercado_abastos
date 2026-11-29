@@ -5,7 +5,7 @@ import {
   type EstadoSubpedido,
   type ModoVenta,
 } from '@mercado/shared';
-import { and, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, or, sql, type SQL } from 'drizzle-orm';
 import type { ContextoPeticion } from '../../../common/contexto.js';
 import { APP_CONFIG } from '../../../config/config.module.js';
 import type { AppConfig } from '../../../config/env.schema.js';
@@ -31,6 +31,16 @@ const MARCA_SUB = sql<string>`${subOrders.createdAt}::text`.as('marca');
 function comoObjeto<T>(valor: unknown): T {
   return (typeof valor === 'string' ? JSON.parse(valor) : valor) as T;
 }
+
+/**
+ * Pedidos que el comerciante ve (spec 008, FR-012): los pagados (PAGADO, REEMBOLSADO_PARCIAL, NO_APLICA) y los
+ * REEMBOLSADO que sí se pagaron (`paid_at`): conserva su historial. Un pedido nunca pagado no existe para él.
+ */
+const visibleParaComerciante = (): SQL =>
+  or(
+    inArray(orders.paymentStatus, [...ESTADOS_PAGO_VISIBLES_COMERCIANTE]),
+    and(eq(orders.paymentStatus, 'REEMBOLSADO'), isNotNull(orders.paidAt)),
+  )!;
 
 const contextoJson = (ctx: ContextoPeticion) =>
   JSON.stringify({ ip: ctx.ip ?? '', requestId: ctx.requestId ?? '' });
@@ -139,10 +149,7 @@ export class DrizzlePedidosRepository implements PedidosRepository {
   ): Promise<SubpedidoDetalle[]> {
     if (puestoIds.length === 0) return [];
     // Spec 008 (FR-012): el comerciante solo ve subpedidos de pedidos pagados.
-    const condiciones: SQL[] = [
-      inArray(subOrders.stallId, puestoIds),
-      inArray(orders.paymentStatus, [...ESTADOS_PAGO_VISIBLES_COMERCIANTE]),
-    ];
+    const condiciones: SQL[] = [inArray(subOrders.stallId, puestoIds), visibleParaComerciante()];
     if (filtro.estado) condiciones.push(eq(subOrders.status, filtro.estado));
     if (filtro.despues) {
       condiciones.push(
@@ -170,7 +177,7 @@ export class DrizzlePedidosRepository implements PedidosRepository {
       inArray(subOrders.stallId, puestoIds),
     ];
     if (!incluirNoPagados) {
-      condiciones.push(inArray(orders.paymentStatus, [...ESTADOS_PAGO_VISIBLES_COMERCIANTE]));
+      condiciones.push(visibleParaComerciante());
     }
     const filas = await this.db
       .select({ sub: subOrders, marca: MARCA_SUB })
@@ -212,7 +219,7 @@ export class DrizzlePedidosRepository implements PedidosRepository {
       .orderBy(subOrders.stallCode);
     const detalles = await this.hidratarSubpedidos(
       subs.map((f) => ({ ...f.sub, marca: f.marca })),
-      new Map(pedidos.map((p) => [p.id, p.customerName])),
+      new Map(pedidos.map((p) => [p.id, { nombre: p.customerName, estadoPago: p.paymentStatus }])),
     );
     return pedidos.map((p) => ({
       id: p.id,
@@ -231,7 +238,7 @@ export class DrizzlePedidosRepository implements PedidosRepository {
 
   private async hidratarSubpedidos(
     subs: FilaSub[],
-    nombres?: Map<string, string>,
+    pedidosInfo?: Map<string, { nombre: string; estadoPago: string }>,
   ): Promise<SubpedidoDetalle[]> {
     if (subs.length === 0) return [];
     const ids = subs.map((s) => s.id);
@@ -240,13 +247,15 @@ export class DrizzlePedidosRepository implements PedidosRepository {
       .from(orderItems)
       .where(inArray(orderItems.subOrderId, ids))
       .orderBy(orderItems.productName, orderItems.id);
-    let clientes = nombres;
+    let clientes = pedidosInfo;
     if (!clientes) {
       const pedidos = await this.db
-        .select({ id: orders.id, nombre: orders.customerName })
+        .select({ id: orders.id, nombre: orders.customerName, estadoPago: orders.paymentStatus })
         .from(orders)
         .where(inArray(orders.id, [...new Set(subs.map((s) => s.orderId))]));
-      clientes = new Map(pedidos.map((p) => [p.id, p.nombre]));
+      clientes = new Map(
+        pedidos.map((p) => [p.id, { nombre: p.nombre, estadoPago: p.estadoPago }]),
+      );
     }
     return subs.map((s) => ({
       id: s.id,
@@ -257,7 +266,8 @@ export class DrizzlePedidosRepository implements PedidosRepository {
       estado: s.status as EstadoSubpedido,
       subtotalCentimos: s.subtotalCents,
       motivo: s.reason,
-      nombreCliente: clientes.get(s.orderId) ?? '',
+      nombreCliente: clientes.get(s.orderId)?.nombre ?? '',
+      estadoPagoPedido: (clientes.get(s.orderId)?.estadoPago ?? 'NO_APLICA') as EstadoPago,
       creadoEn: s.createdAt,
       marca: s.marca,
       items: items

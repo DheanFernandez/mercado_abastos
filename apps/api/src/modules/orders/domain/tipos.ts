@@ -22,6 +22,8 @@ export interface SubpedidoDetalle {
   subtotalCentimos: number;
   motivo: string | null;
   nombreCliente: string;
+  /** Estado de pago del pedido al que pertenece (la bandeja del comerciante muestra "Reembolsado"). */
+  estadoPagoPedido: EstadoPago;
   items: ItemDePedido[];
   creadoEn: Date;
   /** `created_at::text` con toda su precisión: clave del cursor de paginación. */

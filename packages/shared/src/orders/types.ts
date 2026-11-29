@@ -29,6 +29,8 @@ export interface Subpedido {
   reason: string | null;
   /** Solo en la vista del comerciante y del admin. */
   customerName?: string;
+  /** Solo en la vista del comerciante y del admin: estado de pago del pedido ("Reembolsado", spec 008). */
+  orderPaymentStatus?: EstadoPago;
   items: ItemPedido[];
   createdAt: string;
 }

@@ -68,6 +68,7 @@ ALTER TABLE "sub_orders" DROP CONSTRAINT "sub_orders_reason_solo_rechazo";--> st
 ALTER TABLE "orders" ADD COLUMN "shipping_cents" bigint DEFAULT 0 NOT NULL;--> statement-breakpoint
 ALTER TABLE "orders" ADD COLUMN "courier_id" uuid;--> statement-breakpoint
 ALTER TABLE "orders" ADD COLUMN "payment_expires_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "orders" ADD COLUMN "paid_at" timestamp with time zone;--> statement-breakpoint
 ALTER TABLE "orders" ADD COLUMN "mp_preference_id" text;--> statement-breakpoint
 ALTER TABLE "orders" ADD COLUMN "mp_init_point" text;--> statement-breakpoint
 ALTER TABLE "orders" ADD COLUMN "mp_sandbox_init_point" text;--> statement-breakpoint
@@ -492,8 +493,11 @@ BEGIN
 END;
 $$;--> statement-breakpoint
 
--- Estado de pago, expiración y reembolsos de un pedido del cliente (con expiración perezosa).
-CREATE FUNCTION "public"."obtener_pago_pedido"(p_pedido_id uuid, p_cliente_id uuid) RETURNS jsonb
+-- Estado de pago, expiración y reembolsos de un pedido del cliente. Con p_expirar (por defecto) aplica la expiración
+-- perezosa; `verificar-pago` lo llama con false para comprobar la propiedad SIN expirar antes de aplicar los pagos que
+-- el proveedor ya tiene aprobados (un pago hecho a tiempo no debe perderse porque la verificación llegó tarde).
+CREATE FUNCTION "public"."obtener_pago_pedido"(p_pedido_id uuid, p_cliente_id uuid, p_expirar boolean DEFAULT true)
+  RETURNS jsonb
   LANGUAGE plpgsql SECURITY DEFINER
   SET search_path = public, pg_temp
 AS $$
@@ -504,7 +508,9 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'NO_ENCONTRADO' USING ERRCODE = 'P0001', DETAIL = '{}';
   END IF;
-  PERFORM expirar_si_vencido(p_pedido_id);
+  IF p_expirar THEN
+    PERFORM expirar_si_vencido(p_pedido_id);
+  END IF;
   SELECT * INTO v_o FROM orders WHERE id = p_pedido_id;
   RETURN jsonb_build_object(
     'pedido_id', v_o.id, 'estado_pago', v_o.payment_status, 'total_cents', v_o.total_cents,
@@ -661,7 +667,7 @@ BEGIN
       jsonb_strip_nulls(jsonb_build_object('pedidoId', p_pedido_id, 'mpPaymentId', left(p_mp_payment_id, 100),
         'motivo', v_motivo, 'esperadoCents', v_o.total_cents, 'recibidoCents', p_monto_cents)), p_ctx);
   ELSIF v_outcome = 'APLICADO' THEN
-    UPDATE orders SET payment_status = 'PAGADO', updated_at = now() WHERE id = p_pedido_id;
+    UPDATE orders SET payment_status = 'PAGADO', paid_at = now(), updated_at = now() WHERE id = p_pedido_id;
     PERFORM auditar_desde_sql(v_o.customer_id, 'PAGO_APROBADO', 'PEDIDO', p_pedido_id::text,
       jsonb_build_object('pedidoId', p_pedido_id, 'mpPaymentId', left(p_mp_payment_id, 100), 'montoCents', p_monto_cents), p_ctx);
   ELSIF v_outcome IN ('DUPLICADO', 'TARDIO') THEN
@@ -822,7 +828,8 @@ END;
 $$;--> statement-breakpoint
 
 -- cambiar_estado_subpedido v2 (spec 008). Misma firma que la de la 005 (se reemplaza). Cambios:
---  * el comerciante solo ve y actúa sobre subpedidos de pedidos PAGADO, REEMBOLSADO_PARCIAL o NO_APLICA (404 si no);
+--  * el comerciante solo ve y actúa sobre subpedidos de pedidos pagados (PAGADO, REEMBOLSADO_PARCIAL, NO_APLICA, o
+--    REEMBOLSADO con paid_at: historial); un pedido nunca pagado responde 404;
 --  * PENDIENTE → LISTO directo (ACEPTADO queda opcional) y rechazo también desde ACEPTADO;
 --  * el cliente solo cancela un subpedido de un pedido pagado (sin pagar se cancela el pedido entero);
 --  * rechazar/cancelar un subpedido de un pedido pagado crea el reembolso SOLICITADO del subtotal en la misma
@@ -873,8 +880,11 @@ BEGIN
 
   -- 2. Orden de bloqueo: pedido → subpedido → productos.
   SELECT * INTO v_o FROM orders WHERE id = v_orden FOR UPDATE;
+  -- Un pedido nunca pagado (PENDIENTE_PAGO, RECHAZADO_PAGO, EXPIRADO, o REEMBOLSADO sin pago aplicado) no existe
+  -- para el comerciante; un pedido pagado y luego reembolsado conserva su historial (paid_at) pero es de solo lectura.
   IF p_actor_rol = 'COMERCIANTE'
-     AND v_o.payment_status NOT IN ('PAGADO', 'REEMBOLSADO_PARCIAL', 'NO_APLICA') THEN
+     AND NOT (v_o.payment_status IN ('PAGADO', 'REEMBOLSADO_PARCIAL', 'NO_APLICA')
+              OR (v_o.payment_status = 'REEMBOLSADO' AND v_o.paid_at IS NOT NULL)) THEN
     RAISE EXCEPTION 'NO_ENCONTRADO' USING ERRCODE = 'P0001', DETAIL = '{}';
   END IF;
   SELECT * INTO v_sub FROM sub_orders WHERE id = p_subpedido_id FOR UPDATE;

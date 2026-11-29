@@ -36,6 +36,7 @@ interface FilaReembolso {
   attempts: number;
   errorCode: string | null;
   createdAt: Date;
+  updatedAt: Date;
 }
 
 const aFila = (r: FilaReembolso): ReembolsoAdminFila => ({
@@ -48,6 +49,7 @@ const aFila = (r: FilaReembolso): ReembolsoAdminFila => ({
   intentos: r.attempts,
   codigoError: r.errorCode,
   creadoEn: r.createdAt,
+  actualizadoEn: r.updatedAt,
 });
 
 /**
@@ -128,7 +130,11 @@ export class DrizzlePagosRepository implements PagosRepository {
     };
   }
 
-  async obtenerPagoPedido(pedidoId: string, clienteId: string): Promise<PagoDelPedido> {
+  async obtenerPagoPedido(
+    pedidoId: string,
+    clienteId: string,
+    expirar = true,
+  ): Promise<PagoDelPedido> {
     const r = await this.llamar<{
       pedido_id: string;
       estado_pago: EstadoPago;
@@ -143,7 +149,9 @@ export class DrizzlePagosRepository implements PagosRepository {
         estado: EstadoReembolso;
         creado_en: string;
       }[];
-    }>(sql`select obtener_pago_pedido(${pedidoId}::uuid, ${clienteId}::uuid) as r`);
+    }>(
+      sql`select obtener_pago_pedido(${pedidoId}::uuid, ${clienteId}::uuid, ${expirar}::boolean) as r`,
+    );
     return {
       pedidoId: r.pedido_id,
       estadoPago: r.estado_pago,

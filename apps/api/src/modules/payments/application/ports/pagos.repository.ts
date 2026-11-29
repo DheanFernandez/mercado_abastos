@@ -72,6 +72,8 @@ export interface ReembolsoAdminFila {
   intentos: number;
   codigoError: string | null;
   creadoEn: Date;
+  /** Última vez que cambió: un SOLICITADO sin cerrar desde hace más de 2 min está atascado. */
+  actualizadoEn: Date;
 }
 
 /** Todas las transiciones de pago son funciones SQL con `FOR UPDATE` (research R3); aquí solo se llaman. */
@@ -86,7 +88,8 @@ export interface PagosRepository {
     preferencia: { id: string; initPoint: string; sandboxInitPoint: string },
     ctx: ContextoPeticion,
   ): Promise<PreferenciaGuardada>;
-  obtenerPagoPedido(pedidoId: string, clienteId: string): Promise<PagoDelPedido>;
+  /** `expirar: false` solo comprueba la propiedad y lee el estado, sin aplicar la expiración perezosa. */
+  obtenerPagoPedido(pedidoId: string, clienteId: string, expirar?: boolean): Promise<PagoDelPedido>;
   cancelarNoPagado(
     pedidoId: string,
     clienteId: string,
