@@ -10,6 +10,7 @@ import { Alerta, Boton, Cargando, EnlaceBoton, Pantalla } from '@/components/ui/
 import { CabeceraPedido, ResumenSubpedido } from '@/components/pedidos/resumen-pedido';
 import { mensajeDeError } from '@/lib/errores';
 import { cancelarPedidoNoPagado, verPagoPedido } from '@/lib/pagos/api';
+import { useAutoVerificarPago } from '@/lib/pagos/use-auto-verificar-pago';
 import { cancelarSubpedido, verMiPedido } from '@/lib/pedidos/api';
 import { useCarga } from '@/lib/use-carga';
 
@@ -147,6 +148,7 @@ function DetallePedido() {
   // Un pedido sin pagar solo se cancela entero; los puestos se cancelan una vez que el pedido está pagado.
   const sinPagar =
     pedido?.paymentStatus === 'PENDIENTE_PAGO' || pedido?.paymentStatus === 'RECHAZADO_PAGO';
+  useAutoVerificarPago(pedido ? [pedido] : [], refrescar);
 
   if (cargando) return <Cargando />;
   if (error || !pedido) {

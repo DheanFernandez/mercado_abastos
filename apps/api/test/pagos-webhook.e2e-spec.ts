@@ -178,6 +178,23 @@ describe('webhook: aplicar pagos (FR-007, FR-008)', () => {
     expect(r).toEqual({ status: 'COMPLETADO', type: 'DUPLICADO' });
   });
 
+  it('un aviso IPN/merchant_order sin firma se ignora con 200 y sin efectos; el de payment sin firma sigue siendo 401', async () => {
+    const e = await escenarioConPedido(app.t);
+    const pago = programarPago(app.pasarela, e.pedido);
+    const ipn = await enviarWebhook(app.t, {
+      query: { topic: 'merchant_order', id: '123' },
+      headers: {},
+    });
+    expect(ipn.status).toBe(200);
+    expect(ipn.body.estado).toBe('IGNORADO');
+    const sinFirma = await enviarWebhook(app.t, {
+      query: { topic: 'payment', id: pago.id },
+      headers: {},
+    });
+    expect(sinFirma.status).toBe(401);
+    expect(await estadoPagoEnBd(app.t, e.pedido.id)).toBe('PENDIENTE_PAGO');
+  });
+
   it('el webhook responde 429 al superar el límite por IP', async () => {
     const t = await crearAppConPago({ env: { PAGOS_RL_WEBHOOK: '3/60' } });
     try {

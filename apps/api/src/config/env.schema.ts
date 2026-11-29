@@ -327,6 +327,27 @@ export const envSchema = baseSchema
         });
       }
     }
+    // Fail fast: dos URLs mal puestas dejaron los avisos de pago en 404 y a los clientes en una pantalla inexistente.
+    if (
+      env.MP_NOTIFICATION_URL !== undefined &&
+      new URL(env.MP_NOTIFICATION_URL).pathname.replace(/\/$/, '') !== '/api/v1/payments/webhook'
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['MP_NOTIFICATION_URL'],
+        message: 'debe terminar en /api/v1/payments/webhook',
+      });
+    }
+    if (
+      env.FRONT_URL_PAGO_RESULTADO !== undefined &&
+      new URL(env.FRONT_URL_PAGO_RESULTADO).pathname.replace(/\/$/, '') !== '/pedidos'
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['FRONT_URL_PAGO_RESULTADO'],
+        message: 'debe terminar en /pedidos',
+      });
+    }
     if (env.EMAIL_PROVIDER === 'brevo') {
       for (const path of ['BREVO_API_KEY', 'EMAIL_FROM'] as const) {
         if (env[path] === undefined) {
