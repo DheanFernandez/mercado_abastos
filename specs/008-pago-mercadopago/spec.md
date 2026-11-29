@@ -38,7 +38,7 @@ auditoría), spec 001 (roles, errores uniformes), constitución (principios III,
    el manifiesto `id:[data.id];request-id:[x-request-id];ts:[ts];`, comparación en tiempo constante; inválida → 401),
    responde 200 rápido, **no confía en el cuerpo** (consulta el pago en Mercado Pago y usa esa respuesta como verdad) y
    exige referencia externa = pedido existente, moneda PEN y monto = total del pedido; si no cuadra, no marca pagado y
-   audita la incidencia. *Aclaración del plan (2026-11-17):* "responder 200 rápido" significa sin trabajo pesado: el aviso
+   audita la incidencia. _Aclaración del plan (2026-11-17):_ "responder 200 rápido" significa sin trabajo pesado: el aviso
    se procesa en la misma petición (una consulta a Mercado Pago y una transacción corta) y se responde 200 al
    terminar; si Mercado Pago no está disponible se responde 503 para que reintente, y el aviso queda sin procesar.
 7. **Idempotencia**: cada pago de Mercado Pago y cada notificación (por su identificador de petición) se registran una
@@ -55,7 +55,7 @@ auditoría), spec 001 (roles, errores uniformes), constitución (principios III,
     reembolsa el subtotal de ese subpedido. Si todos los subpedidos terminan rechazados/cancelados, se reembolsa
     también el envío. Cada reembolso se registra (subpedido o pedido, monto, estado SOLICITADO/COMPLETADO/FALLIDO,
     identificador en Mercado Pago). Si el proveedor falla, queda FALLIDO y el admin puede reintentar.
-    *Aclaración del plan (2026-11-17):* el estado de pago del pedido pasa a `REEMBOLSADO_PARCIAL`/`REEMBOLSADO` cuando el
+    _Aclaración del plan (2026-11-17):_ el estado de pago del pedido pasa a `REEMBOLSADO_PARCIAL`/`REEMBOLSADO` cuando el
     reembolso se **completa** en Mercado Pago, no al solicitarlo; mientras tanto el pedido conserva su estado y el
     reembolso es visible como SOLICITADO/FALLIDO. Lo mismo vale para el reembolso total de un pedido expirado.
 11. **Seguridad**: webhook sin sesión pero con firma y límite de peticiones por IP; crear preferencia y verificar pago
@@ -254,7 +254,7 @@ pedidos → detalle.
   "Envío"), con referencia externa = id del pedido, vencimiento coherente con la expiración y URLs de retorno a
   "Resultado del pago", y reutilizarla en pagos posteriores del mismo pedido.
 - **FR-004**: El sistema DEBE guardar por subpedido la comisión de plataforma (copia fija) y `monto_liquidacion =
-  subtotal − comisión`, y reservar `repartidor_id` en el pedido, sin usar estos campos todavía.
+subtotal − comisión`, y reservar `repartidor_id` en el pedido, sin usar estos campos todavía.
 - **FR-005**: El sistema DEBE gestionar el estado de pago con los valores `NO_APLICA`, `PENDIENTE_PAGO`, `PAGADO`,
   `RECHAZADO_PAGO`, `EXPIRADO`, `REEMBOLSADO_PARCIAL`, `REEMBOLSADO`, con transiciones válidas únicamente en servidor,
   de forma atómica, y auditadas (ampliando la lista de acciones de auditoría permitidas).

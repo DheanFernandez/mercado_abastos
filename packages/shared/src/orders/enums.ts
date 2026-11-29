@@ -25,9 +25,27 @@ export const EstadoPedido = {
 export type EstadoPedido = (typeof EstadoPedido)[keyof typeof EstadoPedido];
 export const ESTADOS_PEDIDO = Object.values(EstadoPedido) as [EstadoPedido, ...EstadoPedido[]];
 
-/** La 008+009 ampliará la lista; por ahora el pago no aplica. */
-export const EstadoPago = { NO_APLICA: 'NO_APLICA' } as const;
+/** Estado de pago del pedido (spec 008). `NO_APLICA`: pedidos anteriores o con el pago deshabilitado. */
+export const EstadoPago = {
+  NO_APLICA: 'NO_APLICA',
+  PENDIENTE_PAGO: 'PENDIENTE_PAGO',
+  PAGADO: 'PAGADO',
+  RECHAZADO_PAGO: 'RECHAZADO_PAGO',
+  EXPIRADO: 'EXPIRADO',
+  REEMBOLSADO_PARCIAL: 'REEMBOLSADO_PARCIAL',
+  REEMBOLSADO: 'REEMBOLSADO',
+} as const;
 export type EstadoPago = (typeof EstadoPago)[keyof typeof EstadoPago];
+export const ESTADOS_PAGO = Object.values(EstadoPago) as [EstadoPago, ...EstadoPago[]];
+
+/** Estados de pago en los que el pedido todavía se puede pagar. */
+export const ESTADOS_PAGO_PAGABLES: readonly EstadoPago[] = ['PENDIENTE_PAGO', 'RECHAZADO_PAGO'];
+/** Estados de pago en los que el comerciante ve y trabaja sus subpedidos (spec 008, FR-012). */
+export const ESTADOS_PAGO_VISIBLES_COMERCIANTE: readonly EstadoPago[] = [
+  'PAGADO',
+  'REEMBOLSADO_PARCIAL',
+  'NO_APLICA',
+];
 
 export const MetodoEntrega = { RECOJO: 'RECOJO' } as const;
 export type MetodoEntrega = (typeof MetodoEntrega)[keyof typeof MetodoEntrega];
@@ -49,6 +67,9 @@ export const ACCIONES_SUBPEDIDO = Object.values(AccionSubpedido) as [
 export const ReglaPedido = {
   PRODUCTO_NO_DISPONIBLE: 'PRODUCTO_NO_DISPONIBLE',
   CLAVE_IDEMPOTENCIA_REUTILIZADA: 'CLAVE_IDEMPOTENCIA_REUTILIZADA',
+  // Spec 008
+  PEDIDO_SIN_PAGAR: 'PEDIDO_SIN_PAGAR',
+  REEMBOLSO_EXCEDE_PAGO: 'REEMBOLSO_EXCEDE_PAGO',
 } as const;
 export type ReglaPedido = (typeof ReglaPedido)[keyof typeof ReglaPedido];
 

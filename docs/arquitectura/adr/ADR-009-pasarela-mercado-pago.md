@@ -29,13 +29,13 @@ registra la liquidación (Spec 009). El cobro con dinero real queda fuera de V1:
 
 ## Alternativas descartadas
 
-| Alternativa                                              | Por qué se descartó                                                                                                                                               |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Split 1:1 con OAuth por comerciante** (marketplace)    | Exige que cada comerciante vincule su cuenta de Mercado Pago y un pago por puesto: contradice el pago único del carrito y complica los reembolsos parciales          |
-| **Split 1:N** (un pago repartido entre varios vendedores) | No accesible con la integración y las cuentas de este proyecto; añadiría dependencia de funciones del proveedor que no podemos validar en Sandbox                    |
+| Alternativa                                                  | Por qué se descartó                                                                                                                                                    |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Split 1:1 con OAuth por comerciante** (marketplace)        | Exige que cada comerciante vincule su cuenta de Mercado Pago y un pago por puesto: contradice el pago único del carrito y complica los reembolsos parciales            |
+| **Split 1:N** (un pago repartido entre varios vendedores)    | No accesible con la integración y las cuentas de este proyecto; añadiría dependencia de funciones del proveedor que no podemos validar en Sandbox                      |
 | **Pago contra entrega** (efectivo o Yape/Plin al repartidor) | No hay cobro previo: pedidos sin pagar retienen stock y se pierden ventas; no permite reembolsos automáticos ni expiración con garantía; riesgo de caja del repartidor |
-| Bricks / Checkout API                                    | Exigen formularios propios y manejo del token de tarjeta en nuestra web (alcance PCI mayor)                                                                       |
-| "Checkout Pro con Orders"                                | Otro modelo de API y de notificaciones; no aporta nada al piloto                                                                                                  |
+| Bricks / Checkout API                                        | Exigen formularios propios y manejo del token de tarjeta en nuestra web (alcance PCI mayor)                                                                            |
+| "Checkout Pro con Orders"                                    | Otro modelo de API y de notificaciones; no aporta nada al piloto                                                                                                       |
 
 ## Consecuencias
 

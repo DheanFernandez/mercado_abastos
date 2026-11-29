@@ -129,7 +129,7 @@ describe('VIII matriz exhaustiva de transiciones: SQL contra dominio', () => {
     console.info(
       `[T044] ${total} combinaciones: ${permitidas} permitidas, ${rechazadas} rechazadas, ${divergencias.length} divergencias`,
     );
-    expect(permitidas).toBe(5); // la tabla del data-model tiene exactamente 5 transiciones
+    expect(permitidas).toBe(7); // 5 de la 005 + PENDIENTE→LISTO y ACEPTADO→RECHAZADO (spec 008)
     expect(divergencias).toEqual([]);
   });
 
@@ -192,13 +192,13 @@ describe('VIII transiciones por API: 409, devolución única, subpedidos indepen
   it('FR-016 una transición inválida responde 409 TRANSICION_INVALIDA con details { estadoActual, accion }', async () => {
     const p = await pedidoDeDos(t, e);
     const sa = subpedidoDe(p, e.puestoA.id).id;
-    const r = await comerciante(sa, 'ready').expect(409); // PENDIENTE no pasa a LISTO sin aceptar
+    // Spec 008: PENDIENTE sí pasa a LISTO directo; lo que no se puede es entregar sin estar LISTO.
+    const r = await comerciante(sa, 'deliver').expect(409);
     expect(r.body).toMatchObject({
       statusCode: 409,
       code: 'TRANSICION_INVALIDA',
-      details: { estadoActual: 'PENDIENTE', accion: 'MARCAR_LISTO' },
+      details: { estadoActual: 'PENDIENTE', accion: 'ENTREGAR' },
     });
-    await comerciante(sa, 'deliver').expect(409);
   });
 
   it('FR-017 el stock se devuelve una sola vez: repetir cancelar o rechazar → 409 y el stock no vuelve a subir', async () => {

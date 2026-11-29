@@ -18,3 +18,6 @@ export * from './orders/carrito.js';
 export type * from './orders/types.js';
 export * from './marketplace/schemas.js';
 export type * from './marketplace/types.js';
+export * from './payments/enums.js';
+export * from './payments/schemas.js';
+export type * from './payments/types.js';

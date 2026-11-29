@@ -31,8 +31,18 @@ export const orders = pgTable(
       .references(() => users.id, { onDelete: 'restrict' }),
     // Copia del nombre al crear: el comerciante ve para quién prepara el pedido, sin leer `users`.
     customerName: text('customer_name').notNull(),
+    // Σ subtotales + `shippingCents` (spec 008).
     totalCents: bigint('total_cents', { mode: 'number' }).notNull(),
+    // Envío fijo, copia fija al crear el pedido (spec 008).
+    shippingCents: bigint('shipping_cents', { mode: 'number' }).notNull().default(0),
+    // Reservado para la Spec 009 (repartidor); courier_id = repartidor_id de la spec.
+    courierId: uuid('courier_id').references(() => users.id, { onDelete: 'restrict' }),
     paymentStatus: text('payment_status').notNull().default('NO_APLICA'),
+    // Hora límite de pago; NULL si el pago no aplica.
+    paymentExpiresAt: timestamp('payment_expires_at', { withTimezone: true }),
+    mpPreferenceId: text('mp_preference_id'),
+    mpInitPoint: text('mp_init_point'),
+    mpSandboxInitPoint: text('mp_sandbox_init_point'),
     deliveryMethod: text('delivery_method').notNull().default('RECOJO'),
     idempotencyKey: uuid('idempotency_key').notNull(),
     requestHash: text('request_hash').notNull(),
@@ -41,11 +51,23 @@ export const orders = pgTable(
   },
   (t) => [
     check('orders_total_positivo', sql`${t.totalCents} > 0`),
-    check('orders_payment_status_valido', sql`${t.paymentStatus} in ('NO_APLICA')`),
+    check(
+      'orders_payment_status_valido',
+      sql`${t.paymentStatus} in ('NO_APLICA', 'PENDIENTE_PAGO', 'PAGADO', 'RECHAZADO_PAGO', 'EXPIRADO', 'REEMBOLSADO_PARCIAL', 'REEMBOLSADO')`,
+    ),
+    check('orders_shipping_no_negativo', sql`${t.shippingCents} >= 0`),
+    check(
+      'orders_expiracion_coherente',
+      sql`${t.paymentStatus} = 'NO_APLICA' or ${t.paymentExpiresAt} is not null`,
+    ),
     check('orders_delivery_method_valido', sql`${t.deliveryMethod} in ('RECOJO')`),
     uniqueIndex('orders_idempotencia_uidx').on(t.customerId, t.idempotencyKey),
     index('orders_cliente_idx').on(t.customerId, t.createdAt.desc(), t.id.desc()),
     index('orders_fecha_idx').on(t.createdAt.desc(), t.id.desc()),
+    // Barrido de pedidos no pagados (spec 008).
+    index('orders_por_expirar_idx')
+      .on(t.paymentExpiresAt)
+      .where(sql`${t.paymentStatus} in ('PENDIENTE_PAGO', 'RECHAZADO_PAGO')`),
   ],
 ).enableRLS();
 
@@ -63,6 +85,13 @@ export const subOrders = pgTable(
     stallName: text('stall_name').notNull(),
     status: text('status').notNull().default('PENDIENTE'),
     subtotalCents: bigint('subtotal_cents', { mode: 'number' }).notNull(),
+    // Comisión de plataforma: copia fija al crear el pedido (spec 008). settlement = monto_liquidacion.
+    commissionPct: numeric('commission_pct', { precision: 5, scale: 2 }).notNull().default('0'),
+    commissionCents: bigint('commission_cents', { mode: 'number' }).notNull().default(0),
+    // monto_liquidacion: columna generada = subtotal − comisión (no puede quedar incoherente).
+    settlementCents: bigint('settlement_cents', { mode: 'number' })
+      .notNull()
+      .generatedAlwaysAs(sql`subtotal_cents - commission_cents`),
     reason: text('reason'),
     createdAt: ahora('created_at'),
     updatedAt: ahora('updated_at'),
@@ -77,10 +106,15 @@ export const subOrders = pgTable(
       'sub_orders_reason_longitud',
       sql`${t.reason} is null or char_length(${t.reason}) between 5 and 200`,
     ),
-    // El motivo solo existe en un rechazo y es obligatorio en él.
+    // RECHAZADO exige motivo; CANCELADO puede llevarlo (p. ej. "Pago no realizado", spec 008); los demás no.
     check(
-      'sub_orders_reason_solo_rechazo',
-      sql`(${t.status} = 'RECHAZADO') = (${t.reason} is not null)`,
+      'sub_orders_reason_por_estado',
+      sql`(${t.status} <> 'RECHAZADO' or ${t.reason} is not null) and (${t.status} in ('RECHAZADO', 'CANCELADO') or ${t.reason} is null)`,
+    ),
+    check('sub_orders_commission_pct_valido', sql`${t.commissionPct} between 0 and 100`),
+    check(
+      'sub_orders_commission_valida',
+      sql`${t.commissionCents} >= 0 and ${t.commissionCents} <= ${t.subtotalCents}`,
     ),
     uniqueIndex('sub_orders_order_stall_uidx').on(t.orderId, t.stallId),
     index('sub_orders_puesto_idx').on(t.stallId, t.status, t.createdAt.desc(), t.id.desc()),

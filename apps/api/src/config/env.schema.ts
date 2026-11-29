@@ -84,6 +84,41 @@ const limite = (porDefecto: string) =>
 const opcional = <T extends z.ZodType>(schema: T) =>
   z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
 
+/** Monto decimal con hasta 2 decimales ("5", "5.5", "5.00") → céntimos enteros. */
+const montoEnCentimos = (porDefecto: string, message: string) =>
+  z.preprocess(
+    (value) => (value === '' || value === undefined ? undefined : value),
+    z
+      .string()
+      .default(porDefecto)
+      .transform((value, ctx) => {
+        const texto = value.trim().replace(',', '.');
+        if (!/^\d{1,7}(\.\d{1,2})?$/.test(texto)) {
+          ctx.addIssue({ code: 'custom', message });
+          return z.NEVER;
+        }
+        return Math.round(Number(texto) * 100);
+      }),
+  );
+
+/** Porcentaje decimal de 0 a 100 con hasta 2 decimales. */
+const porcentaje = (porDefecto: string, message: string) =>
+  z.preprocess(
+    (value) => (value === '' || value === undefined ? undefined : value),
+    z
+      .string()
+      .default(porDefecto)
+      .transform((value, ctx) => {
+        const texto = value.trim().replace(',', '.');
+        const numero = Number(texto);
+        if (!/^\d{1,3}(\.\d{1,2})?$/.test(texto) || numero < 0 || numero > 100) {
+          ctx.addIssue({ code: 'custom', message });
+          return z.NEVER;
+        }
+        return numero;
+      }),
+  );
+
 const origen = (message: string) =>
   z.string().refine((value) => {
     try {
@@ -199,6 +234,34 @@ export const baseSchema = z.object({
   ORDERS_RL_CREAR: limite('30/900'),
   ORDERS_RL_CREAR_IP: limite('300/900'),
 
+  // Spec 008: pago con Mercado Pago Checkout Pro. Los secretos no tienen valor por defecto: con
+  // MP_MODO=sandbox, si faltan, el arranque falla (superRefine). `deshabilitado` es solo para desarrollo y
+  // pruebas: con NODE_ENV=production también falla (un pedido nunca debe quedar sin cobro por una variable olvidada).
+  MP_MODO: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z
+      .enum(['sandbox', 'deshabilitado'], { error: 'debe ser sandbox o deshabilitado' })
+      .default('deshabilitado'),
+  ),
+  MP_ACCESS_TOKEN: opcional(z.string()),
+  MP_WEBHOOK_SECRET: opcional(z.string()),
+  MP_NOTIFICATION_URL: opcional(
+    urlWithProtocol(['https:', 'http:'], 'debe ser una URL http(s)://'),
+  ),
+  // Base de la pantalla "Resultado del pago": la API añade `/<pedido>/resultado-pago`
+  // (p. ej. http://localhost:3000/pedidos).
+  FRONT_URL_PAGO_RESULTADO: opcional(
+    urlWithProtocol(['https:', 'http:'], 'debe ser una URL http(s)://'),
+  ),
+  PAGO_EXPIRACION_MIN: entero(30, 5),
+  ENVIO_TARIFA_FIJA: montoEnCentimos(
+    '5.00',
+    'debe ser un monto en soles con hasta 2 decimales, p. ej. 5.00',
+  ),
+  PLATAFORMA_COMISION_PCT: porcentaje('0', 'debe ser un porcentaje de 0 a 100'),
+  PAGOS_RL_WEBHOOK: limite('120/60'),
+  PAGOS_RL_USUARIO: limite('30/900'),
+
   // Pool de PostgreSQL: una conexión muerta debe fallar rápido (incidente de producción de la 005).
   // Segundos; `idle_timeout` va por debajo del corte por inactividad del pooler de Supabase.
   DB_CONNECT_TIMEOUT_SECONDS: entero(10, 1),
@@ -225,6 +288,41 @@ export const envSchema = baseSchema
           code: 'custom',
           path: ['ALMACEN_IMAGENES'],
           message: 'debe ser supabase en producción',
+        });
+      }
+    }
+    if (env.MP_MODO === 'sandbox') {
+      for (const path of [
+        'MP_ACCESS_TOKEN',
+        'MP_WEBHOOK_SECRET',
+        'MP_NOTIFICATION_URL',
+        'FRONT_URL_PAGO_RESULTADO',
+      ] as const) {
+        if (env[path] === undefined) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [path],
+            message: 'falta (obligatoria con MP_MODO=sandbox)',
+          });
+        }
+      }
+    }
+    if (env.NODE_ENV === 'production') {
+      if (env.MP_MODO === 'deshabilitado') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['MP_MODO'],
+          message: 'no puede ser deshabilitado en producción (debe ser sandbox)',
+        });
+      }
+      if (
+        env.MP_NOTIFICATION_URL !== undefined &&
+        !env.MP_NOTIFICATION_URL.startsWith('https://')
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['MP_NOTIFICATION_URL'],
+          message: 'debe ser https:// en producción',
         });
       }
     }

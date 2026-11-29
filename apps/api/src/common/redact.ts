@@ -20,6 +20,8 @@ const PATRONES: [RegExp, string][] = [
   [/\bBearer\s+[A-Za-z0-9._~+/-]+=*/gi, `Bearer ${REDACTADO}`],
   // JWT sueltos (header.payload.firma en base64url).
   [/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, REDACTADO],
+  // Tokens de acceso de Mercado Pago (APP_USR-… / TEST-…).
+  [/\b(?:APP_USR|TEST)-[A-Za-z0-9-]{16,}/g, REDACTADO],
   // Cookie de refresh.
   [/((?:__Secure-)?mr_rt=)[^;\s"']+/g, `$1${REDACTADO}`],
   // "password":"…", password=…, refreshToken: … (JSON, query o clave=valor).

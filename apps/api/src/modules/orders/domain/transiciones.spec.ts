@@ -11,17 +11,25 @@ import {
 const ROLES: RolDeTransicion[] = ['CLIENTE', 'COMERCIANTE'];
 
 describe('máquina de estados del subpedido (FR-016)', () => {
+  it('FR-013 spec 008: PENDIENTE → LISTO directo (ACEPTADO es opcional) y rechazo también desde ACEPTADO', () => {
+    expect(resolverTransicion('PENDIENTE', 'MARCAR_LISTO', 'COMERCIANTE')).toBe('LISTO');
+    expect(resolverTransicion('ACEPTADO', 'RECHAZAR', 'COMERCIANTE')).toBe('RECHAZADO');
+    expect(resolverTransicion('PENDIENTE', 'MARCAR_LISTO', 'CLIENTE')).toBeNull();
+  });
+
   it('FR-016 el comerciante recorre PENDIENTE → ACEPTADO → LISTO → ENTREGADO', () => {
     expect(resolverTransicion('PENDIENTE', 'ACEPTAR', 'COMERCIANTE')).toBe('ACEPTADO');
     expect(resolverTransicion('ACEPTADO', 'MARCAR_LISTO', 'COMERCIANTE')).toBe('LISTO');
     expect(resolverTransicion('LISTO', 'ENTREGAR', 'COMERCIANTE')).toBe('ENTREGADO');
   });
 
-  it('FR-016 el cliente cancela solo desde PENDIENTE y el comerciante rechaza solo desde PENDIENTE', () => {
+  it('FR-016 el cliente cancela solo desde PENDIENTE y el comerciante rechaza solo desde PENDIENTE o ACEPTADO', () => {
     expect(resolverTransicion('PENDIENTE', 'CANCELAR', 'CLIENTE')).toBe('CANCELADO');
     expect(resolverTransicion('PENDIENTE', 'RECHAZAR', 'COMERCIANTE')).toBe('RECHAZADO');
     for (const estado of ESTADOS_SUBPEDIDO.filter((e) => e !== 'PENDIENTE')) {
       expect(resolverTransicion(estado, 'CANCELAR', 'CLIENTE'), estado).toBeNull();
+    }
+    for (const estado of ESTADOS_SUBPEDIDO.filter((e) => e !== 'PENDIENTE' && e !== 'ACEPTADO')) {
       expect(resolverTransicion(estado, 'RECHAZAR', 'COMERCIANTE'), estado).toBeNull();
     }
   });
@@ -42,7 +50,7 @@ describe('máquina de estados del subpedido (FR-016)', () => {
     }
   });
 
-  it('FR-019 matriz completa: solo las 5 transiciones de la tabla están permitidas', () => {
+  it('FR-019 matriz completa: solo las 7 transiciones de la tabla están permitidas (5 de la 005 + 2 de la spec 008)', () => {
     let permitidas = 0;
     for (const estado of ESTADOS_SUBPEDIDO) {
       for (const accion of ACCIONES_SUBPEDIDO) {
@@ -51,8 +59,8 @@ describe('máquina de estados del subpedido (FR-016)', () => {
         }
       }
     }
-    expect(permitidas).toBe(5);
-    expect(TRANSICIONES).toHaveLength(5);
+    expect(permitidas).toBe(7);
+    expect(TRANSICIONES).toHaveLength(7);
   });
 
   it('FR-017 solo CANCELADO y RECHAZADO devuelven el stock', () => {

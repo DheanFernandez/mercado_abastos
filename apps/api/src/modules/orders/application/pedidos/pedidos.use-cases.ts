@@ -9,6 +9,7 @@ import type { ContextoPeticion } from '../../../../common/contexto.js';
 import { AppException } from '../../../../common/http/app-exception.js';
 import { ErrorDominio } from '../../../../common/domain/error-dominio.js';
 import { AccesoPuestos } from '../../../market/application/acceso-puestos.service.js';
+import { EjecutarReembolsosUseCase } from '../../../payments/application/ejecutar-reembolsos.use-case.js';
 import { codificarCursorFecha, decodificarCursorFecha } from '../../domain/cursor.js';
 import type { Pagina, PedidoDetalle, SubpedidoDetalle } from '../../domain/tipos.js';
 import { MENSAJE_NO_ENCONTRADO } from '../../domain/mensajes.js';
@@ -103,7 +104,10 @@ export class VerMiPedidoUseCase {
 /** El cliente cancela un subpedido PENDIENTE; el stock se devuelve en la función SQL (FR-016, FR-017). */
 @Injectable()
 export class CancelarSubpedidoUseCase {
-  constructor(@Inject(PEDIDOS_REPOSITORY) private readonly pedidos: PedidosRepository) {}
+  constructor(
+    @Inject(PEDIDOS_REPOSITORY) private readonly pedidos: PedidosRepository,
+    private readonly reembolsos: EjecutarReembolsosUseCase,
+  ) {}
 
   async ejecutar(
     cliente: Actor,
@@ -113,7 +117,7 @@ export class CancelarSubpedidoUseCase {
   ): Promise<PedidoDetalle> {
     exigirUuid(pedidoId);
     exigirUuid(subpedidoId);
-    await this.pedidos.cambiarEstado({
+    const r = await this.pedidos.cambiarEstado({
       subpedidoId,
       actorId: cliente.id,
       rol: 'CLIENTE',
@@ -122,6 +126,8 @@ export class CancelarSubpedidoUseCase {
       pedidoId,
       ctx,
     });
+    // Spec 008: si el pedido estaba pagado, el reembolso se ejecuta DESPUÉS de confirmar la cancelación.
+    await this.reembolsos.ejecutar(r.reembolsos, ctx);
     const pedido = await this.pedidos.buscarDeCliente(pedidoId, cliente.id);
     if (!pedido) throw pedidoNoEncontrado();
     return pedido;
@@ -174,6 +180,7 @@ export class CambiarEstadoComercianteUseCase {
   constructor(
     @Inject(PEDIDOS_REPOSITORY) private readonly pedidos: PedidosRepository,
     private readonly acceso: AccesoPuestos,
+    private readonly reembolsos: EjecutarReembolsosUseCase,
   ) {}
 
   async ejecutar(
@@ -185,7 +192,7 @@ export class CambiarEstadoComercianteUseCase {
   ): Promise<SubpedidoDetalle> {
     exigirUuid(subpedidoId);
     // La propiedad se resuelve DENTRO de la función SQL (alcance en el mismo bloqueo): ajeno → 404.
-    await this.pedidos.cambiarEstado({
+    const r = await this.pedidos.cambiarEstado({
       subpedidoId,
       actorId: comerciante.id,
       rol: 'COMERCIANTE',
@@ -194,8 +201,11 @@ export class CambiarEstadoComercianteUseCase {
       pedidoId: null,
       ctx,
     });
+    // Spec 008: rechazar un subpedido pagado crea el reembolso; se ejecuta tras confirmar el rechazo.
+    await this.reembolsos.ejecutar(r.reembolsos, ctx);
     const mios = (await this.acceso.listarPropios(comerciante)).map((f) => f.puesto.id);
-    const sub = await this.pedidos.buscarSubpedidoDePuestos(subpedidoId, mios);
+    // La acción ya se hizo con visibilidad: la respuesta puede mostrarlo aunque el pedido pase a REEMBOLSADO.
+    const sub = await this.pedidos.buscarSubpedidoDePuestos(subpedidoId, mios, true);
     if (!sub) throw pedidoNoEncontrado();
     return sub;
   }

@@ -52,18 +52,18 @@ de leer el estado, y registran la auditoría con `auditar_desde_sql`. `REVOKE AL
 negocio son excepciones `P0001` cuyo mensaje es el código y cuyo `DETAIL` es JSON, traducidas por
 `errores-funciones.ts`.
 
-| Función                                                       | Qué hace                                                                                                                       |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `crear_pedido` v2                                             | Como hoy + envío fijo, `payment_status` inicial, `payment_expires_at`, comisión por subpedido. Reemplaza a la v1 (DROP + CREATE) |
-| `preparar_pago(pedido, cliente)`                              | Propiedad (404), expiración perezosa, valida estado pagable; devuelve datos de la preferencia o la ya creada                    |
-| `registrar_preferencia(pedido, id, init, sandbox)`            | Guarda la preferencia solo si no hay otra (la primera gana)                                                                     |
-| `registrar_pago(pedido, mp_payment_id, …)`                    | Inserta/actualiza `payments` (idempotente) y aplica la matriz de R5                                                             |
-| `registrar_evento_webhook(request_id, mp_payment_id, tipo)`   | `INSERT … ON CONFLICT DO NOTHING`; devuelve si es nuevo o ya procesado                                                          |
-| `expirar_pedido(pedido, motivo, actor)` (interna)             | Subpedidos → `CANCELADO` con motivo, stock devuelto, pedido → `EXPIRADO`                                                        |
-| `expirar_pedidos_no_pagados()`                                | Barrido: `FOR UPDATE SKIP LOCKED`, llama a `expirar_pedido`; devuelve cuántos                                                   |
-| `cancelar_pedido_no_pagado(pedido, cliente)`                  | Expiración anticipada pedida por el cliente (motivo "Cancelado por el cliente")                                                 |
-| `cambiar_estado_subpedido` v2                                 | + PENDIENTE→LISTO directo, rechazo desde ACEPTADO, visibilidad por pago, crea el reembolso `SOLICITADO` en la misma transacción |
-| `completar_reembolso` / `fallar_reembolso` / `reintentar_reembolso` | Cierran o reabren un reembolso y actualizan `payment_status` (parcial/total)                                              |
+| Función                                                             | Qué hace                                                                                                                         |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `crear_pedido` v2                                                   | Como hoy + envío fijo, `payment_status` inicial, `payment_expires_at`, comisión por subpedido. Reemplaza a la v1 (DROP + CREATE) |
+| `preparar_pago(pedido, cliente)`                                    | Propiedad (404), expiración perezosa, valida estado pagable; devuelve datos de la preferencia o la ya creada                     |
+| `registrar_preferencia(pedido, id, init, sandbox)`                  | Guarda la preferencia solo si no hay otra (la primera gana)                                                                      |
+| `registrar_pago(pedido, mp_payment_id, …)`                          | Inserta/actualiza `payments` (idempotente) y aplica la matriz de R5                                                              |
+| `registrar_evento_webhook(request_id, mp_payment_id, tipo)`         | `INSERT … ON CONFLICT DO NOTHING`; devuelve si es nuevo o ya procesado                                                           |
+| `expirar_pedido(pedido, motivo, actor)` (interna)                   | Subpedidos → `CANCELADO` con motivo, stock devuelto, pedido → `EXPIRADO`                                                         |
+| `expirar_pedidos_no_pagados()`                                      | Barrido: `FOR UPDATE SKIP LOCKED`, llama a `expirar_pedido`; devuelve cuántos                                                    |
+| `cancelar_pedido_no_pagado(pedido, cliente)`                        | Expiración anticipada pedida por el cliente (motivo "Cancelado por el cliente")                                                  |
+| `cambiar_estado_subpedido` v2                                       | + PENDIENTE→LISTO directo, rechazo desde ACEPTADO, visibilidad por pago, crea el reembolso `SOLICITADO` en la misma transacción  |
+| `completar_reembolso` / `fallar_reembolso` / `reintentar_reembolso` | Cierran o reabren un reembolso y actualizan `payment_status` (parcial/total)                                                     |
 
 **Razón:** RB-01/RB-03 y el principio IV. **Alternativa descartada:** transiciones en TypeScript con transacciones
 largas: ventanas entre comprobar y escribir.
@@ -110,14 +110,14 @@ cubre), así que no hay que tocar el `body-parser`.
 **Matriz de `registrar_pago`** (estado del pedido × estado del pago del proveedor). El pago se guarda siempre, una
 sola vez por `mp_payment_id`; reprocesarlo con el mismo estado es no-op.
 
-| Pedido                                      | `approved`, monto y moneda correctos                                                                               | `approved`, monto/moneda/referencia mal | `rejected`/`cancelled`                          | `pending`/`in_process`/`authorized` |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------- | ----------------------------------------------- | ----------------------------------- |
-| `PENDIENTE_PAGO` o `RECHAZADO_PAGO`, vigente | → `PAGADO`                                                                                                         | `PAGO_INCIDENCIA`, sin cambio de estado | `PENDIENTE_PAGO` → `RECHAZADO_PAGO`             | sin cambio (se registra)            |
-| vencido por reloj pero aún no barrido        | Si `date_approved ≤ payment_expires_at` → `PAGADO`; si es posterior → expirar y reembolsar total                    | `PAGO_INCIDENCIA`                       | expirar                                         | expirar                             |
-| `EXPIRADO` (incluye cancelado por el cliente) | Reembolso **total** automático; `payment_status` → `REEMBOLSADO` al completarse                                     | `PAGO_INCIDENCIA`                       | sin cambio                                      | sin cambio                          |
-| `PAGADO` / `REEMBOLSADO_PARCIAL`             | Otro `mp_payment_id` aprobado → reembolso **total de ese pago duplicado** (`PAGO_DUPLICADO`); el mismo id → no-op   | `PAGO_INCIDENCIA`                       | sin cambio (un rechazo no revierte un pago)     | sin cambio                          |
-| `REEMBOLSADO`                                | Reembolso total del pago nuevo                                                                                     | `PAGO_INCIDENCIA`                       | sin cambio                                      | sin cambio                          |
-| `NO_APLICA`                                  | `PAGO_INCIDENCIA` (nunca se cobró este pedido)                                                                     | `PAGO_INCIDENCIA`                       | sin cambio                                      | sin cambio                          |
+| Pedido                                        | `approved`, monto y moneda correctos                                                                              | `approved`, monto/moneda/referencia mal | `rejected`/`cancelled`                      | `pending`/`in_process`/`authorized` |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------- | ----------------------------------- |
+| `PENDIENTE_PAGO` o `RECHAZADO_PAGO`, vigente  | → `PAGADO`                                                                                                        | `PAGO_INCIDENCIA`, sin cambio de estado | `PENDIENTE_PAGO` → `RECHAZADO_PAGO`         | sin cambio (se registra)            |
+| vencido por reloj pero aún no barrido         | Si `date_approved ≤ payment_expires_at` → `PAGADO`; si es posterior → expirar y reembolsar total                  | `PAGO_INCIDENCIA`                       | expirar                                     | expirar                             |
+| `EXPIRADO` (incluye cancelado por el cliente) | Reembolso **total** automático; `payment_status` → `REEMBOLSADO` al completarse                                   | `PAGO_INCIDENCIA`                       | sin cambio                                  | sin cambio                          |
+| `PAGADO` / `REEMBOLSADO_PARCIAL`              | Otro `mp_payment_id` aprobado → reembolso **total de ese pago duplicado** (`PAGO_DUPLICADO`); el mismo id → no-op | `PAGO_INCIDENCIA`                       | sin cambio (un rechazo no revierte un pago) | sin cambio                          |
+| `REEMBOLSADO`                                 | Reembolso total del pago nuevo                                                                                    | `PAGO_INCIDENCIA`                       | sin cambio                                  | sin cambio                          |
+| `NO_APLICA`                                   | `PAGO_INCIDENCIA` (nunca se cobró este pedido)                                                                    | `PAGO_INCIDENCIA`                       | sin cambio                                  | sin cambio                          |
 
 **Nota de diseño:** un pago aprobado en tiempo pero que llega después de que el barrido expiró el pedido ya no se
 puede cumplir (el stock volvió al puesto): se reembolsa. Es la regla de la spec; se documenta para que no sorprenda.
@@ -218,14 +218,14 @@ en `MP_MODO=sandbox`.
 
 ## R12. Variables de entorno
 
-| Variable                                                            | Por defecto    | Regla                                                           |
-| ------------------------------------------------------------------- | -------------- | --------------------------------------------------------------- |
-| `MP_MODO`                                                           | `deshabilitado`| `sandbox` \| `deshabilitado`. Con `sandbox`, las cuatro siguientes son obligatorias |
-| `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `MP_NOTIFICATION_URL`, `FRONT_URL_PAGO_RESULTADO` | sin valor | Fail-fast si faltan con `sandbox`; el mensaje solo nombra variables |
-| `PAGO_EXPIRACION_MIN`                                               | 30             | entero ≥ 5                                                      |
-| `ENVIO_TARIFA_FIJA`                                                 | 5.00           | decimal ≥ 0, 2 decimales                                        |
-| `PLATAFORMA_COMISION_PCT`                                           | 0              | decimal de 0 a 100                                              |
-| `PAGOS_RL_WEBHOOK` / `PAGOS_RL_USUARIO`                             | 120/60 / 30/900| "peticiones/segundos" (como `AUTH_RL_*`)                        |
+| Variable                                                                                  | Por defecto     | Regla                                                                               |
+| ----------------------------------------------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------- |
+| `MP_MODO`                                                                                 | `deshabilitado` | `sandbox` \| `deshabilitado`. Con `sandbox`, las cuatro siguientes son obligatorias |
+| `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `MP_NOTIFICATION_URL`, `FRONT_URL_PAGO_RESULTADO` | sin valor       | Fail-fast si faltan con `sandbox`; el mensaje solo nombra variables                 |
+| `PAGO_EXPIRACION_MIN`                                                                     | 30              | entero ≥ 5                                                                          |
+| `ENVIO_TARIFA_FIJA`                                                                       | 5.00            | decimal ≥ 0, 2 decimales                                                            |
+| `PLATAFORMA_COMISION_PCT`                                                                 | 0               | decimal de 0 a 100                                                                  |
+| `PAGOS_RL_WEBHOOK` / `PAGOS_RL_USUARIO`                                                   | 120/60 / 30/900 | "peticiones/segundos" (como `AUTH_RL_*`)                                            |
 
 `MP_MODO` por defecto `deshabilitado` para que el desarrollo y la CI no necesiten credenciales (la spec lo permite:
 secretos sin valor por defecto, obligatorios solo con `sandbox`). **Con `NODE_ENV=production`, `deshabilitado` hace

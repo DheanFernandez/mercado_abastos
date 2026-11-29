@@ -10,7 +10,11 @@ export type AccionLimitada =
   | 'marketplace'
   // `pedido` se cuenta por usuario autenticado (clave userId); `pedido_ip` es el tope alto por IP.
   | 'pedido'
-  | 'pedido_ip';
+  | 'pedido_ip'
+  // Spec 008: webhook de Mercado Pago (por IP); preferencia y verificación de pago (por usuario).
+  | 'pagos_webhook'
+  | 'pagos_preferencia'
+  | 'pagos_verificar';
 
 export interface ResultadoLimite {
   permitido: boolean;

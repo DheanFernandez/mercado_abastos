@@ -16,6 +16,9 @@ interface Transicion {
 export const TRANSICIONES: readonly Transicion[] = [
   { desde: 'PENDIENTE', accion: 'ACEPTAR', rol: 'COMERCIANTE', hacia: 'ACEPTADO' },
   { desde: 'PENDIENTE', accion: 'RECHAZAR', rol: 'COMERCIANTE', hacia: 'RECHAZADO' },
+  // Spec 008: el rechazo también es posible desde ACEPTADO y LISTO se alcanza directo desde PENDIENTE.
+  { desde: 'ACEPTADO', accion: 'RECHAZAR', rol: 'COMERCIANTE', hacia: 'RECHAZADO' },
+  { desde: 'PENDIENTE', accion: 'MARCAR_LISTO', rol: 'COMERCIANTE', hacia: 'LISTO' },
   { desde: 'PENDIENTE', accion: 'CANCELAR', rol: 'CLIENTE', hacia: 'CANCELADO' },
   { desde: 'ACEPTADO', accion: 'MARCAR_LISTO', rol: 'COMERCIANTE', hacia: 'LISTO' },
   { desde: 'LISTO', accion: 'ENTREGAR', rol: 'COMERCIANTE', hacia: 'ENTREGADO' },

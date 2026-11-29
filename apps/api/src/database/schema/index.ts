@@ -6,3 +6,4 @@ export * from '../../modules/market/infrastructure/schema.js';
 export * from '../../modules/catalog/infrastructure/schema.js';
 export * from '../../modules/orders/infrastructure/schema.js';
 export * from '../../modules/inventory/infrastructure/schema.js';
+export * from '../../modules/payments/infrastructure/schema.js';

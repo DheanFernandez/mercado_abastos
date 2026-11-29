@@ -1,7 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { EstadoSubpedido, ModoVenta } from '@mercado/shared';
+import {
+  ESTADOS_PAGO_VISIBLES_COMERCIANTE,
+  type EstadoPago,
+  type EstadoSubpedido,
+  type ModoVenta,
+} from '@mercado/shared';
 import { and, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
 import type { ContextoPeticion } from '../../../common/contexto.js';
+import { APP_CONFIG } from '../../../config/config.module.js';
+import type { AppConfig } from '../../../config/env.schema.js';
 import { DATABASE, type Database } from '../../../database/database.module.js';
 import type {
   FiltroPagina,
@@ -30,7 +37,10 @@ const contextoJson = (ctx: ContextoPeticion) =>
 
 @Injectable()
 export class DrizzlePedidosRepository implements PedidosRepository {
-  constructor(@Inject(DATABASE) private readonly db: Database) {}
+  constructor(
+    @Inject(DATABASE) private readonly db: Database,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+  ) {}
 
   // ---------------------------------------------------------------- Escrituras: funciones SQL
 
@@ -46,7 +56,10 @@ export class DrizzlePedidosRepository implements PedidosRepository {
     try {
       const filas = await this.db.execute<{ r: unknown }>(sql`
         select crear_pedido(${clienteId}::uuid, ${clave}::uuid, ${carga}::jsonb,
-                            ${contextoJson(ctx)}::jsonb) as r`);
+                            ${contextoJson(ctx)}::jsonb,
+                            ${this.config.ENVIO_TARIFA_FIJA}::bigint, ${this.config.PAGO_EXPIRACION_MIN}::int,
+                            ${this.config.PLATAFORMA_COMISION_PCT}::numeric,
+                            ${this.config.MP_MODO === 'sandbox'}::boolean) as r`);
       const r = comoObjeto<{ order_id: string; reutilizado: boolean }>(filas[0]?.r);
       return { pedidoId: r.order_id, reutilizado: r.reutilizado };
     } catch (error) {
@@ -69,10 +82,18 @@ export class DrizzlePedidosRepository implements PedidosRepository {
                                         ${datos.rol}, ${datos.accion}, ${datos.motivo},
                                         ${contextoJson(datos.ctx)}::jsonb,
                                         ${datos.pedidoId}::uuid) as r`);
-      const r = comoObjeto<{ subpedido_id: string; pedido_id: string; estado: EstadoSubpedido }>(
-        filas[0]?.r,
-      );
-      return { subpedidoId: r.subpedido_id, pedidoId: r.pedido_id, estado: r.estado };
+      const r = comoObjeto<{
+        subpedido_id: string;
+        pedido_id: string;
+        estado: EstadoSubpedido;
+        reembolsos?: string[];
+      }>(filas[0]?.r);
+      return {
+        subpedidoId: r.subpedido_id,
+        pedidoId: r.pedido_id,
+        estado: r.estado,
+        reembolsos: r.reembolsos ?? [],
+      };
     } catch (error) {
       throw traducirErrorFuncion(error) ?? error;
     }
@@ -82,6 +103,8 @@ export class DrizzlePedidosRepository implements PedidosRepository {
 
   async buscarDeCliente(pedidoId: string, clienteId: string): Promise<PedidoDetalle | null> {
     if (!esUuid(pedidoId)) return null;
+    // Expiración perezosa (spec 008): un pedido vencido nunca se muestra como pagable.
+    await this.db.execute(sql`select expirar_si_vencido(${pedidoId}::uuid)`);
     const filas = await this.db
       .select({ pedido: orders, marca: MARCA_PEDIDO })
       .from(orders)
@@ -92,6 +115,8 @@ export class DrizzlePedidosRepository implements PedidosRepository {
   }
 
   async listarDeCliente(clienteId: string, filtro: FiltroPagina): Promise<PedidoDetalle[]> {
+    // Expiración perezosa acotada: sus pedidos vencidos salen ya como EXPIRADO.
+    await this.db.execute(sql`select expirar_pedidos_no_pagados(50)`);
     const condiciones: SQL[] = [eq(orders.customerId, clienteId)];
     if (filtro.despues) {
       condiciones.push(
@@ -113,7 +138,11 @@ export class DrizzlePedidosRepository implements PedidosRepository {
     filtro: FiltroPagina & { estado?: EstadoSubpedido },
   ): Promise<SubpedidoDetalle[]> {
     if (puestoIds.length === 0) return [];
-    const condiciones: SQL[] = [inArray(subOrders.stallId, puestoIds)];
+    // Spec 008 (FR-012): el comerciante solo ve subpedidos de pedidos pagados.
+    const condiciones: SQL[] = [
+      inArray(subOrders.stallId, puestoIds),
+      inArray(orders.paymentStatus, [...ESTADOS_PAGO_VISIBLES_COMERCIANTE]),
+    ];
     if (filtro.estado) condiciones.push(eq(subOrders.status, filtro.estado));
     if (filtro.despues) {
       condiciones.push(
@@ -123,6 +152,7 @@ export class DrizzlePedidosRepository implements PedidosRepository {
     const filas = await this.db
       .select({ sub: subOrders, marca: MARCA_SUB })
       .from(subOrders)
+      .innerJoin(orders, eq(orders.id, subOrders.orderId))
       .where(and(...condiciones))
       .orderBy(desc(subOrders.createdAt), desc(subOrders.id))
       .limit(filtro.limite);
@@ -132,12 +162,21 @@ export class DrizzlePedidosRepository implements PedidosRepository {
   async buscarSubpedidoDePuestos(
     subpedidoId: string,
     puestoIds: string[],
+    incluirNoPagados = false,
   ): Promise<SubpedidoDetalle | null> {
     if (!esUuid(subpedidoId) || puestoIds.length === 0) return null;
+    const condiciones: SQL[] = [
+      eq(subOrders.id, subpedidoId),
+      inArray(subOrders.stallId, puestoIds),
+    ];
+    if (!incluirNoPagados) {
+      condiciones.push(inArray(orders.paymentStatus, [...ESTADOS_PAGO_VISIBLES_COMERCIANTE]));
+    }
     const filas = await this.db
       .select({ sub: subOrders, marca: MARCA_SUB })
       .from(subOrders)
-      .where(and(eq(subOrders.id, subpedidoId), inArray(subOrders.stallId, puestoIds)));
+      .innerJoin(orders, eq(orders.id, subOrders.orderId))
+      .where(and(...condiciones));
     return (
       (await this.hidratarSubpedidos(filas.map((f) => ({ ...f.sub, marca: f.marca }))))[0] ?? null
     );
@@ -180,7 +219,9 @@ export class DrizzlePedidosRepository implements PedidosRepository {
       clienteId: p.customerId,
       nombreCliente: p.customerName,
       totalCentimos: p.totalCents,
-      estadoPago: 'NO_APLICA',
+      envioCentimos: p.shippingCents,
+      estadoPago: p.paymentStatus as EstadoPago,
+      expiraPagoEn: p.paymentExpiresAt,
       metodoEntrega: 'RECOJO',
       creadoEn: p.createdAt,
       marca: p.marca,

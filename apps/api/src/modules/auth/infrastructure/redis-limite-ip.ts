@@ -27,7 +27,9 @@ type ClaveLimite =
   | 'AUTH_RL_TOKEN'
   | 'MARKETPLACE_RL_PUBLICO'
   | 'ORDERS_RL_CREAR'
-  | 'ORDERS_RL_CREAR_IP';
+  | 'ORDERS_RL_CREAR_IP'
+  | 'PAGOS_RL_WEBHOOK'
+  | 'PAGOS_RL_USUARIO';
 
 const VARIABLE: Record<AccionLimitada, ClaveLimite> = {
   registro: 'AUTH_RL_REGISTRO',
@@ -39,6 +41,9 @@ const VARIABLE: Record<AccionLimitada, ClaveLimite> = {
   marketplace: 'MARKETPLACE_RL_PUBLICO',
   pedido: 'ORDERS_RL_CREAR',
   pedido_ip: 'ORDERS_RL_CREAR_IP',
+  pagos_webhook: 'PAGOS_RL_WEBHOOK',
+  pagos_preferencia: 'PAGOS_RL_USUARIO',
+  pagos_verificar: 'PAGOS_RL_USUARIO',
 };
 
 const PERMITIDO: ResultadoLimite = { permitido: true, reintentarEnSegundos: 0 };

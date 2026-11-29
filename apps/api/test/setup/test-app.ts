@@ -79,6 +79,8 @@ export interface OpcionesAppPrueba {
   reloj?: Reloj;
   /** Todas las conexiones Redis de la app apuntan a un puerto cerrado. */
   redisCaido?: boolean;
+  /** Variables de entorno adicionales o que sustituyen a las de `testEnv` (p. ej. el pago, spec 008). */
+  env?: Record<string, string>;
   /** Guarda en `logs` todo lo que la app escribe con el Logger de NestJS (SC-008). */
   capturarLogs?: boolean;
   /** Controladores solo de prueba (p. ej. una ruta sin decoradores para probar los guards). */
@@ -125,12 +127,17 @@ const TABLAS = [
   'sub_orders',
   'order_items',
   'stock_movements',
+  // Spec 008 (payments)
+  'payments',
+  'refunds',
+  'webhook_events',
 ];
 
 /** Arranca la API completa con `configurarApp`, contra el PostgreSQL y el Redis de Docker. */
 export async function crearAppPrueba(opciones: OpcionesAppPrueba = {}): Promise<AppPrueba> {
   const config = parseEnv({
     ...process.env,
+    ...opciones.env,
     ...(opciones.redisCaido ? { REDIS_URL: REDIS_CAIDO_URL } : {}),
   });
   let builder = Test.createTestingModule({

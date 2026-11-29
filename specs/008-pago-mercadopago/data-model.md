@@ -9,13 +9,13 @@ columnas en inglés, dinero en **céntimos** (`bigint`), PEN, `timestamptz`, RLS
 
 ### `orders` (añade)
 
-| Columna                | Tipo          | Notas                                                                                                  |
-| ---------------------- | ------------- | ------------------------------------------------------------------------------------------------------ |
-| `shipping_cents`       | bigint NOT NULL DEFAULT 0 | Copia fija del envío. `CHECK >= 0`. `total_cents` = Σ subtotales + `shipping_cents`            |
-| `courier_id`           | uuid NULL     | FK `users(id)`; reservado para la Spec 009, sin uso aquí. **Equivalencia: `courier_id` = `repartidor_id` de la spec** (la base usa columnas en inglés) |
-| `payment_expires_at`   | timestamptz NULL | `created_at + PAGO_EXPIRACION_MIN`; NULL en `NO_APLICA`                                            |
-| `mp_preference_id`     | text NULL     | Preferencia reutilizable                                                                               |
-| `mp_init_point`, `mp_sandbox_init_point` | text NULL | Direcciones de pago (no son secretos)                                                  |
+| Columna                                  | Tipo                      | Notas                                                                                                                                                  |
+| ---------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `shipping_cents`                         | bigint NOT NULL DEFAULT 0 | Copia fija del envío. `CHECK >= 0`. `total_cents` = Σ subtotales + `shipping_cents`                                                                    |
+| `courier_id`                             | uuid NULL                 | FK `users(id)`; reservado para la Spec 009, sin uso aquí. **Equivalencia: `courier_id` = `repartidor_id` de la spec** (la base usa columnas en inglés) |
+| `payment_expires_at`                     | timestamptz NULL          | `created_at + PAGO_EXPIRACION_MIN`; NULL en `NO_APLICA`                                                                                                |
+| `mp_preference_id`                       | text NULL                 | Preferencia reutilizable                                                                                                                               |
+| `mp_init_point`, `mp_sandbox_init_point` | text NULL                 | Direcciones de pago (no son secretos)                                                                                                                  |
 
 - `payment_status`: `CHECK` ampliado a `NO_APLICA`, `PENDIENTE_PAGO`, `PAGADO`, `RECHAZADO_PAGO`, `EXPIRADO`,
   `REEMBOLSADO_PARCIAL`, `REEMBOLSADO` (se hace DROP + ADD del `orders_payment_status_valido`).
@@ -26,11 +26,11 @@ columnas en inglés, dinero en **céntimos** (`bigint`), PEN, `timestamptz`, RLS
 
 ### `sub_orders` (añade)
 
-| Columna            | Tipo                  | Notas                                                            |
-| ------------------ | --------------------- | ---------------------------------------------------------------- |
-| `commission_pct`   | numeric(5,2) NOT NULL DEFAULT 0 | Copia fija de `PLATAFORMA_COMISION_PCT`; `CHECK 0..100`  |
-| `commission_cents` | bigint NOT NULL DEFAULT 0 | `round(subtotal × pct / 100)`; `CHECK >= 0 AND <= subtotal_cents` |
-| `settlement_cents` | bigint NOT NULL       | `subtotal_cents − commission_cents` (`monto_liquidacion`); `CHECK` de igualdad. Relleno: `subtotal_cents` |
+| Columna            | Tipo                            | Notas                                                                                                     |
+| ------------------ | ------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `commission_pct`   | numeric(5,2) NOT NULL DEFAULT 0 | Copia fija de `PLATAFORMA_COMISION_PCT`; `CHECK 0..100`                                                   |
+| `commission_cents` | bigint NOT NULL DEFAULT 0       | `round(subtotal × pct / 100)`; `CHECK >= 0 AND <= subtotal_cents`                                         |
+| `settlement_cents` | bigint NOT NULL                 | `subtotal_cents − commission_cents` (`monto_liquidacion`); `CHECK` de igualdad. Relleno: `subtotal_cents` |
 
 - `sub_orders_reason_solo_rechazo` (hoy: motivo ⇔ `RECHAZADO`) se **reemplaza** por `sub_orders_reason_por_estado`:
   `RECHAZADO` exige motivo; `CANCELADO` puede llevarlo; los demás estados no. La longitud 5–200 se mantiene.
@@ -39,18 +39,18 @@ columnas en inglés, dinero en **céntimos** (`bigint`), PEN, `timestamptz`, RLS
 
 ### `payments` (un pago del proveedor)
 
-| Columna            | Tipo                   | Notas                                                                              |
-| ------------------ | ---------------------- | ---------------------------------------------------------------------------------- |
-| `id`               | uuid PK                |                                                                                    |
-| `order_id`         | uuid NOT NULL FK `orders` | `ON DELETE restrict`. Un pedido puede tener varios pagos (reintentos, duplicados) |
-| `mp_payment_id`    | text NOT NULL          | **UNIQUE** (idempotencia, decisión 7)                                              |
-| `status`           | text NOT NULL          | Del proveedor: `approved`, `rejected`, `pending`, `in_process`, `authorized`, `cancelled`, `refunded`, `charged_back`, `in_mediation` (CHECK lista cerrada; otro valor se guarda como `desconocido`) |
-| `status_detail`    | text NULL              | Máx. 100                                                                           |
-| `amount_cents`     | bigint NOT NULL        | `transaction_amount` convertido a céntimos                                         |
-| `currency`         | text NOT NULL          | Normalmente `PEN`                                                                  |
-| `approved_at`      | timestamptz NULL       | `date_approved` del proveedor                                                      |
-| `outcome`          | text NOT NULL          | `APLICADO`, `REGISTRADO`, `DUPLICADO`, `TARDIO`, `INCIDENCIA`; CHECK lista cerrada |
-| `created_at`, `updated_at` | timestamptz    |                                                                                    |
+| Columna                    | Tipo                      | Notas                                                                                                                                                                                                |
+| -------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                       | uuid PK                   |                                                                                                                                                                                                      |
+| `order_id`                 | uuid NOT NULL FK `orders` | `ON DELETE restrict`. Un pedido puede tener varios pagos (reintentos, duplicados)                                                                                                                    |
+| `mp_payment_id`            | text NOT NULL             | **UNIQUE** (idempotencia, decisión 7)                                                                                                                                                                |
+| `status`                   | text NOT NULL             | Del proveedor: `approved`, `rejected`, `pending`, `in_process`, `authorized`, `cancelled`, `refunded`, `charged_back`, `in_mediation` (CHECK lista cerrada; otro valor se guarda como `desconocido`) |
+| `status_detail`            | text NULL                 | Máx. 100                                                                                                                                                                                             |
+| `amount_cents`             | bigint NOT NULL           | `transaction_amount` convertido a céntimos                                                                                                                                                           |
+| `currency`                 | text NOT NULL             | Normalmente `PEN`                                                                                                                                                                                    |
+| `approved_at`              | timestamptz NULL          | `date_approved` del proveedor                                                                                                                                                                        |
+| `outcome`                  | text NOT NULL             | `APLICADO`, `REGISTRADO`, `DUPLICADO`, `TARDIO`, `INCIDENCIA`; CHECK lista cerrada                                                                                                                   |
+| `created_at`, `updated_at` | timestamptz               |                                                                                                                                                                                                      |
 
 No se guarda ningún dato de tarjeta ni del pagador. Índice `payments_order_idx (order_id)`. Un `payments` por pedido
 con `outcome = 'APLICADO'` como máximo: índice único parcial `payments_un_aplicado_uidx (order_id) WHERE outcome = 'APLICADO'`
@@ -58,35 +58,35 @@ con `outcome = 'APLICADO'` como máximo: índice único parcial `payments_un_apl
 
 ### `webhook_events` (idempotencia de notificaciones)
 
-| Columna         | Tipo            | Notas                                                          |
-| --------------- | --------------- | -------------------------------------------------------------- |
-| `id`            | uuid PK         |                                                                |
-| `request_id`    | text NOT NULL   | `x-request-id`; **UNIQUE**                                     |
-| `mp_payment_id` | text NULL       |                                                                |
-| `topic`         | text NOT NULL   | `payment` u otro (los otros se guardan y se ignoran)           |
-| `received_at`   | timestamptz     | default `now()`                                                |
-| `processed_at`  | timestamptz NULL | NULL = pendiente de procesar (reintento de Mercado Pago)       |
-| `result`        | text NULL       | `APLICADO`, `NO_OP`, `INCIDENCIA`, `IGNORADO`                   |
+| Columna         | Tipo             | Notas                                                    |
+| --------------- | ---------------- | -------------------------------------------------------- |
+| `id`            | uuid PK          |                                                          |
+| `request_id`    | text NOT NULL    | `x-request-id`; **UNIQUE**                               |
+| `mp_payment_id` | text NULL        |                                                          |
+| `topic`         | text NOT NULL    | `payment` u otro (los otros se guardan y se ignoran)     |
+| `received_at`   | timestamptz      | default `now()`                                          |
+| `processed_at`  | timestamptz NULL | NULL = pendiente de procesar (reintento de Mercado Pago) |
+| `result`        | text NULL        | `APLICADO`, `NO_OP`, `INCIDENCIA`, `IGNORADO`            |
 
 Sin cuerpo ni cabeceras guardados (nada sensible). Retención: 30 días, por el job `purgar-webhook-events` de la migración de cron (sin `pg_cron`, no se purga).
 
 ### `refunds`
 
-| Columna            | Tipo                  | Notas                                                                                   |
-| ------------------ | --------------------- | --------------------------------------------------------------------------------------- |
-| `id`               | uuid PK               |                                                                                         |
-| `order_id`         | uuid NOT NULL FK      |                                                                                         |
-| `sub_order_id`     | uuid NULL FK          | NOT NULL si `type = 'SUBPEDIDO'`                                                        |
-| `payment_id`       | uuid NOT NULL FK `payments` | Pago del que se devuelve                                                           |
-| `type`             | text NOT NULL         | `SUBPEDIDO`, `ENVIO`, `TOTAL` (pedido expirado/cancelado), `DUPLICADO`                  |
-| `amount_cents`     | bigint NOT NULL       | `CHECK > 0`                                                                             |
-| `status`           | text NOT NULL         | `SOLICITADO` → `COMPLETADO` \| `FALLIDO`; `FALLIDO` → `SOLICITADO` (reintento)          |
-| `idempotency_key`  | uuid NOT NULL         | Estable; se envía como `X-Idempotency-Key`. UNIQUE                                      |
-| `mp_refund_id`     | text NULL             | Obligatorio con `COMPLETADO` (CHECK)                                                    |
-| `error_code`       | text NULL             | Código sanitizado (`PROVEEDOR_NO_DISPONIBLE`, `RECHAZADO_POR_PROVEEDOR`, …); sin texto libre |
-| `attempts`         | integer NOT NULL DEFAULT 0 |                                                                                    |
-| `requested_by`     | uuid NULL FK `users`  | Quien causó el reembolso (comerciante/cliente) o NULL = sistema                          |
-| `created_at`, `updated_at`, `completed_at` | timestamptz |                                                                          |
+| Columna                                    | Tipo                        | Notas                                                                                        |
+| ------------------------------------------ | --------------------------- | -------------------------------------------------------------------------------------------- |
+| `id`                                       | uuid PK                     |                                                                                              |
+| `order_id`                                 | uuid NOT NULL FK            |                                                                                              |
+| `sub_order_id`                             | uuid NULL FK                | NOT NULL si `type = 'SUBPEDIDO'`                                                             |
+| `payment_id`                               | uuid NOT NULL FK `payments` | Pago del que se devuelve                                                                     |
+| `type`                                     | text NOT NULL               | `SUBPEDIDO`, `ENVIO`, `TOTAL` (pedido expirado/cancelado), `DUPLICADO`                       |
+| `amount_cents`                             | bigint NOT NULL             | `CHECK > 0`                                                                                  |
+| `status`                                   | text NOT NULL               | `SOLICITADO` → `COMPLETADO` \| `FALLIDO`; `FALLIDO` → `SOLICITADO` (reintento)               |
+| `idempotency_key`                          | uuid NOT NULL               | Estable; se envía como `X-Idempotency-Key`. UNIQUE                                           |
+| `mp_refund_id`                             | text NULL                   | Obligatorio con `COMPLETADO` (CHECK)                                                         |
+| `error_code`                               | text NULL                   | Código sanitizado (`PROVEEDOR_NO_DISPONIBLE`, `RECHAZADO_POR_PROVEEDOR`, …); sin texto libre |
+| `attempts`                                 | integer NOT NULL DEFAULT 0  |                                                                                              |
+| `requested_by`                             | uuid NULL FK `users`        | Quien causó el reembolso (comerciante/cliente) o NULL = sistema                              |
+| `created_at`, `updated_at`, `completed_at` | timestamptz                 |                                                                                              |
 
 Índices únicos parciales: `refunds_subpedido_uidx (sub_order_id) WHERE type = 'SUBPEDIDO'`,
 `refunds_envio_uidx (order_id) WHERE type = 'ENVIO'`, `refunds_total_uidx (order_id) WHERE type = 'TOTAL'`.
@@ -130,20 +130,20 @@ Todas `SECURITY DEFINER`, `SET search_path = public, pg_temp`, `EXECUTE` solo `s
 Excepciones de negocio `P0001` con `DETAIL` JSON: `NO_ENCONTRADO`, `PEDIDO_NO_PAGABLE`, `PEDIDO_EXPIRADO`,
 `TRANSICION_INVALIDA`, `OPERACION_NO_PERMITIDA` (`regla`: `PEDIDO_SIN_PAGAR`, `REEMBOLSO_EXCEDE_PAGO`).
 
-| Función (firma abreviada)                                                                  | Devuelve                                                    |
-| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| `crear_pedido(cliente, clave, items, ctx, envio_cents, expira_min, comision_pct, con_pago)` | `{ pedido_id, reutilizado }` (como v1)                      |
-| `preparar_pago(pedido, cliente, ctx)`                                                       | `{ total_cents, shipping_cents, expira_en, preferencia?, subpedidos[] }`; 404/409 |
-| `registrar_preferencia(pedido, pref_id, init, sandbox, ctx)`                                | `{ preferencia_id, init_point, sandbox_init_point }` (la guardada) |
-| `registrar_evento_webhook(request_id, mp_payment_id, tipo)`                                 | `{ nuevo boolean, procesado boolean }`                      |
-| `marcar_evento_procesado(request_id, resultado)`                                            | void                                                        |
-| `registrar_pago(pedido, mp_payment_id, estado, detalle, monto_cents, moneda, aprobado_en, ctx)` | `{ resultado, payment_status, reembolso_id? }`         |
-| `cancelar_pedido_no_pagado(pedido, cliente, ctx)`                                           | `{ payment_status: 'EXPIRADO' }`                            |
-| `expirar_pedidos_no_pagados(p_limite integer DEFAULT 200)`                                  | `integer` (pedidos expirados; `crear_pedido` v2 lo llama antes de reservar) |
-| `cambiar_estado_subpedido(…)` v2 (misma firma que v1)                                       | + `reembolsos: [ids]` para que la API los ejecute           |
-| `completar_reembolso(reembolso, mp_refund_id, ctx)`                                         | `{ payment_status }`                                        |
-| `fallar_reembolso(reembolso, error_code, ctx)`                                              | void                                                        |
-| `reintentar_reembolso(reembolso, actor_admin, ctx)`                                         | `{ reembolso_id, estado: 'SOLICITADO' }`                    |
+| Función (firma abreviada)                                                                       | Devuelve                                                                          |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `crear_pedido(cliente, clave, items, ctx, envio_cents, expira_min, comision_pct, con_pago)`     | `{ pedido_id, reutilizado }` (como v1)                                            |
+| `preparar_pago(pedido, cliente, ctx)`                                                           | `{ total_cents, shipping_cents, expira_en, preferencia?, subpedidos[] }`; 404/409 |
+| `registrar_preferencia(pedido, pref_id, init, sandbox, ctx)`                                    | `{ preferencia_id, init_point, sandbox_init_point }` (la guardada)                |
+| `registrar_evento_webhook(request_id, mp_payment_id, tipo)`                                     | `{ nuevo boolean, procesado boolean }`                                            |
+| `marcar_evento_procesado(request_id, resultado)`                                                | void                                                                              |
+| `registrar_pago(pedido, mp_payment_id, estado, detalle, monto_cents, moneda, aprobado_en, ctx)` | `{ resultado, payment_status, reembolso_id? }`                                    |
+| `cancelar_pedido_no_pagado(pedido, cliente, ctx)`                                               | `{ payment_status: 'EXPIRADO' }`                                                  |
+| `expirar_pedidos_no_pagados(p_limite integer DEFAULT 200)`                                      | `integer` (pedidos expirados; `crear_pedido` v2 lo llama antes de reservar)       |
+| `cambiar_estado_subpedido(…)` v2 (misma firma que v1)                                           | + `reembolsos: [ids]` para que la API los ejecute                                 |
+| `completar_reembolso(reembolso, mp_refund_id, ctx)`                                             | `{ payment_status }`                                                              |
+| `fallar_reembolso(reembolso, error_code, ctx)`                                                  | void                                                                              |
+| `reintentar_reembolso(reembolso, actor_admin, ctx)`                                             | `{ reembolso_id, estado: 'SOLICITADO' }`                                          |
 
 ## Auditoría (`audit_log_action_valida`: 48 → 62 acciones)
 

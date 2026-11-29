@@ -172,7 +172,9 @@ describe('script semilla del admin inicial (db:seed-admin)', () => {
       .map((ruta) => ruta.clave)
       .filter((clave) => !clave.startsWith('GET /health'))
       // Specs 005+006: el marketplace es público pero solo de lectura (ningún POST ni cambio).
-      .filter((clave) => !clave.startsWith('GET /marketplace/'));
+      .filter((clave) => !clave.startsWith('GET /marketplace/'))
+      // Spec 008: el webhook de Mercado Pago es público pero solo acepta avisos con firma válida.
+      .filter((clave) => clave !== 'POST /payments/webhook');
     // Las únicas rutas públicas son las de sesión, registro, recuperación y activación (FR-031).
     for (const clave of publicas) {
       expect(clave).toMatch(

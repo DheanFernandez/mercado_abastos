@@ -83,6 +83,12 @@ describe('parseEnv: almacenamiento de imágenes (spec 003)', () => {
     CORS_ORIGINS: 'https://mercado.vercel.app',
     APP_WEB_URL: 'https://mercado.vercel.app',
     ORIGIN_SECRET: 's'.repeat(32),
+    // Spec 008: en producción el pago es obligatorio.
+    MP_MODO: 'sandbox',
+    MP_ACCESS_TOKEN: 'TEST-1234567890123456-x',
+    MP_WEBHOOK_SECRET: 'whsec',
+    MP_NOTIFICATION_URL: 'https://api.mercado.pe/api/v1/payments/webhook',
+    FRONT_URL_PAGO_RESULTADO: 'https://mercado.vercel.app/pedidos',
   };
 
   it('R4 por defecto usa el doble en memoria y el bucket mercado-imagenes', () => {
@@ -119,6 +125,12 @@ describe('parseEnv: variables de la spec 001', () => {
     APP_WEB_URL: 'https://mercado.vercel.app',
     ORIGIN_SECRET: 's'.repeat(32),
     ALMACEN_IMAGENES: 'supabase',
+    // Spec 008: en producción el pago es obligatorio.
+    MP_MODO: 'sandbox',
+    MP_ACCESS_TOKEN: 'TEST-1234567890123456-x',
+    MP_WEBHOOK_SECRET: 'whsec',
+    MP_NOTIFICATION_URL: 'https://api.mercado.pe/api/v1/payments/webhook',
+    FRONT_URL_PAGO_RESULTADO: 'https://mercado.vercel.app/pedidos',
   };
 
   it('R2/R5 aplica valores por defecto a AUTH_* (TTL, inactividad admin 1800 s y resto 604800 s, máximo 30 días, 5 fallos, 15 min y los seis límites por IP: registro 5/h, login 20/15 min, refresh 120/15 min, logout 60/15 min, recuperación 5/h, activación y restablecimiento 10/h)', () => {
@@ -233,5 +245,76 @@ describe('parseEnv: variables de la spec 001', () => {
     expect(error.message).not.toContain('secreto-origen-corto');
     expect(error.message).not.toContain('no-es-email-secreto');
     expect(error.message).not.toContain('valor-secreto-raro');
+  });
+});
+
+describe('parseEnv: pago con Mercado Pago (spec 008)', () => {
+  const sandbox = {
+    ...valid,
+    MP_MODO: 'sandbox',
+    MP_ACCESS_TOKEN: 'TEST-1234567890123456-secreto',
+    MP_WEBHOOK_SECRET: 'whsec-secreto-de-prueba',
+    MP_NOTIFICATION_URL: 'https://api.ejemplo.pe/api/v1/payments/webhook',
+    FRONT_URL_PAGO_RESULTADO: 'http://localhost:3000/pedidos',
+  };
+
+  it('FR-019 por defecto el pago está deshabilitado y los valores por defecto son los de la spec', () => {
+    const config = parseEnv(valid);
+    expect(config.MP_MODO).toBe('deshabilitado');
+    expect(config.PAGO_EXPIRACION_MIN).toBe(30);
+    expect(config.ENVIO_TARIFA_FIJA).toBe(500);
+    expect(config.PLATAFORMA_COMISION_PCT).toBe(0);
+    expect(config.PAGOS_RL_WEBHOOK).toEqual({ max: 120, ventanaSegundos: 60 });
+  });
+
+  it('FR-019 con MP_MODO=sandbox faltan las variables: el error las nombra y no incluye valores', () => {
+    const error = problemsFor({
+      ...valid,
+      MP_MODO: 'sandbox',
+      MP_ACCESS_TOKEN: 'TEST-123456789012345678-x',
+    });
+    for (const nombre of ['MP_WEBHOOK_SECRET', 'MP_NOTIFICATION_URL', 'FRONT_URL_PAGO_RESULTADO']) {
+      expect(error.message).toContain(`${nombre}: falta (obligatoria con MP_MODO=sandbox)`);
+    }
+    expect(error.message).not.toContain('MP_ACCESS_TOKEN');
+    expect(error.message).not.toContain('TEST-123456789012345678-x');
+  });
+
+  it('acepta la configuración sandbox completa', () => {
+    expect(parseEnv(sandbox).MP_MODO).toBe('sandbox');
+  });
+
+  it('en producción MP_MODO=deshabilitado falla el arranque y la URL del webhook debe ser https', () => {
+    const produccion = {
+      ...sandbox,
+      NODE_ENV: 'production',
+      CORS_ORIGINS: 'https://mercado.vercel.app',
+      APP_WEB_URL: 'https://mercado.vercel.app',
+      ORIGIN_SECRET: 'o'.repeat(32),
+      ALMACEN_IMAGENES: 'supabase',
+    };
+    expect(parseEnv(produccion).MP_MODO).toBe('sandbox');
+    expect(problemsFor({ ...produccion, MP_MODO: 'deshabilitado' }).message).toContain(
+      'MP_MODO: no puede ser deshabilitado en producción',
+    );
+    expect(
+      problemsFor({ ...produccion, MP_NOTIFICATION_URL: 'http://api.ejemplo.pe/x' }).message,
+    ).toContain('MP_NOTIFICATION_URL: debe ser https:// en producción');
+  });
+
+  it('FR-002 valida la tarifa de envío, la comisión y la expiración', () => {
+    expect(parseEnv({ ...valid, ENVIO_TARIFA_FIJA: '7.5' }).ENVIO_TARIFA_FIJA).toBe(750);
+    expect(parseEnv({ ...valid, PLATAFORMA_COMISION_PCT: '2.5' }).PLATAFORMA_COMISION_PCT).toBe(
+      2.5,
+    );
+    expect(problemsFor({ ...valid, ENVIO_TARIFA_FIJA: '-1' }).message).toContain(
+      'ENVIO_TARIFA_FIJA',
+    );
+    expect(problemsFor({ ...valid, PLATAFORMA_COMISION_PCT: '101' }).message).toContain(
+      'PLATAFORMA_COMISION_PCT',
+    );
+    expect(problemsFor({ ...valid, PAGO_EXPIRACION_MIN: '2' }).message).toContain(
+      'PAGO_EXPIRACION_MIN',
+    );
   });
 });

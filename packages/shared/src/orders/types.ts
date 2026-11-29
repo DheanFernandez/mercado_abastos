@@ -36,8 +36,13 @@ export interface Subpedido {
 export interface Pedido {
   id: string;
   status: EstadoPedido;
+  /** Σ subtotales + `shippingCents`. */
   totalCents: number;
+  /** Envío fijo guardado en el pedido (spec 008); 0 en pedidos anteriores. */
+  shippingCents: number;
   paymentStatus: EstadoPago;
+  /** Hora límite de pago; `null` si el pago no aplica. */
+  paymentExpiresAt: string | null;
   deliveryMethod: MetodoEntrega;
   /** Solo en la vista del admin. */
   customerName?: string;
