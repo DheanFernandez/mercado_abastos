@@ -87,7 +87,7 @@ solo en el servidor y nunca en logs; no se guardan datos de tarjeta.
 
 _GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
-- [ ] **I y «Restricciones tecnológicas»: pendiente de la enmienda MINOR y el ADR (T007a, T007b); sin ellos no se escribe código.** Spec aprobada el 2026-11-17; rama `008-pago-mercadopago`; plan y tareas esperan aprobación antes de
+- [x] **I y «Restricciones tecnológicas»: enmienda MINOR 1.1.0 aprobada y ADR-009 escrito (T007a, T007b, 2026-11-29).** Spec aprobada el 2026-11-17; rama `008-pago-mercadopago`; plan y tareas esperan aprobación antes de
       escribir código. Nota: `docs/00-ficha-maestra/plan-30-dias.md` numera "008 selección de reparto" y "009 pago directo";
       esa numeración queda superada por la decisión del usuario (008 = pago con Mercado Pago, 009 = repartidor). Se
       actualiza el plan de 30 días en el cierre (tarea de documentación).
@@ -103,7 +103,7 @@ _GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 - [x] **V. Redis solo acelera:** solo límites de peticiones; correcto sin Redis.
 - [x] **VI. Backend sin estado:** sin estado en memoria; el webhook se procesa en la petición y es idempotente. La
       expiración corre en la BD (`pg_cron`), no en el proceso; el respaldo es la verificación perezosa.
-- [ ] **VII. Contratos de API (pendiente de enmienda T007a, ver Complexity Tracking):** `/api/v1`, [contracts/openapi.yaml](contracts/openapi.yaml), esquemas zod en
+- [x] **VII. Contratos de API (aclarado por la enmienda 1.1.0):** `/api/v1`, [contracts/openapi.yaml](contracts/openapi.yaml), esquemas zod en
       `packages/shared`, errores uniformes con 4 códigos nuevos, idempotencia del pago por `UNIQUE(mp_payment_id)` y del
       reembolso por clave estable. El webhook vive en `/api/v1/payments/webhook` (se registra esa URL en Mercado Pago).
 - [x] **VIII. Estados explícitos y auditados:** máquina del estado de pago en `payments/domain` y en las funciones SQL
@@ -193,7 +193,6 @@ docs/evidencias/008.md y docs/evidencias/008-produccion/
   revisa explícitamente (CLAUDE.md).
 - **Solo Sandbox:** nada se aplica en remoto sin orden del usuario; el `supabase db push` y el registro de la URL del
   webhook en el panel de Mercado Pago son pasos manuales del usuario.
-- **Sin `pg_cron` (R7):** el límite de "≤ 35 min" (SC-004) solo se cumple con el barrido programado. Respaldo: `crear_pedido` v2 ejecuta antes un barrido acotado (hasta 200 pedidos vencidos) y existe el barrido perezoso por pedido; la garantía pasa a depender de la actividad. El usuario decide en la Parada A si lo acepta o si se programa un barrido externo.
-- **Pendiente de confirmar en la verificación temprana (T-A):** disponibilidad de `pg_cron` en el proyecto Supabase (no
-  se pudo consultar: `.env.supabase` no trae la URL de la base de datos), transporte HTTP que usa el SDK (para elegir
-  la forma del mock), y comportamiento exacto de la firma con `data.id` alfanumérico.
+- **Sin `pg_cron` (R7):** el límite de "≤ 35 min" (SC-004) solo se cumple con el barrido programado. Respaldo: `crear_pedido` v2 ejecuta antes un barrido acotado (hasta 200 pedidos vencidos) y existe el barrido perezoso por pedido; la garantía pasa a depender de la actividad. **Aceptado por el usuario (2026-11-29).** El usuario habilita `pg_cron` en el dashboard de Supabase; la migración de cron solo agenda si existe.
+- **Verificación temprana (T-A):** sin acceso a la base de Supabase (decisión del usuario): `pagos:verificar` es local; `pg_cron` lo habilita el usuario. Pendiente: transporte HTTP del SDK (T007c) y la firma con una notificación real (`data.id` se normaliza siempre a minúsculas).
+- **`MP_MODO` en producción:** `deshabilitado` hace fallar el arranque (decisión del usuario, 2026-11-29).

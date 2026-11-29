@@ -48,7 +48,7 @@ Verify each gate against `.specify/memory/constitution.md` (mark ✅ / ❌; any 
 - [ ] IV. PostgreSQL source of truth: atomic conditional updates + DB constraints for stock/courier; changes via `supabase/migrations`
 - [ ] V. Redis only accelerates: system stays correct if Redis is empty or down
 - [ ] VI. Stateless backend: JWT, no in-memory session state; heavy work in queues
-- [ ] VII. API contracts: `/api/v1`, OpenAPI, shared schemas in `packages/shared`, uniform errors, `Idempotency-Key` where required
+- [ ] VII. API contracts: `/api/v1`, OpenAPI, shared schemas in `packages/shared`, uniform errors, `Idempotency-Key` on client-initiated operations (third-party callbacks: provider-id idempotency)
 - [ ] VIII. State machines: transitions validated in domain and audited
 - [ ] IX. Security: role + ownership checks (403), private buckets with signed URLs, secrets in env, rate limiting
 - [ ] X. External deps behind adapters; their failure does not block the main flow

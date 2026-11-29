@@ -3,7 +3,8 @@
 ## Proyecto
 
 Plataforma web multivendedor para un mercado de abastos. El cliente compra en varios puestos con un
-solo carrito, y un repartidor verificado cobra por Yape/Plin, compra en cada puesto y entrega el pedido.
+solo carrito y paga el pedido completo a la plataforma con Mercado Pago (Sandbox en V1); un repartidor verificado
+compra en cada puesto (pagando con Yape/Plin o efectivo fuera del sistema) y entrega el pedido.
 Se desarrolla con SDD (Spec Kit) y Claude Code como agente principal.
 
 Antes de trabajar, lee:

@@ -86,7 +86,9 @@ auditoría), spec 001 (roles, errores uniformes), constitución (principios III,
   sea idempotente mediante `Idempotency-Key`. Esta spec introduce una pasarela (Mercado Pago, solo Sandbox) y un
   webhook que no puede enviar esa cabecera. Antes de implementar hace falta una **enmienda MINOR de la constitución** y
   un ADR (tareas T007a y T007b), aprobados por el usuario; la idempotencia de pagos se define por el identificador
-  único del proveedor (y `Idempotency-Key` donde el cliente inicia la operación).
+  único del proveedor (y `Idempotency-Key` donde el cliente inicia la operación). **Resuelto el 2026-11-29**: enmienda
+  1.1.0 de la constitución y `docs/arquitectura/adr/ADR-009-pasarela-mercado-pago.md`. Además: con `NODE_ENV=production`,
+  `MP_MODO=deshabilitado` hace fallar el arranque.
 
 ### Decisión del usuario sobre el supuesto de cancelación (2026-11-17)
 

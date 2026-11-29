@@ -33,9 +33,8 @@ cambio. La expiración se prueba llamando directamente a `expirar_pedidos_no_pag
 pnpm --filter api pagos:verificar
 ```
 
-Aplica la migración dentro de una transacción con `ROLLBACK`, comprueba privilegios (`anon` y `authenticated` no
-ejecutan las funciones), lista `pg_available_extensions` para `pg_cron` (solo lectura) y crea **una preferencia
-real en Sandbox** (sin pagarla). Requiere `SUPABASE_DB_URL` en `apps/api/.env.supabase`. **Nada se aplica en remoto.**
+Comprueba las funciones y privilegios contra la BD local de Docker y, con `--preferencia`, crea **una preferencia real
+en Sandbox** (sin pagarla) con las credenciales de `apps/api/.env`. **No se conecta a Supabase remoto.**
 
 ## 3. Recorrido manual local
 

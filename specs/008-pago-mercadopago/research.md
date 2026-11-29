@@ -76,8 +76,8 @@ largas: ventanas entre comprobar y escribir.
 id:<data.id>;request-id:<x-request-id>;ts:<ts>;
 ```
 
-- `data.id` se toma de la **query** (`?data.id=…`); si el identificador es alfanumérico se pasa a **minúsculas**
-  (los de pagos son numéricos, así que no cambia). Una fuente comunitaria afirma que el minúsculas es necesario y la
+- `data.id` se toma de la **query** (`?data.id=…`) y se pasa **siempre a minúsculas** (decisión del usuario; los de
+  pagos son numéricos, así que no cambia). Una fuente comunitaria afirma que el minúsculas es necesario y la
   documentación oficial no lo aclara: se implementa como indica la decisión del usuario y se prueba con ambos casos
   **[por verificar en T-A con una notificación real de Sandbox]**.
 - Si falta alguna parte del manifiesto, la parte se omite junto con su `;` (regla de Mercado Pago); en nuestro caso
@@ -147,9 +147,8 @@ puede cumplir (el stock volvió al puesto): se reembolsa. Es la regla de la spec
   extensión `pg_cron`. Decisión: `expirar_pedidos_no_pagados()` se prueba por **llamada directa** en los tests,
   adelantando `payment_expires_at` con `UPDATE`.
 - **Supabase: disponible en la documentación oficial** (Database → Extensions o `create extension pg_cron`;
-  `cron.schedule('nombre', '*/5 * * * *', 'SELECT …')`). **[por verificar en T-A]** en nuestro proyecto: no pude
-  consultarlo porque `apps/api/.env.supabase` solo tiene `SUPABASE_URL` y la clave de servicio, no la URL de la
-  base de datos. T-A lo comprueba con un `SELECT` de solo lectura sobre `pg_available_extensions` y `pg_extension`.
+  `cron.schedule('nombre', '*/5 * * * *', 'SELECT …')`). En nuestro proyecto lo habilita el usuario en el dashboard de Supabase
+  (Database → Extensions); no se consulta desde aquí (decisión del usuario, sin `SUPABASE_DB_URL`).
 
 **Decisión:** migración **aparte y condicionada** `…_pago_cron.sql`: un bloque `DO` que, solo si `pg_cron` está en
 `pg_available_extensions`, hace `CREATE EXTENSION IF NOT EXISTS pg_cron` y `cron.schedule('expirar-pedidos-no-pagados',
@@ -229,7 +228,8 @@ en `MP_MODO=sandbox`.
 | `PAGOS_RL_WEBHOOK` / `PAGOS_RL_USUARIO`                             | 120/60 / 30/900| "peticiones/segundos" (como `AUTH_RL_*`)                        |
 
 `MP_MODO` por defecto `deshabilitado` para que el desarrollo y la CI no necesiten credenciales (la spec lo permite:
-secretos sin valor por defecto, obligatorios solo con `sandbox`). Producción: se exige además `MP_NOTIFICATION_URL`
+secretos sin valor por defecto, obligatorios solo con `sandbox`). **Con `NODE_ENV=production`, `deshabilitado` hace
+fallar el arranque** (decisión del usuario): evita crear pedidos sin cobro por una variable olvidada. Producción: se exige además `MP_NOTIFICATION_URL`
 con `https`. El token pasa por el `LoggerSeguro` (redacción) y nunca aparece en errores ni en `details`.
 
 ## R13. Límites de peticiones
@@ -243,5 +243,4 @@ desactivan como el resto (degradación aceptada en la 001).
 Script `pnpm --filter api pagos:verificar` (patrón de `verificar-pedidos.ts`): (1) en una transacción con
 `ROLLBACK` aplica el SQL de la migración sobre Supabase real y comprueba privilegios, `CHECK` y funciones; (2) lista
 `pg_available_extensions` para `pg_cron` (solo lectura); (3) con las credenciales de prueba crea **una preferencia
-real en Sandbox** de 1 puesto + envío (sin pagarla) y la imprime sin el token. Exige `SUPABASE_DB_URL` en
-`.env.supabase`, que hoy no existe: se pide al usuario.
+real en Sandbox** de 1 puesto + envío (sin pagarla) y la imprime sin el token. Decisión del usuario (2026-11-29): no se usa `SUPABASE_DB_URL`; la verificación de funciones es contra la BD local y solo la preferencia es real (Sandbox).

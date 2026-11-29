@@ -12,7 +12,7 @@ columnas en inglés, dinero en **céntimos** (`bigint`), PEN, `timestamptz`, RLS
 | Columna                | Tipo          | Notas                                                                                                  |
 | ---------------------- | ------------- | ------------------------------------------------------------------------------------------------------ |
 | `shipping_cents`       | bigint NOT NULL DEFAULT 0 | Copia fija del envío. `CHECK >= 0`. `total_cents` = Σ subtotales + `shipping_cents`            |
-| `courier_id`           | uuid NULL     | FK `users(id)`; reservado para la Spec 009, sin uso aquí                                               |
+| `courier_id`           | uuid NULL     | FK `users(id)`; reservado para la Spec 009, sin uso aquí. **Equivalencia: `courier_id` = `repartidor_id` de la spec** (la base usa columnas en inglés) |
 | `payment_expires_at`   | timestamptz NULL | `created_at + PAGO_EXPIRACION_MIN`; NULL en `NO_APLICA`                                            |
 | `mp_preference_id`     | text NULL     | Preferencia reutilizable                                                                               |
 | `mp_init_point`, `mp_sandbox_init_point` | text NULL | Direcciones de pago (no son secretos)                                                  |
@@ -68,7 +68,7 @@ con `outcome = 'APLICADO'` como máximo: índice único parcial `payments_un_apl
 | `processed_at`  | timestamptz NULL | NULL = pendiente de procesar (reintento de Mercado Pago)       |
 | `result`        | text NULL       | `APLICADO`, `NO_OP`, `INCIDENCIA`, `IGNORADO`                   |
 
-Sin cuerpo ni cabeceras guardados (nada sensible). Retención: sin purga en esta spec (supuesto: piloto).
+Sin cuerpo ni cabeceras guardados (nada sensible). Retención: 30 días, por el job `purgar-webhook-events` de la migración de cron (sin `pg_cron`, no se purga).
 
 ### `refunds`
 
@@ -161,8 +161,9 @@ montos en céntimos, estados y códigos. Expiración y barrido usan actor `NULL`
 
 ## Segunda migración (condicionada): `<timestamp>_pago_cron.sql`
 
-Solo agenda `pg_cron` si la extensión está disponible (R7). Sin objetos de datos. Reversible con
-`select cron.unschedule('expirar-pedidos-no-pagados')`.
+Solo agenda `pg_cron` si la extensión está disponible (R7): el job `expirar-pedidos-no-pagados` (cada 5 min) y el job
+`purgar-webhook-events` (diario, `0 3 * * *`: borra `webhook_events` con `received_at` de más de 30 días). Sin objetos de
+datos. Reversible con `select cron.unschedule('expirar-pedidos-no-pagados')` y `…('purgar-webhook-events')`.
 
 ## Validaciones compartidas (`@mercado/shared`)
 
