@@ -116,7 +116,7 @@ function Campos({
         </>
       )}
       <div className="flex flex-col gap-1">
-        <label htmlFor={idDescripcion} className="text-sm font-medium">
+        <label htmlFor={idDescripcion} className="text-sm font-semibold">
           Descripción (opcional)
         </label>
         <textarea
@@ -126,16 +126,16 @@ function Campos({
           disabled={deshabilitado}
           onChange={(e) => f.fijar('description', e.target.value)}
           aria-invalid={f.errores.description ? true : undefined}
-          className={`w-full min-w-0 rounded-lg border bg-background px-3 py-2 text-base ${
-            f.errores.description ? 'border-red-600' : 'border-black/20 dark:border-white/25'
+          className={`w-full min-w-0 rounded-control border bg-background px-3 py-2 text-base ${
+            f.errores.description ? 'border-error' : 'border-borde'
           }`}
         />
         {f.errores.description ? (
-          <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+          <p role="alert" className="text-sm text-error">
             {f.errores.description}
           </p>
         ) : (
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">Hasta 500 caracteres.</p>
+          <p className="text-sm text-secundario">Hasta 500 caracteres.</p>
         )}
       </div>
     </>

@@ -47,9 +47,9 @@ function Dia({
   const id = useId();
   const nombre = ROTULO_DIA[dia.day];
   return (
-    <li className="flex flex-col gap-2 border-b border-black/10 py-3 last:border-b-0 dark:border-white/15">
+    <li className="flex flex-col gap-2 border-b border-borde py-3 last:border-b-0">
       <div className="flex items-center justify-between gap-3">
-        <span className="font-medium">{nombre}</span>
+        <span className="font-semibold">{nombre}</span>
         <label className="inline-flex h-11 items-center gap-2 text-sm">
           <input
             type="checkbox"
@@ -74,7 +74,7 @@ function Dia({
               disabled={deshabilitado}
               aria-invalid={error ? true : undefined}
               onChange={(e) => alCambiar({ ...dia, opensAt: e.target.value })}
-              className="h-11 w-full min-w-0 rounded-lg border border-black/20 bg-background px-2 text-base dark:border-white/25"
+              className="h-11 w-full min-w-0 rounded-control border border-borde bg-background px-2 text-base"
             />
           </div>
           <div className="flex min-w-0 flex-col gap-1">
@@ -88,13 +88,13 @@ function Dia({
               disabled={deshabilitado}
               aria-invalid={error ? true : undefined}
               onChange={(e) => alCambiar({ ...dia, closesAt: e.target.value })}
-              className="h-11 w-full min-w-0 rounded-lg border border-black/20 bg-background px-2 text-base dark:border-white/25"
+              className="h-11 w-full min-w-0 rounded-control border border-borde bg-background px-2 text-base"
             />
           </div>
         </div>
       )}
       {error && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+        <p role="alert" className="text-sm text-error">
           {error}
         </p>
       )}
@@ -119,9 +119,9 @@ export function EditorHorario({
 }) {
   return (
     <fieldset className="flex flex-col gap-1">
-      <legend className="text-sm font-medium">Horario</legend>
+      <legend className="text-sm font-semibold">Horario</legend>
       {errores.hours && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+        <p role="alert" className="text-sm text-error">
           {errores.hours}
         </p>
       )}

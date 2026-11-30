@@ -24,7 +24,7 @@ export default function PaginaPedidosAdmin() {
           {lista.items.map((pedido) => (
             <li
               key={pedido.id}
-              className="flex flex-col gap-3 rounded-2xl border border-black/10 p-3 dark:border-white/15"
+              className="flex flex-col gap-3 rounded-tarjeta border border-borde p-3"
             >
               <CabeceraPedido pedido={pedido} />
               {pedido.subOrders.map((sub) => (

@@ -46,11 +46,11 @@ export default function PaginaMisPedidos() {
           {lista.items.map((pedido) => (
             <li
               key={pedido.id}
-              className="flex flex-col gap-3 rounded-xl border border-black/10 p-3 dark:border-white/15"
+              className="flex flex-col gap-3 rounded-tarjeta border border-borde p-3"
             >
               <Link href={`/pedidos/${pedido.id}`} className="flex flex-col gap-2">
                 <CabeceraPedido pedido={pedido} />
-                <span className="text-sm break-words text-zinc-600 dark:text-zinc-400">
+                <span className="text-sm break-words text-secundario">
                   {pedido.subOrders.map((s) => s.stall.name).join(' · ')}
                 </span>
               </Link>

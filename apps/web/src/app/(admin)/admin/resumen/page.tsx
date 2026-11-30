@@ -17,8 +17,8 @@ const diaLima = (desfaseDias = 0): string =>
 
 function Cifra({ etiqueta, valor, prueba }: { etiqueta: string; valor: string; prueba: string }) {
   return (
-    <div className="flex flex-col gap-0.5 rounded-xl border border-black/10 p-3 dark:border-white/15">
-      <span className="text-sm text-zinc-600 dark:text-zinc-400">{etiqueta}</span>
+    <div className="flex flex-col gap-0.5 rounded-tarjeta border border-borde p-3">
+      <span className="text-sm text-secundario">{etiqueta}</span>
       <span className="text-lg font-semibold tabular-nums" data-testid={prueba}>
         {valor}
       </span>
@@ -57,12 +57,12 @@ function FilaOperativa({ pedido, alCambiar }: { pedido: PedidoOperativo; alCambi
   };
 
   return (
-    <li className="flex flex-col gap-2 rounded-xl border border-black/10 p-3 text-sm dark:border-white/15">
+    <li className="flex flex-col gap-2 rounded-tarjeta border border-borde p-3 text-sm">
       <p className="flex flex-wrap justify-between gap-2">
-        <span className="font-medium">Pedido {codigoCorto(pedido.orderId)}</span>
+        <span className="font-semibold">Pedido {codigoCorto(pedido.orderId)}</span>
         <span>Pagado {fechaLima(pedido.paidAt)}</span>
       </p>
-      <p className="text-zinc-600 dark:text-zinc-400">
+      <p className="text-secundario">
         {pedido.courierName ? `Repartidor: ${pedido.courierName}` : 'Sin repartidor'} ·{' '}
         {pedido.hours} h desde el pago{pedido.blocked ? ' · Entrega bloqueada' : ''}
       </p>

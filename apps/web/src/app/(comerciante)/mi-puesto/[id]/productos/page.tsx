@@ -6,7 +6,7 @@ import { useParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { MiniaturaProducto } from '@/components/catalogo/miniatura-producto';
 import { Campo, Selector } from '@/components/form/campo';
-import { Alerta, Boton, Cargando, EnlaceBoton, Pantalla } from '@/components/ui/ui';
+import { Alerta, Boton, Cargando, CargandoPagina, EnlaceBoton, Pantalla } from '@/components/ui/ui';
 import { listarCategorias, listarProductos } from '@/lib/catalogo/api';
 import { formatoPrecio, formatoStock } from '@/lib/catalogo/precio';
 import { esAccesoDenegado } from '@/lib/errores';
@@ -17,10 +17,10 @@ function InsigniaProducto({ estado }: { estado: ProductoResumen['status'] }) {
   const activo = estado === EstadoProducto.ACTIVO;
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${
+      className={`inline-flex items-center rounded-control border px-2 py-0.5 text-xs font-semibold ${
         activo
-          ? 'border-green-600/40 bg-green-50 text-green-800 dark:bg-green-950/40 dark:text-green-300'
-          : 'border-black/15 bg-zinc-50 text-zinc-700 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-300'
+          ? 'border-exito-borde bg-exito-fondo text-exito'
+          : 'border-borde bg-superficie text-secundario'
       }`}
     >
       {activo ? 'Activo' : 'Inactivo'}
@@ -33,12 +33,12 @@ function FilaProducto({ puestoId, p }: { puestoId: string; p: ProductoResumen })
     <li>
       <Link
         href={`/mi-puesto/${encodeURIComponent(puestoId)}/productos/${encodeURIComponent(p.id)}`}
-        className="flex items-center gap-3 rounded-xl border border-black/10 p-3 dark:border-white/15"
+        className="flex items-center gap-3 rounded-tarjeta border border-borde p-3"
       >
         <MiniaturaProducto url={p.primaryImageUrl} alt={`Foto de ${p.name}`} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="font-medium break-words">{p.name}</span>
-          <span className="text-sm break-words text-zinc-600 dark:text-zinc-400">
+          <span className="font-semibold break-words">{p.name}</span>
+          <span className="text-sm break-words text-secundario">
             {p.presentation} · {formatoPrecio(p.priceCents)}
           </span>
           <span className="text-sm">{formatoStock(p.stock, p.saleMode)}</span>
@@ -75,7 +75,7 @@ function Lista() {
     `productos|${id}|${estado}|${categoria}|${busqueda}`,
   );
 
-  if (puesto.cargando) return <Cargando />;
+  if (puesto.cargando) return <CargandoPagina />;
   if (puesto.error) {
     return (
       <Pantalla titulo="Productos">
@@ -181,7 +181,7 @@ function Lista() {
 
 export default function PaginaProductos() {
   return (
-    <Suspense fallback={<Cargando />}>
+    <Suspense fallback={<CargandoPagina />}>
       <Lista />
     </Suspense>
   );

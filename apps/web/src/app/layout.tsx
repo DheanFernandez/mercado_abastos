@@ -1,30 +1,37 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import { NavRol } from '@/components/nav-rol';
 import { AuthProvider } from '@/lib/auth/auth-provider';
 import './globals.css';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+// Dos pesos: 400 (regular) y 600 (semibold).
+const inter = Inter({
+  variable: '--font-inter',
   subsets: ['latin'],
-});
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
+  weight: ['400', '600'],
 });
 
 export const metadata: Metadata = {
-  title: 'Mercado de Abastos',
-  description: 'Plataforma multivendedor para un mercado de abastos',
+  title: { default: 'MercadoDHEAN', template: '%s · MercadoDHEAN' },
+  description: 'Compra en varios puestos del mercado con un solo carrito.',
+  applicationName: 'MercadoDHEAN',
+  icons: {
+    icon: [{ url: '/icons/icon.svg', type: 'image/svg+xml' }, { url: '/favicon.ico' }],
+    apple: '/icons/apple-touch-icon.png',
+  },
+  appleWebApp: { capable: true, title: 'MercadoDHEAN', statusBarStyle: 'default' },
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#3ba9f5',
+};
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="es" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">
+    <html lang="es" className={`${inter.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col bg-background text-texto">
         <AuthProvider>
           <NavRol />
           {children}

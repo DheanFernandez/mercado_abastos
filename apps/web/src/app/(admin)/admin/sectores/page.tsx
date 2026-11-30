@@ -131,7 +131,7 @@ function FilaSector({ sector, alCambiar }: { sector: Sector; alCambiar: () => vo
   };
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-black/10 p-3 dark:border-white/15">
+    <li className="flex flex-col gap-3 rounded-tarjeta border border-borde p-3">
       {modo === 'editar' ? (
         <EdicionSector
           sector={sector}
@@ -143,11 +143,9 @@ function FilaSector({ sector, alCambiar }: { sector: Sector; alCambiar: () => vo
       ) : (
         <>
           <div className="flex flex-col gap-1">
-            <span className="font-medium break-words">{sector.name}</span>
+            <span className="font-semibold break-words">{sector.name}</span>
             {sector.description && (
-              <span className="text-sm break-words text-zinc-600 dark:text-zinc-400">
-                {sector.description}
-              </span>
+              <span className="text-sm break-words text-secundario">{sector.description}</span>
             )}
             <span className="text-sm">
               {sector.stallCount === 1 ? '1 puesto' : `${sector.stallCount} puestos`}

@@ -22,13 +22,13 @@ function TarjetaDisponible({
   return (
     <section
       aria-label={`Pedido ${codigoCorto(pedido.orderId)}`}
-      className="flex flex-col gap-2 rounded-2xl border border-black/10 p-4 dark:border-white/15"
+      className="flex flex-col gap-2 rounded-tarjeta border border-borde p-4"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold">Pedido {codigoCorto(pedido.orderId)}</h2>
-        <span className="font-medium">Ganas {formatoPrecio(pedido.shippingCents)}</span>
+        <span className="font-semibold">Ganas {formatoPrecio(pedido.shippingCents)}</span>
       </div>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">Pagado {fechaLima(pedido.paidAt)}</p>
+      <p className="text-sm text-secundario">Pagado {fechaLima(pedido.paidAt)}</p>
       <ul className="flex flex-col gap-1 text-sm">
         {pedido.stops.map((s) => (
           <li key={s.stallCode} className="break-words">

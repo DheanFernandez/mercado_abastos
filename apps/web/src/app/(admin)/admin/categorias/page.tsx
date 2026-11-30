@@ -103,7 +103,7 @@ function FilaCategoria({ categoria, alCambiar }: { categoria: Categoria; alCambi
   };
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-black/10 p-3 dark:border-white/15">
+    <li className="flex flex-col gap-3 rounded-tarjeta border border-borde p-3">
       {editando ? (
         <Renombrar
           categoria={categoria}
@@ -115,12 +115,12 @@ function FilaCategoria({ categoria, alCambiar }: { categoria: Categoria; alCambi
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-medium break-words">{categoria.name}</span>
+            <span className="font-semibold break-words">{categoria.name}</span>
             <span
-              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${
+              className={`inline-flex items-center rounded-control border px-2 py-0.5 text-xs font-semibold ${
                 categoria.isActive
-                  ? 'border-green-600/40 bg-green-50 text-green-800 dark:bg-green-950/40 dark:text-green-300'
-                  : 'border-black/15 bg-zinc-50 text-zinc-700 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-300'
+                  ? 'border-exito-borde bg-exito-fondo text-exito'
+                  : 'border-borde bg-superficie text-secundario'
               }`}
             >
               {categoria.isActive ? 'Activa' : 'Inactiva'}

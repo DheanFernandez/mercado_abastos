@@ -29,17 +29,15 @@ export function FilaCarrito({
     <li
       data-producto={linea.productId}
       data-afectado={conError ? 'true' : undefined}
-      className={`flex flex-col gap-2 rounded-xl border p-3 ${
-        conError
-          ? 'border-red-600 bg-red-50 dark:bg-red-950/30'
-          : 'border-black/10 dark:border-white/15'
+      className={`flex flex-col gap-2 rounded-tarjeta border p-3 ${
+        conError ? 'border-error bg-error-fondo' : 'border-borde'
       }`}
     >
       <div className="flex gap-3">
         <MiniaturaProducto url={linea.imagenUrl} alt={`Foto de ${linea.nombre}`} />
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="font-medium break-words">{linea.nombre}</span>
-          <span className="text-sm break-words text-zinc-600 dark:text-zinc-400">
+          <span className="font-semibold break-words">{linea.nombre}</span>
+          <span className="text-sm break-words text-secundario">
             {formatoPrecio(linea.precioCentimos)}
             {linea.modoVenta === 'POR_KILO' ? ' por kg' : ' por unidad'} · {linea.presentacion}
           </span>
@@ -48,9 +46,7 @@ export function FilaCarrito({
       {aviso && (
         <p
           role={conError ? 'alert' : 'status'}
-          className={`text-sm font-medium ${
-            conError ? 'text-red-800 dark:text-red-300' : 'text-amber-900 dark:text-amber-300'
-          }`}
+          className={`text-sm font-semibold ${conError ? 'text-error' : 'text-pendiente'}`}
         >
           {aviso.texto}
         </p>
@@ -62,7 +58,7 @@ export function FilaCarrito({
           valor={linea.cantidadMilesimas}
           alCambiar={alCambiar}
         />
-        <span className="font-medium tabular-nums">{formatoPrecio(subtotalLinea(linea))}</span>
+        <span className="font-semibold tabular-nums">{formatoPrecio(subtotalLinea(linea))}</span>
       </div>
       <Boton
         variante="secundario"

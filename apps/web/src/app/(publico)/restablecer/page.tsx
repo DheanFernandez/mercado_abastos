@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Campo } from '@/components/form/campo';
 import { useFormulario } from '@/components/form/use-formulario';
-import { Alerta, Boton, Cargando, Pantalla } from '@/components/ui/ui';
+import { Alerta, Boton, CargandoPagina, Pantalla } from '@/components/ui/ui';
 import { api } from '@/lib/auth/api-client';
 import { useTokenFragmento } from '@/lib/auth/use-token-fragmento';
 
@@ -22,7 +22,7 @@ export default function PaginaRestablecer() {
     (v) => ({ token, password: v.password }),
   );
 
-  if (token === undefined) return <Cargando />;
+  if (token === undefined) return <CargandoPagina />;
 
   return (
     <Pantalla titulo="Nueva contraseña" descripcion="Elige una contraseña nueva para tu cuenta.">

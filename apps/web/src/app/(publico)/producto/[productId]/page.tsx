@@ -8,7 +8,7 @@ import { MiniaturaProducto } from '@/components/catalogo/miniatura-producto';
 import { Disponibilidad } from '@/components/marketplace/disponibilidad';
 import { lineaDeProducto } from '@/components/marketplace/tarjeta-producto';
 import { SelectorCantidad } from '@/components/marketplace/selector-cantidad';
-import { Alerta, Boton, Cargando, EnlaceBoton, Pantalla } from '@/components/ui/ui';
+import { Alerta, Boton, CargandoPagina, EnlaceBoton, Pantalla } from '@/components/ui/ui';
 import { formatoCantidad, minimoDe } from '@/lib/carrito/cantidad';
 import { useCarrito } from '@/lib/carrito/use-carrito';
 import { formatoPrecio } from '@/lib/catalogo/precio';
@@ -50,7 +50,7 @@ function Detalle({ producto }: { producto: ProductoPublico }) {
                 aria-label={`Ver foto ${i + 1}`}
                 aria-pressed={i === principal}
                 onClick={() => setPrincipal(i)}
-                className={`rounded-lg ${i === principal ? 'ring-2 ring-foreground' : ''}`}
+                className={`rounded-control ${i === principal ? 'ring-2 ring-foreground' : ''}`}
               >
                 <MiniaturaProducto url={imagen.url} alt={`Miniatura ${i + 1}`} />
               </button>
@@ -60,7 +60,7 @@ function Detalle({ producto }: { producto: ProductoPublico }) {
       )}
       <p className="text-2xl font-semibold">
         {formatoPrecio(producto.priceCents)}
-        <span className="text-base font-normal text-zinc-600 dark:text-zinc-400">
+        <span className="text-base font-normal text-secundario">
           {producto.saleMode === 'POR_KILO' ? ' por kg' : ' por unidad'}
         </span>
       </p>
@@ -93,7 +93,7 @@ function Detalle({ producto }: { producto: ProductoPublico }) {
         <Alerta tipo={aviso.tipo}>
           {aviso.texto}{' '}
           {aviso.tipo === 'ok' && (
-            <Link href="/carrito" className="font-medium underline">
+            <Link href="/carrito" className="font-semibold underline">
               Ver el carrito
             </Link>
           )}
@@ -110,7 +110,7 @@ function ProductoPagina() {
     () => verProductoPublico(productId),
     `producto-${productId}`,
   );
-  if (cargando) return <Cargando />;
+  if (cargando) return <CargandoPagina />;
   if (error || !datos) {
     return (
       <Pantalla titulo="Producto no disponible">
@@ -124,7 +124,7 @@ function ProductoPagina() {
 
 export default function Pagina() {
   return (
-    <Suspense fallback={<Cargando />}>
+    <Suspense fallback={<CargandoPagina />}>
       <ProductoPagina />
     </Suspense>
   );

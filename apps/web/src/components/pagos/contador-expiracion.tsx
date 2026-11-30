@@ -48,7 +48,7 @@ export function ContadorExpiracion({
   if (restante === null) return null;
   if (restante <= 0) {
     return (
-      <p role="status" className="text-sm font-medium text-red-800 dark:text-red-300">
+      <p role="status" className="text-sm font-semibold text-error">
         El tiempo para pagar terminó.
       </p>
     );

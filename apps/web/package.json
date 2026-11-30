@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test:web:e2e": "playwright test",
+    "capturas:ui": "playwright test -c playwright.capturas.config.ts",
     "test:web:e2e:pagos": "playwright test -c playwright.pagos.config.ts"
   },
   "dependencies": {

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { InsigniaEstadoPuesto, InsigniaTienda } from '@/components/market/insignia-estado';
-import { Alerta, Cargando, Pantalla } from '@/components/ui/ui';
+import { Alerta, CargandoPagina, Pantalla } from '@/components/ui/ui';
 import { misPuestos } from '@/lib/market/api';
 import { useCarga } from '@/lib/use-carga';
 
@@ -18,7 +18,7 @@ export default function PaginaMisPuestos() {
     if (unico) router.replace(`/mi-puesto/${unico.id}`);
   }, [unico, router]);
 
-  if (cargando || unico) return <Cargando />;
+  if (cargando || unico) return <CargandoPagina />;
   return (
     <Pantalla titulo="Mi puesto">
       {error && <Alerta>{error}</Alerta>}
@@ -33,10 +33,10 @@ export default function PaginaMisPuestos() {
             <li key={p.id}>
               <Link
                 href={`/mi-puesto/${p.id}`}
-                className="flex flex-col gap-1 rounded-xl border border-black/10 p-3 dark:border-white/15"
+                className="flex flex-col gap-1 rounded-tarjeta border border-borde p-3"
               >
                 <span className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-medium break-words">{p.storeName}</span>
+                  <span className="font-semibold break-words">{p.storeName}</span>
                   <InsigniaEstadoPuesto estado={p.status} />
                 </span>
                 <span className="text-sm break-words">

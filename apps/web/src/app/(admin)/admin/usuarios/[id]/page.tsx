@@ -14,7 +14,7 @@ import { useParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { Campo, Selector } from '@/components/form/campo';
 import { useFormulario } from '@/components/form/use-formulario';
-import { Alerta, Boton, Cargando, Pantalla, Tarjeta } from '@/components/ui/ui';
+import { Alerta, Boton, CargandoPagina, Pantalla, Tarjeta } from '@/components/ui/ui';
 import { api } from '@/lib/auth/api-client';
 import { mensajeDeError } from '@/lib/errores';
 import { ROTULO_ESTADO, ROTULO_ROL, fechaLima } from '@/lib/formato';
@@ -198,7 +198,7 @@ function Detalle() {
     id,
   );
 
-  if (cargando) return <Cargando />;
+  if (cargando) return <CargandoPagina />;
   if (error || !datos) {
     return (
       <Pantalla titulo="Usuario">
@@ -251,7 +251,7 @@ function Detalle() {
 
 export default function PaginaUsuario() {
   return (
-    <Suspense fallback={<Cargando />}>
+    <Suspense fallback={<CargandoPagina />}>
       <Detalle />
     </Suspense>
   );

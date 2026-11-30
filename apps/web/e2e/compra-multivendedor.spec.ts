@@ -40,7 +40,9 @@ test('SC-009 tienda → carrito con 2 puestos → pedido → el comerciante acep
 
   // --- Portada y tienda A: agregar el plátano (0,25 kg) ---
   await cli.goto('/', { waitUntil: 'domcontentloaded' });
-  await expect(cli.getByRole('heading', { name: 'Mercado de Abastos' })).toBeVisible();
+  await expect(
+    cli.getByRole('heading', { name: 'Todo el mercado en un solo carrito' }),
+  ).toBeVisible();
   await expect(cli.getByRole('link', { name: e.a.tienda })).toBeVisible();
   await cabeEnCelulares(cli, 'Portada');
   await captura(cli, '01-portada');
@@ -58,7 +60,7 @@ test('SC-009 tienda → carrito con 2 puestos → pedido → el comerciante acep
   await cli.getByRole('link', { name: e.b.tienda }).click();
   await cli.getByRole('link', { name: e.palta.nombre }).click();
   await expect(cli.getByRole('heading', { name: e.palta.nombre })).toBeVisible();
-  await expect(cli.getByText('S/ 2.00')).toBeVisible();
+  await expect(cli.getByText('S/ 2.00').filter({ visible: true })).toBeVisible();
   await cli.getByRole('button', { name: `Agregar 1 unidad de ${e.palta.nombre}` }).click();
   await expect(cli.getByTestId('cantidad')).toHaveText('2 unidades');
   await cli.getByRole('button', { name: 'Agregar al carrito' }).click();

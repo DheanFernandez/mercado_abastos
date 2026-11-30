@@ -86,12 +86,10 @@ export default function PaginaUsuarios() {
               <li key={u.id}>
                 <Link
                   href={`/admin/usuarios/${u.id}`}
-                  className="flex flex-col gap-1 rounded-xl border border-black/10 p-3 dark:border-white/15"
+                  className="flex flex-col gap-1 rounded-tarjeta border border-borde p-3"
                 >
-                  <span className="font-medium">{u.name}</span>
-                  <span className="break-all text-sm text-zinc-600 dark:text-zinc-400">
-                    {u.email}
-                  </span>
+                  <span className="font-semibold">{u.name}</span>
+                  <span className="break-all text-sm text-secundario">{u.email}</span>
                   <span className="text-sm">
                     {ROTULO_ROL[u.role]} · {ROTULO_ESTADO[u.status]}
                   </span>

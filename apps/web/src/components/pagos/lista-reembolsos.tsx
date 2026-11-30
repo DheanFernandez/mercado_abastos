@@ -26,13 +26,13 @@ export function ListaReembolsos({ reembolsos }: { reembolsos: Reembolso[] }) {
           <li
             key={r.id}
             data-estado-reembolso={r.estado}
-            className="flex flex-col gap-1 rounded-xl border border-black/10 p-3 text-sm dark:border-white/15"
+            className="flex flex-col gap-1 rounded-tarjeta border border-borde p-3 text-sm"
           >
-            <span className="flex justify-between gap-3 font-medium">
+            <span className="flex justify-between gap-3 font-semibold">
               <span className="min-w-0 break-words">{TIPO[r.tipo]}</span>
               <span className="shrink-0 tabular-nums">{formatoPrecio(r.montoCents)}</span>
             </span>
-            <span className="text-zinc-600 dark:text-zinc-400">
+            <span className="text-secundario">
               {ESTADO[r.estado]} · {fechaLima(r.creadoEn)}
             </span>
           </li>

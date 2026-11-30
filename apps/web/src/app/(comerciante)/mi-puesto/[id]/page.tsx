@@ -14,7 +14,7 @@ import { ImagenTienda } from '@/components/catalogo/imagen-tienda';
 import { Campo } from '@/components/form/campo';
 import { EditorHorario, aEditable, aHorario } from '@/components/market/editor-horario';
 import { InsigniaEstadoPuesto, InsigniaTienda } from '@/components/market/insignia-estado';
-import { Alerta, Boton, Cargando, EnlaceBoton, Pantalla, Tarjeta } from '@/components/ui/ui';
+import { Alerta, Boton, CargandoPagina, EnlaceBoton, Pantalla, Tarjeta } from '@/components/ui/ui';
 import { camposDeError, esAccesoDenegado, mensajeDeError } from '@/lib/errores';
 import { ROTULO_DIA } from '@/lib/formato';
 import { abrirCerrarMiTienda, editarMiTienda, miPuesto } from '@/lib/market/api';
@@ -82,7 +82,7 @@ function EdicionTienda({ puesto, alCambiar }: Props) {
           ayuda="Entre 2 y 60 caracteres; es lo que verán los clientes."
         />
         <div className="flex flex-col gap-1">
-          <label htmlFor={idDescripcion} className="text-sm font-medium">
+          <label htmlFor={idDescripcion} className="text-sm font-semibold">
             Descripción (opcional)
           </label>
           <textarea
@@ -91,16 +91,16 @@ function EdicionTienda({ puesto, alCambiar }: Props) {
             value={descripcion}
             onChange={(e) => setDescripcion(e.target.value)}
             aria-invalid={errores.description ? true : undefined}
-            className={`w-full min-w-0 rounded-lg border bg-background px-3 py-2 text-base ${
-              errores.description ? 'border-red-600' : 'border-black/20 dark:border-white/25'
+            className={`w-full min-w-0 rounded-control border bg-background px-3 py-2 text-base ${
+              errores.description ? 'border-error' : 'border-borde'
             }`}
           />
           {errores.description ? (
-            <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+            <p role="alert" className="text-sm text-error">
               {errores.description}
             </p>
           ) : (
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">Hasta 500 caracteres.</p>
+            <p className="text-sm text-secundario">Hasta 500 caracteres.</p>
           )}
         </div>
         <EditorHorario dias={dias} errores={errores} alCambiar={setDias} />
@@ -157,15 +157,15 @@ function TiendaSoloLectura({ tienda }: { tienda: Tienda }) {
       <InsigniaTienda abierta={tienda.isOpenEffective} motivo={tienda.closedReason} />
       <dl className="flex flex-col gap-3 text-sm">
         <div>
-          <dt className="font-medium">Nombre</dt>
+          <dt className="font-semibold">Nombre</dt>
           <dd className="break-words">{tienda.name}</dd>
         </div>
         <div>
-          <dt className="font-medium">Descripción</dt>
+          <dt className="font-semibold">Descripción</dt>
           <dd className="break-words">{tienda.description ?? 'Sin descripción.'}</dd>
         </div>
         <div>
-          <dt className="font-medium">Horario</dt>
+          <dt className="font-semibold">Horario</dt>
           <dd>
             <ul>
               {tienda.hours.map((d) => (
@@ -205,7 +205,7 @@ function Detalle() {
     id,
   );
 
-  if (cargando) return <Cargando />;
+  if (cargando) return <CargandoPagina />;
   if (error) {
     return (
       <Pantalla titulo="Mi puesto">
@@ -272,7 +272,7 @@ function Detalle() {
 
 export default function PaginaMiPuesto() {
   return (
-    <Suspense fallback={<Cargando />}>
+    <Suspense fallback={<CargandoPagina />}>
       <Detalle />
     </Suspense>
   );

@@ -268,7 +268,7 @@ export default function PaginaCarrito() {
             <>
               {' '}
               Revisa{' '}
-              <Link href="/pedidos" className="font-medium underline">
+              <Link href="/pedidos" className="font-semibold underline">
                 Mis pedidos
               </Link>{' '}
               antes de reintentar. Si el pedido ya se creó, al reintentar verás ese mismo pedido y
@@ -312,13 +312,13 @@ export default function PaginaCarrito() {
         </section>
       ))}
 
-      <p className="flex justify-between gap-3 border-t border-black/10 pt-4 text-xl font-semibold dark:border-white/15">
+      <p className="flex justify-between gap-3 border-t border-borde pt-4 text-xl font-semibold">
         <span>Total</span>
         <span className="tabular-nums" data-testid="total-carrito">
           {formatoPrecio(total)}
         </span>
       </p>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="text-sm text-secundario">
         El precio final lo calcula el servidor al confirmar. El repartidor lo lleva a la dirección
         que indiques.
       </p>
@@ -352,13 +352,13 @@ export default function PaginaCarrito() {
             <div
               role="group"
               aria-label="Confirmación del pedido"
-              className="flex flex-col gap-3 rounded-2xl border border-black/20 p-4 dark:border-white/25"
+              className="flex flex-col gap-3 rounded-tarjeta border border-borde p-4"
             >
-              <p className="font-medium">
+              <p className="font-semibold">
                 Vas a pedir en {grupos.length} {grupos.length === 1 ? 'puesto' : 'puestos'} por un
                 total de {formatoPrecio(total)}.
               </p>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              <p className="text-sm text-secundario">
                 Si el pago en línea está habilitado, se suma el envío y pasas a pagar todo junto con
                 Mercado Pago.
               </p>

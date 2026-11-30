@@ -2,8 +2,51 @@
 
 import { Rol } from '@mercado/shared';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import type { ReactNode } from 'react';
 import { useAuth } from '@/lib/auth/use-auth';
 import { useCarrito } from '@/lib/carrito/use-carrito';
+
+/** Logo de texto: "Mercado" en negro y "DHEAN" en el azul principal. */
+export function Logo() {
+  return (
+    <Link
+      href="/"
+      aria-label="MercadoDHEAN, inicio"
+      className="inline-flex h-11 items-center gap-2"
+    >
+      <span
+        aria-hidden="true"
+        className="inline-flex size-8 items-center justify-center rounded-control bg-marca"
+      >
+        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="#fff" strokeWidth="2.6">
+          <path d="M6 18V8l6 6.5L18 8v10" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+      <span className="text-lg font-semibold tracking-tight text-texto">
+        Mercado<span className="text-primario">DHEAN</span>
+      </span>
+    </Link>
+  );
+}
+
+function Enlace({ href, children }: { href: string; children: ReactNode }) {
+  const ruta = usePathname();
+  const activo = href === '/' ? ruta === '/' : ruta === href || ruta.startsWith(`${href}/`);
+  return (
+    <Link
+      href={href}
+      aria-current={activo ? 'page' : undefined}
+      className={`inline-flex h-10 items-center rounded-control px-3 text-sm transition-colors ${
+        activo
+          ? 'bg-primario-suave font-semibold text-primario-hover'
+          : 'text-secundario hover:bg-superficie hover:text-texto'
+      }`}
+    >
+      {children}
+    </Link>
+  );
+}
 
 /** Navegación superior según el rol (FR-033): el cliente no ve el menú de admin. */
 export function NavRol() {
@@ -13,100 +56,62 @@ export function NavRol() {
   const esComprador =
     sesion.estado === 'anonimo' ||
     (sesion.estado === 'autenticado' && sesion.usuario.role === Rol.CLIENTE);
-  const enlace = 'inline-flex h-11 items-center px-2 text-sm font-medium';
 
   return (
-    <header className="border-b border-black/10 dark:border-white/15">
-      <nav
-        aria-label="Principal"
-        className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-x-2 px-2"
-      >
-        <Link href="/" className="inline-flex h-11 items-center px-2 font-semibold">
-          Mercado
-        </Link>
-        <div className="flex flex-wrap items-center">
+    <header className="border-b border-borde bg-background">
+      <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-4 px-4 py-1">
+        <Logo />
+        <nav aria-label="Principal" className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
           {esComprador && (
             <>
-              <Link href="/" className={enlace}>
-                Tiendas
-              </Link>
-              <Link href="/carrito" className={enlace}>
-                Carrito{lineas > 0 && ` (${lineas})`}
-              </Link>
+              <Enlace href="/">Tiendas</Enlace>
+              <Enlace href="/carrito">Carrito{lineas > 0 && ` (${lineas})`}</Enlace>
             </>
           )}
           {sesion.estado === 'autenticado' && (
             <>
               {sesion.usuario.role === Rol.ADMIN && (
                 <>
-                  <Link href="/admin/puestos" className={enlace}>
-                    Puestos
-                  </Link>
-                  <Link href="/admin/sectores" className={enlace}>
-                    Sectores
-                  </Link>
-                  <Link href="/admin/categorias" className={enlace}>
-                    Categorías
-                  </Link>
-                  <Link href="/admin/usuarios" className={enlace}>
-                    Usuarios
-                  </Link>
-                  <Link href="/admin/pedidos" className={enlace}>
-                    Pedidos
-                  </Link>
-                  <Link href="/admin/reembolsos" className={enlace}>
-                    Reembolsos
-                  </Link>
-                  <Link href="/admin/resumen" className={enlace}>
-                    Resumen
-                  </Link>
+                  <Enlace href="/admin/puestos">Puestos</Enlace>
+                  <Enlace href="/admin/sectores">Sectores</Enlace>
+                  <Enlace href="/admin/categorias">Categorías</Enlace>
+                  <Enlace href="/admin/usuarios">Usuarios</Enlace>
+                  <Enlace href="/admin/pedidos">Pedidos</Enlace>
+                  <Enlace href="/admin/reembolsos">Reembolsos</Enlace>
+                  <Enlace href="/admin/resumen">Resumen</Enlace>
                 </>
               )}
               {sesion.usuario.role === Rol.COMERCIANTE && (
                 <>
-                  <Link href="/mi-puesto" className={enlace}>
-                    Mi puesto
-                  </Link>
-                  <Link href="/mi-puesto/pedidos" className={enlace}>
-                    Pedidos
-                  </Link>
+                  <Enlace href="/mi-puesto">Mi puesto</Enlace>
+                  <Enlace href="/mi-puesto/pedidos">Pedidos</Enlace>
                 </>
               )}
               {sesion.usuario.role === Rol.REPARTIDOR && (
                 <>
-                  <Link href="/entregas/disponibles" className={enlace}>
-                    Disponibles
-                  </Link>
-                  <Link href="/entregas" className={enlace}>
-                    Mis entregas
-                  </Link>
+                  <Enlace href="/entregas/disponibles">Disponibles</Enlace>
+                  <Enlace href="/entregas">Mis entregas</Enlace>
                 </>
               )}
-              {sesion.usuario.role === Rol.CLIENTE && (
-                <Link href="/pedidos" className={enlace}>
-                  Mis pedidos
-                </Link>
-              )}
-              <Link href="/perfil" className={enlace}>
-                Mi perfil
-              </Link>
-              <button type="button" onClick={() => void salir()} className={enlace}>
+              {sesion.usuario.role === Rol.CLIENTE && <Enlace href="/pedidos">Mis pedidos</Enlace>}
+              <Enlace href="/perfil">Mi perfil</Enlace>
+              <button
+                type="button"
+                onClick={() => void salir()}
+                className="inline-flex h-10 items-center rounded-control px-3 text-sm text-secundario transition-colors hover:bg-superficie hover:text-texto"
+              >
                 Salir
               </button>
             </>
           )}
           {sesion.estado === 'anonimo' && (
             <>
-              <Link href="/ingresar" className={enlace}>
-                Ingresar
-              </Link>
-              <Link href="/registro" className={enlace}>
-                Crear cuenta
-              </Link>
+              <Enlace href="/ingresar">Ingresar</Enlace>
+              <Enlace href="/registro">Crear cuenta</Enlace>
             </>
           )}
-        </div>
-      </nav>
+        </nav>
+      </div>
     </header>
   );
 }

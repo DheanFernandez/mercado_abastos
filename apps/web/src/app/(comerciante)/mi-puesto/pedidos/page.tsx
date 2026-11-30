@@ -53,9 +53,7 @@ export default function PaginaBandeja() {
         <ul className="flex flex-col gap-3">
           {visibles.map((sub) => (
             <li key={sub.id} className="flex flex-col gap-1">
-              <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                {fechaLima(sub.createdAt)}
-              </span>
+              <span className="text-sm text-secundario">{fechaLima(sub.createdAt)}</span>
               <ResumenSubpedido subpedido={sub}>
                 <AccionesSubpedido
                   subpedido={sub}

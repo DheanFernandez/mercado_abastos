@@ -6,7 +6,7 @@ import { MiniaturaProducto } from '@/components/catalogo/miniatura-producto';
 import { Buscador } from '@/components/marketplace/buscador';
 import { FiltroCategorias } from '@/components/marketplace/filtro-categorias';
 import { ListaProductos } from '@/components/marketplace/lista-productos';
-import { Alerta, Cargando, EnlaceBoton, Pantalla } from '@/components/ui/ui';
+import { Alerta, CargandoPagina, EnlaceBoton, Pantalla } from '@/components/ui/ui';
 import {
   listarCategoriasPublicas,
   listarProductosDeTienda,
@@ -22,7 +22,7 @@ function Tienda() {
   const [categoria, setCategoria] = useState('');
   const [texto, setTexto] = useState('');
 
-  if (tienda.cargando) return <Cargando />;
+  if (tienda.cargando) return <CargandoPagina />;
   if (tienda.error || !tienda.datos) {
     return (
       <Pantalla titulo="Tienda no disponible">
@@ -33,7 +33,7 @@ function Tienda() {
   }
   const t = tienda.datos;
   return (
-    <Pantalla titulo={t.name} descripcion={`${t.sectorName} · ${t.code}`} ancho="max-w-3xl">
+    <Pantalla titulo={t.name} descripcion={`${t.sectorName} · ${t.code}`} ancho="max-w-5xl">
       <div className="flex gap-3">
         <MiniaturaProducto url={t.imageUrl} alt={`Imagen de ${t.name}`} />
         {t.description && <p className="min-w-0 break-words">{t.description}</p>}
@@ -63,7 +63,7 @@ function Tienda() {
 
 export default function Pagina() {
   return (
-    <Suspense fallback={<Cargando />}>
+    <Suspense fallback={<CargandoPagina />}>
       <Tienda />
     </Suspense>
   );

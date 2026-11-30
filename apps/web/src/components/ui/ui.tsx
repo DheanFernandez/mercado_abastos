@@ -4,13 +4,13 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 type Variante = 'primario' | 'secundario' | 'peligro';
 
 const ESTILOS: Record<Variante, string> = {
-  primario: 'bg-foreground text-background',
-  secundario: 'border border-black/20 dark:border-white/25',
-  peligro: 'bg-red-700 text-white',
+  primario: 'bg-primario text-white hover:bg-primario-hover active:bg-primario-hover',
+  secundario: 'border border-borde bg-background hover:bg-superficie active:bg-superficie',
+  peligro: 'bg-error text-white hover:opacity-90',
 };
 
 const BASE =
-  'inline-flex h-11 items-center justify-center rounded-lg px-4 font-medium transition-opacity disabled:opacity-50';
+  'inline-flex h-11 items-center justify-center rounded-control px-4 font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50';
 
 interface BotonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variante?: Variante;
@@ -65,14 +65,14 @@ export function Alerta({
   children: ReactNode;
 }) {
   const colores = {
-    error: 'border-red-600/40 bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-300',
-    ok: 'border-green-600/40 bg-green-50 text-green-800 dark:bg-green-950/40 dark:text-green-300',
-    info: 'border-black/15 bg-zinc-50 text-zinc-800 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-200',
+    error: 'border-error-borde bg-error-fondo text-error',
+    ok: 'border-exito-borde bg-exito-fondo text-exito',
+    info: 'border-borde bg-superficie text-texto',
   }[tipo];
   return (
     <div
       role={tipo === 'error' ? 'alert' : 'status'}
-      className={`rounded-lg border px-3 py-2 text-sm ${colores}`}
+      className={`rounded-control border px-3 py-2 text-sm ${colores}`}
     >
       {children}
     </div>
@@ -88,14 +88,14 @@ export function Pantalla({
 }: {
   titulo: string;
   descripcion?: ReactNode;
-  ancho?: 'max-w-md' | 'max-w-3xl';
+  ancho?: 'max-w-md' | 'max-w-3xl' | 'max-w-5xl';
   children: ReactNode;
 }) {
   return (
-    <main className={`mx-auto flex w-full ${ancho} flex-1 flex-col gap-5 px-4 py-6`}>
+    <main className={`mx-auto flex w-full ${ancho} flex-1 flex-col gap-6 px-4 py-8`}>
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold leading-tight">{titulo}</h1>
-        {descripcion && <p className="text-zinc-600 dark:text-zinc-400">{descripcion}</p>}
+        <h1 className="text-2xl font-semibold leading-tight tracking-tight">{titulo}</h1>
+        {descripcion && <p className="text-secundario">{descripcion}</p>}
       </header>
       {children}
     </main>
@@ -104,17 +104,51 @@ export function Pantalla({
 
 export function Tarjeta({ children }: { children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-black/10 p-4 dark:border-white/15">
+    <section className="flex flex-col gap-4 rounded-tarjeta border border-borde bg-background p-4 shadow-tarjeta">
       {children}
     </section>
   );
 }
 
-export function Cargando({ texto = 'Cargando…' }: { texto?: string }) {
+/** Estado de carga: esqueletos grises (el texto queda solo para lectores de pantalla). */
+export function Cargando({ texto = 'Cargando…', filas = 3 }: { texto?: string; filas?: number }) {
   return (
-    <p role="status" className="px-4 py-10 text-center text-zinc-600 dark:text-zinc-400">
-      {texto}
-    </p>
+    <div role="status" className="flex flex-col gap-3">
+      <span className="sr-only">{texto}</span>
+      {Array.from({ length: filas }, (_, i) => (
+        <div
+          key={i}
+          aria-hidden="true"
+          className="flex items-center gap-3 rounded-tarjeta border border-borde p-3"
+        >
+          <div className="esqueleto size-16 shrink-0" />
+          <div className="flex flex-1 flex-col gap-2">
+            <div className="esqueleto h-4 w-2/3" />
+            <div className="esqueleto h-3 w-1/3" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Carga de una pantalla completa (antes de saber qué mostrar). */
+export function CargandoPagina() {
+  return (
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8">
+      <div aria-hidden="true" className="esqueleto h-8 w-1/2" />
+      <Cargando />
+    </main>
+  );
+}
+
+/** Estado vacío: un mensaje claro y, si ayuda, la siguiente acción. */
+export function EstadoVacio({ titulo, children }: { titulo: string; children?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-2 rounded-tarjeta bg-superficie px-4 py-10 text-center">
+      <p className="font-semibold">{titulo}</p>
+      {children && <div className="text-sm text-secundario">{children}</div>}
+    </div>
   );
 }
 
