@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import { Suspense } from 'react';
+import { AsistenteIa } from '@/components/ai/asistente-ia';
 import { BotonVolver } from '@/components/marca/boton-volver';
 import { NavRol } from '@/components/nav-rol';
 import { AuthProvider } from '@/lib/auth/auth-provider';
@@ -40,6 +41,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
             <BotonVolver />
           </Suspense>
           {children}
+          <Suspense fallback={null}>
+            <AsistenteIa />
+          </Suspense>
         </AuthProvider>
       </body>
     </html>

@@ -18,9 +18,19 @@ export function Logo() {
   );
 }
 
-function Enlace({ href, children }: { href: string; children: ReactNode }) {
+function Enlace({
+  href,
+  exacto = false,
+  children,
+}: {
+  href: string;
+  /** Solo activo en esa ruta exacta (no en sus subrutas). */
+  exacto?: boolean;
+  children: ReactNode;
+}) {
   const ruta = usePathname();
-  const activo = href === '/' ? ruta === '/' : ruta === href || ruta.startsWith(`${href}/`);
+  const activo =
+    href === '/' || exacto ? ruta === href : ruta === href || ruta.startsWith(`${href}/`);
   return (
     <Link
       href={href}
@@ -68,6 +78,9 @@ export function NavRol() {
               <>
                 {sesion.usuario.role === Rol.ADMIN && (
                   <>
+                    <Enlace href="/admin" exacto>
+                      Inicio
+                    </Enlace>
                     <Enlace href="/admin/puestos">Puestos</Enlace>
                     <Enlace href="/admin/sectores">Sectores</Enlace>
                     <Enlace href="/admin/categorias">Categorías</Enlace>

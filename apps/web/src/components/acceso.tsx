@@ -8,7 +8,7 @@ import { Cargando, Prohibido } from './ui/ui';
 
 /** Pantalla de inicio de cada rol tras iniciar sesión. */
 export function inicioDe(rol: Rol): string {
-  if (rol === Rol.ADMIN) return '/admin/usuarios';
+  if (rol === Rol.ADMIN) return '/admin';
   // Spec 002 (T068): el comerciante empieza en su puesto.
   if (rol === Rol.COMERCIANTE) return '/mi-puesto';
   // Spec 009: el repartidor empieza en sus entregas.
