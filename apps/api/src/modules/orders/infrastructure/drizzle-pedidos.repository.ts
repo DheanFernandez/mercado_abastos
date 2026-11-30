@@ -58,6 +58,7 @@ export class DrizzlePedidosRepository implements PedidosRepository {
     clienteId: string,
     clave: string,
     items: LineaPedido[],
+    direccion: string,
     ctx: ContextoPeticion,
   ): Promise<ResultadoCrear> {
     const carga = JSON.stringify(
@@ -69,7 +70,7 @@ export class DrizzlePedidosRepository implements PedidosRepository {
                             ${contextoJson(ctx)}::jsonb,
                             ${this.config.ENVIO_TARIFA_FIJA}::bigint, ${this.config.PAGO_EXPIRACION_MIN}::int,
                             ${this.config.PLATAFORMA_COMISION_PCT}::numeric,
-                            ${this.config.MP_MODO === 'sandbox'}::boolean) as r`);
+                            ${this.config.MP_MODO === 'sandbox'}::boolean, ${direccion}::text) as r`);
       const r = comoObjeto<{ order_id: string; reutilizado: boolean }>(filas[0]?.r);
       return { pedidoId: r.order_id, reutilizado: r.reutilizado };
     } catch (error) {
@@ -230,6 +231,7 @@ export class DrizzlePedidosRepository implements PedidosRepository {
       estadoPago: p.paymentStatus as EstadoPago,
       expiraPagoEn: p.paymentExpiresAt,
       metodoEntrega: 'RECOJO',
+      direccionEntrega: p.deliveryAddress,
       pinEntrega:
         (p.paymentStatus === 'PAGADO' || p.paymentStatus === 'REEMBOLSADO_PARCIAL') &&
         p.deliveredAt === null

@@ -71,7 +71,7 @@ export class CrearPedidoUseCase {
     datos: CrearPedidoInput,
     ctx: ContextoPeticion,
   ): Promise<{ pedido: PedidoDetalle; creado: boolean }> {
-    const resultado = await this.pedidos.crear(cliente.id, clave, datos.items, ctx);
+    const resultado = await this.pedidos.crear(cliente.id, clave, datos.items, datos.address, ctx);
     const pedido = await this.pedidos.buscarDeCliente(resultado.pedidoId, cliente.id);
     if (!pedido) throw new Error('El pedido recién creado no se encuentra.');
     return { pedido, creado: !resultado.reutilizado };

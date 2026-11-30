@@ -44,6 +44,9 @@ export async function escenarioPedidos(t: AppPrueba): Promise<EscenarioPedidos> 
   return { admin, cliente, a, b, puestoA, puestoB, platano, palta };
 }
 
+/** Dirección y referencia válida para los pedidos de prueba (spec 009). */
+export const DIRECCION_PRUEBA = 'Jr. Los Olivos 123, casa verde';
+
 export interface ItemPeticion {
   productId: string;
   quantity: string;
@@ -60,7 +63,7 @@ export function pedir(
   const peticion = request(t.http).post(`${API}/orders`).set(cliente.auth);
   const clave = opciones.clave === undefined ? randomUUID() : opciones.clave;
   if (clave !== null) peticion.set('Idempotency-Key', clave);
-  return peticion.send({ items, ...opciones.cuerpoExtra });
+  return peticion.send({ items, address: DIRECCION_PRUEBA, ...opciones.cuerpoExtra });
 }
 
 export async function stockEnBd(t: AppPrueba, productoId: string): Promise<string> {

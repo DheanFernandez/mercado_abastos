@@ -10,6 +10,7 @@ import {
   subpedidoDe,
   type EscenarioPedidos,
   type PedidoRespuesta,
+  DIRECCION_PRUEBA,
 } from './setup/pedidos.js';
 import { crearAppPrueba, type AppPrueba } from './setup/test-app.js';
 
@@ -145,7 +146,7 @@ describe('RB-01 aislamiento de pedidos y subpedidos', () => {
       .post(`${API}/orders`)
       .set(e.cliente.auth)
       .set('Idempotency-Key', randomUUID())
-      .send({ items: [{ productId: prod.id, quantity: '2' }] })
+      .send({ items: [{ productId: prod.id, quantity: '2' }], address: DIRECCION_PRUEBA })
       .expect(201);
     const sub = (creado.body as PedidoRespuesta).subOrders[0]!.id;
 

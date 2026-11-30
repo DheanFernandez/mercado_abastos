@@ -2,7 +2,7 @@
 -- columnas de asignación y PIN en `orders`, estado RECOGIDO y la ampliación de `audit_log_action_valida` de 62 a 70
 -- acciones con DROP + ADD de la lista completa) va primero; las funciones, el trigger del PIN y los privilegios van a
 -- mano en este mismo archivo (ADR-006). Migración ADITIVA salvo `cambiar_estado_subpedido`, que se reemplaza con la
--- misma firma (v3: el comerciante ya no entrega). Los pedidos ya pagados reciben PIN.
+-- misma firma (v3: el comerciante ya no entrega) y `crear_pedido`, que gana el parámetro `p_direccion` (v3). Los pedidos ya pagados reciben PIN.
 CREATE TABLE "settlements" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"sub_order_id" uuid NOT NULL,
@@ -39,6 +39,210 @@ ALTER TABLE "audit_log" ADD CONSTRAINT "audit_log_action_valida" CHECK ("audit_l
 ALTER TABLE "orders" ADD CONSTRAINT "orders_pin_formato" CHECK ("orders"."delivery_pin" is null or "orders"."delivery_pin" ~ '^[0-9]{4}$');--> statement-breakpoint
 ALTER TABLE "orders" ADD CONSTRAINT "orders_pin_intentos" CHECK ("orders"."pin_attempts" between 0 and 5);--> statement-breakpoint
 ALTER TABLE "sub_orders" ADD CONSTRAINT "sub_orders_status_valido" CHECK ("sub_orders"."status" in ('PENDIENTE', 'ACEPTADO', 'LISTO', 'RECOGIDO', 'ENTREGADO', 'CANCELADO', 'RECHAZADO'));--> statement-breakpoint
+
+ALTER TABLE "orders" ADD COLUMN "delivery_address" text;--> statement-breakpoint
+ALTER TABLE "orders" ADD CONSTRAINT "orders_direccion_longitud" CHECK ("orders"."delivery_address" is null or char_length("orders"."delivery_address") between 5 and 200);--> statement-breakpoint
+
+-- crear_pedido v3 (spec 009): añade `p_direccion` (dirección y referencia de entrega). Cambia de firma, así que se
+-- elimina la de la 008. Los llamadores antiguos siguen funcionando (el parámetro nuevo es opcional).
+DROP FUNCTION "public"."crear_pedido"(uuid, uuid, jsonb, jsonb, bigint, integer, numeric, boolean);--> statement-breakpoint
+CREATE FUNCTION "public"."crear_pedido"(
+  p_cliente_id uuid, p_idempotency_key uuid, p_items jsonb, p_ctx jsonb DEFAULT '{}'::jsonb,
+  p_envio_cents bigint DEFAULT 0, p_expira_min integer DEFAULT 30, p_comision_pct numeric DEFAULT 0,
+  p_con_pago boolean DEFAULT false, p_direccion text DEFAULT NULL
+) RETURNS jsonb
+  LANGUAGE plpgsql SECURITY DEFINER
+  SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_agrupadas jsonb;
+  v_hash text;
+  v_existente record;
+  v_cliente record;
+  v_lineas jsonb;
+  v_calc jsonb := '[]'::jsonb;
+  v_invalidos jsonb := '[]'::jsonb;
+  v_no_disponibles jsonb := '[]'::jsonb;
+  v_sin_stock jsonb := '[]'::jsonb;
+  e jsonb;
+  v_qty numeric;
+  v_precio int;
+  v_sub int;
+  v_total bigint := 0;
+  v_mensaje text;
+  v_pedido_id uuid;
+  v_sub_id uuid;
+  v_n_sub int;
+  v_n_lineas int;
+  v_ids uuid[];
+  v_envio bigint := 0;
+BEGIN
+  -- 1. Dos peticiones con la misma clave se serializan: la segunda verá el pedido de la primera.
+  PERFORM pg_advisory_xact_lock(hashtextextended(p_cliente_id::text || ':' || p_idempotency_key::text, 0));
+
+  -- 2. Normalizar la entrada: líneas por producto (sumando repetidas) y su posición original.
+  BEGIN
+    IF jsonb_typeof(p_items) IS DISTINCT FROM 'array' THEN
+      RAISE EXCEPTION 'forma' USING ERRCODE = '22023';
+    END IF;
+    SELECT jsonb_agg(jsonb_build_object('product_id', g.product_id, 'qty', g.qty, 'idx', g.idx)
+                     ORDER BY g.product_id)
+      INTO v_agrupadas
+      FROM (
+        SELECT x.product_id, sum(x.quantity) AS qty, min(o.ord) - 1 AS idx
+          FROM jsonb_array_elements(p_items) WITH ORDINALITY AS o(elem, ord),
+               LATERAL jsonb_to_record(o.elem) AS x(product_id uuid, quantity numeric)
+         GROUP BY x.product_id
+      ) g;
+  EXCEPTION WHEN others THEN
+    RAISE EXCEPTION 'VALIDACION' USING ERRCODE = 'P0001',
+      DETAIL = jsonb_build_object('campos', jsonb_build_array(
+        jsonb_build_object('campo', 'items', 'mensaje', 'Los productos del pedido no son válidos.')))::text;
+  END;
+  v_n_lineas := coalesce(jsonb_array_length(v_agrupadas), 0);
+  IF v_n_lineas < 1 OR v_n_lineas > 50 THEN
+    RAISE EXCEPTION 'VALIDACION' USING ERRCODE = 'P0001',
+      DETAIL = jsonb_build_object('campos', jsonb_build_array(
+        jsonb_build_object('campo', 'items', 'mensaje', 'El pedido admite de 1 a 50 productos distintos.')))::text;
+  END IF;
+  SELECT md5(string_agg((a ->> 'product_id') || ':' || ((a ->> 'qty')::numeric(10, 3))::text, ','
+                        ORDER BY a ->> 'product_id'))
+    INTO v_hash FROM jsonb_array_elements(v_agrupadas) a;
+
+  -- 3. Idempotencia.
+  SELECT id, request_hash INTO v_existente
+    FROM orders WHERE customer_id = p_cliente_id AND idempotency_key = p_idempotency_key;
+  IF FOUND THEN
+    IF v_existente.request_hash = v_hash THEN
+      RETURN jsonb_build_object('order_id', v_existente.id, 'reutilizado', true);
+    END IF;
+    RAISE EXCEPTION 'OPERACION_NO_PERMITIDA' USING ERRCODE = 'P0001',
+      DETAIL = jsonb_build_object('regla', 'CLAVE_IDEMPOTENCIA_REUTILIZADA')::text;
+  END IF;
+
+  SELECT name, role::text AS rol, status::text AS estado INTO v_cliente FROM users WHERE id = p_cliente_id;
+  IF NOT FOUND OR v_cliente.rol <> 'CLIENTE' OR v_cliente.estado <> 'ACTIVA' THEN
+    RAISE EXCEPTION 'ACCESO_DENEGADO' USING ERRCODE = 'P0001', DETAIL = '{}';
+  END IF;
+
+  -- Spec 009: dirección y referencia de entrega (opcional en SQL para los llamadores antiguos; la API la exige).
+  IF p_direccion IS NOT NULL AND char_length(btrim(p_direccion)) NOT BETWEEN 5 AND 200 THEN
+    RAISE EXCEPTION 'VALIDACION' USING ERRCODE = 'P0001',
+      DETAIL = jsonb_build_object('campos', jsonb_build_array(
+        jsonb_build_object('campo', 'address', 'mensaje', 'La dirección y referencia debe tener entre 5 y 200 caracteres.')))::text;
+  END IF;
+
+  -- 3b. Respaldo sin pg_cron (SC-004): libera el stock retenido por pedidos vencidos antes de reservar.
+  IF p_con_pago THEN
+    PERFORM expirar_pedidos_no_pagados(200);
+  END IF;
+
+  -- 4. Bloquear los productos EN ORDEN DE ID (sin interbloqueos entre pedidos concurrentes).
+  SELECT array_agg((a ->> 'product_id')::uuid) INTO v_ids FROM jsonb_array_elements(v_agrupadas) a;
+  PERFORM 1 FROM products WHERE id = ANY (v_ids) ORDER BY id FOR UPDATE;
+
+  SELECT jsonb_agg(jsonb_build_object(
+           'product_id', l.product_id, 'idx', l.idx, 'qty', l.qty,
+           'existe', p.id IS NOT NULL, 'name', p.name, 'mode', p.sale_mode, 'price', p.price_cents,
+           'stall_id', p.stall_id, 'stock', p.stock, 'activo', p.status = 'ACTIVO',
+           'visible', vp.stall_id IS NOT NULL) ORDER BY l.product_id)
+    INTO v_lineas
+    FROM (SELECT (a ->> 'product_id')::uuid AS product_id, (a ->> 'qty')::numeric AS qty,
+                 (a ->> 'idx')::int AS idx
+            FROM jsonb_array_elements(v_agrupadas) a) l
+    LEFT JOIN products p ON p.id = l.product_id
+    LEFT JOIN v_puestos_publicos vp ON vp.stall_id = p.stall_id;
+
+  -- 5. Validar sin escribir nada y acumular TODOS los afectados de cada categoría.
+  FOR e IN SELECT * FROM jsonb_array_elements(v_lineas) LOOP
+    v_qty := (e ->> 'qty')::numeric;
+    v_mensaje := NULL;
+    IF v_qty <= 0 OR v_qty > 100 OR v_qty <> round(v_qty, 3) THEN
+      v_mensaje := 'La cantidad debe estar entre 0.001 y 100, con hasta 3 decimales.';
+    ELSIF (e ->> 'existe')::boolean THEN
+      IF e ->> 'mode' = 'POR_UNIDAD' AND v_qty <> trunc(v_qty) THEN
+        v_mensaje := 'En un producto por unidad la cantidad debe ser un número entero.';
+      ELSIF e ->> 'mode' = 'POR_KILO' AND (v_qty < 0.25 OR v_qty * 4 <> trunc(v_qty * 4)) THEN
+        v_mensaje := 'En un producto por kilo la cantidad mínima es 0.25 y sube de 0.25 en 0.25.';
+      END IF;
+    END IF;
+    IF v_mensaje IS NOT NULL THEN
+      v_invalidos := v_invalidos || jsonb_build_array(jsonb_build_object(
+        'campo', 'items.' || (e ->> 'idx') || '.quantity', 'mensaje', v_mensaje));
+    END IF;
+    IF NOT (e ->> 'existe')::boolean OR NOT (e ->> 'activo')::boolean OR NOT (e ->> 'visible')::boolean THEN
+      v_no_disponibles := v_no_disponibles || jsonb_build_array(jsonb_build_object(
+        'productId', e -> 'product_id', 'nombre', e -> 'name'));
+    ELSIF (e ->> 'stock')::numeric < v_qty THEN
+      v_sin_stock := v_sin_stock || jsonb_build_array(jsonb_build_object(
+        'productId', e -> 'product_id', 'nombre', e -> 'name',
+        'solicitado', v_qty::numeric(10, 3)::text, 'disponible', (e ->> 'stock')::numeric(10, 3)::text));
+    END IF;
+  END LOOP;
+  IF jsonb_array_length(v_invalidos) > 0 THEN
+    RAISE EXCEPTION 'VALIDACION' USING ERRCODE = 'P0001',
+      DETAIL = jsonb_build_object('campos', v_invalidos)::text;
+  END IF;
+  IF jsonb_array_length(v_no_disponibles) > 0 THEN
+    RAISE EXCEPTION 'OPERACION_NO_PERMITIDA' USING ERRCODE = 'P0001',
+      DETAIL = jsonb_build_object('regla', 'PRODUCTO_NO_DISPONIBLE', 'productos', v_no_disponibles)::text;
+  END IF;
+  IF jsonb_array_length(v_sin_stock) > 0 THEN
+    RAISE EXCEPTION 'STOCK_INSUFICIENTE' USING ERRCODE = 'P0001',
+      DETAIL = jsonb_build_object('productos', v_sin_stock)::text;
+  END IF;
+
+  -- 6. Escribir. Subtotal = max(1, round(precio × cantidad)) por línea (research R6).
+  FOR e IN SELECT * FROM jsonb_array_elements(v_lineas) LOOP
+    v_qty := (e ->> 'qty')::numeric;
+    v_precio := (e ->> 'price')::int;
+    v_sub := greatest(1, round(v_precio * v_qty))::int;
+    v_total := v_total + v_sub;
+    v_calc := v_calc || jsonb_build_array(e || jsonb_build_object('sub', v_sub));
+  END LOOP;
+
+  -- Spec 008: con pago, el envío fijo entra en el total y el pedido nace PENDIENTE_PAGO con su hora límite.
+  IF p_con_pago THEN
+    v_envio := greatest(coalesce(p_envio_cents, 0), 0);
+  END IF;
+  INSERT INTO orders (customer_id, customer_name, delivery_address, total_cents, shipping_cents, payment_status,
+                      payment_expires_at, idempotency_key, request_hash)
+  VALUES (p_cliente_id, v_cliente.name, nullif(btrim(p_direccion), ''), v_total + v_envio, v_envio,
+          CASE WHEN p_con_pago THEN 'PENDIENTE_PAGO' ELSE 'NO_APLICA' END,
+          CASE WHEN p_con_pago THEN now() + make_interval(mins => greatest(p_expira_min, 1)) END,
+          p_idempotency_key, v_hash)
+  RETURNING id INTO v_pedido_id;
+
+  INSERT INTO sub_orders (order_id, stall_id, stall_code, stall_name, subtotal_cents,
+                          commission_pct, commission_cents)
+  SELECT v_pedido_id, g.stall_id, g.code, g.name, g.subtotal, p_comision_pct,
+         round(g.subtotal * p_comision_pct / 100)::bigint
+    FROM (SELECT x.stall_id, vp.code, vp.name, sum(x.sub)::bigint AS subtotal
+            FROM jsonb_to_recordset(v_calc) AS x(stall_id uuid, sub int)
+            JOIN v_puestos_publicos vp ON vp.stall_id = x.stall_id
+           GROUP BY x.stall_id, vp.code, vp.name) g;
+  GET DIAGNOSTICS v_n_sub = ROW_COUNT;
+
+  INSERT INTO order_items (sub_order_id, product_id, product_name, sale_mode, unit_price_cents, quantity, subtotal_cents)
+  SELECT so.id, x.product_id, x.name, x.mode, x.price, x.qty, x.sub
+    FROM jsonb_to_recordset(v_calc)
+         AS x(product_id uuid, stall_id uuid, name text, mode text, price int, qty numeric, sub int)
+    JOIN sub_orders so ON so.order_id = v_pedido_id AND so.stall_id = x.stall_id;
+
+  PERFORM auditar_desde_sql(p_cliente_id, 'PEDIDO_CREADO', 'PEDIDO', v_pedido_id::text,
+    jsonb_build_object('totalCentimos', v_total + v_envio, 'subpedidos', v_n_sub, 'lineas', v_n_lineas), p_ctx);
+
+  -- Descuento por producto, en orden de id (las filas ya están bloqueadas).
+  FOR e IN SELECT * FROM jsonb_array_elements(v_calc) LOOP
+    SELECT id INTO v_sub_id FROM sub_orders
+     WHERE order_id = v_pedido_id AND stall_id = (e ->> 'stall_id')::uuid;
+    PERFORM inventario_descontar((e ->> 'product_id')::uuid, (e ->> 'qty')::numeric, v_sub_id,
+                                 p_cliente_id, 'Pedido creado', p_ctx);
+  END LOOP;
+
+  RETURN jsonb_build_object('order_id', v_pedido_id, 'reutilizado', false);
+END;
+$$;--> statement-breakpoint
 
 -- cambiar_estado_subpedido v3 (spec 009; v2 = spec 008). Misma firma que la de la 005 (se reemplaza). Cambios:
 --  * el comerciante solo ve y actúa sobre subpedidos de pedidos pagados (PAGADO, REEMBOLSADO_PARCIAL, NO_APLICA, o
@@ -470,7 +674,7 @@ DO $$
 DECLARE
   f record;
   v_rol text;
-  v_nombres text[] := ARRAY['tomar_pedido', 'recoger_subpedido', 'entregar_pedido', 'liberar_pedido',
+  v_nombres text[] := ARRAY['crear_pedido', 'tomar_pedido', 'recoger_subpedido', 'entregar_pedido', 'liberar_pedido',
     'desbloquear_entrega', 'cambiar_estado_subpedido'];
 BEGIN
   FOR f IN SELECT p.oid::regprocedure AS firma

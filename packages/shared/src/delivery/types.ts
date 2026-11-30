@@ -51,7 +51,7 @@ export interface EntregaRepartidor {
   /** Pedido por entregar (con algún subpedido vivo sin ENTREGADO). */
   active: boolean;
   /** Solo en pedidos activos. */
-  customer: { name: string; phone: string } | null;
+  customer: { name: string; phone: string; address: string | null } | null;
   blocked: boolean;
   attemptsLeft: number;
   /** Todos los subpedidos vivos están RECOGIDO. */

@@ -333,6 +333,7 @@ export class DrizzleEntregasRepository implements EntregasRepository {
       entregadoEn: p.deliveredAt,
       clienteNombre: p.customerName,
       clienteTelefono: p.customerPhone ?? '',
+      clienteDireccion: p.deliveryAddress,
       intentosPin: p.pinAttempts,
       bloqueado: p.pinLockedAt !== null,
       paradas: subs

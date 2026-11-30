@@ -38,6 +38,8 @@ export interface PedidosRepository {
     clienteId: string,
     clave: string,
     items: LineaPedido[],
+    /** Dirección y referencia de entrega (spec 009). */
+    direccion: string,
     ctx: ContextoPeticion,
   ): Promise<ResultadoCrear>;
 

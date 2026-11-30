@@ -2011,6 +2011,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "delivery_address": {
+          "name": "delivery_address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "total_cents": {
           "name": "total_cents",
           "type": "bigint",
@@ -2315,6 +2321,10 @@
         "orders_pin_formato": {
           "name": "orders_pin_formato",
           "value": "\"orders\".\"delivery_pin\" is null or \"orders\".\"delivery_pin\" ~ '^[0-9]{4}$'"
+        },
+        "orders_direccion_longitud": {
+          "name": "orders_direccion_longitud",
+          "value": "\"orders\".\"delivery_address\" is null or char_length(\"orders\".\"delivery_address\") between 5 and 200"
         },
         "orders_pin_intentos": {
           "name": "orders_pin_intentos",

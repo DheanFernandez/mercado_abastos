@@ -300,7 +300,10 @@ export const MATRIZ: FilaMatriz[] = [
     metodo: 'post',
     ruta: '/orders',
     rolesPermitidos: ['CLIENTE'],
-    cuerpo: { items: [{ productId: PRODUCTO_FIJO, quantity: '1' }] },
+    cuerpo: {
+      items: [{ productId: PRODUCTO_FIJO, quantity: '1' }],
+      address: 'Jr. Los Olivos 123, casa verde',
+    },
   },
   { metodo: 'get', ruta: '/orders', rolesPermitidos: ['ADMIN'] },
   { metodo: 'get', ruta: '/me/orders', rolesPermitidos: ['CLIENTE'] },

@@ -37,4 +37,5 @@ Modo EXPRESS: una sola corrida, sin paradas por bloque. `[x]` = hecha.
 
 ## Fase 6 — Cierre
 
+- [x] T018 Dirección y referencia de entrega (obligatoria, 5–200; en la misma migración)
 - [x] T017 lint, typecheck, build, suite completa; commit y push; checklist de despliegue

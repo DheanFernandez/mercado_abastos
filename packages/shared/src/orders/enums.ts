@@ -84,6 +84,9 @@ export const MAX_CANTIDAD_LINEA_MILESIMAS = 100_000;
 export const KILO_MINIMO_MILESIMAS = 250;
 export const KILO_PASO_MILESIMAS = 250;
 export const UNIDAD_MINIMA_MILESIMAS = 1000;
+/** Dirección y referencia de entrega (spec 009). */
+export const DIRECCION_MIN = 5;
+export const DIRECCION_MAX = 200;
 export const MAX_BUSQUEDA = 80;
 export const LIMITE_PAGINA_DEFECTO = 20;
 export const LIMITE_PAGINA_MAXIMO = 50;

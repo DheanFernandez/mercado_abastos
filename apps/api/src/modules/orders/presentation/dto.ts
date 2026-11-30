@@ -46,6 +46,7 @@ export const aPedidoDto = (
   paymentStatus: p.estadoPago,
   paymentExpiresAt: p.expiraPagoEn ? p.expiraPagoEn.toISOString() : null,
   deliveryMethod: p.metodoEntrega,
+  ...(incluirCliente || incluirPin ? { deliveryAddress: p.direccionEntrega } : {}),
   ...(incluirCliente ? { customerName: p.nombreCliente } : {}),
   ...(incluirPin ? { deliveryPin: p.pinEntrega } : {}),
   subOrders: p.subpedidos.map((s) => aSubpedidoDto(s)),

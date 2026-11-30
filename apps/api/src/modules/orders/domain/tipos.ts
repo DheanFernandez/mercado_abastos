@@ -44,6 +44,8 @@ export interface PedidoDetalle {
   /** Hora límite de pago; `null` si el pago no aplica. */
   expiraPagoEn: Date | null;
   metodoEntrega: 'RECOJO';
+  /** Dirección y referencia de entrega (spec 009); `null` en pedidos anteriores. */
+  direccionEntrega: string | null;
   /** PIN de entrega (spec 009): solo se expone al cliente dueño, mientras el pedido está pagado y sin entregar. */
   pinEntrega: string | null;
   creadoEn: Date;

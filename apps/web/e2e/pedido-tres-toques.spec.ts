@@ -7,6 +7,7 @@ import {
   precargarCarrito,
   prepararEscenario,
   sinIndicadorDev,
+  DIRECCION,
 } from './pedidos-helpers';
 
 // Spec 005+006, fase 9 (T068a, SC-001): con la sesión iniciada y el carrito cargado, el pedido se confirma con
@@ -56,6 +57,7 @@ test('SC-001 pedido en 3 toques desde el carrito', async ({ browser }) => {
 
   // Toque 1 → toque 2 → se ve el pedido (sin tocar nada más ni escribir datos).
   await page.getByRole('button', { name: 'Confirmar pedido' }).click();
+  await page.getByLabel('Dirección y referencia').fill(DIRECCION);
   await page.getByRole('button', { name: 'Sí, confirmar' }).click();
   await expect(page).toHaveURL(/\/pedidos\/[0-9a-f-]{36}$/);
   await expect(page.getByRole('heading', { name: 'Tu pedido' })).toBeVisible();

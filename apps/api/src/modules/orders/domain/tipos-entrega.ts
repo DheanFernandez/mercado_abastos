@@ -28,6 +28,8 @@ export interface EntregaDetalle {
   entregadoEn: Date | null;
   clienteNombre: string;
   clienteTelefono: string;
+  /** `null` en pedidos anteriores a la dirección ("Sin dirección"). */
+  clienteDireccion: string | null;
   intentosPin: number;
   bloqueado: boolean;
   paradas: ParadaDetalle[];

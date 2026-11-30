@@ -46,7 +46,9 @@ export function aEntregaDto(
     assignedAt: e.asignadoEn.toISOString(),
     deliveredAt: e.entregadoEn ? e.entregadoEn.toISOString() : null,
     active: activo,
-    customer: activo ? { name: e.clienteNombre, phone: e.clienteTelefono } : null,
+    customer: activo
+      ? { name: e.clienteNombre, phone: e.clienteTelefono, address: e.clienteDireccion }
+      : null,
     blocked: e.bloqueado,
     attemptsLeft: Math.max(0, maximoIntentos - e.intentosPin),
     canDeliver: !e.bloqueado && e.entregadoEn === null && puedeEntregar(estados),

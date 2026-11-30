@@ -50,6 +50,8 @@ export interface Pedido {
   deliveryMethod: MetodoEntrega;
   /** Solo en la vista del admin. */
   customerName?: string;
+  /** Dirección y referencia de entrega (spec 009); `null` en pedidos anteriores. Solo cliente dueño y admin. */
+  deliveryAddress?: string | null;
   /** Solo en la vista del cliente dueño (spec 009): PIN de 4 dígitos para recibir; `null` si el pedido no está pagado. */
   deliveryPin?: string | null;
   subOrders: Subpedido[];

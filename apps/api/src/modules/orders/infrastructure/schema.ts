@@ -32,6 +32,8 @@ export const orders = pgTable(
       .references(() => users.id, { onDelete: 'restrict' }),
     // Copia del nombre al crear: el comerciante ve para quién prepara el pedido, sin leer `users`.
     customerName: text('customer_name').notNull(),
+    // Dirección y referencia de entrega (spec 009); NULL en los pedidos anteriores ("Sin dirección").
+    deliveryAddress: text('delivery_address'),
     // Σ subtotales + `shippingCents` (spec 008).
     totalCents: bigint('total_cents', { mode: 'number' }).notNull(),
     // Envío fijo, copia fija al crear el pedido (spec 008).
@@ -75,6 +77,10 @@ export const orders = pgTable(
     ),
     check('orders_delivery_method_valido', sql`${t.deliveryMethod} in ('RECOJO')`),
     check('orders_pin_formato', sql`${t.deliveryPin} is null or ${t.deliveryPin} ~ '^[0-9]{4}$'`),
+    check(
+      'orders_direccion_longitud',
+      sql`${t.deliveryAddress} is null or char_length(${t.deliveryAddress}) between 5 and 200`,
+    ),
     check('orders_pin_intentos', sql`${t.pinAttempts} between 0 and 5`),
     uniqueIndex('orders_idempotencia_uidx').on(t.customerId, t.idempotencyKey),
     index('orders_cliente_idx').on(t.customerId, t.createdAt.desc(), t.id.desc()),

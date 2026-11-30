@@ -191,6 +191,7 @@ function DetallePedido() {
           <CancelarPedidoNoPagado orderId={pedido.id} alCancelar={refrescar} />
         </section>
       )}
+      <p className="text-sm break-words">Entrega en: {pedido.deliveryAddress ?? 'Sin dirección'}</p>
       {pedido.deliveryPin && (
         <section
           aria-label="PIN de entrega"

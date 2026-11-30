@@ -10,6 +10,7 @@ import {
   stockEnBd,
   type EscenarioPedidos,
   type PedidoRespuesta,
+  DIRECCION_PRUEBA,
 } from './setup/pedidos.js';
 import { crearAppPrueba, type AppPrueba } from './setup/test-app.js';
 
@@ -64,7 +65,10 @@ describe('crear pedido por API (H3)', () => {
 
   it('Principio IX sin sesión → 401; COMERCIANTE, ADMIN y REPARTIDOR → 403 y no se crea nada', async () => {
     const antes = await t.sql`select 1 from orders`;
-    const cuerpo = { items: [{ productId: e.platano.id, quantity: '1' }] };
+    const cuerpo = {
+      items: [{ productId: e.platano.id, quantity: '1' }],
+      address: DIRECCION_PRUEBA,
+    };
     await request(t.http)
       .post(`${API}/orders`)
       .set('Idempotency-Key', randomUUID())
@@ -93,14 +97,22 @@ describe('crear pedido por API (H3)', () => {
   });
 
   it('FR-008 FR-027 el cuerpo inválido da 400 con el campo: carrito vacío, más de 50 líneas, producto no UUID, cantidad mal formada', async () => {
+    const a = DIRECCION_PRUEBA;
     const cuerpos: [unknown, string][] = [
-      [{ items: [] }, 'items'],
-      [{}, 'items'],
-      [{ items: Array(51).fill({ productId: e.platano.id, quantity: '1' }) }, 'items'],
-      [{ items: [{ productId: 'x', quantity: '1' }] }, 'items.0.productId'],
-      [{ items: [{ productId: e.platano.id, quantity: 'abc' }] }, 'items.0.quantity'],
-      [{ items: [{ productId: e.platano.id, quantity: '0' }] }, 'items.0.quantity'],
-      [{ items: [{ productId: e.platano.id }] }, 'items.0.quantity'],
+      [{ items: [], address: a }, 'items'],
+      [{ address: a }, 'items'],
+      [{ items: Array(51).fill({ productId: e.platano.id, quantity: '1' }), address: a }, 'items'],
+      [{ items: [{ productId: 'x', quantity: '1' }], address: a }, 'items.0.productId'],
+      [{ items: [{ productId: e.platano.id, quantity: 'abc' }], address: a }, 'items.0.quantity'],
+      [{ items: [{ productId: e.platano.id, quantity: '0' }], address: a }, 'items.0.quantity'],
+      [{ items: [{ productId: e.platano.id }], address: a }, 'items.0.quantity'],
+      // Spec 009: la dirección y referencia es obligatoria, de 5 a 200 caracteres.
+      [{ items: [{ productId: e.platano.id, quantity: '1' }] }, 'address'],
+      [{ items: [{ productId: e.platano.id, quantity: '1' }], address: 'abc' }, 'address'],
+      [
+        { items: [{ productId: e.platano.id, quantity: '1' }], address: 'x'.repeat(201) },
+        'address',
+      ],
     ];
     for (const [cuerpo, campo] of cuerpos) {
       const res = await request(t.http)

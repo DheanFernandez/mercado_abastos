@@ -13,6 +13,7 @@ import {
 import { API } from './setup/mercado.js';
 import {
   escenarioPedidos,
+  DIRECCION_PRUEBA,
   pedidoDeDos,
   subpedidoDe,
   type EscenarioPedidos,
@@ -269,13 +270,25 @@ describe('RB-01 aislamiento entre repartidores', () => {
       expect(texto, prohibido).not.toContain(prohibido);
     }
     // Sí ve nombre y teléfono del cliente en su pedido activo, y los puestos con su monto a pagar.
-    expect(propio.customer).toEqual({ name: expect.any(String), phone: '987654321' });
+    expect(propio.customer).toEqual({
+      name: expect.any(String),
+      phone: '987654321',
+      address: DIRECCION_PRUEBA,
+    });
     expect(
       propio.stops
         .map((x: { amountToPayCents: number }) => x.amountToPayCents)
         .sort((a: number, b: number) => a - b),
     ).toEqual([175, 400]);
     expect(disponibles.body.items[0]).not.toHaveProperty('customer');
+
+    const [guardada] = await t.sql<
+      { a: string }[]
+    >`select delivery_address as a from orders where id = ${p.id}`;
+    expect(guardada!.a).toBe(DIRECCION_PRUEBA);
+    // Los pedidos anteriores a la dirección quedan con NULL y se muestran como "Sin dirección" (null en la API).
+    await t.sql`update orders set delivery_address = null where id = ${p.id}`;
+    expect((await verEntregaApi(t, r1, p.id).expect(200)).body.customer.address).toBeNull();
 
     // Otros roles no entran a las rutas del repartidor.
     await request(t.http).get(`${API}/me/deliveries/available`).set(e.cliente.auth).expect(403);

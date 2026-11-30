@@ -8,8 +8,11 @@ import {
 import { ADMIN, ingresar } from './helpers';
 import {
   CLAVE,
+  DIRECCION,
   cabeEnCelulares,
   crearRepartidor,
+  lineaGuardada,
+  precargarCarrito,
   prepararEscenario,
   type EscenarioUi,
 } from './pedidos-helpers';
@@ -37,6 +40,14 @@ async function paginaNueva(browser: Browser): Promise<Page> {
     hasTouch: true,
     isMobile: true,
   });
+  // La redirección a Mercado Pago no sale a internet: se responde una página simulada.
+  await contexto.route(/sandbox\.mercadopago\.com\.pe/, (ruta) =>
+    ruta.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<!doctype html><title>Mercado Pago</title><h1>Mercado Pago simulado</h1>',
+    }),
+  );
   return contexto.newPage();
 }
 
@@ -49,19 +60,37 @@ const cabecera = (token: string, extra: Record<string, string> = {}) => ({
   headers: { Authorization: `Bearer ${token}`, ...extra },
 });
 
-/** Pedido pagado (plátano 1 kg de A = 3,50 y 2 paltas de B = 4,00; envío 5,00) con los dos subpedidos LISTO. */
-async function pedidoPagadoYListo(e: EscenarioUi) {
-  const creado = await e.api.post('/api/v1/orders', {
-    ...cabecera(e.cliente.token, { 'Idempotency-Key': crypto.randomUUID() }),
-    data: {
-      items: [
-        { productId: e.platano.id, quantity: '1.000' },
-        { productId: e.palta.id, quantity: '2' },
-      ],
-    },
-  });
-  expect(creado.status(), await creado.text()).toBe(201);
-  const pedido = (await creado.json()) as {
+/**
+ * El cliente confirma su pedido POR LA PANTALLA (plátano 1 kg de A = 3,50 y 2 paltas de B = 4,00; envío 5,00),
+ * escribiendo su dirección y referencia; luego se paga (simulado) y los dos comerciantes lo marcan LISTO.
+ */
+async function pedidoPagadoYListo(e: EscenarioUi, cli: Page) {
+  await precargarCarrito(cli, [
+    lineaGuardada(e.a, e.platano, {
+      modoVenta: 'POR_KILO',
+      precioCentimos: 350,
+      cantidadMilesimas: 1000,
+    }),
+    lineaGuardada(e.b, e.palta, {
+      modoVenta: 'POR_UNIDAD',
+      precioCentimos: 200,
+      cantidadMilesimas: 2000,
+    }),
+  ]);
+  await entrar(cli, e.cliente.email, CLAVE);
+  await cli.goto('/carrito', { waitUntil: 'domcontentloaded' });
+  await cli.getByRole('button', { name: 'Confirmar pedido' }).click();
+  // La dirección y referencia es obligatoria: sin ella no se confirma.
+  await cli.getByRole('button', { name: 'Sí, confirmar' }).click();
+  await expect(cli.getByText(/Escribe tu dirección y una referencia/)).toBeVisible();
+  await cli.getByLabel('Dirección y referencia').fill(DIRECCION);
+  await cli.getByRole('button', { name: 'Sí, confirmar' }).click();
+  await cli.waitForURL(/sandbox\.mercadopago\.com\.pe/);
+
+  const lista = await e.api.get('/api/v1/me/orders', cabecera(e.cliente.token));
+  const { items } = (await lista.json()) as { items: { id: string }[] };
+  const detalle = await e.api.get(`/api/v1/me/orders/${items[0]!.id}`, cabecera(e.cliente.token));
+  const pedido = (await detalle.json()) as {
     id: string;
     subOrders: { id: string; stall: { stallId: string } }[];
   };
@@ -91,15 +120,15 @@ test('SC-003 repartidor: toma → recoge en 2 puestos → entrega con el PIN del
 }) => {
   const e = await prepararEscenario();
   const repartidor = await crearRepartidor(e.api);
-  const pedido = await pedidoPagadoYListo(e);
+  const cli = await paginaNueva(browser);
+  const pedido = await pedidoPagadoYListo(e, cli);
   const codigo = pedido.id.slice(-6).toUpperCase();
 
-  // --- El cliente ve su PIN de 4 dígitos en el detalle de su pedido ---
-  const cli = await paginaNueva(browser);
-  await entrar(cli, e.cliente.email, CLAVE);
+  // --- El cliente ve su PIN de 4 dígitos y su dirección en el detalle de su pedido ---
   await cli.goto(`/pedidos/${pedido.id}`, { waitUntil: 'domcontentloaded' });
   const pin = ((await cli.getByTestId('pin-entrega').textContent()) ?? '').trim();
   expect(pin).toMatch(/^[0-9]{4}$/);
+  await expect(cli.getByText(`Entrega en: ${DIRECCION}`)).toBeVisible();
   await cabeEnCelulares(cli, 'Detalle con PIN');
 
   // --- El repartidor ve el pedido disponible (sin datos de pago) y lo toma ---
@@ -118,6 +147,7 @@ test('SC-003 repartidor: toma → recoge en 2 puestos → entrega con el PIN del
   // --- Mis entregas: cliente, puestos y monto a pagar a cada uno ---
   const mio = rep.getByRole('region', { name: `Pedido ${codigo}` });
   await expect(mio.getByText('Cliente: Cliente Pedidos e2e')).toBeVisible();
+  await expect(mio.getByText(`Dirección: ${DIRECCION}`)).toBeVisible();
   await expect(mio.getByText('Pagar al puesto')).toHaveCount(2);
   await expect(mio.getByText('S/ 3.50')).toBeVisible();
   await expect(mio.getByText('S/ 4.00')).toBeVisible();

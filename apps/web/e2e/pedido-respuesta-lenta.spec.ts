@@ -7,6 +7,7 @@ import {
   precargarCarrito,
   prepararEscenario,
   sinIndicadorDev,
+  DIRECCION,
 } from './pedidos-helpers';
 
 // Incidente de producción (spec 005, cierre): «Confirmar pedido» quedó cargando sin respuesta. El front corta la
@@ -56,6 +57,7 @@ test('respuesta lenta + recarga + reintento crea un solo pedido', async ({ brows
   await cli.goto('/carrito', { waitUntil: 'domcontentloaded' });
   await expect(cli.getByTestId('total-carrito')).toHaveText('S/ 5.75');
   await cli.getByRole('button', { name: 'Confirmar pedido' }).click();
+  await cli.getByLabel('Dirección y referencia').fill(DIRECCION);
   await cli.getByRole('button', { name: 'Sí, confirmar' }).click();
   await expect(cli.getByRole('button', { name: 'Enviando pedido…' })).toBeDisabled();
 
@@ -79,6 +81,7 @@ test('respuesta lenta + recarga + reintento crea un solo pedido', async ({ brows
 
   // Reintento: misma clave, el servidor devuelve el pedido ya creado (200) y no se crea otro.
   await cli.getByRole('button', { name: 'Confirmar pedido' }).click();
+  await cli.getByLabel('Dirección y referencia').fill(DIRECCION);
   await cli.getByRole('button', { name: 'Sí, confirmar' }).click();
   await expect(cli).toHaveURL(/\/pedidos\/[0-9a-f-]{36}$/);
   await expect(cli.getByRole('heading', { name: 'Tu pedido' })).toBeVisible();

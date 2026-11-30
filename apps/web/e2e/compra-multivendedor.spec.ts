@@ -11,6 +11,7 @@ import {
   precargarCarrito,
   prepararEscenario,
   sinIndicadorDev,
+  DIRECCION,
 } from './pedidos-helpers';
 
 // Spec 005+006, fase 9 (T068): compra en varios puestos a 375 px, de la portada al estado del pedido. Los datos
@@ -106,6 +107,7 @@ test('SC-009 tienda → carrito con 2 puestos → pedido → el comerciante acep
   await cli.getByRole('button', { name: 'Confirmar pedido' }).click();
   await expect(cli.getByText('Vas a pedir en 2 puestos por un total de S/ 5.75.')).toBeVisible();
   await captura(cli, '06-confirmar');
+  await cli.getByLabel('Dirección y referencia').fill(DIRECCION);
   await cli.getByRole('button', { name: 'Sí, confirmar' }).click();
   await expect(cli).toHaveURL(/\/pedidos\/[0-9a-f-]{36}$/);
   await expect(cli.getByRole('heading', { name: 'Tu pedido' })).toBeVisible();
@@ -199,6 +201,7 @@ test('un producto sin stock suficiente muestra el 409 con los productos afectado
 
   // El servidor recalcula y responde 409; solo el mango queda marcado.
   await cli.getByRole('button', { name: 'Confirmar pedido' }).click();
+  await cli.getByLabel('Dirección y referencia').fill(DIRECCION);
   await cli.getByRole('button', { name: 'Sí, confirmar' }).click();
   const filaMango = cli.locator(`li[data-producto="${e.mango.id}"]`);
   await expect(filaMango).toHaveAttribute('data-afectado', 'true');
@@ -232,6 +235,7 @@ test('un producto sin stock suficiente muestra el 409 con los productos afectado
     await route.continue();
   });
   await cli.getByRole('button', { name: 'Confirmar pedido' }).click();
+  await cli.getByLabel('Dirección y referencia').fill(DIRECCION);
   await cli.getByRole('button', { name: 'Sí, confirmar' }).click();
   await expect(cli.getByRole('button', { name: 'Enviando pedido…' })).toBeDisabled();
   await expect(cli).toHaveURL(/\/pedidos\/[0-9a-f-]{36}$/);

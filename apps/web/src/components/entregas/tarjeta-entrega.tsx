@@ -97,6 +97,7 @@ export function TarjetaEntrega({
       {entrega.customer && (
         <div className="rounded-lg bg-zinc-50 p-3 text-sm dark:bg-zinc-900">
           <p className="font-medium break-words">Cliente: {entrega.customer.name}</p>
+          <p className="break-words">Dirección: {entrega.customer.address ?? 'Sin dirección'}</p>
           {entrega.customer.phone && (
             <a href={`tel:${entrega.customer.phone}`} className="underline">
               {entrega.customer.phone}
