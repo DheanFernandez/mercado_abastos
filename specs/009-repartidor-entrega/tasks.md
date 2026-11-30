@@ -39,3 +39,11 @@ Modo EXPRESS: una sola corrida, sin paradas por bloque. `[x]` = hecha.
 
 - [x] T018 Dirección y referencia de entrega (obligatoria, 5–200; en la misma migración)
 - [x] T017 lint, typecheck, build, suite completa; commit y push; checklist de despliegue
+
+## Fase 7 — Despliegue (producción)
+
+- [x] T019 Migración de la 009 aplicada con `supabase db push`
+- [x] T020 API desplegada en Render (a82f6ce, Live)
+- [x] T021 Web desplegada en Vercel (Ready)
+- [x] T022 Prueba de humo en producción: pedido con pago Sandbox, toma, recojo, entrega con PIN y resumen admin
+      (capturas en `docs/evidencias/009-produccion/`)
