@@ -58,20 +58,20 @@ function FilaReembolso({
   return (
     <li
       data-estado-reembolso={reembolso.estado}
-      className="flex flex-col gap-2 rounded-xl border border-black/10 p-3 dark:border-white/15"
+      className="flex flex-col gap-2 rounded-tarjeta border border-borde p-3"
     >
-      <p className="flex flex-wrap items-baseline justify-between gap-2 font-medium">
+      <p className="flex flex-wrap items-baseline justify-between gap-2 font-semibold">
         <span className="min-w-0 break-words">{TIPO[reembolso.tipo]}</span>
         <span className="tabular-nums">{formatoPrecio(reembolso.montoCents)}</span>
       </p>
-      <p className="text-sm break-words text-zinc-600 dark:text-zinc-400">
+      <p className="text-sm break-words text-secundario">
         {ESTADO[reembolso.estado]} · {fechaLima(reembolso.creadoEn)} · {reembolso.intentos}{' '}
         {reembolso.intentos === 1 ? 'intento' : 'intentos'}
         {reembolso.codigoError
           ? ` · ${CODIGO_ERROR[reembolso.codigoError] ?? reembolso.codigoError}`
           : ''}
       </p>
-      <p className="text-xs break-all text-zinc-600 dark:text-zinc-400">
+      <p className="text-xs break-all text-secundario">
         Pedido{' '}
         <Link href="/admin/pedidos" className="underline">
           {reembolso.pedidoId}

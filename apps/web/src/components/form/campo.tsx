@@ -13,21 +13,21 @@ export function Campo({ etiqueta, error, ayuda, className = '', ...props }: Camp
   const idError = `${id}-error`;
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="text-sm font-semibold">
         {etiqueta}
       </label>
       <input
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? idError : undefined}
-        className={`h-11 w-full min-w-0 rounded-lg border bg-background px-3 text-base ${
-          error ? 'border-red-600' : 'border-black/20 dark:border-white/25'
+        className={`h-11 w-full min-w-0 rounded-control border bg-background px-3 text-base ${
+          error ? 'border-error' : 'border-borde'
         } ${className}`}
         {...props}
       />
-      {ayuda && !error && <p className="text-sm text-zinc-600 dark:text-zinc-400">{ayuda}</p>}
+      {ayuda && !error && <p className="text-sm text-secundario">{ayuda}</p>}
       {error && (
-        <p id={idError} role="alert" className="text-sm text-red-700 dark:text-red-400">
+        <p id={idError} role="alert" className="text-sm text-error">
           {error}
         </p>
       )}
@@ -47,7 +47,7 @@ export function Selector({ etiqueta, value, onChange, opciones, error }: Selecto
   const id = useId();
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="text-sm font-semibold">
         {etiqueta}
       </label>
       <select
@@ -55,7 +55,7 @@ export function Selector({ etiqueta, value, onChange, opciones, error }: Selecto
         value={value}
         onChange={onChange}
         aria-invalid={error ? true : undefined}
-        className="h-11 w-full min-w-0 rounded-lg border border-black/20 bg-background px-3 text-base dark:border-white/25"
+        className="h-11 w-full min-w-0 rounded-control border border-borde bg-background px-3 text-base"
       >
         {opciones.map((o) => (
           <option key={o.valor} value={o.valor}>
@@ -64,7 +64,7 @@ export function Selector({ etiqueta, value, onChange, opciones, error }: Selecto
         ))}
       </select>
       {error && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+        <p role="alert" className="text-sm text-error">
           {error}
         </p>
       )}

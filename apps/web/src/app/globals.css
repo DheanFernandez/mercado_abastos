@@ -1,26 +1,74 @@
 @import 'tailwindcss';
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Tokens de diseño (único lugar). Estilo: moderno minimalista, solo modo claro.
+ * Las clases de Tailwind salen de aquí: bg-primario, text-secundario, border-borde, rounded-control, etc.
+ * Contraste: texto blanco sobre `primario` (#0B78C8) = 4,7:1 (AA). El azul de marca #3BA9F5 solo se usa
+ * en elementos decorativos (logo, theme-color), nunca como fondo de texto.
+ */
+@theme {
+  /* Superficies y texto */
+  --color-background: #ffffff;
+  --color-superficie: #f5f7fa;
+  --color-texto: #111827;
+  --color-secundario: #6b7280;
+  --color-borde: #e5e7eb;
+
+  /* Color principal (botones, enlaces, foco) */
+  --color-marca: #3ba9f5;
+  --color-primario: #0b78c8;
+  --color-primario-hover: #0862a5;
+  --color-primario-suave: #eaf5fd;
+
+  /* Estados: solo para insignias y avisos */
+  --color-exito: #166534;
+  --color-exito-fondo: #ecfdf3;
+  --color-exito-borde: #bde3cb;
+  --color-pendiente: #92400e;
+  --color-pendiente-fondo: #fff8e8;
+  --color-pendiente-borde: #f3dba6;
+  --color-error: #b42318;
+  --color-error-fondo: #fef3f2;
+  --color-error-borde: #f4c7c2;
+
+  /* Forma: radios de 8 y 10 px; una sola sombra, solo para tarjetas */
+  --radius-control: 8px;
+  --radius-tarjeta: 10px;
+  --shadow-tarjeta: 0 1px 2px rgb(17 24 39 / 0.05);
+
+  /* Tipografía: Inter, dos pesos (400 y 600) */
+  --font-sans: var(--font-inter), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-background);
+  color: var(--color-texto);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+@keyframes esqueleto {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.esqueleto {
+  animation: esqueleto 1.4s ease-in-out infinite;
+  background: var(--color-borde);
+  border-radius: var(--radius-control);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto {
+    animation: none;
+  }
 }

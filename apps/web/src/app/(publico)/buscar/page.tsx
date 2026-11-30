@@ -5,7 +5,7 @@ import { Suspense } from 'react';
 import { Buscador } from '@/components/marketplace/buscador';
 import { FiltroCategorias } from '@/components/marketplace/filtro-categorias';
 import { ListaProductos } from '@/components/marketplace/lista-productos';
-import { Cargando, Pantalla } from '@/components/ui/ui';
+import { CargandoPagina, Pantalla } from '@/components/ui/ui';
 import { buscarProductos, listarCategoriasPublicas } from '@/lib/marketplace/api';
 import { useCarga } from '@/lib/use-carga';
 
@@ -28,7 +28,7 @@ function Busqueda() {
     <Pantalla
       titulo="Buscar productos"
       descripcion="En todas las tiendas del mercado."
-      ancho="max-w-3xl"
+      ancho="max-w-5xl"
     >
       <Buscador key={q} inicial={q} alBuscar={(texto) => ir(texto, categoria)} />
       {categorias.datos && categorias.datos.length > 0 && (
@@ -51,7 +51,7 @@ function Busqueda() {
 
 export default function PaginaBuscar() {
   return (
-    <Suspense fallback={<Cargando />}>
+    <Suspense fallback={<CargandoPagina />}>
       <Busqueda />
     </Suspense>
   );

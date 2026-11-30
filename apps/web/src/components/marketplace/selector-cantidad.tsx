@@ -22,7 +22,7 @@ export function SelectorCantidad({
   const paso = pasoDe(modo);
   const minimo = minimoDe(modo);
   const boton =
-    'inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-black/20 text-xl leading-none disabled:opacity-40 dark:border-white/25';
+    'inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-borde text-xl leading-none disabled:opacity-40';
   return (
     <div className="flex items-center gap-1" role="group" aria-label={`Cantidad de ${nombre}`}>
       <button
@@ -36,7 +36,7 @@ export function SelectorCantidad({
       </button>
       <output
         aria-live="polite"
-        className="min-w-20 px-1 text-center font-medium tabular-nums"
+        className="min-w-20 px-1 text-center font-semibold tabular-nums"
         data-testid="cantidad"
       >
         {formatoCantidad(valor, modo)}

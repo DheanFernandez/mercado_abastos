@@ -23,20 +23,21 @@ export function Buscador({
         e.preventDefault();
         alBuscar(texto.trim());
       }}
-      className="flex items-end gap-2"
+      className="flex items-center gap-2"
     >
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <label htmlFor={id} className="text-sm font-medium">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <label htmlFor={id} className="sr-only">
           {etiqueta}
         </label>
         <input
           id={id}
           type="search"
           enterKeyHint="search"
+          placeholder={etiqueta}
           maxLength={MAX_BUSQUEDA}
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
-          className="h-11 w-full min-w-0 rounded-lg border border-black/20 bg-background px-3 text-base dark:border-white/25"
+          className="h-11 w-full min-w-0 rounded-control border border-borde bg-background px-3 text-base placeholder:text-secundario"
         />
       </div>
       <Boton type="submit">Buscar</Boton>

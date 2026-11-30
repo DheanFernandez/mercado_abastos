@@ -1,13 +1,10 @@
 import type { EstadoPedido, EstadoSubpedido } from '@mercado/shared';
 
-const BASE = 'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium';
-const VERDE =
-  'border-green-600/40 bg-green-50 text-green-800 dark:bg-green-950/40 dark:text-green-300';
-const ROJO = 'border-red-600/40 bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-300';
-const GRIS =
-  'border-black/15 bg-zinc-50 text-zinc-700 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-300';
-const AMBAR =
-  'border-amber-600/40 bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-300';
+const BASE = 'inline-flex items-center rounded-control border px-2 py-0.5 text-xs font-semibold';
+const VERDE = 'border-exito-borde bg-exito-fondo text-exito';
+const ROJO = 'border-error-borde bg-error-fondo text-error';
+const GRIS = 'border-borde bg-superficie text-secundario';
+const AMBAR = 'border-pendiente-borde bg-pendiente-fondo text-pendiente';
 
 type Estado = EstadoPedido | EstadoSubpedido;
 

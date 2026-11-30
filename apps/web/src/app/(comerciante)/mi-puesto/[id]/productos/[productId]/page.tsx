@@ -14,7 +14,7 @@ import { AjusteStock } from '@/components/catalogo/ajuste-stock';
 import { MiniaturaProducto } from '@/components/catalogo/miniatura-producto';
 import { ProductoEdicionForm } from '@/components/catalogo/producto-form';
 import { SelectorImagen } from '@/components/catalogo/selector-imagen';
-import { Alerta, Boton, Cargando, EnlaceBoton, Pantalla, Tarjeta } from '@/components/ui/ui';
+import { Alerta, Boton, CargandoPagina, EnlaceBoton, Pantalla, Tarjeta } from '@/components/ui/ui';
 import {
   cambiarEstadoProducto,
   confirmarImagenProducto,
@@ -102,14 +102,14 @@ function TarjetaImagen({
   };
 
   return (
-    <li className="flex flex-col gap-2 rounded-xl border border-black/10 p-2 dark:border-white/15">
+    <li className="flex flex-col gap-2 rounded-tarjeta border border-borde p-2">
       <MiniaturaProducto
         url={imagen.url}
         alt={`Foto ${imagen.position} de ${producto.name}`}
         tamano="grande"
       />
       {imagen.isPrimary && (
-        <span className="text-center text-xs font-medium">Imagen principal</span>
+        <span className="text-center text-xs font-semibold">Imagen principal</span>
       )}
       {error && <Alerta>{error}</Alerta>}
       <div className="flex flex-col gap-2">
@@ -148,7 +148,7 @@ function Imagenes(props: Comun) {
   return (
     <Tarjeta>
       <h2 className="text-lg font-semibold">Fotos</h2>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="text-sm text-secundario">
         Hasta {MAX_IMAGENES_PRODUCTO} fotos JPG, PNG o WebP. Se reducen solas antes de subirlas.
       </p>
       {producto.images.length === 0 ? (
@@ -199,7 +199,7 @@ function Detalle() {
   const categorias = useCarga(listarCategorias, 'categorias');
   const volver = `/mi-puesto/${encodeURIComponent(id)}/productos`;
 
-  if (producto.cargando || puesto.cargando || categorias.cargando) return <Cargando />;
+  if (producto.cargando || puesto.cargando || categorias.cargando) return <CargandoPagina />;
   if (producto.error) {
     return (
       <Pantalla titulo="Producto">
@@ -262,7 +262,7 @@ function Detalle() {
 
 export default function PaginaProducto() {
   return (
-    <Suspense fallback={<Cargando />}>
+    <Suspense fallback={<CargandoPagina />}>
       <Detalle />
     </Suspense>
   );

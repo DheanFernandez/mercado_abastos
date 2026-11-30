@@ -18,7 +18,7 @@ import { useFormulario } from '@/components/form/use-formulario';
 import { MiniaturaProducto } from '@/components/catalogo/miniatura-producto';
 import { InsigniaEstadoPuesto, InsigniaTienda } from '@/components/market/insignia-estado';
 import { CampoMotivo } from '@/components/market/formulario-motivo';
-import { Alerta, Boton, Cargando, Pantalla, Tarjeta } from '@/components/ui/ui';
+import { Alerta, Boton, Cargando, CargandoPagina, Pantalla, Tarjeta } from '@/components/ui/ui';
 import { api } from '@/lib/auth/api-client';
 import { camposDeError, mensajeDeError } from '@/lib/errores';
 import { ROTULO_ESTADO, ROTULO_ESTADO_PUESTO, fechaLima } from '@/lib/formato';
@@ -136,7 +136,7 @@ function Estado({ puesto, alCambiar }: Props) {
         opcional={!exigeMotivo}
       />
       {estado !== EstadoPuesto.ACTIVO && (
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="text-sm text-secundario">
           La tienda del puesto se cerrará en el mismo cambio.
         </p>
       )}
@@ -200,12 +200,9 @@ function BuscarComerciante({
       {resultados.datos && resultados.datos.items.length > 0 && (
         <ul className="flex flex-col gap-3">
           {resultados.datos.items.map((u) => (
-            <li
-              key={u.id}
-              className="flex flex-col gap-2 rounded-xl border border-black/10 p-3 dark:border-white/15"
-            >
-              <span className="font-medium break-words">{u.name}</span>
-              <span className="text-sm break-all text-zinc-600 dark:text-zinc-400">{u.email}</span>
+            <li key={u.id} className="flex flex-col gap-2 rounded-tarjeta border border-borde p-3">
+              <span className="font-semibold break-words">{u.name}</span>
+              <span className="text-sm break-all text-secundario">{u.email}</span>
               <span className="text-sm">{ROTULO_ESTADO[u.status]}</span>
               <Boton
                 variante="secundario"
@@ -308,8 +305,8 @@ function Comerciante({ puesto, alCambiar }: Props) {
       <h2 className="text-lg font-semibold">Comerciante</h2>
       {actual ? (
         <div className="flex flex-col gap-1 text-sm">
-          <span className="text-base font-medium break-words">{actual.name}</span>
-          <span className="break-all text-zinc-600 dark:text-zinc-400">{actual.email}</span>
+          <span className="text-base font-semibold break-words">{actual.name}</span>
+          <span className="break-all text-secundario">{actual.email}</span>
           <span>Cuenta: {ROTULO_ESTADO[actual.status]}</span>
         </div>
       ) : (
@@ -326,7 +323,7 @@ function Comerciante({ puesto, alCambiar }: Props) {
       {actual && (
         <>
           {puesto.status === EstadoPuesto.ACTIVO && (
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            <p className="text-sm text-secundario">
               Al quitarlo, el puesto pasa a inactivo y su tienda se cierra.
             </p>
           )}
@@ -383,7 +380,7 @@ function Historial({ puestoId, version }: { puestoId: string; version: string })
           ))}
         </ul>
       )}
-      <p className="text-xs text-zinc-600 dark:text-zinc-400">Horas de Lima.</p>
+      <p className="text-xs text-secundario">Horas de Lima.</p>
     </Tarjeta>
   );
 }
@@ -392,7 +389,7 @@ function Detalle() {
   const { id } = useParams<{ id: string }>();
   const { datos, error, cargando, recargar } = useCarga(() => verPuesto(id), id);
 
-  if (cargando) return <Cargando />;
+  if (cargando) return <CargandoPagina />;
   if (error || !datos) {
     return (
       <Pantalla titulo="Puesto">
@@ -432,7 +429,7 @@ function Detalle() {
 
 export default function PaginaPuesto() {
   return (
-    <Suspense fallback={<Cargando />}>
+    <Suspense fallback={<CargandoPagina />}>
       <Detalle />
     </Suspense>
   );

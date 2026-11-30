@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { BotonPagar } from '@/components/pagos/boton-pagar';
 import { InsigniaEstadoPago } from '@/components/pagos/insignia-estado-pago';
-import { Alerta, Boton, Cargando, EnlaceBoton, Pantalla } from '@/components/ui/ui';
+import { Alerta, Boton, Cargando, CargandoPagina, EnlaceBoton, Pantalla } from '@/components/ui/ui';
 import { mensajeDeError } from '@/lib/errores';
 import { verificarPago } from '@/lib/pagos/api';
 
@@ -93,7 +93,7 @@ function ResultadoPago() {
   return (
     <Pantalla titulo="Resultado del pago" ancho="max-w-3xl">
       <p className="flex items-center gap-2" aria-live="polite">
-        <span className="text-sm text-zinc-600 dark:text-zinc-400">Estado del pago:</span>
+        <span className="text-sm text-secundario">Estado del pago:</span>
         <InsigniaEstadoPago estado={estado} />
       </p>
 
@@ -186,7 +186,7 @@ function ResultadoPago() {
 
 export default function Pagina() {
   return (
-    <Suspense fallback={<Cargando />}>
+    <Suspense fallback={<CargandoPagina />}>
       <ResultadoPago />
     </Suspense>
   );

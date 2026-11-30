@@ -95,7 +95,7 @@ export function AccionesSubpedido({
         </div>
       )}
       {status === 'PENDIENTE' && !rechazando && (
-        <p className="text-xs text-zinc-600 dark:text-zinc-400">
+        <p className="text-xs text-secundario">
           &ldquo;Aceptar&rdquo; la deja en preparación; puedes marcarla lista directamente.
         </p>
       )}
@@ -108,7 +108,7 @@ export function AccionesSubpedido({
             error={errorMotivo}
             maximo={200}
           />
-          <p className="text-xs text-zinc-600 dark:text-zinc-400">
+          <p className="text-xs text-secundario">
             Se devuelve el stock y, si el cliente ya pagó, se le reembolsa este puesto.
           </p>
           <Boton
@@ -129,12 +129,10 @@ export function AccionesSubpedido({
         </div>
       )}
       {status === 'ACEPTADO' && !rechazando && (
-        <p className="text-xs text-zinc-600 dark:text-zinc-400">En preparación.</p>
+        <p className="text-xs text-secundario">En preparación.</p>
       )}
       {status === 'LISTO' && (
-        <p className="text-xs text-zinc-600 dark:text-zinc-400">
-          Esperando al repartidor: lo recoge y te paga.
-        </p>
+        <p className="text-xs text-secundario">Esperando al repartidor: lo recoge y te paga.</p>
       )}
     </div>
   );

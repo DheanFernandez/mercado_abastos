@@ -7,16 +7,16 @@ export function TarjetaTienda({ tienda }: { tienda: TiendaPublica }) {
   return (
     <Link
       href={`/tienda/${tienda.stallId}`}
-      className="flex items-center gap-3 rounded-xl border border-black/10 p-3 dark:border-white/15"
+      className="flex items-center gap-3 rounded-tarjeta border border-borde bg-background p-3 shadow-tarjeta transition-colors hover:border-primario"
     >
       <MiniaturaProducto url={tienda.imageUrl} alt={`Imagen de ${tienda.name}`} />
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="font-medium break-words">{tienda.name}</span>
-        <span className="text-sm break-words text-zinc-600 dark:text-zinc-400">
+        <span className="font-semibold break-words">{tienda.name}</span>
+        <span className="text-sm break-words text-secundario">
           {tienda.sectorName} · {tienda.code}
         </span>
         {tienda.description && (
-          <span className="line-clamp-2 text-sm break-words">{tienda.description}</span>
+          <span className="line-clamp-2 text-sm break-words text-texto">{tienda.description}</span>
         )}
       </span>
     </Link>

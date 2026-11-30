@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { Suspense } from 'react';
 import { ProductoNuevoForm } from '@/components/catalogo/producto-form';
-import { Alerta, Cargando, Pantalla } from '@/components/ui/ui';
+import { Alerta, Cargando, CargandoPagina, Pantalla } from '@/components/ui/ui';
 import { listarCategorias } from '@/lib/catalogo/api';
 import { useCarga } from '@/lib/use-carga';
 
@@ -39,7 +39,7 @@ function Nuevo() {
 
 export default function PaginaNuevoProducto() {
   return (
-    <Suspense fallback={<Cargando />}>
+    <Suspense fallback={<CargandoPagina />}>
       <Nuevo />
     </Suspense>
   );

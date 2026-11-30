@@ -81,22 +81,22 @@ export function TarjetaEntrega({
     <section
       aria-label={`Pedido ${codigoCorto(entrega.orderId)}`}
       data-estado={entrega.status}
-      className="flex flex-col gap-3 rounded-2xl border border-black/10 p-4 dark:border-white/15"
+      className="flex flex-col gap-3 rounded-tarjeta border border-borde p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">Pedido {codigoCorto(entrega.orderId)}</h2>
         <InsigniaEstadoPedido estado={entrega.status} />
       </div>
-      <p className="flex flex-wrap justify-between gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="flex flex-wrap justify-between gap-2 text-sm text-secundario">
         <span>Tomado {fechaLima(entrega.assignedAt)}</span>
-        <span className="font-medium text-foreground">
+        <span className="font-semibold text-texto">
           Ganas {formatoPrecio(entrega.shippingCents)}
         </span>
       </p>
 
       {entrega.customer && (
-        <div className="rounded-lg bg-zinc-50 p-3 text-sm dark:bg-zinc-900">
-          <p className="font-medium break-words">Cliente: {entrega.customer.name}</p>
+        <div className="rounded-control bg-superficie p-3 text-sm">
+          <p className="font-semibold break-words">Cliente: {entrega.customer.name}</p>
           <p className="break-words">Dirección: {entrega.customer.address ?? 'Sin dirección'}</p>
           {entrega.customer.phone && (
             <a href={`tel:${entrega.customer.phone}`} className="underline">
@@ -112,10 +112,10 @@ export function TarjetaEntrega({
           <li
             key={stop.subOrderId}
             data-estado={stop.status}
-            className="flex flex-col gap-2 rounded-xl border border-black/10 p-3 dark:border-white/15"
+            className="flex flex-col gap-2 rounded-tarjeta border border-borde p-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-medium break-words">
+              <p className="font-semibold break-words">
                 {stop.stallName} ({stop.stallCode})
                 {stop.sector ? <span className="font-normal"> · {stop.sector}</span> : null}
               </p>
@@ -128,7 +128,7 @@ export function TarjetaEntrega({
                 </li>
               ))}
             </ul>
-            <p className="flex justify-between gap-3 text-sm font-medium">
+            <p className="flex justify-between gap-3 text-sm font-semibold">
               <span>{stop.settled ? 'Pagado al puesto' : 'Pagar al puesto'}</span>
               <span className="tabular-nums">{formatoPrecio(stop.amountToPayCents)}</span>
             </p>
@@ -143,7 +143,7 @@ export function TarjetaEntrega({
               </Boton>
             )}
             {!stop.canPickup && stop.status !== 'RECOGIDO' && stop.status !== 'ENTREGADO' && (
-              <p className="text-xs text-zinc-600 dark:text-zinc-400">
+              <p className="text-xs text-secundario">
                 Aún no está listo: espera a que el puesto lo marque.
               </p>
             )}
@@ -180,7 +180,7 @@ export function TarjetaEntrega({
         </div>
       )}
       {entrega.active && !entrega.canDeliver && !entrega.blocked && (
-        <p className="text-xs text-zinc-600 dark:text-zinc-400">
+        <p className="text-xs text-secundario">
           Podrás entregar cuando hayas recogido todos los puestos.
         </p>
       )}

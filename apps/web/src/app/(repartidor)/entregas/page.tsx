@@ -3,7 +3,7 @@
 import type { EntregaRepartidor, MisEntregas } from '@mercado/shared';
 import { useState } from 'react';
 import { TarjetaEntrega } from '@/components/entregas/tarjeta-entrega';
-import { Alerta, Cargando, EnlaceBoton, Pantalla } from '@/components/ui/ui';
+import { Alerta, CargandoPagina, EnlaceBoton, Pantalla } from '@/components/ui/ui';
 import { formatoPrecio } from '@/lib/catalogo/precio';
 import { listarMisEntregas } from '@/lib/entregas/api';
 import { useCarga } from '@/lib/use-carga';
@@ -13,7 +13,7 @@ export default function PaginaMisEntregas() {
   const { datos, error, cargando, recargar } = useCarga(listarMisEntregas, 'mis-entregas');
   const [cambios, setCambios] = useState<Record<string, EntregaRepartidor>>({});
 
-  if (cargando) return <Cargando />;
+  if (cargando) return <CargandoPagina />;
   if (error || !datos) {
     return (
       <Pantalla titulo="Mis entregas" ancho="max-w-3xl">
@@ -37,9 +37,9 @@ export default function PaginaMisEntregas() {
       descripcion={`Llevas ${activos.length} de ${lista.maxActive} pedidos activos.`}
       ancho="max-w-3xl"
     >
-      <p className="flex flex-wrap justify-between gap-2 rounded-xl border border-black/10 p-3 text-sm dark:border-white/15">
+      <p className="flex flex-wrap justify-between gap-2 rounded-tarjeta border border-borde p-3 text-sm">
         <span>Entregados: {lista.deliveredCount}</span>
-        <span className="font-medium" data-testid="ganancia">
+        <span className="font-semibold" data-testid="ganancia">
           Ganancia: {formatoPrecio(lista.earningsCents)}
         </span>
       </p>

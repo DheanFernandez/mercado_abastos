@@ -51,7 +51,7 @@ export function SelectorImagen({
     <div className="flex flex-col gap-2">
       <label
         htmlFor={id}
-        className={`inline-flex h-11 items-center justify-center rounded-lg border border-black/20 px-4 font-medium dark:border-white/25 ${
+        className={`inline-flex h-11 items-center justify-center rounded-control border border-borde px-4 font-semibold ${
           deshabilitado || ocupado ? 'opacity-50' : 'cursor-pointer'
         }`}
       >

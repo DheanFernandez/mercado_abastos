@@ -6,7 +6,7 @@ import { Suspense, useState } from 'react';
 import { BotonPagar } from '@/components/pagos/boton-pagar';
 import { ContadorExpiracion } from '@/components/pagos/contador-expiracion';
 import { ListaReembolsos } from '@/components/pagos/lista-reembolsos';
-import { Alerta, Boton, Cargando, EnlaceBoton, Pantalla } from '@/components/ui/ui';
+import { Alerta, Boton, CargandoPagina, EnlaceBoton, Pantalla } from '@/components/ui/ui';
 import { CabeceraPedido, ResumenSubpedido } from '@/components/pedidos/resumen-pedido';
 import { mensajeDeError } from '@/lib/errores';
 import { cancelarPedidoNoPagado, verPagoPedido } from '@/lib/pagos/api';
@@ -50,7 +50,7 @@ function CancelarSubpedido({
         </Boton>
       ) : (
         <div role="group" aria-label="Confirmar cancelación" className="flex flex-col gap-2">
-          <p className="text-sm font-medium">
+          <p className="text-sm font-semibold">
             ¿Cancelar este puesto del pedido? Los productos vuelven a estar disponibles.
           </p>
           <Boton
@@ -110,7 +110,7 @@ function CancelarPedidoNoPagado({
           aria-label="Confirmar cancelación del pedido"
           className="flex flex-col gap-2"
         >
-          <p className="text-sm font-medium">
+          <p className="text-sm font-semibold">
             ¿Cancelar todo el pedido? Aún no lo pagaste: los productos vuelven a estar disponibles.
           </p>
           <Boton
@@ -150,7 +150,7 @@ function DetallePedido() {
     pedido?.paymentStatus === 'PENDIENTE_PAGO' || pedido?.paymentStatus === 'RECHAZADO_PAGO';
   useAutoVerificarPago(pedido ? [pedido] : [], refrescar);
 
-  if (cargando) return <Cargando />;
+  if (cargando) return <CargandoPagina />;
   if (error || !pedido) {
     return (
       <Pantalla titulo="Pedido no encontrado" ancho="max-w-3xl">
@@ -165,7 +165,7 @@ function DetallePedido() {
       {sinPagar && (
         <section
           aria-label="Pago pendiente"
-          className="flex flex-col gap-3 rounded-2xl border border-amber-600/40 p-4"
+          className="flex flex-col gap-3 rounded-tarjeta border border-pendiente-borde p-4"
         >
           <h2 className="text-lg font-semibold">
             {pedido.paymentStatus === 'RECHAZADO_PAGO'
@@ -195,12 +195,12 @@ function DetallePedido() {
       {pedido.deliveryPin && (
         <section
           aria-label="PIN de entrega"
-          className="flex flex-col gap-1 rounded-2xl border border-green-600/40 bg-green-50 p-4 dark:bg-green-950/40"
+          className="flex flex-col gap-1 rounded-tarjeta border border-exito-borde bg-exito-fondo p-4"
         >
           <h2 className="text-lg font-semibold">Tu PIN de entrega</h2>
           <p
             data-testid="pin-entrega"
-            className="text-4xl font-bold tracking-[0.3em] tabular-nums"
+            className="text-4xl font-semibold tracking-[0.3em] tabular-nums"
             aria-label={`PIN ${pedido.deliveryPin.split('').join(' ')}`}
           >
             {pedido.deliveryPin}
@@ -231,7 +231,7 @@ function DetallePedido() {
 
 export default function Pagina() {
   return (
-    <Suspense fallback={<Cargando />}>
+    <Suspense fallback={<CargandoPagina />}>
       <DetallePedido />
     </Suspense>
   );

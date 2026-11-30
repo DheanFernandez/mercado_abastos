@@ -1,6 +1,6 @@
 import type { CategoriaPublica } from '@mercado/shared';
 
-/** Filtro por categoría: botones que se acomodan en varias líneas (sin desplazamiento horizontal). */
+/** Filtro por categoría: una fila de botones que se desliza dentro de su contenedor (la página no se desborda). */
 export function FiltroCategorias({
   categorias,
   seleccionada,
@@ -11,13 +11,17 @@ export function FiltroCategorias({
   alElegir: (categoryId: string) => void;
 }) {
   const boton = (activo: boolean) =>
-    `inline-flex h-11 items-center rounded-full border px-4 text-sm font-medium ${
+    `inline-flex h-11 shrink-0 items-center rounded-control border px-4 text-sm transition-colors ${
       activo
-        ? 'border-transparent bg-foreground text-background'
-        : 'border-black/20 dark:border-white/25'
+        ? 'border-primario bg-primario font-semibold text-white'
+        : 'border-borde bg-background hover:bg-superficie'
     }`;
   return (
-    <div role="group" aria-label="Filtrar por categoría" className="flex flex-wrap gap-2">
+    <div
+      role="group"
+      aria-label="Filtrar por categoría"
+      className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:thin]"
+    >
       <button
         type="button"
         aria-pressed={seleccionada === ''}

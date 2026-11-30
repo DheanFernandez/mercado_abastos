@@ -20,18 +20,18 @@ export function MiniaturaProducto({
 }) {
   // Se recuerda la URL que falló: si cambia la imagen, se vuelve a intentar.
   const [fallida, setFallida] = useState<string | null>(null);
-  const clases = `${TAMANOS[tamano]} shrink-0 overflow-hidden rounded-lg border border-black/10 dark:border-white/15`;
+  const clases = `${TAMANOS[tamano]} shrink-0 overflow-hidden rounded-control border border-borde`;
 
   if (!url || fallida === url) {
     return (
       <div
         role="img"
         aria-label="Sin imagen"
-        className={`${clases} flex items-center justify-center bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400`}
+        className={`${clases} flex items-center justify-center bg-superficie text-secundario`}
       >
         <svg
           viewBox="0 0 24 24"
-          className="size-1/2"
+          className="size-1/3"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.5"

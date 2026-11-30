@@ -15,16 +15,16 @@ function FilaPuesto({ puesto }: { puesto: PuestoPlano }) {
     <li>
       <Link
         href={`/admin/puestos/${puesto.id}`}
-        className="flex flex-col gap-1 rounded-xl border border-black/10 p-3 dark:border-white/15"
+        className="flex flex-col gap-1 rounded-tarjeta border border-borde p-3"
       >
         <span className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-medium">
+          <span className="font-semibold">
             N.º {puesto.number} · {puesto.code}
           </span>
           <InsigniaEstadoPuesto estado={puesto.status} />
         </span>
         <span className="text-sm break-words">{puesto.storeName}</span>
-        <span className="text-sm break-words text-zinc-600 dark:text-zinc-400">
+        <span className="text-sm break-words text-secundario">
           {puesto.merchant ? puesto.merchant.name : 'Sin comerciante'}
         </span>
         <InsigniaTienda abierta={puesto.isOpenEffective} motivo={puesto.closedReason} />
@@ -86,7 +86,7 @@ export default function PaginaPlano() {
         <section key={sector.id} className="flex flex-col gap-3" aria-label={sector.name}>
           <h2 className="text-lg font-semibold break-words">{sector.name}</h2>
           {sector.stalls.length === 0 ? (
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">Sin puestos.</p>
+            <p className="text-sm text-secundario">Sin puestos.</p>
           ) : (
             <ul className="flex flex-col gap-3">
               {sector.stalls.map((p) => (
