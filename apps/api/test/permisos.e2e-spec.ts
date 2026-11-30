@@ -105,7 +105,7 @@ describe('matriz de permisos', () => {
     },
   );
 
-  it('SC-002 las 7 rutas públicas del marketplace responden sin sesión (ni 401 ni 403) y las 11 privadas de pedidos la exigen', async () => {
+  it('SC-002 las 7 rutas públicas del marketplace responden sin sesión (ni 401 ni 403) y las 10 privadas de pedidos la exigen', async () => {
     const un = '6f1c1e9e-2f7a-4d3b-9c55-0d5b1f3a7e21';
     const publicas = [
       '/marketplace/stores',
@@ -124,7 +124,7 @@ describe('matriz de permisos', () => {
     const privadasDePedidos = MATRIZ.filter(
       (f) => f.ruta.startsWith('/orders') || /^\/me\/(orders|sub-orders)/.test(f.ruta),
     );
-    expect(privadasDePedidos).toHaveLength(11);
+    expect(privadasDePedidos).toHaveLength(10); // 11 de la 005+008 − deliver del comerciante (spec 009)
   });
 
   it('FR-032 cada 403 crea un ACCESO_DENEGADO con metodo, ruta y rolesPermitidos', async () => {

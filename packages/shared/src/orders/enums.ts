@@ -4,6 +4,8 @@ export const EstadoSubpedido = {
   PENDIENTE: 'PENDIENTE',
   ACEPTADO: 'ACEPTADO',
   LISTO: 'LISTO',
+  // Spec 009: el repartidor ya recogió el subpedido y pagó al puesto (fuera del sistema).
+  RECOGIDO: 'RECOGIDO',
   ENTREGADO: 'ENTREGADO',
   CANCELADO: 'CANCELADO',
   RECHAZADO: 'RECHAZADO',
@@ -54,7 +56,6 @@ export const AccionSubpedido = {
   ACEPTAR: 'ACEPTAR',
   RECHAZAR: 'RECHAZAR',
   MARCAR_LISTO: 'MARCAR_LISTO',
-  ENTREGAR: 'ENTREGAR',
   CANCELAR: 'CANCELAR',
 } as const;
 export type AccionSubpedido = (typeof AccionSubpedido)[keyof typeof AccionSubpedido];
@@ -70,6 +71,10 @@ export const ReglaPedido = {
   // Spec 008
   PEDIDO_SIN_PAGAR: 'PEDIDO_SIN_PAGAR',
   REEMBOLSO_EXCEDE_PAGO: 'REEMBOLSO_EXCEDE_PAGO',
+  // Spec 009
+  SIN_ASIGNAR: 'SIN_ASIGNAR',
+  YA_RECOGIDO: 'YA_RECOGIDO',
+  SIN_BLOQUEO: 'SIN_BLOQUEO',
 } as const;
 export type ReglaPedido = (typeof ReglaPedido)[keyof typeof ReglaPedido];
 
@@ -79,6 +84,9 @@ export const MAX_CANTIDAD_LINEA_MILESIMAS = 100_000;
 export const KILO_MINIMO_MILESIMAS = 250;
 export const KILO_PASO_MILESIMAS = 250;
 export const UNIDAD_MINIMA_MILESIMAS = 1000;
+/** Dirección y referencia de entrega (spec 009). */
+export const DIRECCION_MIN = 5;
+export const DIRECCION_MAX = 200;
 export const MAX_BUSQUEDA = 80;
 export const LIMITE_PAGINA_DEFECTO = 20;
 export const LIMITE_PAGINA_MAXIMO = 50;

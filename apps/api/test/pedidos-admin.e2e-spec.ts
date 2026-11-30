@@ -9,6 +9,7 @@ import {
   pedir,
   type EscenarioPedidos,
   type PedidoRespuesta,
+  DIRECCION_PRUEBA,
 } from './setup/pedidos.js';
 import { crearAppPrueba, type AppPrueba } from './setup/test-app.js';
 
@@ -70,7 +71,7 @@ describe('pedidos del admin (H6)', () => {
           .post(`${API}/orders`)
           .set(admin)
           .set('Idempotency-Key', randomUUID())
-          .send({ items: [{ productId: e.palta.id, quantity: '1' }] }),
+          .send({ items: [{ productId: e.palta.id, quantity: '1' }], address: DIRECCION_PRUEBA }),
       () => request(t.http).post(`${API}/me/sub-orders/${sub.id}/accept`).set(admin),
       () =>
         request(t.http)

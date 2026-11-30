@@ -36,6 +36,13 @@
       "when": 1795932261294,
       "tag": "20261129060421_pago_mercadopago",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795994884473,
+      "tag": "20261129232804_repartidor_entrega",
+      "breakpoints": true
     }
   ]
 }

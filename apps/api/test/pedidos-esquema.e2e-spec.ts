@@ -152,12 +152,12 @@ describe('esquema de las specs 005+006', () => {
     );
   });
 
-  it('FR-025 el CHECK de auditoría admite las 62 acciones y rechaza otra', async () => {
-    expect(ACCIONES_AUDITORIA).toHaveLength(62);
+  it('FR-025 el CHECK de auditoría admite las 70 acciones y rechaza otra', async () => {
+    expect(ACCIONES_AUDITORIA).toHaveLength(70);
     const [{ def }] = await sql<{ def: string }[]>`
       select pg_get_constraintdef(oid) as def from pg_constraint where conname = 'audit_log_action_valida'`;
     for (const accion of ACCIONES_AUDITORIA) expect(def, accion).toContain(`'${accion}'`);
-    expect(def.match(/'[A-Z_]+'::text/g)).toHaveLength(62);
+    expect(def.match(/'[A-Z_]+'::text/g)).toHaveLength(70);
     await expect(
       sql`insert into audit_log (action, entity_type, entity_id, result) values ('NO_EXISTE', 'X', 'x', 'OK')`,
     ).rejects.toThrow('audit_log_action_valida');

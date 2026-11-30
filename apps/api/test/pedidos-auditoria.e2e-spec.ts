@@ -2,6 +2,7 @@ import type { AccionAuditoria } from '@mercado/shared';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { validarDetalles } from '../src/modules/audit/domain/detalles-por-accion.js';
+import { entregarComoRepartidor } from './setup/entregas.js';
 import { API } from './setup/mercado.js';
 import {
   escenarioPedidos,
@@ -54,14 +55,14 @@ describe('auditoría de pedidos (RB-12)', () => {
           or entity_id in ${t.sql(subs)}
        order by id`;
 
-  it('FR-024 el ciclo completo audita PEDIDO_CREADO, STOCK_DESCONTADO, SUBPEDIDO_ACEPTADO/LISTO/ENTREGADO, SUBPEDIDO_RECHAZADO, PEDIDO_CANCELADO y STOCK_DEVUELTO', async () => {
+  it('FR-024 el ciclo completo audita PEDIDO_CREADO, STOCK_DESCONTADO, SUBPEDIDO_ACEPTADO/LISTO/RECOGIDO/ENTREGADO, SUBPEDIDO_RECHAZADO, PEDIDO_CANCELADO, STOCK_DEVUELTO y las acciones del repartidor (spec 009)', async () => {
     const pedido = await pedidoDeDos(t, e);
     const sa = subpedidoDe(pedido, e.puestoA.id);
     const sb = subpedidoDe(pedido, e.puestoB.id);
     await accion(sa.id, 'accept').expect(200);
     await accion(sa.id, 'ready').expect(200);
-    await accion(sa.id, 'deliver').expect(200);
     await accion(sb.id, 'reject', { reason: 'Sin producto fresco' }, e.b).expect(200);
+    await entregarComoRepartidor(t, pedido.id);
 
     const otro = await pedidoDeDos(t, e);
     const sc = subpedidoDe(otro, e.puestoA.id);
@@ -79,7 +80,11 @@ describe('auditoría de pedidos (RB-12)', () => {
     expect(cuenta('STOCK_DESCONTADO')).toBe(4); // un movimiento por producto y por pedido
     expect(cuenta('SUBPEDIDO_ACEPTADO')).toBe(1);
     expect(cuenta('SUBPEDIDO_LISTO')).toBe(1);
+    expect(cuenta('SUBPEDIDO_RECOGIDO')).toBe(1);
+    expect(cuenta('LIQUIDACION_REGISTRADA')).toBe(1);
+    expect(cuenta('PEDIDO_TOMADO')).toBe(1);
     expect(cuenta('SUBPEDIDO_ENTREGADO')).toBe(1);
+    expect(cuenta('PEDIDO_ENTREGADO')).toBe(1);
     expect(cuenta('SUBPEDIDO_RECHAZADO')).toBe(1);
     expect(cuenta('PEDIDO_CANCELADO')).toBe(1);
     expect(cuenta('STOCK_DEVUELTO')).toBe(2); // el rechazado y el cancelado, uno por producto
@@ -94,6 +99,8 @@ describe('auditoría de pedidos (RB-12)', () => {
       expect(() => validarDetalles(f.action as AccionAuditoria, f.details), f.action).not.toThrow();
       if (quien[f.action]) {
         expect([f.actor_id, f.actor_role], f.action).toEqual(quien[f.action]);
+      } else if (f.action === 'SUBPEDIDO_RECOGIDO' || f.action === 'SUBPEDIDO_ENTREGADO') {
+        expect(f.actor_role).toBe('REPARTIDOR');
       } else if (f.action.startsWith('SUBPEDIDO_')) {
         expect(f.actor_role).toBe('COMERCIANTE');
       }

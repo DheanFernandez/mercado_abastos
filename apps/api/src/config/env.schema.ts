@@ -258,6 +258,8 @@ export const baseSchema = z.object({
     '5.00',
     'debe ser un monto en soles con hasta 2 decimales, p. ej. 5.00',
   ),
+  // Spec 009: pedidos activos que un repartidor puede llevar a la vez.
+  REPARTIDOR_MAX_ACTIVOS: entero(3, 1),
   PLATAFORMA_COMISION_PCT: porcentaje('0', 'debe ser un porcentaje de 0 a 100'),
   PAGOS_RL_WEBHOOK: limite('120/60'),
   // La pantalla "Resultado del pago" verifica cada 3 s hasta 30 s (≈ 11 llamadas por visita): 60 cada 15 min.

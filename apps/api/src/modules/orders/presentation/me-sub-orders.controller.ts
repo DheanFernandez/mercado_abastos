@@ -132,20 +132,4 @@ export class MeSubOrdersController {
       true,
     );
   }
-
-  @Post(':subOrderId/deliver')
-  @HttpCode(200)
-  @ApiOperation({ operationId: 'entregarSubpedido', summary: 'LISTO → ENTREGADO' })
-  @ApiParam({ name: 'subOrderId', format: 'uuid' })
-  @ApiResponse({ status: 409, description: '`TRANSICION_INVALIDA`', schema: ESQUEMA_ERROR })
-  async entregar(
-    @Param('subOrderId') subOrderId: string,
-    @UsuarioActual() usuario: UsuarioAutenticado,
-    @Contexto() ctx: ContextoPeticion,
-  ): Promise<Subpedido> {
-    return aSubpedidoDto(
-      await this.cambiarEstado.ejecutar(usuario, subOrderId, 'ENTREGAR', null, ctx),
-      true,
-    );
-  }
 }

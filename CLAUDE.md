@@ -67,7 +67,7 @@ Comprueba conexiones con `GET /health/ready` (PostgreSQL + Redis).
 - Las pruebas no se debilitan, saltan ni borran para que pasen. Las de reglas llevan su id (`"RB-03 ..."`).
 - Cualquier cambio en autenticación, permisos, inventario, pagos o máquinas de estado se revisa
   explícitamente con el usuario antes de darlo por bueno.
-- `domain/` no importa NestJS, BD ni Redis. Un módulo no toca tablas de otro (única excepción, aprobada: las funciones SQL `crear_pedido` y `cambiar_estado_subpedido`, frontera atómica del stock, RB-03). Un pedido o subpedido ajeno responde 404, no 403, idéntico al de un id inexistente (RB-01; decisión del usuario).
+- `domain/` no importa NestJS, BD ni Redis. Un módulo no toca tablas de otro (única excepción, aprobada: las funciones SQL `crear_pedido` y `cambiar_estado_subpedido`, frontera atómica del stock, RB-03, y las de la spec 009 `tomar_pedido`, `recoger_subpedido`, `entregar_pedido`, `liberar_pedido` y `desbloquear_entrega`, asignación y entrega, que viven en `orders`). Un pedido o subpedido ajeno responde 404, no 403, idéntico al de un id inexistente (RB-01; decisión del usuario).
 - PostgreSQL es la fuente de verdad; Redis solo acelera (el sistema sigue siendo correcto sin él).
 - CI en verde para fusionar a `main`. Pantallas usables en 360–412 px.
 

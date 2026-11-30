@@ -342,22 +342,8 @@ paths:
         '403': { $ref: '#/components/responses/Prohibido' }
         '404': { $ref: '#/components/responses/NoEncontrado' }
         '409': { $ref: '#/components/responses/TransicionInvalida' }
-  /me/sub-orders/{subOrderId}/deliver:
-    post:
-      operationId: entregarSubpedido
-      summary: LISTO → ENTREGADO
-      tags: [sub-orders]
-      parameters: [{ $ref: '#/components/parameters/SubOrderId' }]
-      responses:
-        '200':
-          {
-            description: Subpedido,
-            content: { application/json: { schema: { $ref: '#/components/schemas/Subpedido' } } },
-          }
-        '401': { $ref: '#/components/responses/NoAutenticado' }
-        '403': { $ref: '#/components/responses/Prohibido' }
-        '404': { $ref: '#/components/responses/NoEncontrado' }
-        '409': { $ref: '#/components/responses/TransicionInvalida' }
+  # Spec 009: `POST /me/sub-orders/{subOrderId}/deliver` se eliminó; ENTREGADO es exclusivo del repartidor
+  # (ver specs/009-repartidor-entrega/contracts/openapi.yaml).
 
 components:
   securitySchemes:

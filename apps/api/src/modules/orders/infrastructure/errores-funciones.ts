@@ -60,7 +60,27 @@ export function traducirErrorFuncion(error: unknown): ErrorDominio | null {
           ? 'Esa clave de confirmación ya se usó con otro contenido.'
           : datos.regla === 'PEDIDO_SIN_PAGAR'
             ? 'El pedido aún no está pagado: cancela el pedido completo.'
-            : 'Algunos productos ya no están disponibles.',
+            : datos.regla === 'SIN_ASIGNAR'
+              ? 'El pedido no tiene repartidor asignado.'
+              : datos.regla === 'YA_RECOGIDO'
+                ? 'El pedido ya tiene productos recogidos: no se puede liberar.'
+                : datos.regla === 'SIN_BLOQUEO'
+                  ? 'La entrega de este pedido no está bloqueada.'
+                  : 'Algunos productos ya no están disponibles.',
+        datos,
+      );
+    case 'PEDIDO_YA_ASIGNADO':
+      return new ErrorDominio('PEDIDO_YA_ASIGNADO', 'Otro repartidor ya tomó este pedido.');
+    case 'LIMITE_ENTREGAS_ACTIVAS':
+      return new ErrorDominio(
+        'LIMITE_ENTREGAS_ACTIVAS',
+        'Ya llevas el máximo de pedidos activos. Entrega alguno antes de tomar otro.',
+        datos,
+      );
+    case 'ENTREGA_NO_LISTA':
+      return new ErrorDominio(
+        'ENTREGA_NO_LISTA',
+        'Aún faltan productos por recoger para entregar este pedido.',
         datos,
       );
     case 'VALIDACION':

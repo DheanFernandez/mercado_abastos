@@ -43,10 +43,18 @@ describe('esquemas de pedidos (specs 005+006)', () => {
 
   it('FR-027 el pedido exige de 1 a 50 ítems con productId UUID', () => {
     const item = { productId: UUID, quantity: '1' };
-    expect(crearPedidoSchema.safeParse({ items: [] }).success).toBe(false);
-    expect(crearPedidoSchema.safeParse({ items: Array(51).fill(item) }).success).toBe(false);
-    expect(crearPedidoSchema.safeParse({ items: Array(50).fill(item) }).success).toBe(true);
-    const r = crearPedidoSchema.safeParse({ items: [{ productId: 'x', quantity: '1' }] });
+    const address = 'Jr. Los Olivos 123, casa verde';
+    expect(crearPedidoSchema.safeParse({ items: [], address }).success).toBe(false);
+    expect(crearPedidoSchema.safeParse({ items: Array(51).fill(item), address }).success).toBe(
+      false,
+    );
+    expect(crearPedidoSchema.safeParse({ items: Array(50).fill(item), address }).success).toBe(
+      true,
+    );
+    const r = crearPedidoSchema.safeParse({
+      items: [{ productId: 'x', quantity: '1' }],
+      address,
+    });
     expect(r.success).toBe(false);
     if (!r.success) expect(aCamposDeError(r.error)[0]?.campo).toBe('items.0.productId');
   });
@@ -54,9 +62,22 @@ describe('esquemas de pedidos (specs 005+006)', () => {
   it('SC-004 FR-010 los campos de precio se descartan sin error', () => {
     const r = crearPedidoSchema.parse({
       total: 1,
+      address: 'Av. Perú 450',
       items: [{ productId: UUID, quantity: '2', priceCents: 1, unitPrice: 1, subtotal: 1 }],
     });
-    expect(r).toEqual({ items: [{ productId: UUID, quantity: '2' }] });
+    expect(r).toEqual({ items: [{ productId: UUID, quantity: '2' }], address: 'Av. Perú 450' });
+  });
+
+  it('FR-001 spec 009 la dirección y referencia es obligatoria, de 5 a 200 caracteres y recortada', () => {
+    const items = [{ productId: UUID, quantity: '1' }];
+    expect(crearPedidoSchema.safeParse({ items }).success).toBe(false);
+    expect(crearPedidoSchema.safeParse({ items, address: '   ' }).success).toBe(false);
+    expect(crearPedidoSchema.safeParse({ items, address: 'abc' }).success).toBe(false);
+    expect(crearPedidoSchema.safeParse({ items, address: 'x'.repeat(201) }).success).toBe(false);
+    expect(
+      crearPedidoSchema.parse({ items, address: '  Calle 5, frente al parque  ' }).address,
+    ).toBe('Calle 5, frente al parque');
+    expect(crearPedidoSchema.safeParse({ items, address: 'x'.repeat(200) }).success).toBe(true);
   });
 
   it('FR-016 el motivo de rechazo va de 5 a 200 caracteres, recortado', () => {
@@ -101,8 +122,8 @@ describe('esquemas de pedidos (specs 005+006)', () => {
     expect(ESTADO_HTTP_POR_CODIGO.STOCK_INSUFICIENTE).toBe(409);
   });
 
-  it('FR-024 hay 62 acciones de auditoría (40 de la 003 + 8 de la 005 + 14 de pago de la 008)', () => {
-    expect(ACCIONES_AUDITORIA).toHaveLength(62);
+  it('FR-024 hay 70 acciones de auditoría (40 de la 003 + 8 de la 005 + 14 de pago de la 008 + 8 de la 009)', () => {
+    expect(ACCIONES_AUDITORIA).toHaveLength(70);
     for (const a of [
       'PEDIDO_CREADO',
       'SUBPEDIDO_ACEPTADO',

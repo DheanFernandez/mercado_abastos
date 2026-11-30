@@ -13,6 +13,7 @@ import {
   precargarCarrito,
   prepararEscenario,
   type EscenarioUi,
+  DIRECCION,
 } from './pedidos-helpers';
 
 // Spec 008, Bloque C: el pago con Mercado Pago de punta a punta a 375 px. Mercado Pago está SIMULADO: la API de
@@ -85,6 +86,7 @@ async function pedirPorApi(e: EscenarioUi) {
         { productId: e.platano.id, quantity: '1.000' },
         { productId: e.palta.id, quantity: '2' },
       ],
+      address: DIRECCION,
     },
   });
   expect(r.status(), await r.text()).toBe(201);
@@ -134,6 +136,7 @@ test('SC-001 carrito con 2 puestos → "Pagar con Mercado Pago" → resultado ap
   await expect(cli.getByTestId('total-carrito')).toHaveText('S/ 7.50');
   await cabeEnCelulares(cli, 'Carrito');
   await cli.getByRole('button', { name: 'Confirmar pedido' }).click();
+  await cli.getByLabel('Dirección y referencia').fill(DIRECCION);
   await cli.getByRole('button', { name: 'Sí, confirmar' }).click();
   await cli.waitForURL(/sandbox\.mercadopago\.com\.pe/);
   await expect(cli.getByRole('heading', { name: 'Mercado Pago simulado' })).toBeVisible();

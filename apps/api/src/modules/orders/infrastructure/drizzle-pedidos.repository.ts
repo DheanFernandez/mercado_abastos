@@ -19,7 +19,7 @@ import type {
 } from '../application/ports/pedidos.repository.js';
 import type { PedidoDetalle, SubpedidoDetalle } from '../domain/tipos.js';
 import { traducirErrorFuncion } from './errores-funciones.js';
-import { orderItems, orders, subOrders } from './schema.js';
+import { orderItems, orders, settlements, subOrders } from './schema.js';
 
 type FilaPedido = typeof orders.$inferSelect & { marca: string };
 type FilaSub = typeof subOrders.$inferSelect & { marca: string };
@@ -58,6 +58,7 @@ export class DrizzlePedidosRepository implements PedidosRepository {
     clienteId: string,
     clave: string,
     items: LineaPedido[],
+    direccion: string,
     ctx: ContextoPeticion,
   ): Promise<ResultadoCrear> {
     const carga = JSON.stringify(
@@ -69,7 +70,7 @@ export class DrizzlePedidosRepository implements PedidosRepository {
                             ${contextoJson(ctx)}::jsonb,
                             ${this.config.ENVIO_TARIFA_FIJA}::bigint, ${this.config.PAGO_EXPIRACION_MIN}::int,
                             ${this.config.PLATAFORMA_COMISION_PCT}::numeric,
-                            ${this.config.MP_MODO === 'sandbox'}::boolean) as r`);
+                            ${this.config.MP_MODO === 'sandbox'}::boolean, ${direccion}::text) as r`);
       const r = comoObjeto<{ order_id: string; reutilizado: boolean }>(filas[0]?.r);
       return { pedidoId: r.order_id, reutilizado: r.reutilizado };
     } catch (error) {
@@ -230,6 +231,12 @@ export class DrizzlePedidosRepository implements PedidosRepository {
       estadoPago: p.paymentStatus as EstadoPago,
       expiraPagoEn: p.paymentExpiresAt,
       metodoEntrega: 'RECOJO',
+      direccionEntrega: p.deliveryAddress,
+      pinEntrega:
+        (p.paymentStatus === 'PAGADO' || p.paymentStatus === 'REEMBOLSADO_PARCIAL') &&
+        p.deliveredAt === null
+          ? p.deliveryPin
+          : null,
       creadoEn: p.createdAt,
       marca: p.marca,
       subpedidos: detalles.filter((s) => s.pedidoId === p.id),
@@ -247,6 +254,11 @@ export class DrizzlePedidosRepository implements PedidosRepository {
       .from(orderItems)
       .where(inArray(orderItems.subOrderId, ids))
       .orderBy(orderItems.productName, orderItems.id);
+    const liquidaciones = await this.db
+      .select({ subId: settlements.subOrderId, monto: settlements.amountCents })
+      .from(settlements)
+      .where(inArray(settlements.subOrderId, ids));
+    const liquidado = new Map(liquidaciones.map((l) => [l.subId, l.monto]));
     let clientes = pedidosInfo;
     if (!clientes) {
       const pedidos = await this.db
@@ -268,6 +280,7 @@ export class DrizzlePedidosRepository implements PedidosRepository {
       motivo: s.reason,
       nombreCliente: clientes.get(s.orderId)?.nombre ?? '',
       estadoPagoPedido: (clientes.get(s.orderId)?.estadoPago ?? 'NO_APLICA') as EstadoPago,
+      montoLiquidadoCentimos: liquidado.get(s.id) ?? null,
       creadoEn: s.createdAt,
       marca: s.marca,
       items: items

@@ -66,13 +66,12 @@ describe('subpedidos del comerciante (H4)', () => {
     await request(t.http).get(`${API}/me/sub-orders?status=NOEXISTE`).set(e.a.auth).expect(400);
   });
 
-  it('FR-016 aceptar → marcar listo → entregar, en orden', async () => {
+  it('FR-016 aceptar → marcar listo, en orden (la entrega es del repartidor, spec 009)', async () => {
     const pedido = await pedidoDeDos(t, e);
     const sub = subpedidoDe(pedido, e.puestoA.id);
     expect((await accion(sub.id, 'accept').expect(200)).body.status).toBe('ACEPTADO');
     expect((await accion(sub.id, 'ready').expect(200)).body.status).toBe('LISTO');
-    const entregado = await accion(sub.id, 'deliver').expect(200);
-    expect(entregado.body).toMatchObject({ id: sub.id, status: 'ENTREGADO' });
+    await accion(sub.id, 'deliver').expect(404); // la acción del comerciante ya no existe
     const detalle = await request(t.http)
       .get(`${API}/me/sub-orders/${sub.id}`)
       .set(e.a.auth)
@@ -106,13 +105,13 @@ describe('subpedidos del comerciante (H4)', () => {
   it('FR-019 una transición inválida → 409 TRANSICION_INVALIDA con el estado y la acción', async () => {
     const pedido = await pedidoDeDos(t, e);
     const sub = subpedidoDe(pedido, e.puestoA.id);
-    const res = await accion(sub.id, 'deliver').expect(409);
+    await accion(sub.id, 'accept').expect(200);
+    const res = await accion(sub.id, 'accept').expect(409);
     expect(res.body).toMatchObject({
       statusCode: 409,
       code: 'TRANSICION_INVALIDA',
-      details: { estadoActual: 'PENDIENTE', accion: 'ENTREGAR' },
+      details: { estadoActual: 'ACEPTADO', accion: 'ACEPTAR' },
     });
-    await accion(sub.id, 'accept').expect(200);
     // Spec 008: rechazar también es posible desde ACEPTADO; un RECHAZADO es final.
     await accion(sub.id, 'reject', { reason: 'Ya no lo tengo' }).expect(200);
     await accion(sub.id, 'accept').expect(409);

@@ -79,7 +79,7 @@ describe('cambiar_estado_subpedido (SQL)', () => {
     await sql.end();
   });
 
-  it('FR-016 el comerciante acepta, marca listo y entrega en orden', async () => {
+  it('FR-016 el comerciante acepta y marca listo en orden (ENTREGAR ya no es suyo, spec 009)', async () => {
     const e = await pedidoDeDos();
     const m = e.puestoA.comercianteId;
     expect(ok(await cambiarEstadoSql(sql, e.subA, m, 'COMERCIANTE', 'ACEPTAR')).estado).toBe(
@@ -88,17 +88,14 @@ describe('cambiar_estado_subpedido (SQL)', () => {
     expect(ok(await cambiarEstadoSql(sql, e.subA, m, 'COMERCIANTE', 'MARCAR_LISTO')).estado).toBe(
       'LISTO',
     );
-    const r = ok(await cambiarEstadoSql(sql, e.subA, m, 'COMERCIANTE', 'ENTREGAR'));
-    expect(r).toMatchObject({ estado: 'ENTREGADO', subpedido_id: e.subA, pedido_id: e.pedido });
+    expect(fallo(await cambiarEstadoSql(sql, e.subA, m, 'COMERCIANTE', 'ENTREGAR')).codigo).toBe(
+      'TRANSICION_INVALIDA',
+    );
     // Sin devolver stock en el avance normal.
     expect(await stockDe(sql, e.platano)).toBe('7.500');
     const acciones = await sql<{ action: string }[]>`
       select action from audit_log where entity_id = ${e.subA} order by id`;
-    expect(acciones.map((a) => a.action)).toEqual([
-      'SUBPEDIDO_ACEPTADO',
-      'SUBPEDIDO_LISTO',
-      'SUBPEDIDO_ENTREGADO',
-    ]);
+    expect(acciones.map((a) => a.action)).toEqual(['SUBPEDIDO_ACEPTADO', 'SUBPEDIDO_LISTO']);
   });
 
   it('FR-017 RB-03 rechazar con motivo devuelve el stock, registra el movimiento y audita', async () => {

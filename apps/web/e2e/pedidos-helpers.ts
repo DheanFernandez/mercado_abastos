@@ -11,6 +11,8 @@ import { ADMIN, celular, enlaceDelBuzon, unico } from './helpers';
 // admin, los comerciantes y el cliente) y dejan la pantalla para lo que se quiere probar.
 
 export const CLAVE = 'clave-e2e-pedidos-1';
+/** Dirección y referencia de entrega que se escribe al confirmar el pedido (spec 009). */
+export const DIRECCION = 'Jr. Los Olivos 123, casa verde';
 const WEB = process.env.WEB_URL ?? 'http://localhost:3000';
 
 export interface Sesion {
@@ -85,13 +87,14 @@ async function comercianteActivo(
   api: APIRequestContext,
   admin: Sesion,
   nombre: string,
+  rol: 'COMERCIANTE' | 'REPARTIDOR' = 'COMERCIANTE',
 ): Promise<Sesion> {
   const email = `e2e-ped-${unico()}@mail.com`;
   const creado = await llamar<{ id: string }>(api, 'post', '/users', admin.token, {
     name: nombre,
     email,
     phone: celular(),
-    role: 'COMERCIANTE',
+    role: rol,
   });
   const enlace = await enlaceDelBuzon(email, 'activacion');
   const token = enlace.split('#t=')[1]!;
@@ -146,6 +149,12 @@ async function producto(
 }
 
 let adminCache: Sesion | undefined;
+
+/** Repartidor activo (spec 009): lo crea el admin y se activa con el enlace del buzón local. Va después de `prepararEscenario`. */
+export async function crearRepartidor(api: APIRequestContext): Promise<Sesion> {
+  adminCache ??= await iniciarSesionApi(api, ADMIN.email, ADMIN.password);
+  return comercianteActivo(api, adminCache, 'Repartidor e2e', 'REPARTIDOR');
+}
 
 /** Dos comerciantes con puesto y productos con stock, y un cliente (todo por la API). */
 export async function prepararEscenario(): Promise<EscenarioUi> {

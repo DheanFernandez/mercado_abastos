@@ -191,6 +191,25 @@ function DetallePedido() {
           <CancelarPedidoNoPagado orderId={pedido.id} alCancelar={refrescar} />
         </section>
       )}
+      <p className="text-sm break-words">Entrega en: {pedido.deliveryAddress ?? 'Sin dirección'}</p>
+      {pedido.deliveryPin && (
+        <section
+          aria-label="PIN de entrega"
+          className="flex flex-col gap-1 rounded-2xl border border-green-600/40 bg-green-50 p-4 dark:bg-green-950/40"
+        >
+          <h2 className="text-lg font-semibold">Tu PIN de entrega</h2>
+          <p
+            data-testid="pin-entrega"
+            className="text-4xl font-bold tracking-[0.3em] tabular-nums"
+            aria-label={`PIN ${pedido.deliveryPin.split('').join(' ')}`}
+          >
+            {pedido.deliveryPin}
+          </p>
+          <p className="text-sm">
+            Díselo al repartidor solo cuando te entregue tu pedido. No lo compartas antes.
+          </p>
+        </section>
+      )}
       {pago.datos && <ListaReembolsos reembolsos={pago.datos.reembolsos} />}
       <div className="flex flex-col gap-3">
         {pedido.subOrders.map((sub) => (

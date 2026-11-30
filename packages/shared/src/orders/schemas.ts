@@ -2,9 +2,11 @@ import { z } from 'zod';
 import { cantidadAMilesimas } from '../catalog/schemas.js';
 import type { ModoVenta } from '../catalog/enums.js';
 import { paginaSchema } from '../marketplace/schemas.js';
-import { objeto, objetoEstricto, texto } from '../zod-comun.js';
+import { longitud, objeto, objetoEstricto, texto } from '../zod-comun.js';
 import {
   ESTADOS_SUBPEDIDO,
+  DIRECCION_MAX,
+  DIRECCION_MIN,
   KILO_MINIMO_MILESIMAS,
   KILO_PASO_MILESIMAS,
   MAX_CANTIDAD_LINEA_MILESIMAS,
@@ -67,6 +69,13 @@ export const crearPedidoSchema = objeto({
     .array(lineaPedido, { error: 'Indica los productos del pedido.' })
     .min(1, 'El pedido necesita al menos un producto.')
     .max(MAX_LINEAS_PEDIDO, `Un pedido admite hasta ${MAX_LINEAS_PEDIDO} productos distintos.`),
+  // Spec 009: a dónde lleva el repartidor el pedido. Obligatoria al confirmar.
+  address: texto('La dirección y referencia')
+    .trim()
+    .refine(
+      (valor) => longitud(valor) >= DIRECCION_MIN && longitud(valor) <= DIRECCION_MAX,
+      `La dirección y referencia debe tener entre ${DIRECCION_MIN} y ${DIRECCION_MAX} caracteres.`,
+    ),
 });
 
 export const rechazoSchema = objetoEstricto({

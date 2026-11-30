@@ -290,4 +290,34 @@ export class DrizzlePagosRepository implements PagosRepository {
       .where(and(eq(refunds.id, id)));
     return filas[0] ? aFila(filas[0]) : null;
   }
+
+  async totalesDelPeriodo(
+    desde: Date,
+    hasta: Date,
+  ): Promise<{ cobradoCents: number; reembolsadoCents: number }> {
+    const [cobrado] = await this.db
+      .select({ total: sql<string>`coalesce(sum(${payments.amountCents}), 0)::text` })
+      .from(payments)
+      .where(
+        and(
+          eq(payments.outcome, 'APLICADO'),
+          sql`coalesce(${payments.approvedAt}, ${payments.createdAt}) >= ${desde.toISOString()}::timestamptz
+              and coalesce(${payments.approvedAt}, ${payments.createdAt}) < ${hasta.toISOString()}::timestamptz`,
+        ),
+      );
+    const [reembolsado] = await this.db
+      .select({ total: sql<string>`coalesce(sum(${refunds.amountCents}), 0)::text` })
+      .from(refunds)
+      .where(
+        and(
+          eq(refunds.status, 'COMPLETADO'),
+          sql`${refunds.completedAt} >= ${desde.toISOString()}::timestamptz
+              and ${refunds.completedAt} < ${hasta.toISOString()}::timestamptz`,
+        ),
+      );
+    return {
+      cobradoCents: Number(cobrado?.total ?? 0),
+      reembolsadoCents: Number(reembolsado?.total ?? 0),
+    };
+  }
 }

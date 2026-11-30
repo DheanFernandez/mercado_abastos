@@ -51,7 +51,6 @@ export const aceptarSubpedido = (subOrderId: string) => transicion(subOrderId, '
 export const rechazarSubpedido = (subOrderId: string, motivo: string) =>
   transicion(subOrderId, 'reject', { reason: motivo });
 export const marcarSubpedidoListo = (subOrderId: string) => transicion(subOrderId, 'ready');
-export const entregarSubpedido = (subOrderId: string) => transicion(subOrderId, 'deliver');
 
 // Admin (solo lectura)
 export const listarTodosLosPedidos = (cursor?: string) =>

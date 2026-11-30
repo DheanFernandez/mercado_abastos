@@ -44,6 +44,13 @@ describe('estado derivado del pedido (FR-018, research R7)', () => {
     expect(d('PENDIENTE', 'ENTREGADO')).toBe('EN_PROCESO');
   });
 
+  it('FR-018 spec 009: RECOGIDO cuenta como avance en proceso y se entrega todo junto', () => {
+    expect(d('RECOGIDO')).toBe('EN_PROCESO');
+    expect(d('RECOGIDO', 'LISTO')).toBe('EN_PROCESO');
+    expect(d('RECOGIDO', 'CANCELADO')).toBe('EN_PROCESO');
+    expect(d('ENTREGADO', 'ENTREGADO', 'RECHAZADO')).toBe('ENTREGADO');
+  });
+
   it('FR-018 sin subpedidos no hay pedido vigente → CANCELADO', () => {
     expect(derivarEstadoPedido([])).toBe('CANCELADO');
   });

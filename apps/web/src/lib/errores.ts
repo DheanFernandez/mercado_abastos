@@ -22,6 +22,12 @@ const USAR_MENSAJE_DEL_SERVIDOR = new Set<string>([
   'EMAIL_NO_EDITABLE',
   'OPERACION_NO_PERMITIDA',
   'TRANSICION_INVALIDA',
+  // Spec 009 (repartidor): el servidor ya nombra el motivo.
+  'PEDIDO_YA_ASIGNADO',
+  'LIMITE_ENTREGAS_ACTIVAS',
+  'ENTREGA_NO_LISTA',
+  'PIN_INCORRECTO',
+  'ENTREGA_BLOQUEADA',
   // Sector, categoría y producto comparten el código: el servidor dice cuál es (spec 003).
   'NOMBRE_EN_USO',
 ]);

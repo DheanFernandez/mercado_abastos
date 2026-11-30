@@ -161,7 +161,7 @@ describe('arquitectura', () => {
 
   it('Principio II orders e inventory solo importan de otros módulos lo permitido (AccesoPuestos, auth, audit y los esquemas para FK)', () => {
     const PERMITIDO =
-      /(market\/application\/acceso-puestos\.service|market\/market\.module|market\/domain\/tipos|auth\/|audit\/|catalog\/infrastructure\/schema|market\/infrastructure\/schema|orders\/infrastructure\/schema|inventory\/inventory\.module|inventory\/application\/|payments\/payments\.module|payments\/application\/ejecutar-reembolsos\.use-case)/;
+      /(market\/application\/acceso-puestos\.service|market\/market\.module|market\/domain\/tipos|auth\/|audit\/|catalog\/infrastructure\/schema|market\/infrastructure\/schema|orders\/infrastructure\/schema|inventory\/inventory\.module|inventory\/application\/|payments\/payments\.module|payments\/application\/ejecutar-reembolsos\.use-case|payments\/application\/totales-pagos\.use-case)/;
     const violaciones = [...archivosTs(ORDERS), ...archivosTs(INVENTORY)].flatMap((archivo) =>
       imports(readFileSync(archivo, 'utf8'))
         .filter((e) =>

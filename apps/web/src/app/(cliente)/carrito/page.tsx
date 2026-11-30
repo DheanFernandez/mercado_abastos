@@ -1,6 +1,8 @@
 'use client';
 
 import {
+  DIRECCION_MAX,
+  DIRECCION_MIN,
   Rol,
   agruparPorPuesto,
   cantidadAMilesimas,
@@ -10,6 +12,7 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Campo } from '@/components/form/campo';
 import { Alerta, Boton, EnlaceBoton, Pantalla } from '@/components/ui/ui';
 import { FilaCarrito, type AvisoLinea } from '@/components/pedidos/linea-carrito';
 import { useAuth } from '@/lib/auth/use-auth';
@@ -43,6 +46,8 @@ export default function PaginaCarrito() {
   const [avisosPedido, setAvisosPedido] = useState<Avisos>({});
   const [sinDisponibilidad, setSinDisponibilidad] = useState<string[]>([]);
   const [confirmando, setConfirmando] = useState(false);
+  const [direccion, setDireccion] = useState('');
+  const [errorDireccion, setErrorDireccion] = useState<string | undefined>();
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errorCantidad, setErrorCantidad] = useState<string | null>(null);
@@ -170,6 +175,14 @@ export default function PaginaCarrito() {
 
   const confirmar = async () => {
     if (enCurso.current) return;
+    const address = direccion.trim();
+    if ([...address].length < DIRECCION_MIN || [...address].length > DIRECCION_MAX) {
+      setErrorDireccion(
+        `Escribe tu dirección y una referencia (de ${DIRECCION_MIN} a ${DIRECCION_MAX} caracteres).`,
+      );
+      return;
+    }
+    setErrorDireccion(undefined);
     enCurso.current = true;
     setEnviando(true);
     setError(null);
@@ -183,6 +196,7 @@ export default function PaginaCarrito() {
             productId: l.productId,
             quantity: milesimasATexto(l.cantidadMilesimas),
           })),
+          address,
         },
         clave,
       );
@@ -305,7 +319,8 @@ export default function PaginaCarrito() {
         </span>
       </p>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        El precio final lo calcula el servidor al confirmar. Recoges tu pedido en el mercado.
+        El precio final lo calcula el servidor al confirmar. El repartidor lo lleva a la dirección
+        que indiques.
       </p>
 
       {sesion.estado === 'anonimo' && (
@@ -347,6 +362,15 @@ export default function PaginaCarrito() {
                 Si el pago en línea está habilitado, se suma el envío y pasas a pagar todo junto con
                 Mercado Pago.
               </p>
+              <Campo
+                etiqueta="Dirección y referencia"
+                autoComplete="street-address"
+                maxLength={DIRECCION_MAX}
+                value={direccion}
+                onChange={(e) => setDireccion(e.target.value)}
+                error={errorDireccion}
+                ayuda="Calle, número y una referencia para encontrarte."
+              />
               <Boton
                 cargando={enviando}
                 textoCargando="Enviando pedido…"

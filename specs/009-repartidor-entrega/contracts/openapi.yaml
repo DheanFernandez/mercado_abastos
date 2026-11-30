@@ -1,0 +1,328 @@
+openapi: 3.1.0
+info:
+  title: Mercado de abastos — API de la spec 009 (repartidor, liquidación y entrega con PIN)
+  version: 1.0.0
+  description: |
+    Pedidos disponibles, tomar, recoger con liquidación y entregar con PIN (repartidor), y resumen, liberar y desbloquear
+    (admin). El repartidor nunca recibe datos de pago ni el PIN. Un pedido ajeno o inexistente responde 404 idéntico
+    (RB-01). Errores con el formato uniforme `{ statusCode, code, message, details? }`.
+servers:
+  - url: /api/v1
+security:
+  - bearer: []
+
+paths:
+  /me/deliveries/available:
+    get:
+      operationId: listarPedidosDisponibles
+      summary: Pedidos pagados sin repartidor, los más antiguos primero
+      tags: [me-deliveries]
+      responses:
+        '200':
+          {
+            description: Pedidos disponibles,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/PaginaDisponibles' } } },
+          }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+  /me/deliveries:
+    get:
+      operationId: listarMisEntregas
+      summary: Pedidos del repartidor (activos primero) y su ganancia acumulada
+      tags: [me-deliveries]
+      responses:
+        '200':
+          {
+            description: Mis entregas,
+            content: { application/json: { schema: { $ref: '#/components/schemas/MisEntregas' } } },
+          }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+  /me/deliveries/{orderId}:
+    get:
+      operationId: verEntrega
+      summary: Detalle de un pedido del repartidor
+      tags: [me-deliveries]
+      parameters: [{ $ref: '#/components/parameters/OrderId' }]
+      responses:
+        '200':
+          {
+            description: Entrega,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Entrega' } } },
+          }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+  /me/deliveries/{orderId}/take:
+    post:
+      operationId: tomarPedido
+      summary: Toma un pedido disponible (atómico; máximo REPARTIDOR_MAX_ACTIVOS activos)
+      tags: [me-deliveries]
+      parameters: [{ $ref: '#/components/parameters/OrderId' }]
+      responses:
+        '200':
+          {
+            description: Entrega asignada,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Entrega' } } },
+          }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: '`PEDIDO_YA_ASIGNADO` o `LIMITE_ENTREGAS_ACTIVAS`'
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  /me/deliveries/{orderId}/sub-orders/{subOrderId}/pickup:
+    post:
+      operationId: recogerSubpedido
+      summary: LISTO → RECOGIDO y registra la liquidación del puesto (idempotente, no duplica)
+      tags: [me-deliveries]
+      parameters:
+        - { $ref: '#/components/parameters/OrderId' }
+        - { $ref: '#/components/parameters/SubOrderId' }
+      responses:
+        '200':
+          {
+            description: Entrega actualizada,
+            content: { application/json: { schema: { $ref: '#/components/schemas/Entrega' } } },
+          }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: '`TRANSICION_INVALIDA`: no está LISTO o ya está recogido'
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  /me/deliveries/{orderId}/deliver:
+    post:
+      operationId: entregarPedido
+      summary: Entrega el pedido con el PIN de 4 dígitos del cliente (5 intentos)
+      tags: [me-deliveries]
+      parameters: [{ $ref: '#/components/parameters/OrderId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pin]
+              additionalProperties: false
+              properties:
+                pin: { type: string, pattern: '^[0-9]{4}$' }
+      responses:
+        '200':
+          {
+            description: Pedido entregado (los subpedidos RECOGIDO pasan a ENTREGADO),
+            content: { application/json: { schema: { $ref: '#/components/schemas/Entrega' } } },
+          }
+        '400':
+          description: '`VALIDACION` o `PIN_INCORRECTO` (details.intentosRestantes)'
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: '`ENTREGA_NO_LISTA`: faltan subpedidos por recoger'
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+        '423':
+          description: '`ENTREGA_BLOQUEADA`: 5 PIN incorrectos; solo el admin la libera'
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  /admin/summary:
+    get:
+      operationId: resumenAdmin
+      summary: Cobrado, reembolsado, pagado a puestos, ganancia por repartidor, sin repartidor y atascados
+      tags: [admin-delivery]
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        '200':
+          {
+            description: Resumen,
+            content:
+              { application/json: { schema: { $ref: '#/components/schemas/ResumenAdmin' } } },
+          }
+        '400':
+          {
+            description: '`VALIDACION`',
+            content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } },
+          }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+  /admin/orders/{orderId}/release:
+    post:
+      operationId: liberarAsignacion
+      summary: Libera la asignación del repartidor si nada se recogió
+      tags: [admin-delivery]
+      parameters: [{ $ref: '#/components/parameters/OrderId' }]
+      responses:
+        '204': { description: Liberado }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: '`OPERACION_NO_PERMITIDA` (SIN_ASIGNAR o YA_RECOGIDO)'
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  /admin/orders/{orderId}/unlock-delivery:
+    post:
+      operationId: desbloquearEntrega
+      summary: Libera el bloqueo de entrega tras 5 PIN incorrectos
+      tags: [admin-delivery]
+      parameters: [{ $ref: '#/components/parameters/OrderId' }]
+      responses:
+        '204': { description: Desbloqueado }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: '`OPERACION_NO_PERMITIDA` (SIN_BLOQUEO)'
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    OrderId: { name: orderId, in: path, required: true, schema: { type: string, format: uuid } }
+    SubOrderId:
+      { name: subOrderId, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    NoAutenticado:
+      description: '`NO_AUTENTICADO` o `SESION_INVALIDA`'
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Prohibido:
+      description: '`ACCESO_DENEGADO`'
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    NoEncontrado:
+      description: '`NO_ENCONTRADO`: pedido ajeno o inexistente, idéntico (RB-01)'
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  schemas:
+    Error:
+      type: object
+      required: [statusCode, code, message]
+      properties:
+        statusCode: { type: integer }
+        code: { type: string }
+        message: { type: string }
+        details: { type: object }
+    PaginaDisponibles:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/PedidoDisponible' } }
+    PedidoDisponible:
+      type: object
+      description: Sin datos del cliente ni de pago.
+      required: [orderId, shippingCents, paidAt, stops]
+      properties:
+        orderId: { type: string, format: uuid }
+        shippingCents: { type: integer, description: Lo que ganará el repartidor }
+        paidAt: { type: string, format: date-time }
+        stops:
+          type: array
+          items:
+            type: object
+            required: [stallCode, stallName, sector, itemCount]
+            properties:
+              stallCode: { type: string }
+              stallName: { type: string }
+              sector: { type: string }
+              itemCount: { type: integer }
+    Entrega:
+      type: object
+      required:
+        [
+          orderId,
+          status,
+          shippingCents,
+          assignedAt,
+          deliveredAt,
+          active,
+          customer,
+          blocked,
+          attemptsLeft,
+          canDeliver,
+          stops,
+        ]
+      properties:
+        orderId: { type: string, format: uuid }
+        status: { type: string }
+        shippingCents: { type: integer }
+        assignedAt: { type: string, format: date-time }
+        deliveredAt: { type: [string, 'null'], format: date-time }
+        active: { type: boolean }
+        customer:
+          description: Solo en pedidos activos
+          type: [object, 'null']
+          properties:
+            name: { type: string }
+            phone: { type: string }
+        blocked: { type: boolean }
+        attemptsLeft: { type: integer }
+        canDeliver: { type: boolean }
+        stops:
+          type: array
+          items:
+            type: object
+            required:
+              [
+                subOrderId,
+                stallCode,
+                stallName,
+                sector,
+                status,
+                amountToPayCents,
+                settled,
+                canPickup,
+                items,
+              ]
+            properties:
+              subOrderId: { type: string, format: uuid }
+              stallCode: { type: string }
+              stallName: { type: string }
+              sector: { type: string }
+              status: { type: string }
+              amountToPayCents: { type: integer, description: monto_liquidacion }
+              settled: { type: boolean }
+              canPickup: { type: boolean }
+              items:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    name: { type: string }
+                    saleMode: { type: string }
+                    quantity: { type: string }
+    MisEntregas:
+      type: object
+      required: [items, earningsCents, deliveredCount, activeCount, maxActive]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Entrega' } }
+        earningsCents: { type: integer }
+        deliveredCount: { type: integer }
+        activeCount: { type: integer }
+        maxActive: { type: integer }
+    ResumenAdmin:
+      type: object
+      required:
+        [
+          from,
+          to,
+          collectedCents,
+          refundedCents,
+          settledCents,
+          byStall,
+          byCourier,
+          unassigned,
+          stuck,
+          blocked,
+        ]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        collectedCents: { type: integer }
+        refundedCents: { type: integer }
+        settledCents: { type: integer }
+        byStall: { type: array, items: { type: object } }
+        byCourier: { type: array, items: { type: object } }
+        unassigned: { type: array, items: { type: object } }
+        stuck: { type: array, items: { type: object } }
+        blocked: { type: array, items: { type: object } }

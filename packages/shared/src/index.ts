@@ -22,3 +22,6 @@ export * from './payments/enums.js';
 export * from './payments/schemas.js';
 export type * from './payments/types.js';
 export * from './payments/auto-verificar.js';
+export * from './delivery/enums.js';
+export * from './delivery/schemas.js';
+export type * from './delivery/types.js';
