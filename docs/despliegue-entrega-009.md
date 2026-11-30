@@ -13,7 +13,7 @@ Vercel (web)**, así que la migración y la variable van ANTES del merge. Orden:
    - Compatibilidad: la API/web actuales (sin dirección) siguen creando pedidos mientras no se haga el merge, porque el
      parámetro nuevo de la función es opcional.
 4. **Merge** de `009-repartidor-entrega` a `main` con la CI en verde (despliega Render y Vercel).
-5. **Live / health**: esperar a que Render y Vercel estén *Live* y comprobar `GET /health/ready` (PostgreSQL + Redis).
+5. **Live / health**: esperar a que Render y Vercel estén _Live_ y comprobar `GET /health/ready` (PostgreSQL + Redis).
 6. **Prueba de humo**: el admin crea un usuario REPARTIDOR (Usuarios) → el repartidor activa su cuenta → el cliente confirma
    un pedido escribiendo su dirección y lo paga → los comerciantes lo marcan listo → el repartidor lo toma, recoge y
    entrega con el PIN → el comerciante ve "Recogido · pagado" → el admin ve el Resumen.
