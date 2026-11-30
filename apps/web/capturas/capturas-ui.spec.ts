@@ -13,7 +13,10 @@ import {
 // Solo hace capturas: no comprueba nada. Los datos se preparan por la API; lo fotografiado es la pantalla.
 
 const SUBCARPETA = process.env.CAPTURAS_DIR ?? 'despues';
-const DESTINO = path.resolve(__dirname, `../../../docs/evidencias/ui/${SUBCARPETA}`);
+const DESTINO = path.resolve(
+  __dirname,
+  process.env.CAPTURAS_RUTA ?? `../../../docs/evidencias/ui/${SUBCARPETA}`,
+);
 const VISTAS = [
   { nombre: '375', ancho: 375, alto: 812 },
   { nombre: 'escritorio', ancho: 1280, alto: 800 },

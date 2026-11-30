@@ -33,7 +33,7 @@ export default function PaginaMisPuestos() {
             <li key={p.id}>
               <Link
                 href={`/mi-puesto/${p.id}`}
-                className="flex flex-col gap-1 rounded-tarjeta border border-borde p-3"
+                className="flex flex-col gap-1 rounded-tarjeta border border-borde border-l-[3px] border-l-naranja shadow-tarjeta p-3"
               >
                 <span className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-semibold break-words">{p.storeName}</span>

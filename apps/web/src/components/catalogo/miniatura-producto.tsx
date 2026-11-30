@@ -27,7 +27,7 @@ export function MiniaturaProducto({
       <div
         role="img"
         aria-label="Sin imagen"
-        className={`${clases} flex items-center justify-center bg-superficie text-secundario`}
+        className={`${clases} flex items-center justify-center bg-verde-suave text-verde`}
       >
         <svg
           viewBox="0 0 24 24"

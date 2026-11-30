@@ -352,7 +352,7 @@ export default function PaginaCarrito() {
             <div
               role="group"
               aria-label="Confirmación del pedido"
-              className="flex flex-col gap-3 rounded-tarjeta border border-borde p-4"
+              className="flex flex-col gap-3 rounded-tarjeta border border-borde border-l-[3px] border-l-verde shadow-tarjeta p-4"
             >
               <p className="font-semibold">
                 Vas a pedir en {grupos.length} {grupos.length === 1 ? 'puesto' : 'puestos'} por un

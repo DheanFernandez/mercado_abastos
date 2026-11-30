@@ -200,7 +200,10 @@ function BuscarComerciante({
       {resultados.datos && resultados.datos.items.length > 0 && (
         <ul className="flex flex-col gap-3">
           {resultados.datos.items.map((u) => (
-            <li key={u.id} className="flex flex-col gap-2 rounded-tarjeta border border-borde p-3">
+            <li
+              key={u.id}
+              className="flex flex-col gap-2 rounded-tarjeta border border-borde border-l-[3px] border-l-marca shadow-tarjeta p-3"
+            >
               <span className="font-semibold break-words">{u.name}</span>
               <span className="text-sm break-all text-secundario">{u.email}</span>
               <span className="text-sm">{ROTULO_ESTADO[u.status]}</span>

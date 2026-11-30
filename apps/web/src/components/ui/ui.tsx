@@ -102,9 +102,24 @@ export function Pantalla({
   );
 }
 
-export function Tarjeta({ children }: { children: ReactNode }) {
+const ACENTO_TARJETA = {
+  verde: 'border-t-verde shadow-tarjeta-verde',
+  naranja: 'border-t-naranja shadow-tarjeta-naranja',
+  azul: 'border-t-marca shadow-tarjeta',
+} as const;
+
+/** Tarjeta con filete superior fino de color (verde por defecto) y sombra con tinte. */
+export function Tarjeta({
+  children,
+  acento = 'azul',
+}: {
+  children: ReactNode;
+  acento?: keyof typeof ACENTO_TARJETA;
+}) {
   return (
-    <section className="flex flex-col gap-4 rounded-tarjeta border border-borde bg-background p-4 shadow-tarjeta">
+    <section
+      className={`flex flex-col gap-4 rounded-tarjeta border border-borde border-t-[3px] bg-background p-4 ${ACENTO_TARJETA[acento]}`}
+    >
       {children}
     </section>
   );
@@ -145,7 +160,7 @@ export function CargandoPagina() {
 /** Estado vacío: un mensaje claro y, si ayuda, la siguiente acción. */
 export function EstadoVacio({ titulo, children }: { titulo: string; children?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-tarjeta bg-superficie px-4 py-10 text-center">
+    <div className="flex flex-col items-center gap-2 rounded-tarjeta border border-dashed border-borde bg-superficie px-4 py-10 text-center">
       <p className="font-semibold">{titulo}</p>
       {children && <div className="text-sm text-secundario">{children}</div>}
     </div>

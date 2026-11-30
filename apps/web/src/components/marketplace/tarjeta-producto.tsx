@@ -53,7 +53,7 @@ export function TarjetaProducto({
   };
 
   return (
-    <li className="relative flex flex-col gap-3 rounded-tarjeta border border-borde bg-background p-3 shadow-tarjeta transition-colors hover:border-primario">
+    <li className="relative flex flex-col gap-3 rounded-tarjeta border border-borde border-t-[3px] border-t-verde bg-background p-3 shadow-tarjeta transition-colors hover:border-primario">
       <MiniaturaProducto url={producto.imageUrl} alt={`Foto de ${producto.name}`} tamano="grande" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <Link

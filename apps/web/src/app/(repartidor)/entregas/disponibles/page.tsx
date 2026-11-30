@@ -22,7 +22,7 @@ function TarjetaDisponible({
   return (
     <section
       aria-label={`Pedido ${codigoCorto(pedido.orderId)}`}
-      className="flex flex-col gap-2 rounded-tarjeta border border-borde p-4"
+      className="flex flex-col gap-2 rounded-tarjeta border border-borde border-l-[3px] border-l-verde shadow-tarjeta p-4"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold">Pedido {codigoCorto(pedido.orderId)}</h2>

@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
+import { Suspense } from 'react';
+import { BotonVolver } from '@/components/marca/boton-volver';
 import { NavRol } from '@/components/nav-rol';
 import { AuthProvider } from '@/lib/auth/auth-provider';
 import './globals.css';
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#3ba9f5',
+  themeColor: '#111827',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
@@ -34,6 +36,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body className="flex min-h-full flex-col bg-background text-texto">
         <AuthProvider>
           <NavRol />
+          <Suspense fallback={null}>
+            <BotonVolver />
+          </Suspense>
           {children}
         </AuthProvider>
       </body>

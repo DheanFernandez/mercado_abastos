@@ -26,7 +26,7 @@ export function ListaReembolsos({ reembolsos }: { reembolsos: Reembolso[] }) {
           <li
             key={r.id}
             data-estado-reembolso={r.estado}
-            className="flex flex-col gap-1 rounded-tarjeta border border-borde p-3 text-sm"
+            className="flex flex-col gap-1 rounded-tarjeta border border-borde border-l-[3px] border-l-verde shadow-tarjeta p-3 text-sm"
           >
             <span className="flex justify-between gap-3 font-semibold">
               <span className="min-w-0 break-words">{TIPO[r.tipo]}</span>

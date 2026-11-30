@@ -29,7 +29,7 @@ export function ResumenSubpedido({
   return (
     <section
       aria-label={`Subpedido de ${subpedido.stall.name}`}
-      className="flex flex-col gap-2 rounded-tarjeta border border-borde p-3"
+      className="flex flex-col gap-2 rounded-tarjeta border border-borde border-l-[3px] border-l-verde shadow-tarjeta p-3"
       data-estado={subpedido.status}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
