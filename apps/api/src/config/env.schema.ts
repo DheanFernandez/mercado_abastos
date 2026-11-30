@@ -265,6 +265,10 @@ export const baseSchema = z.object({
   // La pantalla "Resultado del pago" verifica cada 3 s hasta 30 s (≈ 11 llamadas por visita): 60 cada 15 min.
   PAGOS_RL_USUARIO: limite('60/900'),
 
+  // Asistente de compras con IA (módulo `ai`). Sin GEMINI_API_KEY la API arranca igual y el asistente responde 503.
+  GEMINI_API_KEY: opcional(z.string().min(10, 'parece demasiado corta')),
+  GEMINI_MODEL: opcional(z.string().min(3)),
+
   // Pool de PostgreSQL: una conexión muerta debe fallar rápido (incidente de producción de la 005).
   // Segundos; `idle_timeout` va por debajo del corte por inactividad del pooler de Supabase.
   DB_CONNECT_TIMEOUT_SECONDS: entero(10, 1),

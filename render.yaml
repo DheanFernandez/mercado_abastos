@@ -96,5 +96,8 @@ services:
         value: 120/60
       - key: PAGOS_RL_USUARIO
         value: 60/900
+      # Asistente de compras con IA (opcional): sin clave la API arranca igual y el asistente queda oculto.
+      - key: GEMINI_API_KEY
+        sync: false
       # AUTH_* y ARGON2_* no se declaran: se usan los valores por defecto (los de la spec).
       # El worker de recuperación (BullMQ) corre dentro de este mismo proceso: no hay servicio aparte.

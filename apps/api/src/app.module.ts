@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from './config/config.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
+import { AiModule } from './modules/ai/ai.module.js';
+import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 import { AuditModule } from './modules/audit/audit.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
@@ -26,6 +28,8 @@ import { RedisModule } from './redis/redis.module.js';
     InventoryModule,
     OrdersModule,
     PaymentsModule,
+    DashboardModule,
+    AiModule,
   ],
 })
 export class AppModule {}
