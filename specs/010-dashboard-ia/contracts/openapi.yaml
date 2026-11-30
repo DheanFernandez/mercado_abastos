@@ -1,0 +1,236 @@
+openapi: 3.1.0
+info:
+  title: Mercado de abastos — API de la spec 010 (dashboard del admin y asistente de compras con IA)
+  version: 1.0.0
+  description: |
+    Dos funciones sin migraciones ni tablas propias. El dashboard es de solo lectura (SELECT) y solo para ADMIN.
+    El asistente de compras (solo CLIENTE) envía a Gemini la petición del cliente y los productos disponibles del
+    catálogo; la API descarta los ids inventados y sin stock. Sin `GEMINI_API_KEY` el asistente responde 503 y la
+    API arranca igual. Errores con el formato uniforme `{ statusCode, code, message, details? }`.
+servers:
+  - url: /api/v1
+security:
+  - bearer: []
+
+paths:
+  /admin/dashboard:
+    get:
+      operationId: verDashboardAdmin
+      summary: Indicadores del rango (días de Lima, ambos incluidos; por defecto los últimos 7)
+      description: Solo ADMIN. Solo lectura. El rango admite de 1 a 366 días.
+      tags: [dashboard]
+      x-roles: [ADMIN]
+      parameters:
+        - name: desde
+          in: query
+          required: false
+          description: Primer día del rango (AAAA-MM-DD, hora de Lima)
+          schema: { type: string, format: date }
+        - name: hasta
+          in: query
+          required: false
+          description: Último día del rango (AAAA-MM-DD, hora de Lima); por defecto hoy
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Indicadores del rango
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Dashboard' }
+        '400':
+          description: '`VALIDACION`: fecha mal escrita, `desde` posterior a `hasta` o rango de más de 366 días'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+  /ai/asistente/estado:
+    get:
+      operationId: estadoAsistente
+      summary: Indica si el asistente está configurado (hay GEMINI_API_KEY)
+      description: Solo CLIENTE. La web lo usa para ocultar el botón.
+      tags: [ai]
+      x-roles: [CLIENTE]
+      responses:
+        '200':
+          description: Disponibilidad
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [disponible]
+                properties:
+                  disponible: { type: boolean }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+  /ai/asistente:
+    post:
+      operationId: consultarAsistente
+      summary: Sugiere productos del catálogo para lo que el cliente quiere preparar
+      description: Solo CLIENTE. Límite de 10 peticiones por minuto por usuario.
+      tags: [ai]
+      x-roles: [CLIENTE]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsultaAsistente' }
+      responses:
+        '200':
+          description: Explicación corta y productos sugeridos (todos existen y tienen stock)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespuestaAsistente' }
+        '400':
+          description: '`VALIDACION`: el texto debe tener de 3 a 300 caracteres'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '429':
+          description: '`DEMASIADAS_PETICIONES`, con la cabecera `Retry-After`'
+          headers:
+            Retry-After: { schema: { type: integer } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: '`SERVICIO_NO_DISPONIBLE`: sin GEMINI_API_KEY, o la IA no respondió o respondió algo ilegible'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    NoAutenticado:
+      description: '`NO_AUTENTICADO` o `SESION_INVALIDA`'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Prohibido:
+      description: '`ACCESO_DENEGADO`: el rol no corresponde'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Error:
+      type: object
+      required: [statusCode, code, message]
+      properties:
+        statusCode: { type: integer }
+        code: { type: string }
+        message: { type: string }
+        details: { type: object }
+    Dashboard:
+      type: object
+      description: Los montos van en céntimos.
+      required:
+        - desde
+        - hasta
+        - ventasPorDia
+        - pedidosPorEstado
+        - pedidosPagados
+        - topProductos
+        - topPuestos
+        - entregados
+        - gananciaRepartidoresCents
+        - ventasCents
+        - pedidosTotal
+        - ticketPromedioCents
+      properties:
+        desde: { type: string, format: date }
+        hasta: { type: string, format: date }
+        ventasPorDia:
+          description: Total cobrado por día de Lima; incluye los días sin ventas (0)
+          type: array
+          items:
+            type: object
+            required: [dia, totalCents]
+            properties:
+              dia: { type: string, format: date }
+              totalCents: { type: integer }
+        pedidosPorEstado:
+          description: Pedidos creados en el rango, por estado (ENTREGADO, EN_REPARTO o su estado de pago)
+          type: array
+          items:
+            type: object
+            required: [estado, cantidad]
+            properties:
+              estado: { type: string }
+              cantidad: { type: integer }
+        pedidosPagados: { type: integer, description: Pagos aplicados en el rango }
+        topProductos:
+          description: Los 5 productos con más monto vendido
+          type: array
+          maxItems: 5
+          items:
+            type: object
+            required: [productId, nombre, cantidadVendida, montoCents]
+            properties:
+              productId: { type: string, format: uuid }
+              nombre: { type: string }
+              cantidadVendida: { type: number }
+              montoCents: { type: integer }
+        topPuestos:
+          description: Los 5 puestos con más monto liquidado
+          type: array
+          maxItems: 5
+          items:
+            type: object
+            required: [stallId, codigo, nombre, liquidadoCents]
+            properties:
+              stallId: { type: string, format: uuid }
+              codigo: { type: string }
+              nombre: { type: string }
+              liquidadoCents: { type: integer }
+        entregados: { type: integer, description: Pedidos entregados en el rango }
+        gananciaRepartidoresCents:
+          { type: integer, description: Envío de los pedidos entregados en el rango }
+        ventasCents: { type: integer, description: Suma de ventasPorDia }
+        pedidosTotal: { type: integer }
+        ticketPromedioCents: { type: integer, description: ventasCents / pedidosPagados }
+    ConsultaAsistente:
+      type: object
+      required: [texto]
+      properties:
+        texto:
+          type: string
+          minLength: 3
+          maxLength: 300
+          example: Quiero preparar ceviche para 4 personas
+    RespuestaAsistente:
+      type: object
+      required: [explicacion, sugerencias]
+      properties:
+        explicacion: { type: string, maxLength: 600 }
+        sugerencias:
+          type: array
+          maxItems: 15
+          items: { $ref: '#/components/schemas/Sugerencia' }
+    Sugerencia:
+      type: object
+      required:
+        - productId
+        - nombre
+        - presentacion
+        - modoVenta
+        - precioCentimos
+        - puestoId
+        - puestoCodigo
+        - puestoNombre
+        - cantidadMilesimas
+      properties:
+        productId: { type: string, format: uuid }
+        nombre: { type: string }
+        presentacion: { type: string }
+        modoVenta: { type: string, enum: [POR_UNIDAD, POR_KILO] }
+        precioCentimos: { type: integer }
+        puestoId: { type: string, format: uuid }
+        puestoCodigo: { type: string }
+        puestoNombre: { type: string }
+        cantidadMilesimas:
+          type: integer
+          description: 1 unidad = 1000; 0,25 kg = 250. Entera por unidad, múltiplo de 250 por kilo, y nunca sobre el stock.
