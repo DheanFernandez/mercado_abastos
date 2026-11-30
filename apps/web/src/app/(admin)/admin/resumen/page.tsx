@@ -17,7 +17,7 @@ const diaLima = (desfaseDias = 0): string =>
 
 function Cifra({ etiqueta, valor, prueba }: { etiqueta: string; valor: string; prueba: string }) {
   return (
-    <div className="flex flex-col gap-0.5 rounded-tarjeta border border-borde p-3">
+    <div className="flex flex-col gap-0.5 rounded-tarjeta border border-borde border-l-[3px] border-l-marca shadow-tarjeta p-3">
       <span className="text-sm text-secundario">{etiqueta}</span>
       <span className="text-lg font-semibold tabular-nums" data-testid={prueba}>
         {valor}
@@ -57,7 +57,7 @@ function FilaOperativa({ pedido, alCambiar }: { pedido: PedidoOperativo; alCambi
   };
 
   return (
-    <li className="flex flex-col gap-2 rounded-tarjeta border border-borde p-3 text-sm">
+    <li className="flex flex-col gap-2 rounded-tarjeta border border-borde border-l-[3px] border-l-marca shadow-tarjeta p-3 text-sm">
       <p className="flex flex-wrap justify-between gap-2">
         <span className="font-semibold">Pedido {codigoCorto(pedido.orderId)}</span>
         <span>Pagado {fechaLima(pedido.paidAt)}</span>

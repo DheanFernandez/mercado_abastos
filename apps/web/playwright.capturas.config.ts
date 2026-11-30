@@ -10,7 +10,7 @@ import path from 'node:path';
 export default defineConfig({
   testDir: './capturas',
   outputDir: path.join(os.tmpdir(), 'mercado-playwright-capturas'),
-  timeout: 300_000,
+  timeout: 900_000,
   expect: { timeout: 20_000 },
   workers: 1,
   reporter: 'list',

@@ -103,7 +103,7 @@ function FilaCategoria({ categoria, alCambiar }: { categoria: Categoria; alCambi
   };
 
   return (
-    <li className="flex flex-col gap-3 rounded-tarjeta border border-borde p-3">
+    <li className="flex flex-col gap-3 rounded-tarjeta border border-borde border-l-[3px] border-l-marca shadow-tarjeta p-3">
       {editando ? (
         <Renombrar
           categoria={categoria}

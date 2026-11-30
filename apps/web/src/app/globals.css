@@ -20,13 +20,22 @@
   --color-primario-hover: #0862a5;
   --color-primario-suave: #eaf5fd;
 
+  /* Acentos suaves (V2): verde y naranja para insignias, iconos y filetes de tarjetas. Nada saturado. */
+  --color-barra: #111827;
+  --color-verde: #22a06b;
+  --color-verde-suave: #e8f6ef;
+  --color-verde-texto: #17754d;
+  --color-naranja: #f59e0b;
+  --color-naranja-suave: #fef3dc;
+  --color-naranja-texto: #92580a;
+
   /* Estados: solo para insignias y avisos */
-  --color-exito: #166534;
-  --color-exito-fondo: #ecfdf3;
-  --color-exito-borde: #bde3cb;
-  --color-pendiente: #92400e;
-  --color-pendiente-fondo: #fff8e8;
-  --color-pendiente-borde: #f3dba6;
+  --color-exito: #17754d;
+  --color-exito-fondo: #e8f6ef;
+  --color-exito-borde: #b9e2d0;
+  --color-pendiente: #92580a;
+  --color-pendiente-fondo: #fef3dc;
+  --color-pendiente-borde: #f6d995;
   --color-error: #b42318;
   --color-error-fondo: #fef3f2;
   --color-error-borde: #f4c7c2;
@@ -34,7 +43,9 @@
   /* Forma: radios de 8 y 10 px; una sola sombra, solo para tarjetas */
   --radius-control: 8px;
   --radius-tarjeta: 10px;
-  --shadow-tarjeta: 0 1px 2px rgb(17 24 39 / 0.05);
+  --shadow-tarjeta: 0 1px 2px rgb(11 120 200 / 0.06), 0 4px 14px rgb(11 120 200 / 0.05);
+  --shadow-tarjeta-verde: 0 1px 2px rgb(34 160 107 / 0.08), 0 4px 14px rgb(34 160 107 / 0.07);
+  --shadow-tarjeta-naranja: 0 1px 2px rgb(245 158 11 / 0.1), 0 4px 14px rgb(245 158 11 / 0.07);
 
   /* Tipografía: Inter, dos pesos (400 y 600) */
   --font-sans: var(--font-inter), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;

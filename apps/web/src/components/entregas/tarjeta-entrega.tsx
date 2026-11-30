@@ -81,7 +81,7 @@ export function TarjetaEntrega({
     <section
       aria-label={`Pedido ${codigoCorto(entrega.orderId)}`}
       data-estado={entrega.status}
-      className="flex flex-col gap-3 rounded-tarjeta border border-borde p-4"
+      className="flex flex-col gap-3 rounded-tarjeta border border-borde border-l-[3px] border-l-verde shadow-tarjeta p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">Pedido {codigoCorto(entrega.orderId)}</h2>
@@ -112,7 +112,7 @@ export function TarjetaEntrega({
           <li
             key={stop.subOrderId}
             data-estado={stop.status}
-            className="flex flex-col gap-2 rounded-tarjeta border border-borde p-3"
+            className="flex flex-col gap-2 rounded-tarjeta border border-borde border-l-[3px] border-l-verde shadow-tarjeta p-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-semibold break-words">

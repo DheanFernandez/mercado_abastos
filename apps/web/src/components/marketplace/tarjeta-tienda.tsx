@@ -7,7 +7,7 @@ export function TarjetaTienda({ tienda }: { tienda: TiendaPublica }) {
   return (
     <Link
       href={`/tienda/${tienda.stallId}`}
-      className="flex items-center gap-3 rounded-tarjeta border border-borde bg-background p-3 shadow-tarjeta transition-colors hover:border-primario"
+      className="flex items-center gap-3 rounded-tarjeta border border-borde border-t-[3px] border-t-naranja bg-background p-3 shadow-tarjeta transition-colors hover:border-primario"
     >
       <MiniaturaProducto url={tienda.imageUrl} alt={`Imagen de ${tienda.name}`} />
       <span className="flex min-w-0 flex-col gap-0.5">
