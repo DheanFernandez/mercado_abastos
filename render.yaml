@@ -7,7 +7,9 @@ services:
     region: virginia
     plan: free
     branch: main
-    autoDeploy: true
+    # El despliegue lo dispara GitHub Actions (job deploy-api, Deploy Hook) solo cuando CI pasa en main.
+    # Con autoDeploy: true cada push desplegaría sin esperar a los checks. Ver docs/cicd.md.
+    autoDeploy: false
     # Solo se redespliega si cambia algo que afecta a la API.
     buildFilter:
       paths:

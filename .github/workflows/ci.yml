@@ -6,9 +6,13 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # En main no se cancela: un push posterior no debe dejar sin desplegar al anterior a mitad de camino.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   ci:
@@ -94,3 +98,54 @@ jobs:
 
       - name: Pruebas de integración
         run: pnpm --filter api test:e2e
+
+  # --- Despliegue (CD): solo en push a main y solo si CI e integración pasaron ---------------------------
+  # Vercel (web) se despliega por su propia integración con GitHub. Render (API) se despliega aquí, por el
+  # Deploy Hook, para que nunca salga código que no pasó los checks (en Render, Auto-Deploy debe estar en
+  # "Off"; ver docs/cicd.md). Secret requerido: RENDER_DEPLOY_HOOK_URL.
+  deploy-api:
+    name: Desplegar API en Render
+    needs: [ci, integracion]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Disparar el Deploy Hook de Render
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "::error::Falta el secret RENDER_DEPLOY_HOOK_URL"
+            exit 1
+          fi
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" --max-time 30 --output /dev/null
+          echo "Deploy Hook enviado a Render."
+
+  smoke-api:
+    name: Smoke check de la API en producción
+    needs: deploy-api
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      URL: https://api.ayacuchomarket.com/health/ready
+      ESPERA_INICIAL_S: '60' # mientras Render construye, sigue respondiendo la versión anterior
+      INTENTOS: '15' # 15 × (hasta 10 s de petición + 10 s de espera) ≈ 5 min
+      TIMEOUT_S: '10'
+      ESPERA_S: '10'
+    steps:
+      - name: Esperar y comprobar /health/ready con reintentos
+        run: |
+          echo "Esperando $ESPERA_INICIAL_S s a que Render empiece a reemplazar la instancia…"
+          sleep "$ESPERA_INICIAL_S"
+          for i in $(seq 1 "$INTENTOS"); do
+            rm -f respuesta.json
+            codigo=$(curl --silent --output respuesta.json --write-out '%{http_code}'               --max-time "$TIMEOUT_S" "$URL") || codigo="000"
+            echo "Intento $i/$INTENTOS: HTTP $codigo"
+            if [ "$codigo" = "200" ]; then
+              cat respuesta.json; echo
+              exit 0
+            fi
+            sleep "$ESPERA_S"
+          done
+          echo "::error::$URL no respondió 200 tras $INTENTOS intentos (≈ 5 min)"
+          exit 1
