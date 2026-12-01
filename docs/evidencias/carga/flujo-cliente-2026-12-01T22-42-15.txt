@@ -1,0 +1,30 @@
+flujo-cliente · BASE_URL=http://localhost:4100 · 2026-12-01T22-42-15
+
+     ✓ login: 200
+     ✓ me: 200
+     ✓ categorias: 200
+     ✓ productos: 200
+     ✓ detalle: 200
+     ✓ carrito: 200 y con productos
+
+     checks.........................: 100.00% ✓ 9795      ✗ 0   
+     data_received..................: 17 MB   142 kB/s
+     data_sent......................: 1.9 MB  16 kB/s
+     http_req_blocked...............: avg=9.9µs    min=0s      med=0s      max=3.04ms   p(90)=0s       p(95)=0s     
+     http_req_connecting............: avg=2.18µs   min=0s      med=0s      max=1.67ms   p(90)=0s       p(95)=0s     
+     http_req_duration..............: avg=14.97ms  min=1.57ms  med=12.26ms max=119.5ms  p(90)=27.74ms  p(95)=33.71ms
+     ✓ { endpoint:catalogo }........: avg=13.64ms  min=1.57ms  med=11.24ms max=77.5ms   p(90)=25.16ms  p(95)=29.96ms
+       { expected_response:true }...: avg=14.97ms  min=1.57ms  med=12.26ms max=119.5ms  p(90)=27.74ms  p(95)=33.71ms
+   ✓ http_req_failed................: 0.00%   ✓ 0         ✗ 9797
+     http_req_receiving.............: avg=126.17µs min=0s      med=0s      max=6.81ms   p(90)=556.43µs p(95)=602.7µs
+     http_req_sending...............: avg=25.57µs  min=0s      med=0s      max=7.45ms   p(90)=0s       p(95)=0s     
+     http_req_tls_handshaking.......: avg=0s       min=0s      med=0s      max=0s       p(90)=0s       p(95)=0s     
+     http_req_waiting...............: avg=14.81ms  min=1.53ms  med=12.12ms max=118.93ms p(90)=27.54ms  p(95)=33.49ms
+     http_reqs......................: 9797    81.142358/s
+     iteration_duration.............: avg=1.07s    min=1.01s   med=1.07s   max=1.18s    p(90)=1.11s    p(95)=1.12s  
+     iterations.....................: 1955    16.192029/s
+   ✓ login_duracion.................: avg=61.86ms  min=38.86ms med=56.26ms max=119.5ms  p(90)=78.5ms   p(95)=98.45ms
+     vus............................: 1       min=0       max=20
+     vus_max........................: 20      min=20      max=20
+     x_cache_hit....................: 3886    32.185281/s
+     x_cache_miss...................: 25      0.207059/s
