@@ -115,6 +115,26 @@ describe('CachePublicaInterceptor (cache-aside del catálogo)', () => {
   });
 });
 
+describe('CATALOGO_CACHE=off', () => {
+  it('responde X-Cache: BYPASS, no toca Redis y deja el Cache-Control tal cual', async () => {
+    const { redis, datos, mocks } = redisFalso();
+    const interceptor = new CachePublicaInterceptor(new CatalogoCache(redis, false));
+    const handle = vi.fn(() => of({ items: [1] }));
+    const cabeceras: Record<string, string> = { 'Cache-Control': 'no-store' };
+    for (let i = 0; i < 2; i++) {
+      await firstValueFrom(
+        interceptor.intercept(contexto({ originalUrl: '/x' }, cabeceras), { handle }),
+      );
+    }
+    await new Promise((r) => setImmediate(r));
+    expect(cabeceras['X-Cache']).toBe('BYPASS');
+    expect(cabeceras['Cache-Control']).toBe('no-store');
+    expect(handle).toHaveBeenCalledTimes(2);
+    expect(mocks.get).not.toHaveBeenCalled();
+    expect(datos.size).toBe(0);
+  });
+});
+
 describe('Invalidación de la caché del catálogo', () => {
   const llenar = async (cache: CatalogoCache) => {
     await cache.guardar('/api/v1/marketplace/categories', '[]');
