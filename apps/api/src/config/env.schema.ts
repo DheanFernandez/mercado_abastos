@@ -269,6 +269,16 @@ export const baseSchema = z.object({
   GEMINI_API_KEY: opcional(z.string().min(10, 'parece demasiado corta')),
   GEMINI_MODEL: opcional(z.string().min(3)),
 
+  // Caché del catálogo público en Redis. `off` solo sirve para comparar con y sin caché en las pruebas
+  // de carga (docs/cache.md): en producción se deja en `on`.
+  CATALOGO_CACHE: z.preprocess(
+    (value) => (value === '' || value === undefined ? undefined : value),
+    z
+      .enum(['on', 'off'], { error: 'debe ser on u off' })
+      .default('on')
+      .transform((value) => value === 'on'),
+  ),
+
   // Pool de PostgreSQL: una conexión muerta debe fallar rápido (incidente de producción de la 005).
   // Segundos; `idle_timeout` va por debajo del corte por inactividad del pooler de Supabase.
   DB_CONNECT_TIMEOUT_SECONDS: entero(10, 1),

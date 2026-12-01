@@ -35,6 +35,12 @@ export class CachePublicaInterceptor implements NestInterceptor {
     const res = http.getResponse<Response>();
     const clave = req.originalUrl ?? req.url ?? '';
 
+    // CATALOGO_CACHE=off: ni lee ni escribe en Redis ni cambia el Cache-Control (solo pruebas de carga).
+    if (!this.cache.activa) {
+      res.setHeader(CABECERA_CACHE, 'BYPASS');
+      return next.handle();
+    }
+
     const publicar = (estado: 'HIT' | 'MISS') => {
       res.setHeader('Cache-Control', CACHE_CONTROL_PUBLICO);
       res.setHeader(CABECERA_CACHE, estado);

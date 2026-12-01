@@ -23,7 +23,18 @@
     "dev:seed-orders": "pnpm --filter @mercado/shared build && pnpm --filter api db:seed-pedidos-local",
     "db:seed-admin": "pnpm --filter @mercado/shared build && pnpm --filter api db:seed-admin",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "load:env:up": "node scripts/load-env.mjs up",
+    "load:env:down": "node scripts/load-env.mjs down",
+    "load:api:cache-on": "node scripts/load-env.mjs api --cache=on",
+    "load:api:cache-off": "node scripts/load-env.mjs api --cache=off",
+    "load:smoke": "node scripts/load-k6.mjs smoke",
+    "load:smoke:prod": "k6 run -e BASE_URL=https://api.ayacuchomarket.com -e VUS=1 -e DURATION=30s tests/load/smoke.js",
+    "load:catalogo": "node scripts/load-k6.mjs carga-catalogo",
+    "load:catalogo:con-cache": "node scripts/load-env.mjs api --cache=on && node scripts/load-k6.mjs carga-catalogo -e LABEL=cache-on",
+    "load:catalogo:sin-cache": "node scripts/load-env.mjs api --cache=off && node scripts/load-k6.mjs carga-catalogo -e LABEL=cache-off",
+    "load:comparar": "node scripts/load-comparar.mjs",
+    "load:flujo": "node scripts/load-k6.mjs flujo-cliente"
   },
   "devDependencies": {
     "prettier": "^3.4.2"

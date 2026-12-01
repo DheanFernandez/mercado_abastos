@@ -76,6 +76,18 @@ describe('parseEnv', () => {
   });
 });
 
+describe('parseEnv: CATALOGO_CACHE (pruebas de carga)', () => {
+  it('por defecto la caché del catálogo está activa; off la desactiva; otro valor se rechaza', () => {
+    expect(parseEnv(valid).CATALOGO_CACHE).toBe(true);
+    expect(parseEnv({ ...valid, CATALOGO_CACHE: '' }).CATALOGO_CACHE).toBe(true);
+    expect(parseEnv({ ...valid, CATALOGO_CACHE: 'on' }).CATALOGO_CACHE).toBe(true);
+    expect(parseEnv({ ...valid, CATALOGO_CACHE: 'off' }).CATALOGO_CACHE).toBe(false);
+    expect(problemsFor({ ...valid, CATALOGO_CACHE: 'no' }).problems).toEqual([
+      'CATALOGO_CACHE: debe ser on u off',
+    ]);
+  });
+});
+
 describe('parseEnv: almacenamiento de imágenes (spec 003)', () => {
   const produccion = {
     ...valid,

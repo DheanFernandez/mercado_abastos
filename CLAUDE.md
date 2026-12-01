@@ -24,7 +24,7 @@ Antes de trabajar, lee:
 | `packages/shared`       | `@mercado/shared`: tipos, enums de estados y esquemas de validación comunes                                                                                            |
 | `supabase/migrations`   | Migraciones SQL versionadas (única vía para cambiar el esquema)                                                                                                        |
 | `docs/`                 | Ficha maestra, arquitectura y ADR, evidencias (`docs/evidencias/NNN.md`), pruebas                                                                                      |
-| `tests/`                | `e2e/` (Playwright), `carga/` (k6), `concurrencia/` (RB-03, RB-04)                                                                                                     |
+| `tests/`                | `e2e/` (Playwright), `load/` (k6, solo local; en producción solo smoke), `concurrencia/` (RB-03, RB-04)                                                                |
 | `specs/`                | Una carpeta por funcionalidad, generada por Spec Kit                                                                                                                   |
 | `.specify/`, `.claude/` | Configuración de Spec Kit. No editar a mano salvo la constitución vía `/speckit-constitution`                                                                          |
 
@@ -39,6 +39,7 @@ pnpm format                  # Prettier (format:check para solo verificar)
 pnpm --filter api test:e2e   # pruebas de integración/e2e de la API
 pnpm dev:seed-market         # sectores, 200 puestos y comerciantes de demostración (Docker local)
 pnpm dev:seed-catalog        # categorías y productos de Frutas (FRU-01, FRU-02); requiere dev:seed-market
+pnpm load:env:up             # entorno local de carga (Docker 54330/63800, API compilada en 4100); luego load:smoke, load:catalogo, load:flujo (tests/load/README.md)
 pnpm dev:seed-orders         # cliente de demostración, stock de FRU-01/02 y productos de ABA-01; requiere dev:seed-catalog (--volumen: ~200 puestos y ~5 000 productos para SC-007)
 pnpm --filter api storage:verificar  # prueba manual de Supabase Storage real (apps/api/.env.supabase, ignorado)
 pnpm --filter api db:generate  # Drizzle genera supabase/migrations/<timestamp>_*.sql (ADR-006)

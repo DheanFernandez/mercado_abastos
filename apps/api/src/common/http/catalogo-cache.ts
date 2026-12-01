@@ -21,7 +21,14 @@ const LARGO_MAXIMO_CLAVE = 300;
 export class CatalogoCache {
   private readonly logger = new Logger(CatalogoCache.name);
 
-  constructor(@Inject(REDIS_ACELERACION) private readonly redis: Redis) {}
+  /**
+   * @param activa `false` (CATALOGO_CACHE=off) desactiva la caché: nunca lee ni escribe en Redis y las
+   *   respuestas llevan `X-Cache: BYPASS`. Solo para comparar con y sin caché en las pruebas de carga.
+   */
+  constructor(
+    @Inject(REDIS_ACELERACION) private readonly redis: Redis,
+    readonly activa: boolean = true,
+  ) {}
 
   /** `null` = no hay valor (o Redis no responde). */
   async leer(clave: string): Promise<string | null> {
