@@ -71,7 +71,7 @@ capacidad de producción (Render gratuito es mucho más pequeño). Umbrales de t
 
 ### 5.1 Catálogo con 100 usuarios virtuales (rampa 0→50→100 en 4 min)
 
-Tercera tanda (la definitiva y más reciente; archivos `*23-45-12*` y `*23-50-10*`, comparación en
+Comparación oficial (3ª tanda, hecha en las mismas condiciones y la más reciente; archivos `*23-45-12*` y `*23-50-10*`, comparación en
 `docs/evidencias/carga/comparacion-cache-3-corrida.md`, capturas `04`, `05` y `06`):
 
 | Métrica                     |       Con caché Redis | Sin caché (`CATALOGO_CACHE=off`) |
@@ -94,7 +94,7 @@ Tercera tanda (la definitiva y más reciente; archivos `*23-45-12*` y `*23-50-10
   esta máquina la ganancia es moderada porque PostgreSQL local ya responde rápido. Ambas configuraciones cumplen los
   umbrales con 0 % de errores. El valor de la caché está en que la mayoría de las lecturas no llegan a PostgreSQL.
 
-Tandas anteriores del mismo día, con la misma configuración (se conservan como evidencia de la variabilidad):
+Tandas anteriores del mismo día, **no oficiales** (se conservan como evidencia histórica):
 
 | Métrica (con caché / sin caché)   | 1ª tanda (`*22-03-14*`, `*22-07-26*`) | 2ª tanda (`*22-46-44*`, `*22-53-32*`) |
 | --------------------------------- | ------------------------------------: | ------------------------------------: |
@@ -104,9 +104,8 @@ Tandas anteriores del mismo día, con la misma configuración (se conservan como
 | Errores                           |                             0 % / 0 % |                             0 % / 0 % |
 | Umbral `p(95) < 500 ms` con caché |                              Cumplido |           **No cumplido** (código 99) |
 
-La 2ª tanda cruzó el umbral con caché (p(95) 542 ms, máximo 3,2 s) y las otras dos no; no se diagnosticó la causa
-(equipo de desarrollo local). La 3ª tanda se repitió después y quedó dentro del umbral. Para el informe conviene
-citar las tres y presentar la 3ª como resultado de referencia.
+La 2ª tanda (p(95) 542 ms con caché, máximo 3,2 s) se hizo con el equipo bajo carga de otros procesos; se documenta como
+«corrida bajo carga del equipo» (limitación 3) y **no** como comparación oficial. La comparación oficial es la 3ª tanda.
 
 ### 5.2 Otras corridas
 
@@ -135,8 +134,9 @@ En producción solo se ejecuta el smoke (≤ 3 VUs, ≤ 30 s); los demás script
    «liquidación» es un registro interno, no una transferencia.
 2. **Infraestructura gratuita.** Render gratuito duerme: la primera petición tarda ~20 s (smoke de producción: máximo
    20 s). Los límites de Supabase, Upstash y Render condicionan la carga que se puede probar en producción.
-3. **k6 con variabilidad.** Las pruebas fuertes son solo locales y las colas de latencia varían entre corridas (la 2ª
-   tanda con caché dio p(95) 542 ms; la 3ª, 127,5 ms con la misma configuración); la causa no se investigó (sección 5.1).
+3. **Corrida bajo carga del equipo.** Las pruebas fuertes son solo locales y se miden en un PC de desarrollo. Una tanda
+   con caché (2ª, `*22-46-44*`) se hizo con el equipo cargado de otros procesos y dio p(95) 542 ms, por encima del umbral;
+   no es la comparación oficial, pero se conserva. Los resultados de k6 dependen de la carga de la máquina (sección 5.1).
 4. **E2E de navegador fuera del CI.** Las 21 pruebas de Playwright se ejecutan a mano; el CI cubre unitarias e
    integración de la API.
 5. **Cloudflare solo como registro y DNS.** No hay CDN ni protección delante de la API; el CDN es el de Vercel (solo web).

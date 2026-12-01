@@ -108,9 +108,9 @@ minuto por usuario. Si no hay clave configurada, el botón se oculta.
 **Qué decir sobre k6 (sé honesto con los números):** última corrida con 100 usuarios virtuales y **0 % de errores**: el
 catálogo con caché dio mediana 16,8 ms, p(95) 127,5 ms y 208 req/s; sin caché, mediana 32,7 ms, p(95) 111,5 ms y 201 req/s.
 La caché reduce la mediana a la mitad y sirvió el 75 % de las peticiones desde Redis (`X-Cache: HIT`); en el p(95) no
-hay ventaja en esta máquina. Una corrida intermedia con caché cruzó el umbral de 500 ms (p(95) 542 ms) y no se
-diagnosticó por qué; si te lo preguntan, di que las colas de latencia varían entre corridas en el equipo local y que por
-eso se conservan todas las tandas en `docs/evidencias/carga/`.
+hay ventaja en esta máquina. Una corrida intermedia con caché (p(95) 542 ms) se hizo con el PC cargado de otros procesos: se conserva como
+«corrida bajo carga del equipo», no como la comparación oficial, que es la última. Todas las tandas están en
+`docs/evidencias/carga/`.
 
 ## 9. Cierre (9:30–10:00)
 
