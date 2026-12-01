@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'MercadoDHEAN',
-    short_name: 'MercadoDHEAN',
+    name: 'AyacuchoMarket',
+    short_name: 'AyacuchoMarket',
     description: 'Compra en varios puestos del mercado con un solo carrito.',
     lang: 'es',
     start_url: '/',

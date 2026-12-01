@@ -15,14 +15,14 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: { default: 'MercadoDHEAN', template: '%s · MercadoDHEAN' },
+  title: { default: 'AyacuchoMarket', template: '%s · AyacuchoMarket' },
   description: 'Compra en varios puestos del mercado con un solo carrito.',
-  applicationName: 'MercadoDHEAN',
+  applicationName: 'AyacuchoMarket',
   icons: {
     icon: [{ url: '/icons/icon.svg', type: 'image/svg+xml' }, { url: '/favicon.ico' }],
     apple: '/icons/apple-touch-icon.png',
   },
-  appleWebApp: { capable: true, title: 'MercadoDHEAN', statusBarStyle: 'default' },
+  appleWebApp: { capable: true, title: 'AyacuchoMarket', statusBarStyle: 'default' },
 };
 
 export const viewport: Viewport = {

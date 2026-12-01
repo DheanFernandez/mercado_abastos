@@ -11,7 +11,7 @@
    | Variable         | Valor                                    | Secreto | Notas                                                                             |
    | ---------------- | ---------------------------------------- | :-----: | --------------------------------------------------------------------------------- |
    | `GEMINI_API_KEY` | clave de Google AI Studio                | **sí**  | Opcional. Sin ella `POST /api/v1/ai/asistente` responde 503 y el botón no aparece |
-   | `GEMINI_MODEL`   | _(vacío)_ o p. ej. `gemini-flash-latest` |   no    | Opcional; por defecto `gemini-flash-latest`                                       |
+   | `GEMINI_MODEL`   | _(vacío)_ o p. ej. `gemini-3.5-flash-lite` |   no    | Opcional; por defecto `gemini-flash-latest`                                       |
 
    Aprovecha para **corregir `MP_NOTIFICATION_URL`** si no incluye `/api/v1`:
    `https://<api>.onrender.com/api/v1/payments/webhook` (la misma que el panel de Mercado Pago).

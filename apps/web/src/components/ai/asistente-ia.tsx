@@ -120,7 +120,7 @@ export function AsistenteIa() {
     <div
       role="dialog"
       aria-label="Asistente de compras con IA"
-      className="fixed inset-x-2 bottom-2 z-50 flex max-h-[85vh] flex-col gap-3 overflow-y-auto rounded-tarjeta border border-borde border-t-[3px] border-t-marca bg-background p-4 shadow-lg sm:right-4 sm:left-auto sm:w-[26rem]"
+      className="fixed inset-x-2 bottom-2 z-50 flex max-h-[85vh] flex-col gap-3 overflow-y-auto [&>*]:shrink-0 rounded-tarjeta border border-borde border-t-[3px] border-t-marca bg-background p-4 shadow-lg sm:right-4 sm:left-auto sm:w-[26rem]"
     >
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">

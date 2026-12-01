@@ -1,4 +1,4 @@
-# Pase visual final (MercadoDHEAN)
+# Pase visual final (AyacuchoMarket)
 
 Capturas de todas las pantallas de los 4 roles (público, cliente, comerciante, repartidor, admin), a 375 px y en escritorio (1280 px).
 
