@@ -22,6 +22,7 @@ import {
   type TiendaInput,
 } from '@mercado/shared';
 import { Contexto, type ContextoPeticion } from '../../../common/http/contexto-peticion.js';
+import { InvalidaCatalogo } from '../../../common/http/invalidar-catalogo.js';
 import { ESQUEMA_ERROR, esquemaOpenApi } from '../../../common/http/openapi.js';
 import { ZodValidationPipe } from '../../../common/validation/zod.pipe.js';
 import { Roles } from '../../auth/presentation/decorators/roles.decorator.js';
@@ -60,6 +61,7 @@ const PUESTO_AJENO = {
   description: '`NO_AUTENTICADO` o `SESION_INVALIDA`',
   schema: ESQUEMA_ERROR,
 })
+@InvalidaCatalogo()
 export class MeStallsController {
   constructor(
     private readonly listarMisPuestos: ListarMisPuestosUseCase,

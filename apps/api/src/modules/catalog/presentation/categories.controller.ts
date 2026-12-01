@@ -15,6 +15,7 @@ import {
   type EdicionCategoriaInput,
 } from '@mercado/shared';
 import { Contexto, type ContextoPeticion } from '../../../common/http/contexto-peticion.js';
+import { InvalidaCatalogo } from '../../../common/http/invalidar-catalogo.js';
 import { ESQUEMA_ERROR, esquemaOpenApi } from '../../../common/http/openapi.js';
 import { ZodValidationPipe } from '../../../common/validation/zod.pipe.js';
 import { Roles } from '../../auth/presentation/decorators/roles.decorator.js';
@@ -39,6 +40,7 @@ import { aCategoriaDto } from './dto.js';
   schema: ESQUEMA_ERROR,
 })
 @ApiResponse({ status: 403, description: '`ACCESO_DENEGADO`', schema: ESQUEMA_ERROR })
+@InvalidaCatalogo()
 export class CategoriesController {
   constructor(
     private readonly listarCategorias: ListarCategoriasUseCase,

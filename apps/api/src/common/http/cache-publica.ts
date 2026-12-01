@@ -1,29 +1,63 @@
 import {
   applyDecorators,
   Injectable,
+  Logger,
   UseInterceptors,
   type CallHandler,
   type ExecutionContext,
   type NestInterceptor,
 } from '@nestjs/common';
-import type { Response } from 'express';
-import { tap, type Observable } from 'rxjs';
+import type { Request, Response } from 'express';
+import { from, of, switchMap, tap, type Observable } from 'rxjs';
+import { CatalogoCache } from './catalogo-cache.js';
 
-/** Valor de `Cache-Control` de los listados públicos del marketplace (research R10, 60 s). */
-export const CACHE_CONTROL_PUBLICO = 'public, max-age=60';
+/** `Cache-Control` de los GET públicos del catálogo: CDN 60 s y 120 s más sirviendo copia vieja mientras revalida. */
+export const CACHE_CONTROL_PUBLICO = 'public, s-maxage=60, stale-while-revalidate=120';
+
+/** Cabecera de demostración: HIT (vino de Redis), MISS (de PostgreSQL y ahora cacheada) o BYPASS. */
+export const CABECERA_CACHE = 'X-Cache';
 
 /**
- * Sustituye el `no-store` global de `/api/v1` por una caché pública de 60 s, solo en las respuestas
- * CORRECTAS de la ruta: un error (400, 404, 429) nunca se cachea. Los detalles y las rutas con sesión no
- * usan este decorador y conservan `no-store`.
+ * Cache-aside de un GET público del catálogo: responde desde Redis (X-Cache: HIT) o ejecuta el handler,
+ * guarda la respuesta 60 s (X-Cache: MISS) y sustituye el `no-store` global por `Cache-Control` público.
+ * Solo se cachean respuestas CORRECTAS: un error (400, 404, 429) nunca se guarda ni lleva la cabecera
+ * pública. Se aplica únicamente con `@CachePublica()` en rutas sin sesión ni datos de usuario.
  */
 @Injectable()
 export class CachePublicaInterceptor implements NestInterceptor {
+  private readonly logger = new Logger('CatalogoCache');
+
+  constructor(private readonly cache: CatalogoCache) {}
+
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
-    const res = context.switchToHttp().getResponse<Response>();
-    return next.handle().pipe(tap(() => res.setHeader('Cache-Control', CACHE_CONTROL_PUBLICO)));
+    const http = context.switchToHttp();
+    const req = http.getRequest<Request>();
+    const res = http.getResponse<Response>();
+    const clave = req.originalUrl ?? req.url ?? '';
+
+    const publicar = (estado: 'HIT' | 'MISS') => {
+      res.setHeader('Cache-Control', CACHE_CONTROL_PUBLICO);
+      res.setHeader(CABECERA_CACHE, estado);
+    };
+
+    return from(this.cache.leer(clave)).pipe(
+      switchMap((guardado) => {
+        if (guardado !== null) {
+          publicar('HIT');
+          this.logger.log(`HIT ${clave}`);
+          return of(JSON.parse(guardado) as unknown);
+        }
+        return next.handle().pipe(
+          tap((cuerpo) => {
+            publicar('MISS');
+            this.logger.log(`MISS ${clave}`);
+            void this.cache.guardar(clave, JSON.stringify(cuerpo));
+          }),
+        );
+      }),
+    );
   }
 }
 
-/** `@CachePublica()`: caché pública de 60 s para un listado sin datos de usuario. */
+/** `@CachePublica()`: cache-aside en Redis (60 s) + `Cache-Control` público para un GET sin datos de usuario. */
 export const CachePublica = () => applyDecorators(UseInterceptors(CachePublicaInterceptor));

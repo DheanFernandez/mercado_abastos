@@ -12,7 +12,7 @@ import { useCarrito } from '@/lib/carrito/use-carrito';
 /** Logo en la franja de marca: enlaza a la portada. */
 export function Logo() {
   return (
-    <Link href="/" aria-label="MercadoDHEAN, inicio" className="inline-flex h-12 items-center">
+    <Link href="/" aria-label="AyacuchoMarket, inicio" className="inline-flex h-12 items-center">
       <LogoMarca />
     </Link>
   );

@@ -12,6 +12,7 @@ import { MarketModule } from './modules/market/market.module.js';
 import { OrdersModule } from './modules/orders/orders.module.js';
 import { PaymentsModule } from './modules/payments/payments.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
+import { CatalogoCacheModule } from './common/http/catalogo-cache.module.js';
 import { RedisModule } from './redis/redis.module.js';
 
 @Module({
@@ -19,6 +20,7 @@ import { RedisModule } from './redis/redis.module.js';
     ConfigModule,
     DatabaseModule,
     RedisModule,
+    CatalogoCacheModule,
     HealthModule,
     AuditModule,
     NotificationsModule,

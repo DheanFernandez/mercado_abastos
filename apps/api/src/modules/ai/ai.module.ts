@@ -23,7 +23,7 @@ import { LimiteAsistenteGuard } from './presentation/limite-asistente.guard.js';
       inject: [APP_CONFIG],
       useFactory: (config: AppConfig): ClienteIa | null =>
         config.GEMINI_API_KEY
-          ? new GeminiCliente(config.GEMINI_API_KEY, config.GEMINI_MODEL ?? 'gemini-flash-latest')
+          ? new GeminiCliente(config.GEMINI_API_KEY, config.GEMINI_MODEL ?? 'gemini-3.5-flash-lite')
           : null,
     },
     AsistenteComprasUseCase,

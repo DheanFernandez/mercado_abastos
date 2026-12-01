@@ -81,7 +81,7 @@ describe('marketplace público (H1)', () => {
       imageUrl: null,
       sectorName: expect.any(String),
     });
-    expect(res.headers['cache-control']).toBe('public, max-age=60');
+    expect(res.headers['cache-control']).toBe('public, s-maxage=60, stale-while-revalidate=120');
   });
 
   it('FR-005 la tienda pública y su 404 idéntico (inactiva, suspendida, comerciante suspendido, inexistente, id no UUID)', async () => {
@@ -130,7 +130,7 @@ describe('marketplace público (H1)', () => {
     );
     expect(nombres).not.toContain('Fresa apagada');
     expect(nombres).not.toContain('Mango de otra tienda');
-    expect(todos.headers['cache-control']).toBe('public, max-age=60');
+    expect(todos.headers['cache-control']).toBe('public, s-maxage=60, stale-while-revalidate=120');
 
     const soloVerduras = await get(
       `/marketplace/stores/${p1.id}/products?categoryId=${verduras.id}`,
@@ -312,7 +312,7 @@ describe('marketplace público (H1)', () => {
     expect(ids).toContain(verduras.id);
     expect(ids).toContain(antigua.id); // desactivada pero con productos visibles
     expect(ids).not.toContain(vacia.id);
-    expect(res.headers['cache-control']).toBe('public, max-age=60');
+    expect(res.headers['cache-control']).toBe('public, s-maxage=60, stale-while-revalidate=120');
   });
 
   it('FR-007 lookup devuelve precio y disponibilidad vigentes solo de los visibles y valida la entrada', async () => {
