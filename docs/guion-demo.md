@@ -105,12 +105,12 @@ minuto por usuario. Si no hay clave configurada, el botón se oculta.
 | Evidencias de pago y entrega | `docs/evidencias/008-produccion/` y `docs/evidencias/009-produccion/`                                                                   |
 | Capturas de interfaz         | `docs/evidencias/ui-v2/` (móvil 375 px y escritorio, por rol)                                                                           |
 
-**Qué decir sobre k6 (sé honesto con los números):** con 100 usuarios virtuales y **0 % de errores**, el catálogo con caché
-dio mediana 22 ms y p(95) 542 ms; sin caché, mediana 32 ms y p(95) 110 ms. En esa corrida el p(95) con caché superó el
-umbral de 500 ms; una corrida anterior, con la misma configuración, dio p(95) 61 ms. La causa de esa variación no se
-diagnosticó (equipo de desarrollo local; no se investigó). Lo que sí se mantiene en ambas corridas: 0 % de errores y
-una alta proporción de respuestas servidas desde Redis (74 % de todas las peticiones fueron `X-Cache: HIT` en la corrida
-de 100 VUs).
+**Qué decir sobre k6 (sé honesto con los números):** última corrida con 100 usuarios virtuales y **0 % de errores**: el
+catálogo con caché dio mediana 16,8 ms, p(95) 127,5 ms y 208 req/s; sin caché, mediana 32,7 ms, p(95) 111,5 ms y 201 req/s.
+La caché reduce la mediana a la mitad y sirvió el 75 % de las peticiones desde Redis (`X-Cache: HIT`); en el p(95) no
+hay ventaja en esta máquina. Una corrida intermedia con caché cruzó el umbral de 500 ms (p(95) 542 ms) y no se
+diagnosticó por qué; si te lo preguntan, di que las colas de latencia varían entre corridas en el equipo local y que por
+eso se conservan todas las tandas en `docs/evidencias/carga/`.
 
 ## 9. Cierre (9:30–10:00)
 

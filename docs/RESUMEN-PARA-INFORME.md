@@ -71,42 +71,42 @@ capacidad de producción (Render gratuito es mucho más pequeño). Umbrales de t
 
 ### 5.1 Catálogo con 100 usuarios virtuales (rampa 0→50→100 en 4 min)
 
-Segunda tanda de corridas (la más reciente; archivos `*22-46-44*` y `*22-53-32*`, comparación en
-`docs/evidencias/carga/comparacion-cache-2-corrida.md`):
+Tercera tanda (la definitiva y más reciente; archivos `*23-45-12*` y `*23-50-10*`, comparación en
+`docs/evidencias/carga/comparacion-cache-3-corrida.md`, capturas `04`, `05` y `06`):
 
-| Métrica                     |                          Con caché Redis | Sin caché (`CATALOGO_CACHE=off`) |
-| --------------------------- | ---------------------------------------: | -------------------------------: |
-| Peticiones totales          |                                   39 756 |                           48 828 |
-| Rendimiento                 |                              165,0 req/s |                      202,6 req/s |
-| Errores (`http_req_failed`) |                                   0,00 % |                           0,00 % |
-| Latencia mediana            |                                  22,0 ms |                          31,7 ms |
-| Latencia media              |                                 106,1 ms |                          41,1 ms |
-| Latencia p(90)              |                                 314,7 ms |                          87,5 ms |
-| **Latencia p(95)**          |                             **542,4 ms** |                     **110,0 ms** |
-| Latencia máxima             |                                 3 202 ms |                           257 ms |
-| `X-Cache`                   |                    29 562 HIT · 255 MISS |                    36 621 BYPASS |
-| Umbral `p(95) < 500 ms`     | **No cumplido** (k6 salió con código 99) |                         Cumplido |
+| Métrica                     |       Con caché Redis | Sin caché (`CATALOGO_CACHE=off`) |
+| --------------------------- | --------------------: | -------------------------------: |
+| Peticiones totales          |                50 128 |                           48 568 |
+| Rendimiento                 |           208,0 req/s |                      201,5 req/s |
+| Errores (`http_req_failed`) |                0,00 % |                           0,00 % |
+| Latencia mediana            |               16,8 ms |                          32,7 ms |
+| Latencia media              |               33,7 ms |                          42,5 ms |
+| Latencia p(90)              |               73,3 ms |                          87,9 ms |
+| **Latencia p(95)**          |          **127,5 ms** |                     **111,5 ms** |
+| Latencia máxima             |              499,9 ms |                         335,9 ms |
+| `X-Cache`                   | 37 417 HIT · 179 MISS |                    36 426 BYPASS |
+| Umbral `p(95) < 500 ms`     |              Cumplido |                         Cumplido |
 
-- **Caché:** 29 562 de 39 756 peticiones fueron `HIT` (**74 %** de todas las peticiones; 99 % de las cacheables, porque
-  el detalle de producto y el `lookup` del carrito no se cachean a propósito).
-- **Lectura honesta:** en esta corrida la caché **no** mejoró la latencia: mediana algo menor, pero p(90) y p(95) peores
-  y un máximo de 3,2 s; la configuración sin caché dio p(95) 110 ms. No se diagnosticó la causa de esas colas largas
-  (la primera tanda, abajo, mostró lo contrario). Lo que sí se sostiene en ambas: **0 % de errores** y que la mayoría de
-  las lecturas del catálogo se sirven sin tocar PostgreSQL.
+- **Caché:** 37 417 de 50 128 peticiones fueron `HIT` (**75 %** de todas las peticiones; 99,5 % de las cacheables,
+  porque el detalle de producto y el `lookup` del carrito no se cachean a propósito).
+- **Lectura honesta:** la caché reduce la mediana a la mitad (16,8 ms frente a 32,7 ms), la media y el p(90), y sube un
+  poco el rendimiento. El p(95) y el máximo, en cambio, salen algo peores con caché (127,5 ms frente a 111,5 ms): en
+  esta máquina la ganancia es moderada porque PostgreSQL local ya responde rápido. Ambas configuraciones cumplen los
+  umbrales con 0 % de errores. El valor de la caché está en que la mayoría de las lecturas no llegan a PostgreSQL.
 
-Primera tanda (archivos `*22-03-14*` y `*22-07-26*`, `docs/evidencias/carga/comparacion-cache.md`), misma configuración:
+Tandas anteriores del mismo día, con la misma configuración (se conservan como evidencia de la variabilidad):
 
-| Métrica            |             Con caché |     Sin caché |
-| ------------------ | --------------------: | ------------: |
-| Peticiones totales |                52 908 |        45 676 |
-| Rendimiento        |           219,6 req/s |   190,2 req/s |
-| Errores            |                0,00 % |        0,00 % |
-| Mediana            |               11,1 ms |       58,5 ms |
-| p(95)              |               60,7 ms |      141,0 ms |
-| `X-Cache`          | 39 520 HIT · 161 MISS | 34 257 BYPASS |
+| Métrica (con caché / sin caché)   | 1ª tanda (`*22-03-14*`, `*22-07-26*`) | 2ª tanda (`*22-46-44*`, `*22-53-32*`) |
+| --------------------------------- | ------------------------------------: | ------------------------------------: |
+| Rendimiento (req/s)               |                         219,6 / 190,2 |                         165,0 / 202,6 |
+| Mediana                           |                        11,1 / 58,5 ms |                        22,0 / 31,7 ms |
+| p(95)                             |                       60,7 / 141,0 ms |                  **542,4** / 110,0 ms |
+| Errores                           |                             0 % / 0 % |                             0 % / 0 % |
+| Umbral `p(95) < 500 ms` con caché |                              Cumplido |           **No cumplido** (código 99) |
 
-La diferencia entre tandas con idéntica configuración (p(95) con caché 60,7 ms frente a 542,4 ms) muestra que las
-mediciones en el equipo de desarrollo son ruidosas; para el informe conviene presentar **ambas** y no solo la favorable.
+La 2ª tanda cruzó el umbral con caché (p(95) 542 ms, máximo 3,2 s) y las otras dos no; no se diagnosticó la causa
+(equipo de desarrollo local). La 3ª tanda se repitió después y quedó dentro del umbral. Para el informe conviene
+citar las tres y presentar la 3ª como resultado de referencia.
 
 ### 5.2 Otras corridas
 
@@ -135,8 +135,8 @@ En producción solo se ejecuta el smoke (≤ 3 VUs, ≤ 30 s); los demás script
    «liquidación» es un registro interno, no una transferencia.
 2. **Infraestructura gratuita.** Render gratuito duerme: la primera petición tarda ~20 s (smoke de producción: máximo
    20 s). Los límites de Supabase, Upstash y Render condicionan la carga que se puede probar en producción.
-3. **k6 con variabilidad.** Las pruebas fuertes son solo locales; en la corrida de 100 VUs con caché el umbral de
-   `p(95)` no se cumplió (542 ms) y la causa no se investigó (sección 5.1).
+3. **k6 con variabilidad.** Las pruebas fuertes son solo locales y las colas de latencia varían entre corridas (la 2ª
+   tanda con caché dio p(95) 542 ms; la 3ª, 127,5 ms con la misma configuración); la causa no se investigó (sección 5.1).
 4. **E2E de navegador fuera del CI.** Las 21 pruebas de Playwright se ejecutan a mano; el CI cubre unitarias e
    integración de la API.
 5. **Cloudflare solo como registro y DNS.** No hay CDN ni protección delante de la API; el CDN es el de Vercel (solo web).
