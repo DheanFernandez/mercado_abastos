@@ -41,6 +41,7 @@ import {
   type ProductoResumen,
 } from '@mercado/shared';
 import { Contexto, type ContextoPeticion } from '../../../common/http/contexto-peticion.js';
+import { InvalidaCatalogo } from '../../../common/http/invalidar-catalogo.js';
 import { ESQUEMA_ERROR, esquemaOpenApi } from '../../../common/http/openapi.js';
 import { ZodValidationPipe } from '../../../common/validation/zod.pipe.js';
 import { Roles } from '../../auth/presentation/decorators/roles.decorator.js';
@@ -87,6 +88,7 @@ const PUESTO_AJENO = {
   schema: ESQUEMA_ERROR,
 })
 @ApiResponse(PUESTO_AJENO)
+@InvalidaCatalogo()
 export class MeProductsController {
   constructor(
     private readonly listarProductos: ListarProductosUseCase,
