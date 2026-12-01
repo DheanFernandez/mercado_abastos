@@ -1,5 +1,9 @@
 # Plataforma Multivendedor para un Mercado de Abastos
 
+[![CI](https://github.com/DheanFernandez/mercado_abastos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DheanFernandez/mercado_abastos/actions/workflows/ci.yml)
+
+Web: <https://www.ayacuchomarket.com> · API: <https://api.ayacuchomarket.com> · Pipeline: [`docs/cicd.md`](docs/cicd.md) · Escalabilidad: [`docs/escalabilidad.md`](docs/escalabilidad.md)
+
 Marketplace web donde los comerciantes de un mercado de abastos publican sus productos y los
 clientes compran a varios vendedores desde un mismo lugar.
 
@@ -37,9 +41,9 @@ El proyecto se desarrolla con **Spec-Driven Development (SDD)** usando
 │   └── pruebas/              # Documentación de pruebas
 ├── tests/
 │   ├── e2e/                  # Pruebas end-to-end
-│   ├── carga/                # Pruebas de carga
+│   ├── load/                 # Pruebas de carga (k6): ver tests/load/README.md
 │   └── concurrencia/         # Pruebas de concurrencia
-├── .github/workflows/ci.yml  # CI: lint, build y test
+├── .github/workflows/ci.yml  # CI/CD: lint, build, test, integración, deploy de la API y smoke
 ├── .specify/  .claude/       # Spec Kit (no editar a mano)
 ├── tsconfig.base.json        # Opciones de TypeScript compartidas
 └── pnpm-workspace.yaml
