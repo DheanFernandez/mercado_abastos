@@ -8,9 +8,9 @@
 1. **Variables en Render** (servicio `mercado-api` → Environment). `render.yaml` declara `GEMINI_API_KEY` con `sync: false`, así que
    **hay que cargarla a mano**:
 
-   | Variable         | Valor                                    | Secreto | Notas                                                                             |
-   | ---------------- | ---------------------------------------- | :-----: | --------------------------------------------------------------------------------- |
-   | `GEMINI_API_KEY` | clave de Google AI Studio                | **sí**  | Opcional. Sin ella `POST /api/v1/ai/asistente` responde 503 y el botón no aparece |
+   | Variable         | Valor                                      | Secreto | Notas                                                                             |
+   | ---------------- | ------------------------------------------ | :-----: | --------------------------------------------------------------------------------- |
+   | `GEMINI_API_KEY` | clave de Google AI Studio                  | **sí**  | Opcional. Sin ella `POST /api/v1/ai/asistente` responde 503 y el botón no aparece |
    | `GEMINI_MODEL`   | _(vacío)_ o p. ej. `gemini-3.5-flash-lite` |   no    | Opcional; por defecto `gemini-flash-latest`                                       |
 
    Aprovecha para **corregir `MP_NOTIFICATION_URL`** si no incluye `/api/v1`:
