@@ -28,6 +28,7 @@
     "db:seed-mercado-local": "nest build && node dist/scripts/seed-mercado-local.js",
     "db:seed-catalogo-local": "nest build && node dist/scripts/seed-catalogo-local.js",
     "db:seed-pedidos-local": "nest build && node dist/scripts/seed-pedidos-local.js",
+    "db:seed-carga-local": "nest build && node dist/scripts/seed-carga-local.js",
     "storage:verificar": "nest build && node dist/scripts/verificar-storage.js",
     "pedidos:verificar": "nest build && node dist/scripts/verificar-pedidos.js",
     "pagos:verificar": "nest build && node dist/scripts/verificar-pagos.js"

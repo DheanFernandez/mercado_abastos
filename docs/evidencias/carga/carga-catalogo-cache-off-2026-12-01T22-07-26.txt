@@ -1,0 +1,32 @@
+carga-catalogo · BASE_URL=http://localhost:4100 · LABEL=cache-off · 2026-12-01T22-07-26
+
+     █ catalogo
+
+       ✓ categorias: 200
+       ✓ tiendas: 200
+       ✓ productos: 200
+       ✓ detalle: 200
+       ✓ productos de tienda: 200
+       ✓ busqueda: 200
+       ✓ productos por categoria: 200
+
+     checks.........................: 100.00% ✓ 45672      ✗ 0    
+     data_received..................: 113 MB  469 kB/s
+     data_sent......................: 5.2 MB  22 kB/s
+     group_duration.................: avg=248.01ms min=23.17ms med=284.16ms max=595.47ms p(90)=389.26ms p(95)=420.17ms
+     http_req_blocked...............: avg=11µs     min=0s      med=0s       max=9.26ms   p(90)=0s       p(95)=0s      
+     http_req_connecting............: avg=3.15µs   min=0s      med=0s       max=4.28ms   p(90)=0s       p(95)=0s      
+     http_req_duration..............: avg=61.76ms  min=547.1µs med=58.51ms  max=315.1ms  p(90)=118.34ms p(95)=141ms   
+     ✓ { endpoint:catalogo }........: avg=61.76ms  min=547.1µs med=58.51ms  max=315.1ms  p(90)=118.34ms p(95)=141ms   
+       { expected_response:true }...: avg=61.76ms  min=547.1µs med=58.51ms  max=315.1ms  p(90)=118.34ms p(95)=141ms   
+   ✓ http_req_failed................: 0.00%   ✓ 0          ✗ 45676
+     http_req_receiving.............: avg=136.79µs min=0s      med=0s       max=7ms      p(90)=558.79µs p(95)=605.19µs
+     http_req_sending...............: avg=28.36µs  min=0s      med=0s       max=4.69ms   p(90)=0s       p(95)=0s      
+     http_req_tls_handshaking.......: avg=0s       min=0s      med=0s       max=0s       p(90)=0s       p(95)=0s      
+     http_req_waiting...............: avg=61.59ms  min=509.7µs med=58.37ms  max=314.56ms p(90)=118.1ms  p(95)=140.86ms
+     http_reqs......................: 45676   190.151191/s
+     iteration_duration.............: avg=1.24s    min=1.02s   med=1.28s    max=1.59s    p(90)=1.38s    p(95)=1.42s   
+     iterations.....................: 11418   47.533635/s
+     vus............................: 6       min=0        max=100
+     vus_max........................: 100     min=100      max=100
+     x_cache_bypass.................: 34257   142.613393/s

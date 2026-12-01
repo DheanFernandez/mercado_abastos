@@ -1,0 +1,39 @@
+# Infraestructura LOCAL para las pruebas de carga k6 (tests/load). Aislada de las de desarrollo
+# (54320/63790) y de pruebas (54329/63799): puertos propios y volúmenes propios.
+#   pnpm load:env:up      levanta esto, migra, siembra y arranca la API compilada (apps/api/dist)
+#   pnpm load:env:down    para la API y estos contenedores (los datos se conservan)
+#   node scripts/load-env.mjs down --volumes   además borra los datos
+# Las pruebas fuertes van aquí para no gastar las cuotas gratuitas de Supabase, Upstash ni Render.
+name: mercado-abastos-load
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: mercado_load
+    ports:
+      - '127.0.0.1:54330:5432'
+    volumes:
+      - pg-load-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d mercado_load']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    # Sin persistencia: es solo aceleración y la medición debe poder repetirse desde cero.
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+    ports:
+      - '127.0.0.1:63800:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pg-load-data:
