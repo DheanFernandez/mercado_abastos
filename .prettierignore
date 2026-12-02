@@ -6,3 +6,4 @@ dist/
 coverage/
 pnpm-lock.yaml
 next-env.d.ts
+docs/evidencias/e2e/*.html

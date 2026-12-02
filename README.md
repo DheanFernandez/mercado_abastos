@@ -131,7 +131,7 @@ El resto (sesiones, límites de peticiones, pool de conexiones, argon2) tiene va
 | --------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
 | Unitarias (Vitest)                      | `pnpm test`                                                                    | Dominio, casos de uso y `packages/shared` (460 + 58 pruebas)                         |
 | Integración (PostgreSQL + Redis reales) | `pnpm test:infra:up` y `pnpm test:e2e`                                         | API completa: auth, aislamiento, pedidos, concurrencia, pagos, entrega (863 pruebas) |
-| E2E del navegador (Playwright)          | `pnpm test:web:e2e`                                                            | Compra multivendedor, pago, entrega, autenticación (21 pruebas, solo local)          |
+| E2E del navegador (Playwright)          | `pnpm test:web:e2e`                                                            | Compra multivendedor, pago, entrega, autenticación (20 pruebas, solo local)          |
 | Carga (k6)                              | `pnpm load:env:up`, `pnpm load:smoke`, `pnpm load:catalogo`, `pnpm load:flujo` | Catálogo con y sin caché, flujo del cliente; solo local (en producción, solo smoke)  |
 
 Las pruebas de integración y las unitarias corren en CI. Guía de k6 y cómo reproducirlas:

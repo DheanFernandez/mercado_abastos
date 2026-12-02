@@ -54,7 +54,7 @@ Los 34 `page.tsx` incluyen la raíz y las pantallas de los cuatro roles y de las
 | Unitarias — `shared`                          |         7 |        58 | CI (mismo job)                        | `packages/shared/src/**/*.spec.ts`     |
 | Integración — API (PostgreSQL + Redis reales) |        65 |       863 | CI (job «Integración»)                | `apps/api/test/*.e2e-spec.ts`          |
 | **Total en CI**                               |   **150** | **1 381** |                                       | Todas en verde en el run #77 de `main` |
-| E2E del navegador (Playwright)                |         8 |        21 | Solo local                            | `apps/web/e2e/*.spec.ts`               |
+| E2E del navegador (Playwright)                |         8 |        20 | Solo local (20/20 pasadas)            | `apps/web/e2e/*.spec.ts`               |
 | Carga (k6)                                    | 3 scripts |         — | Solo local (en producción solo smoke) | `tests/load/`                          |
 
 Las pruebas de reglas de negocio llevan su id en el nombre (`RB-01`, `RB-03`…). `apps/api/test/arquitectura.spec.ts`
@@ -93,6 +93,11 @@ Comparación oficial (3ª tanda, hecha en las mismas condiciones y la más recie
   poco el rendimiento. El p(95) y el máximo, en cambio, salen algo peores con caché (127,5 ms frente a 111,5 ms): en
   esta máquina la ganancia es moderada porque PostgreSQL local ya responde rápido. Ambas configuraciones cumplen los
   umbrales con 0 % de errores. El valor de la caché está en que la mayoría de las lecturas no llegan a PostgreSQL.
+- **Interpretación:** la caché reduce la mediana a la mitad (16,8 frente a 32,7 ms). El p(95) es similar porque en las
+  pruebas locales la base de datos está en la misma máquina que la API, así que consultarla casi no añade latencia de
+  red. En producción, con Supabase remoto, cada consulta paga el viaje de red a la base; por eso se espera que el
+  beneficio por petición de la caché sea mayor allí. Esto es una expectativa razonada, **no una medición**: contra
+  producción solo se ejecuta el smoke.
 
 Tandas anteriores del mismo día, **no oficiales** (se conservan como evidencia histórica):
 
@@ -137,9 +142,8 @@ En producción solo se ejecuta el smoke (≤ 3 VUs, ≤ 30 s); los demás script
 3. **Corrida bajo carga del equipo.** Las pruebas fuertes son solo locales y se miden en un PC de desarrollo. Una tanda
    con caché (2ª, `*22-46-44*`) se hizo con el equipo cargado de otros procesos y dio p(95) 542 ms, por encima del umbral;
    no es la comparación oficial, pero se conserva. Los resultados de k6 dependen de la carga de la máquina (sección 5.1).
-4. **E2E de navegador fuera del CI.** Las 21 pruebas de Playwright se ejecutan a mano; el CI cubre unitarias e
-   integración de la API.
-5. **Cloudflare solo como registro y DNS.** No hay CDN ni protección delante de la API; el CDN es el de Vercel (solo web).
+4. **E2E de navegador fuera del CI.** Las 20 pruebas de Playwright pasan en local (20/20, reporte en `docs/evidencias/e2e/`) pero no corren en GitHub Actions; el CI cubre unitarias e integración de la API. Llevarlas al CI es trabajo futuro.
+5. **Cloudflare solo como registrador y DNS.** No hay proxy ni CDN de Cloudflare; la CDN es la red Edge de Vercel (solo web, evidencia en `docs/evidencias/dominio/`). La API en Render no tiene CDN.
 6. **Diseño original no construido.** No hay WebSocket ni notificaciones en tiempo real, ni módulos de incidencias,
    reclamos o verificación documental de repartidores; la expiración de pedidos usa `pg_cron` y no BullMQ.
 7. **Cola BullMQ solo de correo**, con el worker en el mismo proceso de la API.

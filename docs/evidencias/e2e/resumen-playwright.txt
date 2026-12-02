@@ -1,0 +1,28 @@
+Resumen de la ejecución local de las pruebas E2E de Playwright (móvil 375 px) — 2026-12-01
+Total: 20 pruebas, 20 pasadas, 0 falladas.
+
+## Configuración playwright.config.ts (web y API de desarrollo, MP_MODO=deshabilitado): 13 pasadas en 1,9 min
+ok  1 [movil-375] › e2e\auth.spec.ts:19:1 › H5 el admin crea un usuario, este activa su cuenta con el enlace del correo e inicia sesión (12.4s)
+ok  2 [movil-375] › e2e\auth.spec.ts:63:1 › H7 olvidé mi contraseña: el enlace del buzón permite restablecer e ingresar con la nueva (5.6s)
+ok  3 [movil-375] › e2e\auth.spec.ts:98:1 › FR-040 el perfil y el ingreso caben en 375 px sin desplazamiento horizontal (2.2s)
+ok  4 [movil-375] › e2e\compra-multivendedor.spec.ts:35:1 › SC-009 tienda → carrito con 2 puestos → pedido → el comerciante acepta → el cliente ve el estado (18.1s)
+ok  5 [movil-375] › e2e\compra-multivendedor.spec.ts:169:1 › SC-001 del listado de tiendas al detalle de un producto en 3 toques o menos (3.4s)
+ok  6 [movil-375] › e2e\compra-multivendedor.spec.ts:183:1 › un producto sin stock suficiente muestra el 409 con los productos afectados y no vacía el carrito (6.2s)
+ok  7 [movil-375] › e2e\mercado.spec.ts:87:3 › mercado (spec 002) a 375 px › H1 H2 el admin crea sector y puesto, crea un comerciante, lo asocia y activa el puesto (12.5s)
+ok  8 [movil-375] › e2e\mercado.spec.ts:120:3 › mercado (spec 002) a 375 px › H3 el comerciante activa su cuenta, edita su tienda y la abre (3.8s)
+ok  9 [movil-375] › e2e\mercado.spec.ts:153:3 › mercado (spec 002) a 375 px › RB-01 un puesto ajeno y uno inexistente muestran la misma pantalla "No tienes acceso a este puesto" (1.7s)
+ok 10 [movil-375] › e2e\mercado.spec.ts:172:3 › mercado (spec 002) a 375 px › FR-021 con el puesto SUSPENDIDO, la tienda es de solo lectura con aviso, sin editar ni abrir (2.1s)
+ok 11 [movil-375] › e2e\pedido-respuesta-lenta.spec.ts:19:1 › respuesta lenta + recarga + reintento crea un solo pedido (20.0s)
+ok 12 [movil-375] › e2e\pedido-tres-toques.spec.ts:17:1 › SC-001 pedido en 3 toques desde el carrito (3.8s)
+ok 13 [movil-375] › e2e\producto-con-imagen.spec.ts:55:1 › H3 el comerciante crea un producto con imagen y lo ve en su puesto, a 375 px (20.3s)
+13 passed (1.9m)
+
+## Configuración playwright.pagos.config.ts (API de pruebas con Mercado Pago simulado): 7 pasadas en 47,4 s
+ok 1 [movil-375] › e2e\entrega-repartidor.spec.ts:118:1 › SC-003 repartidor: toma → recoge en 2 puestos → entrega con el PIN del cliente; el comerciante y el admin lo ven (8.7s)
+ok 2 [movil-375] › e2e\pago-mercadopago.spec.ts:115:1 › SC-001 carrito con 2 puestos → "Pagar con Mercado Pago" → resultado aprobado → el comerciante prepara → reembolso parcial (6.7s)
+ok 3 [movil-375] › e2e\pago-mercadopago.spec.ts:214:1 › FR-007 pago rechazado → "Reintentar el pago" con la MISMA preferencia → aprobado (3.4s)
+ok 4 [movil-375] › e2e\pago-mercadopago.spec.ts:241:1 › FR-010 pago pendiente: la pantalla de resultado sigue verificando y avisa que está pendiente (7.6s)
+ok 5 [movil-375] › e2e\pago-mercadopago.spec.ts:257:1 › FR-011 un pedido sin pagar vence: el estado se corrige al consultarlo y el comerciante nunca lo vio (2.5s)
+ok 6 [movil-375] › e2e\pago-mercadopago.spec.ts:286:1 › FR-022 el cliente cancela un pedido sin pagar con confirmación (2.0s)
+ok 7 [movil-375] › e2e\pago-mercadopago.spec.ts:299:1 › FR-016 SC-007 el admin ve el reembolso FALLIDO y lo reintenta con un clic (2.9s)
+7 passed (47.4s)

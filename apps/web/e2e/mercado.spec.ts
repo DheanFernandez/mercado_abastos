@@ -86,7 +86,7 @@ test.describe.serial('mercado (spec 002) a 375 px', () => {
 
   test('H1 H2 el admin crea sector y puesto, crea un comerciante, lo asocia y activa el puesto', async () => {
     await ingresar(admin, ADMIN.email, ADMIN.password);
-    await expect(admin).toHaveURL(/\/admin\/usuarios$/);
+    await expect(admin).toHaveURL(/\/admin$/); // el inicio del admin es el dashboard (spec 010)
 
     await admin.getByRole('link', { name: 'Sectores' }).click();
     await expect(admin.getByRole('heading', { name: 'Sectores' })).toBeVisible();
