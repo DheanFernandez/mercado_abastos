@@ -10,12 +10,12 @@ export function plantillaActivacion(datos: {
 }): Omit<Correo, 'para'> {
   const enlace = enlaceConToken(datos.appWebUrl, '/activar', datos.token);
   const parrafos = [
-    'Se creó una cuenta para ti en el Mercado de Abastos.',
+    'Se creó una cuenta para ti en AyacuchoMarket.',
     'Para empezar a usarla, define tu contraseña con este enlace.',
   ];
   const aviso = `El enlace es de un solo uso y vence en ${datos.horasValidez} horas. Si no esperabas este correo, ignóralo.`;
   return {
-    asunto: 'Activa tu cuenta del Mercado de Abastos',
+    asunto: 'Activa tu cuenta de AyacuchoMarket',
     tipo: 'activacion',
     html: maquetar({ nombre: datos.nombre, parrafos, boton: 'Activar mi cuenta', enlace, aviso }),
     texto: [`Hola, ${datos.nombre}:`, '', ...parrafos, '', enlace, '', aviso].join('\n'),

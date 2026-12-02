@@ -33,7 +33,8 @@ export function configurarApp(app: NestExpressApplication, config: AppConfig): v
   app.enableCors({ origin: config.CORS_ORIGINS, credentials: false });
 
   const documento = new DocumentBuilder()
-    .setTitle('Mercado de Abastos API')
+    .setTitle('AyacuchoMarket API')
+    .setDescription('AyacuchoMarket – Mercado de abastos en línea')
     .setVersion('1.0.0')
     .addBearerAuth()
     .build();

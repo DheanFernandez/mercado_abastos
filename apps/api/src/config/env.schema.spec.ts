@@ -224,7 +224,7 @@ describe('parseEnv: variables de la spec 001', () => {
         BREVO_API_KEY: 'xkeysib-clave',
         EMAIL_FROM: 'avisos@mercado.pe',
       }).EMAIL_FROM_NAME,
-    ).toBe('Mercado de Abastos');
+    ).toBe('AyacuchoMarket');
     expect(problemsFor({ ...valid, EMAIL_PROVIDER: 'smtp' }).message).toContain('EMAIL_PROVIDER');
   });
 
