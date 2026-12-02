@@ -12,7 +12,7 @@ flowchart TB
     U["Clientes · comerciantes · repartidores<br/>(celulares, PWA)"]
 
     subgraph CF["Cloudflare · dominio ayacuchomarket.com"]
-        DNS["DNS<br/>A @ → Vercel<br/>CNAME www → Vercel<br/>CNAME api → Render"]
+        DNS["DNS<br/>CNAME @ → Vercel<br/>CNAME www → Vercel<br/>CNAME api → Render"]
     end
 
     subgraph VERCEL["Vercel · www.ayacuchomarket.com"]

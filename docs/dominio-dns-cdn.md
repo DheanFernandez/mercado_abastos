@@ -10,11 +10,11 @@ Dominio **ayacuchomarket.com**, comprado y gestionado en **Cloudflare Registrar*
 
 ## Registros DNS (zona en Cloudflare)
 
-| Tipo    | Nombre | Destino                                                                     | Notas                                                           |
-| ------- | ------ | --------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `A`     | `@`    | IP de Vercel que indica _Settings → Domains_ (históricamente `76.76.21.21`) | Un `A` en el apex: el apex no admite `CNAME` salvo _flattening_ |
-| `CNAME` | `www`  | `cname.vercel-dns.com` (o el valor que muestre Vercel)                      |                                                                 |
-| `CNAME` | `api`  | `<servicio>.onrender.com` (el host del servicio `mercado-api` en Render)    |                                                                 |
+| Tipo    | Nombre | Destino                                                                  | Notas                                           |
+| ------- | ------ | ------------------------------------------------------------------------ | ----------------------------------------------- |
+| `CNAME` | `@`    | `<valor de Vercel>` (el que indica _Settings → Domains_)                 | Cloudflare aplica _CNAME flattening_ en el apex |
+| `CNAME` | `www`  | `cname.vercel-dns.com` (o el valor que muestre Vercel)                   |                                                 |
+| `CNAME` | `api`  | `<servicio>.onrender.com` (el host del servicio `mercado-api` en Render) |                                                 |
 
 - Los valores exactos los dan **Vercel** (_Project → Settings → Domains_) y **Render** (_Service → Settings → Custom
   Domains_); si difieren de esta tabla, mandan ellos.
