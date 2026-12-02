@@ -19,8 +19,8 @@ Dominio **ayacuchomarket.com**, comprado y gestionado en **Cloudflare Registrar*
 - Los valores exactos los dan **Vercel** (_Project → Settings → Domains_) y **Render** (_Service → Settings → Custom
   Domains_); si difieren de esta tabla, mandan ellos.
 - En Cloudflare, estos tres registros deben estar en **"Solo DNS"** (nube gris), no con proxy (nube naranja): así
-  Vercel y Render ven al cliente real y emiten sus propios certificados sin conflicto. _Verificar en el panel_;
-  este documento no puede comprobar ese ajuste.
+  Vercel y Render ven al cliente real y emiten sus propios certificados sin conflicto. Verificado en las capturas de [`evidencias/dominio/`](evidencias/dominio/README.md);
+  captura `01-cloudflare-dns.png` (los tres registros figuran como «DNS only»).
 
 ## SSL / TLS
 

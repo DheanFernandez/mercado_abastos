@@ -129,7 +129,7 @@ pnpm load:catalogo:sin-cache     # reinicia la API con CATALOGO_CACHE=off y corr
 pnpm load:comparar               # tabla lado a lado en tests/load/resultados/comparacion-cache.md
 ```
 
-La evidencia de la última comparación está en [`docs/evidencias/carga/`](evidencias/carga/).
+La evidencia de la comparación oficial (100 VUs, mismas condiciones) está en [`docs/evidencias/carga/`](evidencias/carga/comparacion-cache-3-corrida.md): con caché mediana 16,8 ms, p(95) 127,5 ms, 208 req/s y 37 417 `HIT` (75 % de las peticiones); sin caché mediana 32,7 ms, p(95) 111,5 ms y 202 req/s; 0 % de errores en ambas. La caché reduce la mediana a la mitad y descarga a PostgreSQL; en el p(95) no hay ventaja en esa máquina. Hubo una corrida anterior con caché bajo carga del equipo (p(95) 542 ms) que no es la comparación oficial.
 
 ### 5. Pruebas automáticas
 

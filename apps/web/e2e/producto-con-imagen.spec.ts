@@ -101,7 +101,7 @@ test('H3 el comerciante crea un producto con imagen y lo ve en su puesto, a 375 
 
   // --- Admin: categoría, sector, puesto con comerciante, puesto activo ---
   await ingresar(admin, ADMIN.email, ADMIN.password);
-  await expect(admin).toHaveURL(/\/admin\/usuarios$/);
+  await expect(admin).toHaveURL(/\/admin$/); // el inicio del admin es el dashboard (spec 010)
 
   await admin.getByRole('link', { name: 'Categorías' }).click();
   await expect(admin.getByRole('heading', { name: 'Categorías' })).toBeVisible();

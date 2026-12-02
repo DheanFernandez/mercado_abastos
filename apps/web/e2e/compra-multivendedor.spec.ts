@@ -155,7 +155,7 @@ test('SC-009 tienda → carrito con 2 puestos → pedido → el comerciante acep
   // --- El admin ve el listado de solo lectura ---
   const admin = await paginaNueva(browser);
   await ingresar(admin, ADMIN.email, ADMIN.password);
-  await expect(admin).toHaveURL(/\/admin\/usuarios$/);
+  await expect(admin).toHaveURL(/\/admin$/); // el inicio del admin es el dashboard (spec 010)
   await admin.getByRole('link', { name: 'Pedidos', exact: true }).click();
   await expect(admin.getByRole('heading', { name: 'Pedidos' })).toBeVisible();
   await expect(admin.getByText('Cliente Pedidos e2e').first()).toBeVisible();

@@ -23,6 +23,8 @@ test('H5 el admin crea un usuario, este activa su cuenta con el enlace del corre
   const email = `e2e-alta-${unico()}@mail.com`;
 
   await ingresar(page, ADMIN.email, ADMIN.password);
+  await expect(page).toHaveURL(/\/admin$/); // el inicio del admin es el dashboard (spec 010)
+  await page.getByRole('link', { name: 'Usuarios' }).click();
   await expect(page).toHaveURL(/\/admin\/usuarios$/);
   await page.getByRole('link', { name: 'Nuevo usuario' }).click();
   await expect(page.getByRole('heading', { name: 'Nuevo usuario' })).toBeVisible();
