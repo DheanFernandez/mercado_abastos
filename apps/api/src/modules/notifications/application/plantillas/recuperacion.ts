@@ -10,12 +10,12 @@ export function plantillaRecuperacion(datos: {
 }): Omit<Correo, 'para'> {
   const enlace = enlaceConToken(datos.appWebUrl, '/restablecer', datos.token);
   const parrafos = [
-    'Recibimos una solicitud para restablecer la contraseña de tu cuenta del Mercado de Abastos.',
+    'Recibimos una solicitud para restablecer la contraseña de tu cuenta de AyacuchoMarket.',
     'Puedes elegir una contraseña nueva con este enlace.',
   ];
   const aviso = `El enlace es de un solo uso y vence en ${datos.minutosValidez} minutos. Si no lo pediste, ignora este correo: tu contraseña no cambia.`;
   return {
-    asunto: 'Restablece tu contraseña del Mercado de Abastos',
+    asunto: 'Restablece tu contraseña de AyacuchoMarket',
     tipo: 'recuperacion',
     html: maquetar({
       nombre: datos.nombre,

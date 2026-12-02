@@ -172,7 +172,7 @@ export const baseSchema = z.object({
   EMAIL_FROM: opcional(z.email({ error: 'debe ser un email' })),
   EMAIL_FROM_NAME: z.preprocess(
     (value) => (value === '' ? undefined : value),
-    z.string().default('Mercado de Abastos'),
+    z.string().default('AyacuchoMarket'),
   ),
 
   // Almacenamiento de imágenes (spec 003, research R4): `memoria` es un doble para desarrollo local y

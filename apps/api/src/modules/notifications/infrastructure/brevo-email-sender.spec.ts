@@ -5,7 +5,7 @@ import { BrevoEmailSender } from './brevo-email-sender.js';
 const config = {
   BREVO_API_KEY: 'xkeysib-clave-de-prueba',
   EMAIL_FROM: 'avisos@mercado.pe',
-  EMAIL_FROM_NAME: 'Mercado de Abastos',
+  EMAIL_FROM_NAME: 'AyacuchoMarket',
 } as AppConfig;
 
 const correo = {
@@ -30,7 +30,7 @@ describe('BrevoEmailSender', () => {
       accept: 'application/json',
     });
     expect(JSON.parse(init.body as string)).toEqual({
-      sender: { email: 'avisos@mercado.pe', name: 'Mercado de Abastos' },
+      sender: { email: 'avisos@mercado.pe', name: 'AyacuchoMarket' },
       to: [{ email: 'ana@mail.com' }],
       subject: 'Activa tu cuenta',
       htmlContent: '<p>Hola</p>',
