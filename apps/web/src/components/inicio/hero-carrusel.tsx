@@ -100,7 +100,7 @@ export function HeroCarrusel({ children }: { children: ReactNode }) {
               aria-label={`Ir a la diapositiva ${i + 1}`}
               onClick={() => ir(i)}
               className={`h-2.5 rounded-pildora transition-all ${
-                i === actual ? 'w-6 bg-white' : 'w-2.5 bg-white/50 hover:bg-white/80'
+                i === actual ? 'w-6 bg-ambar' : 'w-2.5 bg-white/50 hover:bg-white/80'
               }`}
             />
           ))}

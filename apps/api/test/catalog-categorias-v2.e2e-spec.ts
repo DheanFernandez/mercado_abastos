@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { crearCategoria } from './setup/catalogo.js';
+import { crearCategoria, crearProducto, puestoDe } from './setup/catalogo.js';
+import { desdeIp, ipAleatoria } from './setup/ip.js';
 import { sesionDe, type SesionDePrueba } from './setup/fixtures.js';
 import { API } from './setup/mercado.js';
 import { crearAppPrueba, type AppPrueba } from './setup/test-app.js';
@@ -82,5 +83,22 @@ describe('categorías v2 (spec 011)', () => {
   it('un CLIENTE no puede editar categorías (403)', async () => {
     const c = (await crearCategoria(t, admin, 'Ajena')) as unknown as { id: string };
     await patch(c.id, { order: 5 }, cliente).expect(403);
+  });
+
+  it('la lista pública solo trae categorías con algún producto disponible (stock > 0)', async () => {
+    const m = await sesionDe(t, 'COMERCIANTE');
+    const puesto = await puestoDe(t, admin, m);
+    const conStock = await crearCategoria(t, admin, 'Publica con stock');
+    const agotada = await crearCategoria(t, admin, 'Publica agotada');
+    const vacia = await crearCategoria(t, admin, 'Publica vacia');
+    await crearProducto(t, m, puesto.id, conStock.id, { stock: '5.000' });
+    await crearProducto(t, m, puesto.id, agotada.id, { stock: '0.000' });
+    const res = await request(t.http)
+      .get(`${API}/marketplace/categories`)
+      .set(desdeIp(ipAleatoria()))
+      .expect(200);
+    const ids = (res.body as { id: string }[]).map((c) => c.id);
+    expect(ids).toContain(conStock.id);
+    for (const oculta of [agotada.id, vacia.id]) expect(ids).not.toContain(oculta);
   });
 });

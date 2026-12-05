@@ -16,6 +16,8 @@ import path from 'node:path';
  */
 export default defineConfig({
   testDir: './e2e',
+  // Las pruebas dejan usuarios, puestos y productos con nombre de prueba en la BD local: se borran al terminar.
+  globalTeardown: './e2e/limpiar-pruebas.ts',
   // El pago con Mercado Pago (simulado) tiene su propia configuración y su propio entorno: playwright.pagos.config.ts.
   testIgnore: ['pago-mercadopago.spec.ts', 'entrega-repartidor.spec.ts'],
   // Fuera del repo: Turbopack vigila todo el monorepo y, si los resultados se escriben dentro, recarga la página
@@ -40,7 +42,14 @@ export default defineConfig({
       url: 'http://127.0.0.1:4000/health/ready',
       timeout: 240_000,
       reuseExistingServer: false,
-      env: { MP_MODO: 'deshabilitado' },
+      // Límites altos: cada ejecución crea decenas de cuentas y pide enlaces desde la misma IP (no dependen del .env).
+      env: {
+        MP_MODO: 'deshabilitado',
+        AUTH_RL_REGISTRO: '1000/3600',
+        AUTH_RL_LOGIN: '1000/900',
+        AUTH_RL_RECUPERACION: '1000/3600',
+        AUTH_RL_TOKEN: '1000/3600',
+      },
       stdout: 'pipe',
       stderr: 'pipe',
     },

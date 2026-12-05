@@ -22,7 +22,7 @@ export function BarraOrden({
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h2 className="text-xl font-extrabold">{titulo}</h2>
+        <h2 className="titulo-ambar text-xl font-extrabold">{titulo}</h2>
         {total !== null && (
           <p data-testid="total-productos" className="text-sm text-secundario">
             {total} {total === 1 ? 'producto' : 'productos'}

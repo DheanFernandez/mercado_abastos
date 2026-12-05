@@ -31,9 +31,11 @@ function Catalogo() {
 
   return (
     <main className="flex flex-1 flex-col">
-      <section className="bg-primario-claro">
+      <section className="bg-gradient-to-b from-primario-claro to-superficie">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-8">
-          <h1 className="text-3xl font-extrabold tracking-tight">Catálogo de productos</h1>
+          <h1 className="scroll-mt-20 text-3xl font-extrabold tracking-tight">
+            Catálogo de productos
+          </h1>
           <div className="max-w-xl">
             <Buscador
               key={filtros.q}

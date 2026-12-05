@@ -15,7 +15,7 @@ export function RecienLlegados() {
   return (
     <section aria-labelledby="titulo-recientes" className="flex flex-col gap-4">
       <div className="flex items-end justify-between gap-3">
-        <h2 id="titulo-recientes" className="text-2xl font-extrabold">
+        <h2 id="titulo-recientes" className="titulo-ambar text-2xl font-extrabold">
           Recién llegados
         </h2>
         <Link
@@ -25,7 +25,7 @@ export function RecienLlegados() {
           Ver más
         </Link>
       </div>
-      <GrillaProductos lista={primeros} vacio="Todavía no hay productos." />
+      <GrillaProductos lista={primeros} etiqueta="Nuevo" vacio="Todavía no hay productos." />
     </section>
   );
 }

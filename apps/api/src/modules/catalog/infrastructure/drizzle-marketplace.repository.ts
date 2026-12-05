@@ -200,7 +200,7 @@ export class DrizzleMarketplaceRepository implements MarketplaceRepository {
        WHERE EXISTS (
          SELECT 1 FROM products p
            JOIN v_puestos_publicos vp ON vp.stall_id = p.stall_id
-          WHERE p.category_id = c.id AND p.status = 'ACTIVO')
+          WHERE p.category_id = c.id AND p.status = 'ACTIVO' AND p.stock > 0)
        ORDER BY c.sort_order, normalizar_busqueda(c.name), c.id`);
     return [...filas].map((f) => ({
       id: f.id,

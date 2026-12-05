@@ -13,27 +13,29 @@ const PASOS = [
   },
 ] as const;
 
-/** "¿Cómo funciona?" en 3 pasos. Componente de servidor. */
+/** «¿Cómo funciona?» en 3 pasos, sobre fondo navy con números en círculo ámbar. Componente de servidor. */
 export function ComoFunciona() {
   return (
-    <section aria-labelledby="titulo-como-funciona" className="flex flex-col gap-4">
-      <h2 id="titulo-como-funciona" className="text-2xl font-extrabold">
-        ¿Cómo funciona?
-      </h2>
-      <ol className="grid gap-3 md:grid-cols-3">
-        {PASOS.map((p, i) => (
-          <li
-            key={p.titulo}
-            className="flex flex-col gap-2 rounded-tarjeta border border-borde bg-superficie p-5"
-          >
-            <span className="inline-flex size-9 items-center justify-center rounded-pildora bg-primario font-extrabold text-white">
-              {i + 1}
-            </span>
-            <h3 className="text-lg font-extrabold">{p.titulo}</h3>
-            <p className="text-secundario">{p.texto}</p>
-          </li>
-        ))}
-      </ol>
+    <section aria-labelledby="titulo-como-funciona" className="bg-navy text-white">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-12">
+        <h2 id="titulo-como-funciona" className="titulo-ambar text-2xl font-extrabold">
+          ¿Cómo funciona?
+        </h2>
+        <ol className="grid gap-3 md:grid-cols-3">
+          {PASOS.map((p, i) => (
+            <li
+              key={p.titulo}
+              className="flex flex-col gap-2 rounded-tarjeta border border-white/10 bg-white/5 p-5"
+            >
+              <span className="inline-flex size-9 items-center justify-center rounded-pildora bg-ambar font-extrabold text-ambar-texto">
+                {i + 1}
+              </span>
+              <h3 className="text-lg font-extrabold">{p.titulo}</h3>
+              <p className="text-white/80">{p.texto}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }

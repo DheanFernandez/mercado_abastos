@@ -37,6 +37,7 @@ pnpm lint                    # oxlint (api) y ESLint (web)
 pnpm test                    # pruebas unitarias (Vitest)
 pnpm format                  # Prettier (format:check para solo verificar)
 pnpm --filter api test:e2e   # pruebas de integración/e2e de la API
+pnpm dev:db:clean-tests      # borra de la BD local los datos de las e2e por patrón de nombre (e2e-*@mail.com, «Sector A/B/cat/e2e N», «Frutas e2e/pedidos N»); nunca la semilla
 pnpm dev:seed-market         # sectores, 200 puestos y comerciantes de demostración (Docker local)
 pnpm dev:seed-catalog        # categorías y productos de Frutas (FRU-01, FRU-02); requiere dev:seed-market
 pnpm load:env:up             # entorno local de carga (Docker 54330/63800, API compilada en 4100); luego load:smoke, load:catalogo, load:flujo (tests/load/README.md)

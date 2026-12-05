@@ -7,7 +7,9 @@ import { useState } from 'react';
 import { Disponibilidad } from '@/components/marketplace/disponibilidad';
 import { Boton } from '@/components/ui/ui';
 import { IconoPuesto } from '@/components/ui/iconos';
+import { IconoCategoria } from '@/components/ui/icono-categoria';
 import { ImagenConFallback } from '@/components/ui/imagen-con-fallback';
+import { fondoCategoria } from '@/lib/categoria-estilo';
 import { PriceTag } from '@/components/ui/price-tag';
 import { QuantityStepper } from '@/components/ui/quantity-stepper';
 import { formatoCantidad, MAXIMO_MILESIMAS, minimoDe, pasoDe } from '@/lib/carrito/cantidad';
@@ -40,11 +42,14 @@ export function TarjetaProducto({
   producto,
   mostrarTienda = false,
   enlazarTienda = true,
+  etiqueta,
 }: {
   producto: ProductoPublicoResumen;
   mostrarTienda?: boolean;
   /** En la portada el puesto va como texto: la tarjeta entera ya es un enlace al producto. */
   enlazarTienda?: boolean;
+  /** Etiqueta destacada sobre la foto (p. ej. «Nuevo» en Recién llegados). */
+  etiqueta?: string;
 }) {
   const { carrito, agregar, cambiar, quitar } = useCarrito();
   const [error, setError] = useState<string | null>(null);
@@ -74,11 +79,21 @@ export function TarjetaProducto({
       data-testid="tarjeta-producto"
       className="relative flex flex-col gap-3 rounded-tarjeta border border-borde bg-background p-3 shadow-sm transition-shadow hover:shadow-md"
     >
-      <ImagenConFallback
-        src={producto.imageUrl}
-        alt={`Foto de ${producto.name}`}
-        className="aspect-square w-full rounded-control"
-      />
+      <div className="relative">
+        <ImagenConFallback
+          src={producto.imageUrl}
+          alt={`Foto de ${producto.name}`}
+          fondo={fondoCategoria(producto.category.slug)}
+          icono={<IconoCategoria slug={producto.category.slug} />}
+          inicial={producto.name}
+          className="aspect-square w-full rounded-control"
+        />
+        {etiqueta && (
+          <span className="absolute top-2 left-2 rounded-pildora bg-ambar px-2.5 py-0.5 text-xs font-extrabold text-ambar-texto">
+            {etiqueta}
+          </span>
+        )}
+      </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="w-fit rounded-pildora bg-primario-claro px-2 py-0.5 text-xs font-bold text-primario-hover">
           {producto.category.name}

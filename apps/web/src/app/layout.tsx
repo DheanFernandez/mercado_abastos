@@ -34,7 +34,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="es" className={`${manrope.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-background text-texto">
+      <body className="flex min-h-full flex-col bg-superficie text-texto">
         <AuthProvider>
           <Suspense fallback={<div aria-hidden="true" className="h-16 border-b border-borde" />}>
             <CabeceraGlobal />

@@ -18,10 +18,12 @@ export function GrillaProductos({
   lista,
   vacio = 'No encontramos productos con ese filtro.',
   mostrarTienda = true,
+  etiqueta,
 }: {
   lista: ListaProductosPaginada;
   vacio?: string;
   mostrarTienda?: boolean;
+  etiqueta?: string;
 }) {
   if (lista.cargando) return <Cargando filas={4} />;
   return (
@@ -31,7 +33,12 @@ export function GrillaProductos({
       {lista.items.length > 0 && (
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
           {lista.items.map((p) => (
-            <TarjetaProducto key={p.id} producto={p} mostrarTienda={mostrarTienda} />
+            <TarjetaProducto
+              key={p.id}
+              producto={p}
+              mostrarTienda={mostrarTienda}
+              etiqueta={etiqueta}
+            />
           ))}
         </ul>
       )}

@@ -67,7 +67,7 @@ export function Alerta({
   const colores = {
     error: 'border-error-borde bg-error-fondo text-error',
     ok: 'border-exito-borde bg-exito-fondo text-exito',
-    info: 'border-borde bg-superficie text-texto',
+    info: 'border-borde bg-background text-texto',
   }[tipo];
   return (
     <div
@@ -160,7 +160,7 @@ export function CargandoPagina() {
 /** Estado vacío: un mensaje claro y, si ayuda, la siguiente acción. */
 export function EstadoVacio({ titulo, children }: { titulo: string; children?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-tarjeta border border-dashed border-borde bg-superficie px-4 py-10 text-center">
+    <div className="flex flex-col items-center gap-2 rounded-tarjeta border border-dashed border-borde bg-background px-4 py-10 text-center">
       <p className="font-semibold">{titulo}</p>
       {children && <div className="text-sm text-secundario">{children}</div>}
     </div>
