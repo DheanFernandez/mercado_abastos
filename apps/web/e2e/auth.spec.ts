@@ -7,6 +7,8 @@ import {
   sinDesplazamientoHorizontal,
   sinHmr,
   unico,
+  salir,
+  irA,
 } from './helpers';
 
 const CLAVE = 'clave-e2e-web-1';
@@ -24,7 +26,7 @@ test('H5 el admin crea un usuario, este activa su cuenta con el enlace del corre
 
   await ingresar(page, ADMIN.email, ADMIN.password);
   await expect(page).toHaveURL(/\/admin$/); // el inicio del admin es el dashboard (spec 010)
-  await page.getByRole('link', { name: 'Usuarios' }).click();
+  await irA(page, 'Usuarios');
   await expect(page).toHaveURL(/\/admin\/usuarios$/);
   await page.getByRole('link', { name: 'Nuevo usuario' }).click();
   await expect(page.getByRole('heading', { name: 'Nuevo usuario' })).toBeVisible();
@@ -51,7 +53,7 @@ test('H5 el admin crea un usuario, este activa su cuenta con el enlace del corre
   await invitado.getByRole('button', { name: 'Activar cuenta' }).click();
   await expect(invitado).toHaveURL(/\/perfil$/);
   await expect(invitado.getByRole('heading', { name: 'Mi perfil' })).toBeVisible();
-  await invitado.getByRole('button', { name: 'Salir' }).click();
+  await salir(invitado);
   await expect(invitado).toHaveURL(/\/ingresar$/);
 
   await ingresar(invitado, email, CLAVE);
@@ -72,7 +74,7 @@ test('H7 olvidé mi contraseña: el enlace del buzón permite restablecer e ingr
   await page.getByLabel('Contraseña', { exact: true }).filter({ visible: true }).fill(CLAVE);
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
   await expect(page).toHaveURL(/\/perfil$/);
-  await page.getByRole('button', { name: 'Salir' }).click();
+  await salir(page);
   await expect(page).toHaveURL(/\/ingresar$/);
 
   await page.getByRole('link', { name: 'Olvidé mi contraseña' }).click();

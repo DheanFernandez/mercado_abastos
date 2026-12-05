@@ -36,8 +36,8 @@ export default function PaginaMisPedidos() {
       {!lista.cargando && !lista.error && lista.items.length === 0 && (
         <>
           <Alerta tipo="info">Todavía no hiciste ningún pedido.</Alerta>
-          <EnlaceBoton href="/" variante="primario">
-            Ver las tiendas
+          <EnlaceBoton href="/catalogo" variante="primario">
+            Ver el catálogo
           </EnlaceBoton>
         </>
       )}

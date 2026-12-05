@@ -14,6 +14,7 @@ export function EstadoBadge({ entrada }: { entrada: EntradaEstadoVisible }) {
   return (
     <span
       data-testid="etiqueta-estado"
+      data-estado-pago={entrada.tipo === 'pedido' ? entrada.pago : undefined}
       className={`inline-flex items-center rounded-pildora border px-2.5 py-0.5 text-xs font-bold ${TONOS[tone]}`}
     >
       <span aria-hidden="true" className="mr-1.5 size-1.5 rounded-pildora bg-current" />

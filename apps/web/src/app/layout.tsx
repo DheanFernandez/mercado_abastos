@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import { Manrope } from 'next/font/google';
 import { Suspense } from 'react';
 import { AsistenteIa } from '@/components/ai/asistente-ia';
-import { BotonVolver } from '@/components/marca/boton-volver';
-import { NavRol } from '@/components/nav-rol';
+import { CabeceraGlobal } from '@/components/layout/cabecera-global';
+import { PieDePagina } from '@/components/layout/pie-de-pagina';
 import { AuthProvider } from '@/lib/auth/auth-provider';
 import './globals.css';
 
@@ -36,11 +36,11 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html lang="es" className={`${manrope.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-background text-texto">
         <AuthProvider>
-          <NavRol />
-          <Suspense fallback={null}>
-            <BotonVolver />
+          <Suspense fallback={<div aria-hidden="true" className="h-16 border-b border-borde" />}>
+            <CabeceraGlobal />
           </Suspense>
           {children}
+          <PieDePagina />
           <Suspense fallback={null}>
             <AsistenteIa />
           </Suspense>

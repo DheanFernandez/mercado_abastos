@@ -1,5 +1,6 @@
 import type {
   CategoriaPublica,
+  OrdenProductos,
   PaginaProductos,
   ProductoPublico,
   ProductoPublicoResumen,
@@ -15,6 +16,9 @@ const id = (valor: string) => encodeURIComponent(valor);
 export interface FiltrosProductosPublicos {
   q?: string;
   categoryId?: string;
+  /** Slug de la categoría (spec 011). */
+  categoria?: string;
+  orden?: OrdenProductos;
   after?: string;
 }
 
@@ -22,6 +26,8 @@ function consulta(filtros: FiltrosProductosPublicos): string {
   const params = new URLSearchParams();
   if (filtros.q) params.set('q', filtros.q);
   if (filtros.categoryId) params.set('categoryId', filtros.categoryId);
+  if (filtros.categoria) params.set('categoria', filtros.categoria);
+  if (filtros.orden) params.set('orden', filtros.orden);
   if (filtros.after) params.set('after', filtros.after);
   const texto = params.toString();
   return texto ? `?${texto}` : '';

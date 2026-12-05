@@ -6,12 +6,15 @@ import { mensajeDeError } from './errores';
 interface Pagina<T> {
   items: T[];
   nextCursor: string | null;
+  /** Total de resultados del filtro (solo lo traen los listados con `total`). */
+  total?: number;
 }
 
 interface Estado<T> {
   clave: string;
   items: T[];
   siguiente: string | null;
+  total: number | null;
   error: string | null;
   cargandoMas: boolean;
 }
@@ -25,6 +28,7 @@ export function usePaginado<T>(cargar: (cursor?: string) => Promise<Pagina<T>>, 
     clave: '',
     items: [],
     siguiente: null,
+    total: null,
     error: null,
     cargandoMas: false,
   });
@@ -44,6 +48,7 @@ export function usePaginado<T>(cargar: (cursor?: string) => Promise<Pagina<T>>, 
           clave,
           items: p.items,
           siguiente: p.nextCursor,
+          total: p.total ?? null,
           error: null,
           cargandoMas: false,
         }),
@@ -53,6 +58,7 @@ export function usePaginado<T>(cargar: (cursor?: string) => Promise<Pagina<T>>, 
           clave,
           items: [],
           siguiente: null,
+          total: null,
           error: mensajeDeError(fallo),
           cargandoMas: false,
         }),
@@ -92,6 +98,7 @@ export function usePaginado<T>(cargar: (cursor?: string) => Promise<Pagina<T>>, 
     error: actual ? estado.error : null,
     cargando: !actual,
     cargandoMas: actual && estado.cargandoMas,
+    total: actual ? estado.total : null,
     hayMas: cursor !== null,
     cargarMas,
     reemplazar,

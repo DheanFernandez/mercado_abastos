@@ -16,8 +16,9 @@ export function ImagenConFallback({
   if (!src || fallo) {
     return (
       <div
-        role="img"
-        aria-label={alt}
+        role={alt === '' ? undefined : 'img'}
+        aria-label={alt === '' ? undefined : alt}
+        aria-hidden={alt === '' ? true : undefined}
         className={`flex items-center justify-center bg-primario-claro text-2xl font-extrabold text-primario ${className}`}
       >
         {alt.trim().charAt(0).toUpperCase() || '·'}

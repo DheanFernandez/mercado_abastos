@@ -24,6 +24,13 @@ export default function config(phase: string): NextConfig {
         },
       },
     },
+    // Spec 011: "Tiendas" y "Buscar" se unieron en el catálogo. La query (`q`, `categoria`…) se conserva sola.
+    async redirects() {
+      return [
+        { source: '/tiendas', destination: '/catalogo', permanent: false },
+        { source: '/buscar', destination: '/catalogo', permanent: false },
+      ];
+    },
     // Los enlaces de restablecer y activar llevan el token en el fragmento (#t=): sin Referer, nunca sale de aquí.
     async headers() {
       return ['/restablecer', '/activar'].map((source) => ({

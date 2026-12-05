@@ -115,7 +115,7 @@ function ProductoPagina() {
     return (
       <Pantalla titulo="Producto no disponible">
         <Alerta tipo="info">Este producto ya no está disponible.</Alerta>
-        <EnlaceBoton href="/">Ver las tiendas</EnlaceBoton>
+        <EnlaceBoton href="/catalogo">Ver el catálogo</EnlaceBoton>
       </Pantalla>
     );
   }

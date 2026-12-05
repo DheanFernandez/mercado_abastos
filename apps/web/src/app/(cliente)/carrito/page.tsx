@@ -240,8 +240,8 @@ export default function PaginaCarrito() {
     return (
       <Pantalla titulo="Tu carrito" ancho="max-w-3xl">
         <Alerta tipo="info">Tu carrito está vacío.</Alerta>
-        <EnlaceBoton href="/" variante="primario">
-          Ver las tiendas
+        <EnlaceBoton href="/catalogo" variante="primario">
+          Ver el catálogo
         </EnlaceBoton>
       </Pantalla>
     );

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import path from 'node:path';
-import { ADMIN, celular, enlaceDelBuzon, ingresar, sinHmr, unico } from './helpers';
+import { ADMIN, celular, enlaceDelBuzon, ingresar, sinHmr, unico, irA } from './helpers';
 
 // Spec 003, fase 10 (T060): camino crítico a 375 px. El comerciante crea un producto, sube una foto y la ve
 // como principal en la lista de su puesto. La API local usa el almacén en memoria (da por subido el objeto
@@ -103,7 +103,7 @@ test('H3 el comerciante crea un producto con imagen y lo ve en su puesto, a 375 
   await ingresar(admin, ADMIN.email, ADMIN.password);
   await expect(admin).toHaveURL(/\/admin$/); // el inicio del admin es el dashboard (spec 010)
 
-  await admin.getByRole('link', { name: 'Categorías' }).click();
+  await irA(admin, 'Categorías');
   await expect(admin.getByRole('heading', { name: 'Categorías' })).toBeVisible();
   await admin.getByLabel('Nombre de la categoría').fill(categoria);
   await admin.getByRole('button', { name: 'Crear categoría' }).click();
@@ -112,7 +112,7 @@ test('H3 el comerciante crea un producto con imagen y lo ve en su puesto, a 375 
   await cabeEnCelulares(admin, 'Categorías');
   await captura(admin, '01-admin-categorias');
 
-  await admin.getByRole('link', { name: 'Sectores' }).click();
+  await irA(admin, 'Sectores');
   await admin.getByLabel('Nombre del sector').fill(sector);
   await admin.getByRole('button', { name: 'Crear sector' }).click();
   await expect(admin.getByText('Sector creado.')).toBeVisible();
@@ -142,7 +142,7 @@ test('H3 el comerciante crea un producto con imagen y lo ve en su puesto, a 375 
   await com.getByLabel('Contraseña', { exact: true }).filter({ visible: true }).fill(CLAVE);
   await com.getByRole('button', { name: 'Activar cuenta' }).click();
   await expect(com.getByRole('heading', { name: 'Mi perfil' })).toBeVisible();
-  await com.getByRole('link', { name: 'Mi puesto' }).click();
+  await irA(com, 'Mi puesto');
   await expect(com).toHaveURL(new RegExp(`/mi-puesto/${puestoId}$`));
 
   // Imagen de la tienda: marcador genérico y luego la imagen subida (PUT interceptado).

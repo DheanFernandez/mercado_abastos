@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ADMIN, ingresar, sinHmr } from './helpers';
+import { ADMIN, abrirMenu, ingresar, sinHmr, irA } from './helpers';
 import {
   CLAVE,
   cabeEnCelulares,
@@ -43,12 +43,12 @@ test('SC-009 tienda → carrito con 2 puestos → pedido → el comerciante acep
   await expect(
     cli.getByRole('heading', { name: 'Todo el mercado en un solo carrito' }),
   ).toBeVisible();
-  await expect(cli.getByRole('link', { name: e.a.tienda })).toBeVisible();
+  await expect(cli.getByRole('link', { name: e.a.tienda }).first()).toBeVisible();
   await cabeEnCelulares(cli, 'Portada');
   await captura(cli, '01-portada');
 
   const inicioCompra = Date.now(); // SC-002: de abrir la tienda a pedido creado
-  await cli.getByRole('link', { name: e.a.tienda }).click();
+  await cli.getByRole('link', { name: e.a.tienda }).first().click();
   await expect(cli.getByRole('heading', { name: e.a.tienda })).toBeVisible();
   await cli.getByRole('button', { name: `Agregar ${e.platano.nombre} al carrito` }).click();
   await expect(cli.getByText('En tu carrito: 0,25 kg')).toBeVisible();
@@ -56,8 +56,12 @@ test('SC-009 tienda → carrito con 2 puestos → pedido → el comerciante acep
   await captura(cli, '02-tienda');
 
   // --- Tienda B → detalle de la palta: 2 unidades con el botón + ---
-  await cli.getByRole('link', { name: 'Tiendas' }).click();
-  await cli.getByRole('link', { name: e.b.tienda }).click();
+  await abrirMenu(cli);
+  await cli.getByRole('dialog').getByRole('link', { name: 'Catálogo' }).click();
+  await expect(cli.getByRole('heading', { name: 'Catálogo de productos' })).toBeVisible();
+  await cli.getByRole('search').getByRole('searchbox').fill(e.palta.nombre);
+  await cli.getByRole('search').getByRole('button', { name: 'Buscar' }).click();
+  await cli.getByRole('link', { name: e.b.tienda }).first().click();
   await cli.getByRole('link', { name: e.palta.nombre }).click();
   await expect(cli.getByRole('heading', { name: e.palta.nombre })).toBeVisible();
   await expect(cli.getByText('S/ 2.00').filter({ visible: true })).toBeVisible();
@@ -77,7 +81,8 @@ test('SC-009 tienda → carrito con 2 puestos → pedido → el comerciante acep
   await captura(cli, '04-buscar');
 
   // --- Carrito: dos puestos, −/+ de 0,25 kg, subtotales y total en soles ---
-  await cli.getByRole('link', { name: /^Carrito \(2\)$/ }).click();
+  await expect(cli.getByTestId('carrito-contador')).toHaveText('2');
+  await cli.getByTestId('nav-carrito').click();
   await expect(cli.getByRole('heading', { name: 'Tu carrito' })).toBeVisible();
   await expect(cli.getByTestId('subtotal-puesto')).toHaveCount(2);
   await cli.getByRole('button', { name: `Agregar 0,25 kg de ${e.platano.nombre}` }).click();
@@ -122,7 +127,8 @@ test('SC-009 tienda → carrito con 2 puestos → pedido → el comerciante acep
     seccion(cli, e.b.tienda).getByTestId('etiqueta-estado').filter({ hasText: 'En preparación' }),
   ).toBeVisible();
   await expect(cli.getByText('S/ 5.75').first()).toBeVisible();
-  await expect(cli.getByRole('link', { name: 'Carrito', exact: true })).toBeVisible(); // sin contador
+  await expect(cli.getByTestId('nav-carrito')).toBeVisible();
+  await expect(cli.getByTestId('carrito-contador')).toHaveCount(0); // sin contador
   await cabeEnCelulares(cli, 'Detalle del pedido');
   await captura(cli, '07-pedido');
 
@@ -135,7 +141,7 @@ test('SC-009 tienda → carrito con 2 puestos → pedido → el comerciante acep
   const com = await paginaNueva(browser);
   await ingresar(com, e.a.comerciante.email, CLAVE);
   await expect(com).toHaveURL(/\/mi-puesto/);
-  await com.getByRole('link', { name: 'Pedidos', exact: true }).click();
+  await irA(com, 'Pedidos', true);
   await expect(com.getByRole('heading', { name: 'Pedidos de mis clientes' })).toBeVisible();
   await expect(com.getByText('Cliente: Cliente Pedidos e2e')).toBeVisible();
   // RB-01: solo ve lo de su puesto.
@@ -157,7 +163,8 @@ test('SC-009 tienda → carrito con 2 puestos → pedido → el comerciante acep
   await expect(
     seccion(cli, e.b.tienda).getByTestId('etiqueta-estado').filter({ hasText: 'En preparación' }),
   ).toBeVisible();
-  await cli.getByRole('link', { name: 'Mis pedidos', exact: true }).click();
+  await abrirMenu(cli);
+  await cli.getByRole('dialog').getByRole('link', { name: 'Mis pedidos', exact: true }).click();
   await expect(cli.getByRole('heading', { name: 'Mis pedidos' })).toBeVisible();
   await cabeEnCelulares(cli, 'Mis pedidos');
   await captura(cli, '09-mis-pedidos');
@@ -166,7 +173,7 @@ test('SC-009 tienda → carrito con 2 puestos → pedido → el comerciante acep
   const admin = await paginaNueva(browser);
   await ingresar(admin, ADMIN.email, ADMIN.password);
   await expect(admin).toHaveURL(/\/admin$/); // el inicio del admin es el dashboard (spec 010)
-  await admin.getByRole('link', { name: 'Pedidos', exact: true }).click();
+  await irA(admin, 'Pedidos', true);
   await expect(admin.getByRole('heading', { name: 'Pedidos' })).toBeVisible();
   await expect(admin.getByText('Cliente Pedidos e2e').first()).toBeVisible();
   await expect(admin.getByRole('button', { name: 'Aceptar' })).toHaveCount(0);
@@ -183,7 +190,7 @@ test('SC-001 del listado de tiendas al detalle de un producto en 3 toques o meno
   const cli = await paginaNueva(browser);
   await contarToques(cli);
   await cli.goto('/', { waitUntil: 'domcontentloaded' });
-  await cli.getByRole('link', { name: e.b.tienda }).click(); // toque 1: la tienda
+  await cli.getByRole('link', { name: e.b.tienda }).first().click(); // toque 1: la tienda
   await cli.getByRole('link', { name: e.palta.nombre }).click(); // toque 2: el producto
   await expect(cli.getByRole('heading', { name: e.palta.nombre })).toBeVisible();
   expect(await leerToques(cli), 'toques del listado de tiendas al detalle').toBeLessThanOrEqual(3);
