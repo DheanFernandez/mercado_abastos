@@ -31,9 +31,12 @@ diseño propio, más mejoras pequeñas de backend que la UI necesita."
 
 - **Colores, radios, sombras y tipografía (D1)**: tabla completa en `research.md` D-10; es la fuente de FR-001.
 - **Hero**: título "Todo el mercado en un solo carrito"; subtítulo "Compra en varios puestos y recibe tu pedido en un solo viaje".
-- **Buscador del hero**: placeholder "Busca papa, palta, queso, quinua…"; texto del botón: **pendiente del usuario**.
-- **Pendiente del usuario (solo afecta a la Fase 3)**: texto del botón del buscador, los 3 beneficios y los 3 pasos de
-  "¿Cómo funciona?". Hasta recibirlos no se implementan T049/T050.
+- **Buscador del hero**: placeholder "Busca papa, palta, queso, quinua…"; botón "Buscar".
+- **Beneficios (3)**: "Varios puestos, un solo pedido" · "Pago seguro con Mercado Pago" · "Delivery a tu puerta".
+- **¿Cómo funciona? (3 pasos)**:
+  1. "Elige en varios puestos" — "Agrega productos de distintos puestos del mercado a un mismo carrito."
+  2. "Paga una sola vez" — "Pagas todo junto, con el envío incluido, de forma segura con Mercado Pago."
+  3. "Recibe con tu PIN" — "El repartidor recoge en cada puesto y te entrega. Dale tu PIN solo al recibir."
 
 ## Escenarios de usuario y pruebas _(obligatorio)_
 
@@ -281,7 +284,7 @@ nuevos, sin cambiar sus flujos. El repartidor tiene botones grandes pensados par
   es estable; un parámetro inválido responde 400.
 - **FR-025 (cotización)**: MUST existir una operación para clientes autenticados (con límite de uso por usuario) que, dados
   los ítems del carrito, devuelve subtotales por puesto, envío y total **calculados con la misma regla que la creación del
-  pedido**, sin reservar stock. El total cotizado MUST ser igual al del pedido creado con los mismos ítems.
+  pedido**, sin reservar stock. El subtotal cotizado MUST ser igual al total de los puestos del pedido creado con los mismos ítems, y el total cotizado (subtotal + envío) MUST ser igual al total del pedido con pago habilitado y al monto que se envía a la preferencia de Mercado Pago.
 - **FR-026 (tiempos)**: El detalle del subpedido MUST exponer la fecha y hora de cada transición (aceptado, listo,
   recogido, entregado); para subpedidos antiguos se reconstruyen desde la auditoría cuando sea posible.
 - **FR-027 (retorno de pago)**: El regreso desde Mercado Pago (éxito, fallo, pendiente y regreso automático) MUST llevar a

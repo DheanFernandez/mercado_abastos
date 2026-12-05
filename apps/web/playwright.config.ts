@@ -3,10 +3,15 @@ import os from 'node:os';
 import path from 'node:path';
 
 /**
- * Pruebas de navegador (móvil 375 px). NO levanta nada: necesitan la infraestructura de desarrollo, la API
- * y la web ya en marcha (`pnpm dev:infra:up`, `pnpm dev:db:migrate`, `pnpm dev:seed-admin` y `pnpm dev`).
- * Cada escenario de pedidos activa 2 comerciantes y el límite por IP de enlaces (AUTH_RL_REGISTRO, 5/hora, y AUTH_RL_LOGIN, 20/15 min) se agotan:
- * en `apps/api/.env` local sube `AUTH_RL_REGISTRO=200/3600` y `AUTH_RL_LOGIN=500/900` y vacía Redis si ya saltó el 429.
+ * Pruebas de navegador (móvil 375 px). Levantan la API (4000) y la web (3000) de desarrollo ellas mismas, con
+ * `MP_MODO=deshabilitado`: así no dependen de si tu `apps/api/.env` tiene Mercado Pago configurado (con él, el
+ * checkout redirigiría a sandbox.mercadopago.com.pe). El pago con Mercado Pago simulado tiene su propia configuración
+ * (`playwright.pagos.config.ts`).
+ *
+ * Requisitos: `pnpm dev:infra:up`, `pnpm dev:db:migrate`, `pnpm dev:seed-admin`, y NO tener `pnpm dev` en marcha
+ * (usarían los mismos puertos). Cada escenario de pedidos activa 2 comerciantes y el límite por IP de enlaces
+ * (AUTH_RL_REGISTRO, 5/hora, y AUTH_RL_LOGIN, 20/15 min) se agotan: en `apps/api/.env` local sube
+ * `AUTH_RL_REGISTRO=200/3600` y `AUTH_RL_LOGIN=500/900` y vacía Redis si ya saltó el 429.
  * Leen los enlaces de los correos de `apps/api/.correos` (buzón local, FR-042). Aún no están en el CI.
  */
 export default defineConfig({
@@ -27,6 +32,27 @@ export default defineConfig({
     viewport: { width: 375, height: 812 },
     trace: 'retain-on-failure',
   },
+  // `loadEnvFile` de la API no sobrescribe variables ya definidas: este MP_MODO manda sobre el `.env`.
+  webServer: [
+    {
+      command: 'pnpm exec nest build && node dist/main.js',
+      cwd: '../api',
+      url: 'http://127.0.0.1:4000/health/ready',
+      timeout: 240_000,
+      reuseExistingServer: false,
+      env: { MP_MODO: 'deshabilitado' },
+      stdout: 'pipe',
+      stderr: 'pipe',
+    },
+    {
+      command: 'pnpm exec next dev -p 3000',
+      url: 'http://localhost:3000',
+      timeout: 240_000,
+      reuseExistingServer: false,
+      stdout: 'pipe',
+      stderr: 'pipe',
+    },
+  ],
   projects: [
     {
       name: 'movil-375',

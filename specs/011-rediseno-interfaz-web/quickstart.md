@@ -84,6 +84,11 @@ pnpm test:web:e2e:pagos            # compra con Mercado Pago simulado
 
 ## 7 · Paso manual B7 y despliegue (cuando se fusione)
 
+**Paso previo (antes de `supabase db push`)**: verificar en Supabase que los nombres de categorías no tengan caracteres
+corruptos (por ejemplo `�` en «L�cteos»): `select id, name from categories where name ~ '[^[:print:]]' or name like '%' || chr(65533) || '%';`.
+El slug de la migración se deriva del nombre, y un nombre corrupto produce un slug incorrecto (`l-cteos`). Corregir el nombre
+(y su slug) antes de aplicar la migración.
+
 `supabase db push` con la migración nueva; luego Render (API) y Vercel (web). Verificar en producción solo humo: `/`, `/catalogo`,
 `/health/ready`.
 **B7 (manual, no es código)**: en el panel de Mercado Pago Developers → tu aplicación, configurar el **nombre de la tienda/negocio** que

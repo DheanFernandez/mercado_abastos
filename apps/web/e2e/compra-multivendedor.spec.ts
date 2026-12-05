@@ -115,8 +115,12 @@ test('SC-009 tienda → carrito con 2 puestos → pedido → el comerciante acep
   await expect(cli.getByRole('heading', { name: 'Tu pedido' })).toBeVisible();
   // SC-002: la compra de 2 puestos, desde abrir la tienda hasta el pedido creado, tarda menos de 3 minutos.
   expect(Date.now() - inicioCompra, 'duración de la compra en ms').toBeLessThan(180_000);
-  await expect(seccion(cli, e.a.tienda).getByText('Pendiente')).toBeVisible();
-  await expect(seccion(cli, e.b.tienda).getByText('Pendiente')).toBeVisible();
+  await expect(
+    seccion(cli, e.a.tienda).getByTestId('etiqueta-estado').filter({ hasText: 'En preparación' }),
+  ).toBeVisible();
+  await expect(
+    seccion(cli, e.b.tienda).getByTestId('etiqueta-estado').filter({ hasText: 'En preparación' }),
+  ).toBeVisible();
   await expect(cli.getByText('S/ 5.75').first()).toBeVisible();
   await expect(cli.getByRole('link', { name: 'Carrito', exact: true })).toBeVisible(); // sin contador
   await cabeEnCelulares(cli, 'Detalle del pedido');
@@ -145,8 +149,14 @@ test('SC-009 tienda → carrito con 2 puestos → pedido → el comerciante acep
 
   // --- El cliente ve el estado por puesto ---
   await cli.reload({ waitUntil: 'domcontentloaded' });
-  await expect(seccion(cli, e.a.tienda).getByText('Aceptado')).toBeVisible();
-  await expect(seccion(cli, e.b.tienda).getByText('Pendiente')).toBeVisible();
+  await expect(
+    seccion(cli, e.a.tienda)
+      .getByTestId('etiqueta-estado')
+      .filter({ hasText: 'Pagado · en preparación' }),
+  ).toBeVisible();
+  await expect(
+    seccion(cli, e.b.tienda).getByTestId('etiqueta-estado').filter({ hasText: 'En preparación' }),
+  ).toBeVisible();
   await cli.getByRole('link', { name: 'Mis pedidos', exact: true }).click();
   await expect(cli.getByRole('heading', { name: 'Mis pedidos' })).toBeVisible();
   await cabeEnCelulares(cli, 'Mis pedidos');
