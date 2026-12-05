@@ -3,6 +3,7 @@ import type { CategoriaInput, EdicionCategoriaInput } from '@mercado/shared';
 import type { ContextoPeticion } from '../../../../common/contexto.js';
 import { ErrorDominio } from '../../../../common/domain/error-dominio.js';
 import { TRANSACCIONES, type Transacciones } from '../../../../database/transaction.js';
+import { normalizarNombreCategoria, slugificar } from '../../domain/slug.js';
 import type { Categoria } from '../../domain/tipos.js';
 import { AuditoriaCatalogo, type Actor } from '../auditar.js';
 import {
@@ -23,7 +24,8 @@ export class CrearCategoriaUseCase {
 
   ejecutar(datos: CategoriaInput, actor: Actor, ctx: ContextoPeticion): Promise<Categoria> {
     return this.transacciones.ejecutar(async (tx) => {
-      const categoria = await this.categorias.insertar({ nombre: datos.name.trim() }, tx);
+      const nombre = normalizarNombreCategoria(datos.name);
+      const categoria = await this.categorias.insertar({ nombre, slug: slugificar(nombre) }, tx);
       await this.auditoria.registrar(
         {
           accion: 'CATEGORIA_CREADA',
@@ -75,13 +77,19 @@ export class EditarCategoriaUseCase {
       const actual = await this.categorias.bloquearParaActualizar(id, tx);
       if (!actual) throw noEncontrada();
 
-      const campos: Partial<Pick<Categoria, 'nombre' | 'activa'>> = {};
-      if (datos.name !== undefined && datos.name.trim() !== actual.nombre) {
-        campos.nombre = datos.name.trim();
+      const campos: Partial<Pick<Categoria, 'nombre' | 'activa' | 'slug' | 'imagenUrl' | 'orden'>> =
+        {};
+      if (datos.name !== undefined && normalizarNombreCategoria(datos.name) !== actual.nombre) {
+        campos.nombre = normalizarNombreCategoria(datos.name);
       }
       if (datos.isActive !== undefined && datos.isActive !== actual.activa) {
         campos.activa = datos.isActive;
       }
+      if (datos.slug !== undefined && datos.slug !== actual.slug) campos.slug = datos.slug;
+      if (datos.imageUrl !== undefined && datos.imageUrl !== actual.imagenUrl) {
+        campos.imagenUrl = datos.imageUrl;
+      }
+      if (datos.order !== undefined && datos.order !== actual.orden) campos.orden = datos.order;
       if (Object.keys(campos).length === 0) return actual;
 
       const nueva = await this.categorias.actualizar(id, campos, tx);
@@ -105,6 +113,24 @@ export class EditarCategoriaUseCase {
             entidad: 'CATEGORIA',
             entidadId: id,
             detalles: { nombre: nueva.nombre },
+          },
+          actor,
+          ctx,
+          tx,
+        );
+      }
+      const editados = [
+        campos.imagenUrl !== undefined && 'imagen',
+        campos.orden !== undefined && 'orden',
+        campos.slug !== undefined && 'slug',
+      ].filter((c): c is 'imagen' | 'orden' | 'slug' => c !== false);
+      if (editados.length > 0) {
+        await this.auditoria.registrar(
+          {
+            accion: 'CATEGORIA_EDITADA',
+            entidad: 'CATEGORIA',
+            entidadId: id,
+            detalles: { nombre: nueva.nombre, campos: editados },
           },
           actor,
           ctx,

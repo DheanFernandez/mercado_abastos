@@ -3,7 +3,7 @@ import type { Redis } from 'ioredis';
 import { firstValueFrom, of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { CatalogoCache, TTL_CATALOGO_SEGUNDOS } from './catalogo-cache.js';
-import { CACHE_CONTROL_PUBLICO, CachePublicaInterceptor } from './cache-publica.js';
+import { CACHE_CONTROL_PUBLICO, CachePublicaInterceptor, claveCanonica } from './cache-publica.js';
 import { InvalidarCatalogoInterceptor } from './invalidar-catalogo.js';
 
 /** Redis en memoria con solo los comandos que usa CatalogoCache. */
@@ -197,5 +197,22 @@ describe('Invalidación de la caché del catálogo', () => {
       i.intercept(contexto({ method: 'POST' }, {}), { handle: () => of({ ok: 1 }) }),
     );
     expect(r).toEqual({ ok: 1 });
+  });
+});
+
+describe('claveCanonica (spec 011: misma consulta, misma entrada de caché)', () => {
+  it('ordena los parámetros por nombre y valor', () => {
+    expect(
+      claveCanonica('/api/v1/marketplace/products?orden=nombre&q=tomate&categoria=frutas'),
+    ).toBe('/api/v1/marketplace/products?categoria=frutas&orden=nombre&q=tomate');
+    expect(claveCanonica('/x?q=a&orden=nombre')).toBe(claveCanonica('/x?orden=nombre&q=a'));
+  });
+  it('sin parámetros no cambia; un "?" suelto se normaliza', () => {
+    expect(claveCanonica('/api/v1/marketplace/categories')).toBe('/api/v1/marketplace/categories');
+    expect(claveCanonica('/x?')).toBe('/x');
+  });
+  it('conserva los valores con "=" y distingue consultas distintas', () => {
+    expect(claveCanonica('/x?b=1=2&a=3')).toBe('/x?a=3&b=1=2');
+    expect(claveCanonica('/x?q=a')).not.toBe(claveCanonica('/x?q=b'));
   });
 });

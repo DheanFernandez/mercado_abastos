@@ -62,8 +62,34 @@ const nombreCategoria = entre('El nombre de la categoría', 2, 50);
 
 export const categoriaSchema = objetoEstricto({ name: nombreCategoria });
 
+/** Slug de categoría (spec 011): minúsculas, números y guiones; 2–60 caracteres. */
+export const SLUG_CATEGORIA_REGEX = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+/** Imagen de categoría: ruta propia `/images/categorias/…` o URL https (≤ 300 caracteres). */
+export const IMAGEN_CATEGORIA_REGEX = /^(\/images\/categorias\/[\w.-]+|https:\/\/\S+)$/;
+
+const slugCategoria = z
+  .string({ error: 'El slug debe ser un texto.' })
+  .min(2, 'El slug debe tener entre 2 y 60 caracteres.')
+  .max(60, 'El slug debe tener entre 2 y 60 caracteres.')
+  .regex(SLUG_CATEGORIA_REGEX, 'El slug solo admite minúsculas, números y guiones.');
+const imagenCategoria = z
+  .string({ error: 'La imagen debe ser un texto.' })
+  .max(300, 'La imagen no puede superar 300 caracteres.')
+  .regex(
+    IMAGEN_CATEGORIA_REGEX,
+    'La imagen debe ser una ruta /images/categorias/… o una URL https.',
+  );
+const ordenCategoria = z
+  .number({ error: 'El orden debe ser un número entero.' })
+  .int('El orden debe ser un número entero.')
+  .min(0, 'El orden mínimo es 0.')
+  .max(9999, 'El orden máximo es 9999.');
+
 export const edicionCategoriaSchema = objetoEdicion({
   name: nombreCategoria.optional(),
+  slug: slugCategoria.optional(),
+  imageUrl: imagenCategoria.nullable().optional(),
+  order: ordenCategoria.optional(),
   isActive: z
     .boolean({ error: 'Indica si la categoría queda activa (true) o inactiva (false).' })
     .optional(),

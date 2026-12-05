@@ -66,6 +66,16 @@ Un pedido que descuenta stock **no** invalida el listado: el campo `available` d
 atrasado, pero el detalle y `lookup` (que no se cachean) y `crear_pedido` (que bloquea el stock en PostgreSQL) siempre
 tienen el dato real, así que nunca se vende de más.
 
+### Claves de la spec 011
+
+- **Clave canónica:** la URL se normaliza ordenando los parámetros de la query (`?b=2&a=1` y `?a=1&b=2` comparten
+  entrada), así que `categoria`, `orden`, `q` y `cursor` en cualquier orden no duplican caché.
+- **Total de resultados:** `cat:total:<puesto|*>:<categoria|*>:<q>` guarda el `total` que devuelve el listado de
+  productos (un `count` caro con filtros). Se invalida junto al resto de claves `cat:*` y, si Redis falla, se calcula
+  en PostgreSQL (la caché solo acelera).
+- **Cursor:** ahora es compuesto `{o,v,i}` (orden, valor, id) y solo vale con el `orden` con el que se emitió; el
+  cursor antiguo `{n,i}` solo se acepta con `orden=nombre`. Ningún consumidor interno (web, IA, k6) lo decodifica.
+
 ### `Cache-Control` y CDN
 
 Las respuestas cacheables llevan `Cache-Control: public, s-maxage=60, stale-while-revalidate=120` (el resto,

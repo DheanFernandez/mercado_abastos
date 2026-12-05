@@ -1,54 +1,74 @@
 @import 'tailwindcss';
 
 /*
- * Tokens de diseño (único lugar). Estilo: moderno minimalista, solo modo claro.
+ * Tokens de diseño (único lugar; spec 011, research D-10). Estilo: moderno, solo modo claro.
  * Las clases de Tailwind salen de aquí: bg-primario, text-secundario, border-borde, rounded-control, etc.
- * Contraste: texto blanco sobre `primario` (#0B78C8) = 4,7:1 (AA). El azul de marca #3BA9F5 solo se usa
- * en elementos decorativos (logo, theme-color), nunca como fondo de texto.
+ * Contraste AA: texto blanco sobre `primario` (#0B6FC4) y sobre `contador` (#DC2626); cada tono de estado
+ * (texto sobre su fondo suave) también cumple AA. Los nombres de variables de la V1 se conservan.
  */
 @theme {
   /* Superficies y texto */
   --color-background: #ffffff;
-  --color-superficie: #f5f7fa;
-  --color-texto: #111827;
-  --color-secundario: #6b7280;
-  --color-borde: #e5e7eb;
+  --color-superficie: #f5f8fc;
+  --color-texto: #0f172a;
+  --color-secundario: #5b6576;
+  --color-borde: #e3e8ef;
+  --color-navy: #0f172a;
 
   /* Color principal (botones, enlaces, foco) */
-  --color-marca: #3ba9f5;
-  --color-primario: #0b78c8;
-  --color-primario-hover: #0862a5;
-  --color-primario-suave: #eaf5fd;
+  --color-marca: #0b6fc4;
+  --color-primario: #0b6fc4;
+  --color-primario-hover: #095a9f;
+  --color-primario-suave: #e7f2fc;
+  --color-primario-claro: #e7f2fc;
 
-  /* Acentos suaves (V2): verde y naranja para insignias, iconos y filetes de tarjetas. Nada saturado. */
-  --color-barra: #111827;
-  --color-verde: #22a06b;
-  --color-verde-suave: #e8f6ef;
-  --color-verde-texto: #17754d;
-  --color-naranja: #f59e0b;
-  --color-naranja-suave: #fef3dc;
-  --color-naranja-texto: #92580a;
+  /* Barra superior y acentos */
+  --color-barra: #0f172a;
+  --color-verde: #15803d;
+  --color-verde-suave: #dcfce7;
+  --color-verde-texto: #15803d;
+  --color-naranja: #b45309;
+  --color-naranja-suave: #fef3c7;
+  --color-naranja-texto: #b45309;
 
-  /* Estados: solo para insignias y avisos */
-  --color-exito: #17754d;
-  --color-exito-fondo: #e8f6ef;
-  --color-exito-borde: #b9e2d0;
-  --color-pendiente: #92580a;
-  --color-pendiente-fondo: #fef3dc;
-  --color-pendiente-borde: #f6d995;
-  --color-error: #b42318;
-  --color-error-fondo: #fef3f2;
-  --color-error-borde: #f4c7c2;
+  /* Estados: insignias y avisos (color de texto + fondo suave + borde) */
+  --color-exito: #15803d;
+  --color-exito-fondo: #dcfce7;
+  --color-exito-borde: #bbf7d0;
+  --color-pendiente: #b45309;
+  --color-pendiente-fondo: #fef3c7;
+  --color-pendiente-borde: #fde68a;
+  --color-aviso: #b45309;
+  --color-aviso-fondo: #fef3c7;
+  --color-aviso-borde: #fde68a;
+  --color-error: #b91c1c;
+  --color-error-fondo: #fee2e2;
+  --color-error-borde: #fecaca;
+  --color-peligro: #b91c1c;
+  --color-peligro-fondo: #fee2e2;
+  --color-peligro-borde: #fecaca;
+  --color-neutro: #475569;
+  --color-neutro-fondo: #f1f5f9;
+  --color-neutro-borde: #e2e8f0;
 
-  /* Forma: radios de 8 y 10 px; una sola sombra, solo para tarjetas */
-  --radius-control: 8px;
-  --radius-tarjeta: 10px;
-  --shadow-tarjeta: 0 1px 2px rgb(11 120 200 / 0.06), 0 4px 14px rgb(11 120 200 / 0.05);
-  --shadow-tarjeta-verde: 0 1px 2px rgb(34 160 107 / 0.08), 0 4px 14px rgb(34 160 107 / 0.07);
-  --shadow-tarjeta-naranja: 0 1px 2px rgb(245 158 11 / 0.1), 0 4px 14px rgb(245 158 11 / 0.07);
+  /* Contador del carrito: texto blanco */
+  --color-contador: #dc2626;
 
-  /* Tipografía: Inter, dos pesos (400 y 600) */
-  --font-sans: var(--font-inter), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Forma: radios 10 / 16 / 24 / píldora; tres sombras */
+  --radius-control: 10px;
+  --radius-tarjeta: 16px;
+  --radius-panel: 24px;
+  --radius-pildora: 9999px;
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-md: 0 4px 14px rgb(15 23 42 / 0.08);
+  --shadow-lg: 0 12px 32px rgb(15 23 42 / 0.12);
+  --shadow-tarjeta: var(--shadow-sm), var(--shadow-md);
+  --shadow-tarjeta-verde: var(--shadow-sm), var(--shadow-md);
+  --shadow-tarjeta-naranja: var(--shadow-sm), var(--shadow-md);
+
+  /* Tipografía: Manrope (400, 500, 700, 800) */
+  --font-weight-semibold: 700; /* Manrope no carga el 600 */
+  --font-sans: var(--font-manrope), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 html {
@@ -81,5 +101,22 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .esqueleto {
     animation: none;
+  }
+}
+
+/* Ticket de pedido: al imprimir solo se ve el bloque marcado con data-ticket. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  [data-ticket],
+  [data-ticket] * {
+    visibility: visible;
+  }
+  [data-ticket] {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    box-shadow: none;
   }
 }

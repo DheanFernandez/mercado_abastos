@@ -18,6 +18,27 @@ export const CACHE_CONTROL_PUBLICO = 'public, s-maxage=60, stale-while-revalidat
 export const CABECERA_CACHE = 'X-Cache';
 
 /**
+ * Clave canónica de una URL del catálogo (spec 011): los parámetros se ordenan por nombre y valor, así que
+ * `?orden=nombre&q=a` y `?q=a&orden=nombre` comparten entrada de caché. Los parámetros vacíos se conservan.
+ */
+export function claveCanonica(url: string): string {
+  const corte = url.indexOf('?');
+  if (corte < 0) return url;
+  const ruta = url.slice(0, corte);
+  const consulta = url.slice(corte + 1);
+  if (consulta === '') return ruta;
+  const pares = consulta
+    .split('&')
+    .filter((p) => p !== '')
+    .sort((a, b) => {
+      const [na = '', va = ''] = a.split(/=(.*)/s);
+      const [nb = '', vb = ''] = b.split(/=(.*)/s);
+      return na < nb ? -1 : na > nb ? 1 : va < vb ? -1 : va > vb ? 1 : 0;
+    });
+  return `${ruta}?${pares.join('&')}`;
+}
+
+/**
  * Cache-aside de un GET público del catálogo: responde desde Redis (X-Cache: HIT) o ejecuta el handler,
  * guarda la respuesta 60 s (X-Cache: MISS) y sustituye el `no-store` global por `Cache-Control` público.
  * Solo se cachean respuestas CORRECTAS: un error (400, 404, 429) nunca se guarda ni lleva la cabecera
@@ -33,7 +54,7 @@ export class CachePublicaInterceptor implements NestInterceptor {
     const http = context.switchToHttp();
     const req = http.getRequest<Request>();
     const res = http.getResponse<Response>();
-    const clave = req.originalUrl ?? req.url ?? '';
+    const clave = claveCanonica(req.originalUrl ?? req.url ?? '');
 
     // CATALOGO_CACHE=off: ni lee ni escribe en Redis ni cambia el Cache-Control (solo pruebas de carga).
     if (!this.cache.activa) {

@@ -150,13 +150,13 @@ describe('esquema de pago (spec 008)', () => {
     ).toHaveLength(0);
   });
 
-  it('FR-021 el CHECK de auditoría admite las 70 acciones, incluidas las 14 de pago, y rechaza otra', async () => {
-    expect(ACCIONES_AUDITORIA).toHaveLength(70);
+  it('FR-021 el CHECK de auditoría admite las 71 acciones, incluidas las 14 de pago, y rechaza otra', async () => {
+    expect(ACCIONES_AUDITORIA).toHaveLength(71);
     const [{ def }] = await sql<{ def: string }[]>`
       select pg_get_constraintdef(oid) as def from pg_constraint where conname = 'audit_log_action_valida'`.then(
       (f) => f as { def: string }[],
     );
-    expect(def.match(/'[A-Z_]+'::text/g)).toHaveLength(70);
+    expect(def.match(/'[A-Z_]+'::text/g)).toHaveLength(71);
     for (const accion of ['PAGO_APROBADO', 'REEMBOLSO_FALLIDO', 'WEBHOOK_FIRMA_INVALIDA']) {
       await sql`insert into audit_log (action, entity_type, entity_id, result, details)
                 values (${accion}, 'PEDIDO', ${randomUUID()}, 'OK', '{}')`;

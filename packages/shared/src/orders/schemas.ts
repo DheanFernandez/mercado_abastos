@@ -78,6 +78,25 @@ export const crearPedidoSchema = objeto({
     ),
 });
 
+/** Cuerpo de `POST /orders/cotizar` (spec 011): los ítems de `crearPedidoSchema`, sin dirección. No reserva stock. */
+export const cotizarInputSchema = objeto({
+  items: z
+    .array(lineaPedido, { error: 'Indica los productos del pedido.' })
+    .min(1, 'El pedido necesita al menos un producto.')
+    .max(MAX_LINEAS_PEDIDO, `Un pedido admite hasta ${MAX_LINEAS_PEDIDO} productos distintos.`),
+});
+
+/** Búsqueda del admin por código de pedido (spec 011): "AYM-AB12CD", "ab12cd" o un prefijo de 3 a 12 caracteres. */
+export const codigoBusquedaSchema = texto('El código')
+  .trim()
+  .min(3, 'Escribe al menos 3 caracteres del código.')
+  .max(12, 'El código es demasiado largo.');
+
+/** Filtros de `GET /orders` (admin): paginación + búsqueda por código de pedido (spec 011). */
+export const filtroPedidosAdminSchema = paginaSchema.extend({
+  code: codigoBusquedaSchema.optional(),
+});
+
 export const rechazoSchema = objetoEstricto({
   reason: texto('El motivo')
     .trim()
@@ -95,4 +114,6 @@ export const filtroBandejaSchema = paginaSchema.extend({
 
 export type FiltroBandejaInput = z.output<typeof filtroBandejaSchema>;
 export type CrearPedidoInput = z.output<typeof crearPedidoSchema>;
+export type CotizarInput = z.output<typeof cotizarInputSchema>;
+export type FiltroPedidosAdminInput = z.output<typeof filtroPedidosAdminSchema>;
 export type RechazoInput = z.output<typeof rechazoSchema>;

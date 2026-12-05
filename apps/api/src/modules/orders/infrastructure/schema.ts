@@ -27,6 +27,10 @@ export const orders = pgTable(
   'orders',
   {
     id: uuid('id').primaryKey().defaultRandom(),
+    // Spec 011: código legible AYM-XXXXXX (alfabeto sin 0/O/1/I/L/U), único; lo asigna `crear_pedido`.
+    code: text('code')
+      .notNull()
+      .default(sql`"public"."generar_codigo_pedido"()`),
     customerId: uuid('customer_id')
       .notNull()
       .references(() => users.id, { onDelete: 'restrict' }),
@@ -82,6 +86,8 @@ export const orders = pgTable(
       sql`${t.deliveryAddress} is null or char_length(${t.deliveryAddress}) between 5 and 200`,
     ),
     check('orders_pin_intentos', sql`${t.pinAttempts} between 0 and 5`),
+    check('orders_code_formato', sql`${t.code} ~ '^AYM-[2-9A-HJKMNP-TV-Z]{6}$'`),
+    uniqueIndex('orders_code_uidx').on(t.code),
     uniqueIndex('orders_idempotencia_uidx').on(t.customerId, t.idempotencyKey),
     index('orders_cliente_idx').on(t.customerId, t.createdAt.desc(), t.id.desc()),
     index('orders_fecha_idx').on(t.createdAt.desc(), t.id.desc()),
@@ -111,6 +117,8 @@ export const subOrders = pgTable(
       .references(() => stalls.id, { onDelete: 'restrict' }),
     stallCode: text('stall_code').notNull(),
     stallName: text('stall_name').notNull(),
+    // Spec 011: copia fija del sector al crear el pedido (como `stallName`).
+    stallSectorName: text('stall_sector_name'),
     status: text('status').notNull().default('PENDIENTE'),
     subtotalCents: bigint('subtotal_cents', { mode: 'number' }).notNull(),
     // Comisión de plataforma: copia fija al crear el pedido (spec 008). settlement = monto_liquidacion.
@@ -121,6 +129,11 @@ export const subOrders = pgTable(
       .notNull()
       .generatedAlwaysAs(sql`subtotal_cents - commission_cents`),
     reason: text('reason'),
+    // Spec 011 (B6): hora de cada transición; NULL si no ocurrió (o no hay dato en pedidos antiguos).
+    acceptedAt: timestamp('accepted_at', { withTimezone: true }),
+    readyAt: timestamp('ready_at', { withTimezone: true }),
+    pickedUpAt: timestamp('picked_up_at', { withTimezone: true }),
+    deliveredAt: timestamp('delivered_at', { withTimezone: true }),
     createdAt: ahora('created_at'),
     updatedAt: ahora('updated_at'),
   },
@@ -143,6 +156,10 @@ export const subOrders = pgTable(
     check(
       'sub_orders_commission_valida',
       sql`${t.commissionCents} >= 0 and ${t.commissionCents} <= ${t.subtotalCents}`,
+    ),
+    check(
+      'sub_orders_tiempos_coherentes',
+      sql`(${t.readyAt} is null or ${t.acceptedAt} is null or ${t.acceptedAt} <= ${t.readyAt}) and (${t.pickedUpAt} is null or ${t.readyAt} is null or ${t.readyAt} <= ${t.pickedUpAt}) and (${t.deliveredAt} is null or ${t.pickedUpAt} is null or ${t.pickedUpAt} <= ${t.deliveredAt})`,
     ),
     uniqueIndex('sub_orders_order_stall_uidx').on(t.orderId, t.stallId),
     index('sub_orders_puesto_idx').on(t.stallId, t.status, t.createdAt.desc(), t.id.desc()),

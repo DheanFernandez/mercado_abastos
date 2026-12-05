@@ -3,7 +3,7 @@
 import type { EntregaRepartidor } from '@mercado/shared';
 import { useState } from 'react';
 import { Campo } from '@/components/form/campo';
-import { InsigniaEstadoPedido } from '@/components/pedidos/insignia-estado-pedido';
+import { EstadoBadge } from '@/components/ui/estado-badge';
 import { Alerta, Boton } from '@/components/ui/ui';
 import { formatoCantidadTexto } from '@/lib/carrito/cantidad';
 import { formatoPrecio } from '@/lib/catalogo/precio';
@@ -85,7 +85,7 @@ export function TarjetaEntrega({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">Pedido {codigoCorto(entrega.orderId)}</h2>
-        <InsigniaEstadoPedido estado={entrega.status} />
+        <EstadoBadge entrada={{ tipo: 'pedido', estado: entrega.status, pago: 'PAGADO' }} />
       </div>
       <p className="flex flex-wrap justify-between gap-2 text-sm text-secundario">
         <span>Tomado {fechaLima(entrega.assignedAt)}</span>
@@ -119,7 +119,7 @@ export function TarjetaEntrega({
                 {stop.stallName} ({stop.stallCode})
                 {stop.sector ? <span className="font-normal"> · {stop.sector}</span> : null}
               </p>
-              <InsigniaEstadoPedido estado={stop.status} />
+              <EstadoBadge entrada={{ tipo: 'subpedido', estado: stop.status, pago: 'PAGADO' }} />
             </div>
             <ul className="flex flex-col gap-0.5 text-sm">
               {stop.items.map((i) => (

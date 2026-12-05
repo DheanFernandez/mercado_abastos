@@ -47,3 +47,6 @@ export function fechaLima(iso: string): string {
     timeStyle: 'short',
   }).format(new Date(iso));
 }
+
+// Formato de moneda y fecha compartido con la API (spec 011): una sola implementación en @mercado/shared.
+export { formatearFecha, formatearMoneda } from '@mercado/shared';

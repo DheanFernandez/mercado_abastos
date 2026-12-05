@@ -3,10 +3,13 @@ import type { Response } from 'express';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import {
+  cotizarInputSchema,
   crearPedidoSchema,
-  paginaSchema,
+  filtroPedidosAdminSchema,
+  type Cotizacion,
+  type CotizarInput,
   type CrearPedidoInput,
-  type PaginaInput,
+  type FiltroPedidosAdminInput,
   type PaginaPedidos,
   type Pedido,
 } from '@mercado/shared';
@@ -21,6 +24,7 @@ import {
 } from '../../auth/presentation/decorators/usuario-actual.decorator.js';
 import { LimitePorIp, LimitePorUsuario } from '../../auth/presentation/guards/limite-ip.guard.js';
 import {
+  CotizarPedidoUseCase,
   CrearPedidoUseCase,
   ListarPedidosAdminUseCase,
 } from '../application/pedidos/pedidos.use-cases.js';
@@ -41,6 +45,7 @@ const claveSchema = z.uuid({ error: 'La clave de confirmación debe ser un UUID.
 export class OrdersController {
   constructor(
     private readonly crearPedido: CrearPedidoUseCase,
+    private readonly cotizarPedido: CotizarPedidoUseCase,
     private readonly listarPedidos: ListarPedidosAdminUseCase,
   ) {}
 
@@ -91,16 +96,42 @@ export class OrdersController {
     return aPedidoDto(pedido);
   }
 
+  // Antes de cualquier ruta con parámetro: `cotizar` no es un id.
+  @Post('cotizar')
+  @Roles('CLIENTE')
+  @LimitePorUsuario('cotizar')
+  @HttpCode(200)
+  @ApiOperation({
+    operationId: 'cotizarPedido',
+    summary:
+      'Subtotales por puesto, envío y total con la misma regla que crear el pedido; no reserva stock (spec 011)',
+  })
+  @ApiResponse({ status: 200, description: 'Cotización' })
+  @ApiResponse({ status: 400, description: '`VALIDACION`', schema: ESQUEMA_ERROR })
+  @ApiResponse({
+    status: 409,
+    description:
+      '`STOCK_INSUFICIENTE` (details.productos) u `OPERACION_NO_PERMITIDA` (details.regla)',
+    schema: ESQUEMA_ERROR,
+  })
+  @ApiResponse({ status: 429, description: '`DEMASIADAS_PETICIONES`', schema: ESQUEMA_ERROR })
+  cotizar(
+    @Body(new ZodValidationPipe(cotizarInputSchema)) cuerpo: CotizarInput,
+  ): Promise<Cotizacion> {
+    return this.cotizarPedido.ejecutar(cuerpo);
+  }
+
   @Get()
   @Roles('ADMIN')
   @ApiOperation({
     operationId: 'listarTodosLosPedidos',
-    summary: 'Todos los pedidos, solo lectura (FR-022)',
+    summary:
+      'Todos los pedidos, solo lectura; filtro `code` por código de pedido (FR-022, spec 011)',
   })
   async listar(
-    @Query(new ZodValidationPipe(paginaSchema)) pagina: PaginaInput,
+    @Query(new ZodValidationPipe(filtroPedidosAdminSchema)) filtros: FiltroPedidosAdminInput,
   ): Promise<PaginaPedidos> {
-    const r = await this.listarPedidos.ejecutar(pagina);
+    const r = await this.listarPedidos.ejecutar(filtros);
     return { items: r.items.map((p) => aPedidoDto(p, true)), nextCursor: r.siguiente };
   }
 }

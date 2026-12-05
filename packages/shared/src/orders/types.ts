@@ -6,7 +6,18 @@ import type { EstadoPago, EstadoPedido, EstadoSubpedido, MetodoEntrega } from '.
 export interface TiendaResumen {
   stallId: string;
   code: string;
+  /** Nombre comercial del puesto (el de su tienda). Para mostrarlo usa `nombrePuesto()`. */
   name: string;
+  /** Sector del puesto; `null` si no hay dato (pedidos anteriores sin sector copiado). */
+  sectorName: string | null;
+}
+
+/** Hora de cada transición del subpedido (spec 011, B6); `null` si no ocurrió o no hay dato. */
+export interface TiemposSubpedido {
+  acceptedAt: string | null;
+  readyAt: string | null;
+  pickedUpAt: string | null;
+  deliveredAt: string | null;
 }
 
 export interface ItemPedido {
@@ -22,6 +33,8 @@ export interface ItemPedido {
 export interface Subpedido {
   id: string;
   orderId: string;
+  /** Código legible del pedido (spec 011). */
+  orderCode: string;
   stall: TiendaResumen;
   status: EstadoSubpedido;
   subtotalCents: number;
@@ -34,11 +47,15 @@ export interface Subpedido {
   /** Solo en la vista del comerciante (spec 009): monto que el repartidor pagó al puesto al recoger; `null` si aún no. */
   settledCents?: number | null;
   items: ItemPedido[];
+  /** Spec 011: hora de cada paso del subpedido. */
+  times: TiemposSubpedido;
   createdAt: string;
 }
 
 export interface Pedido {
   id: string;
+  /** Código legible AYM-XXXXXX (spec 011). */
+  code: string;
   status: EstadoPedido;
   /** Σ subtotales + `shippingCents`. */
   totalCents: number;
@@ -47,6 +64,10 @@ export interface Pedido {
   paymentStatus: EstadoPago;
   /** Hora límite de pago; `null` si el pago no aplica. */
   paymentExpiresAt: string | null;
+  /** Momento en que se pagó; `null` si nunca se pagó (spec 011). */
+  paidAt?: string | null;
+  /** `true` si el pago usa credenciales de prueba de Mercado Pago ("Modo de prueba", spec 011); solo en el detalle. */
+  sandbox?: boolean;
   deliveryMethod: MetodoEntrega;
   /** Solo en la vista del admin. */
   customerName?: string;
@@ -56,6 +77,15 @@ export interface Pedido {
   deliveryPin?: string | null;
   subOrders: Subpedido[];
   createdAt: string;
+}
+
+/** `POST /orders/cotizar` (spec 011): mismos importes que tendría el pedido creado con los mismos ítems. */
+export interface Cotizacion {
+  stalls: { stall: TiendaResumen; itemCount: number; subtotalCents: number }[];
+  itemCount: number;
+  subtotalCents: number;
+  shippingCents: number;
+  totalCents: number;
 }
 
 export interface PaginaPedidos {

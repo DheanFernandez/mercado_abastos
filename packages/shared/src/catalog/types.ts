@@ -5,6 +5,12 @@ import type { EstadoProducto, ModoVenta } from './enums.js';
 export interface Categoria {
   id: string;
   name: string;
+  /** Identificador legible único (spec 011), p. ej. "frutas". */
+  slug: string;
+  /** Ruta `/images/categorias/…` o URL https; `null` si no tiene imagen. */
+  imageUrl: string | null;
+  /** Orden de aparición (menor primero). */
+  order: number;
   isActive: boolean;
 }
 

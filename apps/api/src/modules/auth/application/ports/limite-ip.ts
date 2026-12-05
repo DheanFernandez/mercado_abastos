@@ -11,6 +11,8 @@ export type AccionLimitada =
   // `pedido` se cuenta por usuario autenticado (clave userId); `pedido_ip` es el tope alto por IP.
   | 'pedido'
   | 'pedido_ip'
+  // Spec 011: cotizar el carrito (lectura), por usuario autenticado.
+  | 'cotizar'
   // Spec 008: webhook de Mercado Pago (por IP); preferencia y verificación de pago (por usuario).
   | 'pagos_webhook'
   | 'pagos_preferencia'

@@ -1,8 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type {
   AccionSubpedido,
+  CotizarInput,
+  Cotizacion,
   CrearPedidoInput,
   EstadoSubpedido,
+  FiltroPedidosAdminInput,
   PaginaInput,
 } from '@mercado/shared';
 import type { ContextoPeticion } from '../../../../common/contexto.js';
@@ -10,6 +13,7 @@ import { AppException } from '../../../../common/http/app-exception.js';
 import { ErrorDominio } from '../../../../common/domain/error-dominio.js';
 import { AccesoPuestos } from '../../../market/application/acceso-puestos.service.js';
 import { EjecutarReembolsosUseCase } from '../../../payments/application/ejecutar-reembolsos.use-case.js';
+import { normalizarCodigoBusqueda } from '../../domain/codigo-pedido.js';
 import { codificarCursorFecha, decodificarCursorFecha } from '../../domain/cursor.js';
 import type { Pagina, PedidoDetalle, SubpedidoDetalle } from '../../domain/tipos.js';
 import { MENSAJE_NO_ENCONTRADO } from '../../domain/mensajes.js';
@@ -75,6 +79,35 @@ export class CrearPedidoUseCase {
     const pedido = await this.pedidos.buscarDeCliente(resultado.pedidoId, cliente.id);
     if (!pedido) throw new Error('El pedido recién creado no se encuentra.');
     return { pedido, creado: !resultado.reutilizado };
+  }
+}
+
+/**
+ * Cotiza el carrito (spec 011, B5): subtotales por puesto, envío y total con la MISMA regla que `crear_pedido`, sin
+ * reservar stock. El total cotizado es el del pedido que se cree con los mismos ítems si los precios no cambian.
+ */
+@Injectable()
+export class CotizarPedidoUseCase {
+  constructor(@Inject(PEDIDOS_REPOSITORY) private readonly pedidos: PedidosRepository) {}
+
+  async ejecutar(datos: CotizarInput): Promise<Cotizacion> {
+    const r = await this.pedidos.cotizar(datos.items);
+    return {
+      stalls: r.puestos.map((p) => ({
+        stall: {
+          stallId: p.puesto.puestoId,
+          code: p.puesto.codigo,
+          name: p.puesto.nombre,
+          sectorName: p.puesto.sector,
+        },
+        itemCount: p.items,
+        subtotalCents: p.subtotalCentimos,
+      })),
+      itemCount: r.items,
+      subtotalCents: r.subtotalCentimos,
+      shippingCents: r.envioCentimos,
+      totalCents: r.totalCentimos,
+    };
   }
 }
 
@@ -211,13 +244,19 @@ export class CambiarEstadoComercianteUseCase {
   }
 }
 
-/** Listado de solo lectura de todos los pedidos (FR-022). */
+/** Listado de solo lectura de todos los pedidos (FR-022), con búsqueda por código (spec 011). */
 @Injectable()
 export class ListarPedidosAdminUseCase {
   constructor(@Inject(PEDIDOS_REPOSITORY) private readonly pedidos: PedidosRepository) {}
 
-  async ejecutar(pagina: PaginaInput): Promise<Pagina<PedidoDetalle>> {
-    const filtro = filtroDePagina(pagina);
-    return armarPagina(await this.pedidos.listarTodos(filtro), pagina.limit);
+  async ejecutar(filtros: FiltroPedidosAdminInput): Promise<Pagina<PedidoDetalle>> {
+    const filtro = filtroDePagina(filtros);
+    if (filtros.code !== undefined) {
+      const codigo = normalizarCodigoBusqueda(filtros.code);
+      // Un texto que ningún código puede tener (p. ej. con "0" o "1") no coincide con nada.
+      if (codigo === null) return { items: [], siguiente: null };
+      filtro.codigo = codigo;
+    }
+    return armarPagina(await this.pedidos.listarTodos(filtro), filtros.limit);
   }
 }

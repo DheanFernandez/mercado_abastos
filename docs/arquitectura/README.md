@@ -115,6 +115,14 @@ sequenceDiagram
 7. Se encola la notificación (BullMQ) y se emite el evento por WebSocket.
 8. Se responde `201` con el pedido en estado PENDIENTE.
 
+## 4b. Frontera atómica ampliada (spec 011)
+
+`crear_pedido` sigue siendo la única frontera atómica de stock (RB-03) y ahora además genera el código
+`AYM-XXXXXX` (con reintento ante colisión), copia el nombre del sector del puesto y deja los tiempos del subpedido
+(`accepted_at`, `ready_at`, `picked_up_at`, `delivered_at`) a cargo de `cambiar_estado_subpedido`,
+`recoger_subpedido` y `entregar_pedido`. La nueva `cotizar_pedido` (STABLE, sin bloqueos) calcula con la misma
+fórmula (`subtotal_linea`) y no toca el stock. `catalog` conserva `categories` (slug, imagen, orden) y no toca tablas de `orders`.
+
 ## 5. Índice de decisiones (ADR)
 
 | ADR                                                              | Decisión                                                 |

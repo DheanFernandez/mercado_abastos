@@ -113,6 +113,7 @@ async function main(): Promise<void> {
     AUTH_RL_TOKEN: '1000/3600',
     ORDERS_RL_CREAR: '1000/900',
     ORDERS_RL_CREAR_IP: '1000/900',
+    ORDERS_RL_COTIZAR: '10000/60',
     PAGOS_RL_USUARIO: '1000/900',
     PAGOS_RL_WEBHOOK: '1000/60',
     MP_MODO: 'sandbox',

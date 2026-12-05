@@ -75,6 +75,8 @@ export const AccionAuditoria = {
   PIN_INCORRECTO: 'PIN_INCORRECTO',
   ENTREGA_BLOQUEADA: 'ENTREGA_BLOQUEADA',
   ENTREGA_DESBLOQUEADA: 'ENTREGA_DESBLOQUEADA',
+  // Spec 011 (rediseño de la interfaz): imagen, orden o slug de una categoría
+  CATEGORIA_EDITADA: 'CATEGORIA_EDITADA',
 } as const;
 export type AccionAuditoria = (typeof AccionAuditoria)[keyof typeof AccionAuditoria];
 export const ACCIONES_AUDITORIA = Object.values(AccionAuditoria) as [

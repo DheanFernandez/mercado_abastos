@@ -5,6 +5,10 @@ import type { EstadoProducto, ModoVenta } from '@mercado/shared';
 export interface Categoria {
   id: string;
   nombre: string;
+  /** Spec 011: identificador legible único, imagen opcional y orden de aparición. */
+  slug: string;
+  imagenUrl: string | null;
+  orden: number;
   activa: boolean;
   creadoEn: Date;
   actualizadoEn: Date;

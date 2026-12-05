@@ -50,6 +50,7 @@ const VALIDOS = {
   CATEGORIA_RENOMBRADA: { antes: 'Fruta', despues: 'Frutas' },
   CATEGORIA_ACTIVADA: { nombre: 'Frutas' },
   CATEGORIA_DESACTIVADA: { nombre: 'Frutas' },
+  CATEGORIA_EDITADA: { nombre: 'Frutas', campos: ['imagen', 'orden'] },
   PRODUCTO_CREADO: {
     puestoId: UUID,
     nombre: 'Plátano de seda',
@@ -171,6 +172,9 @@ const INVALIDOS: [keyof typeof VALIDOS, Record<string, unknown>][] = [
   ['TIENDA_CERRADA', { causa: 'OTRA' }],
   ['CATEGORIA_CREADA', {}],
   ['CATEGORIA_RENOMBRADA', { antes: 'Fruta' }],
+  ['CATEGORIA_EDITADA', { nombre: 'Frutas', campos: [] }],
+  ['CATEGORIA_EDITADA', { nombre: 'Frutas', campos: ['precio'] }],
+  ['PEDIDO_CREADO', { totalCentimos: 10, subpedidos: 1, lineas: 1, codigo: 'AYM-0OIL11' }],
   ['PRODUCTO_CREADO', { puestoId: UUID, nombre: 'Papaya' }],
   ['PRODUCTO_CREADO', { ...VALIDOS.PRODUCTO_CREADO, modoVenta: 'POR_CAJA' }],
   ['PRODUCTO_CREADO', { ...VALIDOS.PRODUCTO_CREADO, stock: '10,5' }],

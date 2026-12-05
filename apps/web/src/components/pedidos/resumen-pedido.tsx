@@ -4,7 +4,7 @@ import { formatoCantidadTexto } from '@/lib/carrito/cantidad';
 import { formatoPrecio } from '@/lib/catalogo/precio';
 import { fechaLima } from '@/lib/formato';
 import { InsigniaEstadoPago } from '@/components/pagos/insignia-estado-pago';
-import { InsigniaEstadoPedido } from './insignia-estado-pedido';
+import { EstadoBadge } from '@/components/ui/estado-badge';
 
 /**
  * "Reembolsado" en un subpedido (spec 008): el pedido se reembolsó por completo, o se reembolsó este puesto
@@ -37,7 +37,13 @@ export function ResumenSubpedido({
           {mostrarPuesto ? `${subpedido.stall.name} (${subpedido.stall.code})` : 'Pedido'}
         </h3>
         <span className="flex flex-wrap items-center gap-1">
-          <InsigniaEstadoPedido estado={subpedido.status} />
+          <EstadoBadge
+            entrada={{
+              tipo: 'subpedido',
+              estado: subpedido.status,
+              pago: subpedido.orderPaymentStatus ?? 'PAGADO',
+            }}
+          />
           {subpedidoReembolsado(subpedido) && <InsigniaEstadoPago estado="REEMBOLSADO" />}
         </span>
       </div>
@@ -83,8 +89,14 @@ export function CabeceraPedido({ pedido }: { pedido: Pedido }) {
           {pedido.customerName ? ` · ${pedido.customerName}` : ''}
         </span>
         <span className="flex flex-wrap items-center gap-1">
-          <InsigniaEstadoPedido estado={pedido.status} />
-          <InsigniaEstadoPago estado={pedido.paymentStatus} />
+          <EstadoBadge
+            entrada={{
+              tipo: 'pedido',
+              estado: pedido.status,
+              pago: pedido.paymentStatus,
+              subpedidos: pedido.subOrders.map((x) => x.status),
+            }}
+          />
         </span>
       </p>
       {pedido.shippingCents > 0 && (
