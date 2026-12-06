@@ -125,8 +125,8 @@ cada paso.
 1. **Dado** el regreso desde Mercado Pago con el id del pedido, **cuando** el pago aún se verifica, **entonces** se
    muestra "Confirmando tu pago…" y la pantalla se actualiza sola al resolverse (comportamiento de verificación existente).
 2. **Dado** un pago aprobado, **cuando** se muestra el resultado, **entonces** aparece el ticket con código "AYM-" +
-   6 caracteres, badge "Pago aprobado", fecha, dirección de entrega, envío y total; el PIN está oculto por defecto con
-   botón Mostrar/Ocultar y el texto "Díselo al repartidor solo cuando recibas tu pedido".
+   6 caracteres, badge "Pago aprobado", fecha, dirección de entrega, envío y total; el PIN de entrega se ve siempre
+   (sin botón), grande, con el texto "Dale este PIN al repartidor" (corrección fix/011-pin-entrega; spec 009, FR-009).
 3. **Dado** que Mercado Pago está en modo de prueba, **cuando** se muestra el ticket, **entonces** incluye el badge "Modo de
    prueba · sin dinero real".
 4. **Dado** un pago rechazado, **cuando** se muestra el resultado, **entonces** hay un mensaje claro y "Reintentar pago";

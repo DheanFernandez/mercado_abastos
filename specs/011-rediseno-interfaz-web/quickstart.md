@@ -36,7 +36,7 @@ Comprobar: `GET http://localhost:4000/health/ready` → PostgreSQL y Redis `ok`.
    total**; "Vaciar carrito" pide confirmación; sin textos técnicos.
 7. **Entrega**: ingresar dirección y referencia; el botón dice "Pagar con Mercado Pago · S/ X" con el mismo X del resumen.
 8. **Pago** (Sandbox, tarjeta de prueba aprobada): al volver, "Confirmando tu pago…" y luego el **ticket** con `AYM-XXXXXX`, "Pago
-   aprobado", dirección, envío, total, badge "Modo de prueba · sin dinero real" y PIN oculto → "Mostrar PIN". Tiempo total < 1 min.
+   aprobado", dirección, envío, total, badge "Modo de prueba · sin dinero real" y PIN siempre visible ("Dale este PIN al repartidor"). Tiempo total < 1 min.
 9. **Detalle por puesto**: stepper Pagado → Preparando → Listo → Recogido → Entregado con la hora de cada paso; "Cancelar este puesto"
    es pequeño, abre confirmación y solo aparece cuando la regla actual lo permite. "Guardar ticket" imprime solo el ticket.
 10. **Mis pedidos** (`/pedidos`): "En curso" y "Anteriores", filas con código, fecha, n.º de puestos, **una sola etiqueta**, total.

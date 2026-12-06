@@ -85,7 +85,14 @@ export function TarjetaEntrega({
         <h2 className="text-lg font-semibold">
           Pedido <span className="font-mono tracking-wider">{entrega.code}</span>
         </h2>
-        <EstadoBadge entrada={{ tipo: 'pedido', estado: entrega.status, pago: 'PAGADO' }} />
+        <EstadoBadge
+          entrada={{
+            tipo: 'pedido',
+            estado: entrega.status,
+            pago: 'PAGADO',
+            subpedidos: entrega.stops.map((s) => s.status),
+          }}
+        />
       </div>
       <p className="flex flex-wrap justify-between gap-2 text-sm text-secundario">
         <span>Tomado {fechaLima(entrega.assignedAt)}</span>

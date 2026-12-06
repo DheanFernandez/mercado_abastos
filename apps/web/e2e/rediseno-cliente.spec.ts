@@ -118,17 +118,9 @@ test('SC-003 inicio → categoría → orden → carrito con envío → Mercado 
   await expect(ticket.getByTestId('ticket-total')).toHaveText(totalCarrito);
   const centimos = Math.round(Number(/(\d+\.\d{2})/.exec(totalCarrito)![1]) * 100);
   expect(centimos).toBe(pedido.totalCents);
-  // El PIN de 4 dígitos está oculto y se puede mostrar y ocultar.
-  const pin = ticket.getByTestId('ticket-pin');
-  await expect(pin).toHaveText('••••');
-  await ticket.getByRole('button', { name: 'Mostrar PIN' }).click();
-  await expect(pin).toHaveText(/^[0-9]{4}$/);
-  await expect(ticket.getByRole('button', { name: 'Ocultar PIN' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  await ticket.getByRole('button', { name: 'Ocultar PIN' }).click();
-  await expect(pin).toHaveText('••••');
+  // El PIN de 4 dígitos se ve directamente, con el texto para el repartidor.
+  await expect(ticket.getByText('Dale este PIN al repartidor')).toBeVisible();
+  await expect(ticket.getByTestId('ticket-pin')).toHaveText(/^[0-9]{4}$/);
   // Los puestos preparan el pedido; no hay "Cancelar este puesto" mientras no se pueda... (PENDIENTE pagado sí).
   expect(Date.now() - inicio, 'del inicio al ticket').toBeLessThan(60_000 * 2);
   await cabeEnCelulares(cli, 'Resultado con ticket');

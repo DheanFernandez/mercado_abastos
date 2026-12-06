@@ -1,7 +1,6 @@
 'use client';
 
 import { estadoVisible, formatearFecha, type Pedido } from '@mercado/shared';
-import { useState } from 'react';
 import { EstadoBadge } from '@/components/ui/estado-badge';
 import { IconoCheck } from '@/components/ui/iconos';
 import { Ticket } from '@/components/ui/ticket';
@@ -10,34 +9,23 @@ import { formatoPrecio } from '@/lib/catalogo/precio';
 /** Estados de pago en los que el cliente ya pagó (con o sin reembolso posterior). */
 const PAGADOS = ['PAGADO', 'REEMBOLSADO_PARCIAL', 'REEMBOLSADO'] as const;
 
-/** PIN de entrega oculto por defecto; "Mostrar PIN" lo revela. Solo lo recibe el cliente dueño (spec 009). */
+/** PIN de entrega siempre visible (spec 009, FR-009): el repartidor lo pide al entregar. Solo lo recibe el cliente dueño. */
 function PinEntrega({ pin }: { pin: string }) {
-  const [visible, setVisible] = useState(false);
   return (
     <section
       aria-label="PIN de entrega"
-      className="flex flex-col gap-2 rounded-control bg-navy p-3 text-white"
+      className="flex flex-col gap-2 rounded-control bg-navy p-4 text-white"
     >
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="font-bold">Tu PIN de entrega</h3>
-        <button
-          type="button"
-          aria-pressed={visible}
-          onClick={() => setVisible((v) => !v)}
-          className="rounded-control border border-white/40 px-3 py-1 text-sm font-semibold hover:bg-white/10"
-        >
-          {visible ? 'Ocultar PIN' : 'Mostrar PIN'}
-        </button>
-      </div>
+      <h3 className="text-lg font-bold">Dale este PIN al repartidor</h3>
       <p
         data-testid="ticket-pin"
-        aria-label={visible ? `PIN ${pin.split('').join(' ')}` : 'PIN oculto'}
-        className="text-center font-mono text-4xl font-extrabold tracking-[0.3em] tabular-nums"
+        aria-label={`PIN ${pin.split('').join(' ')}`}
+        className="text-center font-mono text-5xl font-extrabold tracking-[0.3em] tabular-nums"
       >
-        {visible ? pin : '••••'}
+        {pin}
       </p>
       <p className="text-sm text-white/80">
-        Díselo al repartidor solo cuando recibas tu pedido. No lo compartas antes.
+        Díselo solo cuando recibas tu pedido. No lo compartas antes.
       </p>
     </section>
   );
