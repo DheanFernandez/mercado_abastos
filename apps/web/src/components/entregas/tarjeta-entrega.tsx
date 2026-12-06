@@ -10,6 +10,7 @@ import { formatoPrecio } from '@/lib/catalogo/precio';
 import { entregarPedido, recogerSubpedido } from '@/lib/entregas/api';
 import { ApiError, mensajeDeError } from '@/lib/errores';
 import { fechaLima } from '@/lib/formato';
+import { etiquetaPuesto } from '@/lib/nombre-puesto';
 
 /** Código corto del pedido para decirlo en voz alta: los últimos 6 caracteres del id. */
 export const codigoCorto = (orderId: string): string => orderId.slice(-6).toUpperCase();
@@ -116,7 +117,7 @@ export function TarjetaEntrega({
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-semibold break-words">
-                {stop.stallName} ({stop.stallCode})
+                {etiquetaPuesto({ code: stop.stallCode, name: stop.stallName })}
                 {stop.sector ? <span className="font-normal"> · {stop.sector}</span> : null}
               </p>
               <EstadoBadge entrada={{ tipo: 'subpedido', estado: stop.status, pago: 'PAGADO' }} />

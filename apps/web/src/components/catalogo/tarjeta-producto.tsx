@@ -1,7 +1,6 @@
 'use client';
 
 import type { LineaCarrito, ProductoPublicoResumen } from '@mercado/shared';
-import { nombrePuesto } from '@mercado/shared';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Disponibilidad } from '@/components/marketplace/disponibilidad';
@@ -14,6 +13,7 @@ import { PriceTag } from '@/components/ui/price-tag';
 import { QuantityStepper } from '@/components/ui/quantity-stepper';
 import { formatoCantidad, MAXIMO_MILESIMAS, minimoDe, pasoDe } from '@/lib/carrito/cantidad';
 import { useCarrito } from '@/lib/carrito/use-carrito';
+import { etiquetaPuesto } from '@/lib/nombre-puesto';
 
 /** Datos del carrito a partir de un producto público (el precio es solo de referencia, FR-010). */
 export function lineaDeProducto(
@@ -56,7 +56,6 @@ export function TarjetaProducto({
   const enCarrito = carrito.lineas.find((l) => l.productId === producto.id);
   const paso = pasoDe(producto.saleMode);
   const minimo = minimoDe(producto.saleMode);
-  const nombreTienda = nombrePuesto(producto.store);
   const aMilesimas = (v: number) => Math.round(v * 1000);
 
   const alAgregar = () => {
@@ -111,12 +110,12 @@ export function TarjetaProducto({
               className="relative z-[1] inline-flex w-fit max-w-full items-center gap-1 text-sm break-words text-secundario underline"
             >
               <IconoPuesto width={14} height={14} />
-              {`Puesto ${producto.store.code} · ${nombreTienda}`}
+              {etiquetaPuesto(producto.store)}
             </Link>
           ) : (
             <span className="inline-flex items-center gap-1 text-sm break-words text-secundario">
               <IconoPuesto width={14} height={14} />
-              {`Puesto ${producto.store.code} · ${nombreTienda}`}
+              {etiquetaPuesto(producto.store)}
             </span>
           ))}
         <p className="text-sm text-secundario">

@@ -5,6 +5,7 @@ import { formatoPrecio } from '@/lib/catalogo/precio';
 import { fechaLima } from '@/lib/formato';
 import { InsigniaEstadoPago } from '@/components/pagos/insignia-estado-pago';
 import { EstadoBadge } from '@/components/ui/estado-badge';
+import { etiquetaPuesto } from '@/lib/nombre-puesto';
 
 /**
  * "Reembolsado" en un subpedido (spec 008): el pedido se reembolsó por completo, o se reembolsó este puesto
@@ -34,7 +35,7 @@ export function ResumenSubpedido({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold break-words">
-          {mostrarPuesto ? `${subpedido.stall.name} (${subpedido.stall.code})` : 'Pedido'}
+          {mostrarPuesto ? etiquetaPuesto(subpedido.stall) : 'Pedido'}
         </h3>
         <span className="flex flex-wrap items-center gap-1">
           <EstadoBadge

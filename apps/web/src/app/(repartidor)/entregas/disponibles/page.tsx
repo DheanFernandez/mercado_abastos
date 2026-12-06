@@ -10,6 +10,7 @@ import { listarDisponibles, tomarPedido } from '@/lib/entregas/api';
 import { mensajeDeError } from '@/lib/errores';
 import { fechaLima } from '@/lib/formato';
 import { useCarga } from '@/lib/use-carga';
+import { etiquetaPuesto } from '@/lib/nombre-puesto';
 
 function TarjetaDisponible({
   pedido,
@@ -32,7 +33,8 @@ function TarjetaDisponible({
       <ul className="flex flex-col gap-1 text-sm">
         {pedido.stops.map((s) => (
           <li key={s.stallCode} className="break-words">
-            {s.stallName} ({s.stallCode}){s.sector ? ` · ${s.sector}` : ''} · {s.itemCount}{' '}
+            {etiquetaPuesto({ code: s.stallCode, name: s.stallName })}
+            {s.sector ? ` · ${s.sector}` : ''} · {s.itemCount}{' '}
             {s.itemCount === 1 ? 'producto' : 'productos'}
           </li>
         ))}

@@ -10,6 +10,7 @@ import { desbloquearEntrega, liberarAsignacion, verResumen } from '@/lib/entrega
 import { mensajeDeError } from '@/lib/errores';
 import { fechaLima } from '@/lib/formato';
 import { useCarga } from '@/lib/use-carga';
+import { etiquetaPuesto } from '@/lib/nombre-puesto';
 
 /** Día de hoy en Lima (AAAA-MM-DD) y N días antes, para el filtro por defecto. */
 const diaLima = (desfaseDias = 0): string =>
@@ -177,7 +178,7 @@ export default function PaginaResumen() {
                 {datos.byStall.map((p) => (
                   <li key={p.stallCode} className="flex justify-between gap-3">
                     <span className="min-w-0 break-words">
-                      {p.stallName} ({p.stallCode}) · {p.subOrders}
+                      {etiquetaPuesto({ code: p.stallCode, name: p.stallName })} · {p.subOrders}
                     </span>
                     <span className="shrink-0 tabular-nums">{formatoPrecio(p.settledCents)}</span>
                   </li>
