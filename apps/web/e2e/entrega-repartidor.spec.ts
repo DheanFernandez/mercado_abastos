@@ -127,7 +127,10 @@ test('SC-003 repartidor: toma → recoge en 2 puestos → entrega con el PIN del
 
   // --- El cliente ve su PIN de 4 dígitos y su dirección en el detalle de su pedido ---
   await cli.goto(`/pedidos/${pedido.id}`, { waitUntil: 'domcontentloaded' });
-  const pin = ((await cli.getByTestId('pin-entrega').textContent()) ?? '').trim();
+  // El PIN está oculto en el ticket hasta que el cliente lo muestra.
+  await expect(cli.getByTestId('ticket-pin')).toHaveText('••••');
+  await cli.getByRole('button', { name: 'Mostrar PIN' }).click();
+  const pin = ((await cli.getByTestId('ticket-pin').textContent()) ?? '').trim();
   expect(pin).toMatch(/^[0-9]{4}$/);
   await expect(cli.getByText(`Entrega en: ${DIRECCION}`)).toBeVisible();
   await cabeEnCelulares(cli, 'Detalle con PIN');

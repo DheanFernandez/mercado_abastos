@@ -22,7 +22,13 @@ process.env.E2E_API_URL = 'http://127.0.0.1:4100';
 export default defineConfig({
   testDir: './e2e',
   // La entrega del repartidor (spec 009) necesita un pedido PAGADO: se prueba aquí, con el pago simulado.
-  testMatch: ['pago-mercadopago.spec.ts', 'entrega-repartidor.spec.ts', 'rediseno-carrito.spec.ts'],
+  testMatch: [
+    'pago-mercadopago.spec.ts',
+    'entrega-repartidor.spec.ts',
+    'rediseno-carrito.spec.ts',
+    'rediseno-cliente.spec.ts',
+    'rediseno-mis-pedidos.spec.ts',
+  ],
   outputDir: path.join(os.tmpdir(), 'mercado-playwright-pagos'),
   timeout: 120_000,
   expect: { timeout: 30_000 },

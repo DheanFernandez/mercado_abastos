@@ -23,6 +23,8 @@ export default defineConfig({
     'pago-mercadopago.spec.ts',
     'entrega-repartidor.spec.ts',
     'rediseno-carrito.spec.ts',
+    'rediseno-cliente.spec.ts',
+    'rediseno-mis-pedidos.spec.ts',
   ],
   // Fuera del repo: Turbopack vigila todo el monorepo y, si los resultados se escriben dentro, recarga la página
   // en bucle (y cada recarga gasta el límite de refresh por IP).
