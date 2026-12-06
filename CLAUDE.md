@@ -82,3 +82,8 @@ Comprueba conexiones con `GET /health/ready` (PostgreSQL + Redis).
 
 Next.js 16 tiene cambios incompatibles con versiones anteriores. Antes de tocar `apps/web`, lee
 `apps/web/AGENTS.md` y la guía correspondiente en `node_modules/next/dist/docs/`.
+
+Convenciones del rediseño (spec 011): componentes base en `apps/web/src/components/ui` y tokens en `globals.css`; el
+estado que ve el usuario sale siempre de `estadoVisible()` (`@mercado/shared`) y la etiqueta del puesto de `etiquetaPuesto()` (`apps/web/src/lib/nombre-puesto.ts`, sobre `nombrePuesto()` de `@mercado/shared`); los importes del carrito vienen de `POST /orders/cotizar`, no se suman en el frontend; la auditoría
+tiene 71 acciones (`CATEGORIA_EDITADA` incluida). Capturas: `pnpm --filter web exec playwright test -c playwright.capturas.config.ts capturas-011`
+(API y web en marcha; salida en `docs/evidencias/011/`).

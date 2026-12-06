@@ -135,6 +135,9 @@ test('SC-001 un invitado llega a un producto en el carrito en menos de 3 clics',
     .getByRole('link', { name: 'Frutas', exact: true })
     .click();
   clics++;
+  // La lista se vuelve a cargar con el filtro: se espera a que desaparezca el esqueleto antes de pulsar.
+  await page.waitForURL(/categoria=/);
+  await expect(page.locator('main [aria-hidden="true"].rounded-tarjeta')).toHaveCount(0);
   await page
     .getByTestId('tarjeta-producto')
     .first()
