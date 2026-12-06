@@ -9,14 +9,18 @@ function Fila({
   valor,
   testid,
   grande = false,
+  separada = false,
 }: {
   etiqueta: string;
   valor: ReactNode;
   testid: string;
   grande?: boolean;
+  separada?: boolean;
 }) {
   return (
-    <div className={`flex justify-between gap-3 ${grande ? 'text-xl font-extrabold' : 'text-sm'}`}>
+    <div
+      className={`flex justify-between gap-3 ${grande ? 'text-xl font-extrabold' : 'text-sm'} ${separada ? 'border-t border-borde pt-3' : ''}`}
+    >
       <dt className={grande ? '' : 'text-secundario'}>{etiqueta}</dt>
       <dd className="tabular-nums" data-testid={testid}>
         {valor}
@@ -78,14 +82,13 @@ export function ResumenSticky({
           valor={importe(estado, cotizacion?.shippingCents)}
           testid="resumen-envio"
         />
-        <div className="border-t border-borde pt-3">
-          <Fila
-            etiqueta="Total"
-            valor={importe(estado, cotizacion?.totalCents)}
-            testid="resumen-total"
-            grande
-          />
-        </div>
+        <Fila
+          etiqueta="Total"
+          valor={importe(estado, cotizacion?.totalCents)}
+          testid="resumen-total"
+          grande
+          separada
+        />
       </dl>
       {estado === 'error' && mensajeError && (
         <Alerta>

@@ -27,7 +27,7 @@ export function LogoMarca({ tono = 'oscuro' }: { tono?: 'oscuro' | 'claro' }) {
       <span
         className={`text-lg font-extrabold tracking-tight ${tono === 'oscuro' ? 'text-white' : 'text-navy'}`}
       >
-        Ayacucho<span className="text-marca">Market</span>
+        Ayacucho<span className={tono === 'oscuro' ? 'text-[#3ba9f5]' : 'text-marca'}>Market</span>
       </span>
     </span>
   );
