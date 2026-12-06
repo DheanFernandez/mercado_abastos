@@ -68,7 +68,7 @@ Developers → tu aplicación. Detalle en `specs/011-rediseno-interfaz-web/quick
 2. `/` carga con el hero y las categorías; `/catalogo` lista productos, filtra por categoría y ordena por precio.
 3. Iniciar sesión como cliente → agregar productos de dos puestos → `/carrito` muestra subtotal, envío (S/ 5.00) y total.
 4. Continuar → dirección → «Pagar con Mercado Pago · S/ X» (X igual al total del carrito) → pago de Sandbox.
-5. El regreso muestra el ticket con código `AYM-XXXXXX`, el PIN oculto/mostrable y «Modo de prueba · sin dinero real».
+5. El regreso muestra el ticket con código `AYM-XXXXXX`, el PIN de entrega visible y «Modo de prueba · sin dinero real».
 6. `/pedidos` muestra el pedido en «En curso» con una sola etiqueta.
 7. Admin → Pedidos: buscar el código encuentra el pedido; Admin → Categorías: editar orden e imagen.
 

@@ -128,9 +128,9 @@ test('SC-003 repartidor: toma → recoge en 2 puestos → entrega con el PIN del
 
   // --- El cliente ve su PIN de 4 dígitos y su dirección en el detalle de su pedido ---
   await cli.goto(`/pedidos/${pedido.id}`, { waitUntil: 'domcontentloaded' });
-  // El PIN está oculto en el ticket hasta que el cliente lo muestra.
-  await expect(cli.getByTestId('ticket-pin')).toHaveText('••••');
-  await cli.getByRole('button', { name: 'Mostrar PIN' }).click();
+  // El PIN se ve sin pulsar nada, con su texto para el repartidor; se lee de la PANTALLA, no de la API ni de la BD.
+  await expect(cli.getByText('Dale este PIN al repartidor')).toBeVisible();
+  await expect(cli.getByTestId('ticket-pin')).toBeVisible();
   const pin = ((await cli.getByTestId('ticket-pin').textContent()) ?? '').trim();
   expect(pin).toMatch(/^[0-9]{4}$/);
   await expect(cli.getByText(`Entrega en: ${DIRECCION}`)).toBeVisible();
@@ -164,6 +164,8 @@ test('SC-003 repartidor: toma → recoge en 2 puestos → entrega con el PIN del
   await expect(mio.getByText('Pagado al puesto')).toHaveCount(1);
   await mio.getByRole('button', { name: 'Recogido' }).first().click();
   await expect(mio.getByText('Pagado al puesto')).toHaveCount(2);
+  // La etiqueta del pedido sale de estadoVisible, igual que la del cliente: con puestos recogidos es «En camino».
+  await expect(mio.getByTestId('etiqueta-estado').first()).toHaveText('En camino');
 
   // --- Entrega: un PIN incorrecto no entrega; el correcto sí ---
   const malo = pin === '0000' ? '1111' : '0000';
