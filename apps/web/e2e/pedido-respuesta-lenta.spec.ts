@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { ingresar, sinHmr } from './helpers';
 import {
   CLAVE,
+  botonPagarEntrega,
   lineaGuardada,
   pedidosDelCliente,
   precargarCarrito,
@@ -10,7 +11,7 @@ import {
   DIRECCION,
 } from './pedidos-helpers';
 
-// Incidente de producción (spec 005, cierre): «Confirmar pedido» quedó cargando sin respuesta. El front corta la
+// Incidente de producción (spec 005, cierre): «Pagar» (antes «Confirmar pedido») quedó cargando sin respuesta. El front corta la
 // espera a los 15 s y la `Idempotency-Key` persiste en `localStorage` ligada al carrito: aunque la respuesta se
 // pierda y se recargue la página, el reintento devuelve el MISMO pedido y nunca se crea un segundo.
 
@@ -55,10 +56,10 @@ test('respuesta lenta + recarga + reintento crea un solo pedido', async ({ brows
   });
 
   await cli.goto('/carrito', { waitUntil: 'domcontentloaded' });
-  await expect(cli.getByTestId('total-carrito')).toHaveText('S/ 5.75');
-  await cli.getByRole('button', { name: 'Confirmar pedido' }).click();
+  await expect(cli.getByTestId('resumen-subtotal')).toHaveText('S/ 5.75');
+  await cli.getByRole('button', { name: 'Continuar' }).click();
   await cli.getByLabel('Dirección y referencia').fill(DIRECCION);
-  await cli.getByRole('button', { name: 'Sí, confirmar' }).click();
+  await botonPagarEntrega(cli).click();
   await expect(cli.getByRole('button', { name: 'Enviando pedido…' })).toBeDisabled();
 
   // A los 15 s el front corta la espera y manda a revisar Mis pedidos; el carrito sigue intacto.
@@ -69,20 +70,22 @@ test('respuesta lenta + recarga + reintento crea un solo pedido', async ({ brows
     'href',
     '/pedidos',
   );
-  await expect(cli.getByRole('button', { name: 'Sí, confirmar' })).toBeEnabled();
-  await expect(cli.locator('li[data-producto]')).toHaveCount(2);
+  await expect(botonPagarEntrega(cli)).toBeEnabled();
+  const carritoIntacto = await cli.evaluate(
+    () => JSON.parse(window.localStorage.getItem('mercado.carrito.v1')!).lineas.length,
+  );
+  expect(carritoIntacto, 'el carrito sigue intacto').toBe(2);
   expect((await pedidosDelCliente(e)).items, 'el servidor sí creó el pedido').toHaveLength(1);
 
   // Recarga: el carrito y la clave siguen ahí.
   await cli.reload({ waitUntil: 'domcontentloaded' });
-  await expect(cli.getByTestId('total-carrito')).toHaveText('S/ 5.75');
+  await expect(cli.getByTestId('resumen-subtotal')).toHaveText('S/ 5.75');
   const guardada = await cli.evaluate((k) => window.localStorage.getItem(k), CLAVE_CHECKOUT);
   expect(JSON.parse(guardada!).id).toBe(claves[0]);
 
   // Reintento: misma clave, el servidor devuelve el pedido ya creado (200) y no se crea otro.
-  await cli.getByRole('button', { name: 'Confirmar pedido' }).click();
   await cli.getByLabel('Dirección y referencia').fill(DIRECCION);
-  await cli.getByRole('button', { name: 'Sí, confirmar' }).click();
+  await botonPagarEntrega(cli).click();
   await expect(cli).toHaveURL(/\/pedidos\/[0-9a-f-]{36}$/);
   await expect(cli.getByRole('heading', { name: 'Tu pedido' })).toBeVisible();
   expect(claves).toHaveLength(2);

@@ -5,6 +5,8 @@ export * from './auth/enums.js';
 export * from './auth/schemas.js';
 export type * from './auth/types.js';
 export * from './audit/acciones.js';
+export * from './formato/index.js';
+export * from './estado-visible/index.js';
 export * from './market/enums.js';
 export * from './market/schemas.js';
 export type * from './market/types.js';

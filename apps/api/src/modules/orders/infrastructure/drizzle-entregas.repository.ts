@@ -140,6 +140,7 @@ export class DrizzleEntregasRepository implements EntregasRepository {
     const cantidades = await this.cantidadesDeItems(subs.map((s) => s.id));
     return pedidos.map((p) => ({
       pedidoId: p.id,
+      codigo: p.code,
       envioCentimos: p.shippingCents,
       pagadoEn: p.paidAt ?? p.createdAt,
       paradas: subs
@@ -236,6 +237,7 @@ export class DrizzleEntregasRepository implements EntregasRepository {
       this.db
         .select({
           id: orders.id,
+          codigo: orders.code,
           pagadoEn: sql<Date>`coalesce(${orders.paidAt}, ${orders.createdAt})`,
           repartidor: orders.courierName,
           envio: orders.shippingCents,
@@ -253,6 +255,7 @@ export class DrizzleEntregasRepository implements EntregasRepository {
       f: Awaited<ReturnType<typeof operativo>>[number],
     ): PedidoOperativoDetalle => ({
       pedidoId: f.id,
+      codigo: f.codigo,
       pagadoEn: new Date(f.pagadoEn),
       repartidorNombre: f.repartidor,
       envioCentimos: f.envio,
@@ -328,6 +331,7 @@ export class DrizzleEntregasRepository implements EntregasRepository {
 
     return pedidos.map((p) => ({
       pedidoId: p.id,
+      codigo: p.code,
       envioCentimos: p.shippingCents,
       asignadoEn: p.assignedAt ?? p.createdAt,
       entregadoEn: p.deliveredAt,

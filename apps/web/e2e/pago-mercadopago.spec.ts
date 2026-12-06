@@ -8,6 +8,7 @@ import {
 import { ADMIN, ingresar } from './helpers';
 import {
   CLAVE,
+  botonPagarEntrega,
   cabeEnCelulares,
   lineaGuardada,
   precargarCarrito,
@@ -133,11 +134,13 @@ test('SC-001 carrito con 2 puestos → "Pagar con Mercado Pago" → resultado ap
 
   // --- Confirmar: el pedido se crea con el stock reservado y se pasa a pagar UNA vez en Mercado Pago ---
   await cli.goto('/carrito', { waitUntil: 'domcontentloaded' });
-  await expect(cli.getByTestId('total-carrito')).toHaveText('S/ 7.50');
+  await expect(cli.getByTestId('resumen-subtotal')).toHaveText('S/ 7.50');
+  await expect(cli.getByTestId('resumen-total')).toHaveText('S/ 12.50'); // 7,50 + S/ 5.00 de envío
   await cabeEnCelulares(cli, 'Carrito');
-  await cli.getByRole('button', { name: 'Confirmar pedido' }).click();
+  await cli.getByRole('button', { name: 'Continuar' }).click();
   await cli.getByLabel('Dirección y referencia').fill(DIRECCION);
-  await cli.getByRole('button', { name: 'Sí, confirmar' }).click();
+  await expect(botonPagarEntrega(cli)).toHaveText('Pagar con Mercado Pago · S/ 12.50');
+  await botonPagarEntrega(cli).click();
   await cli.waitForURL(/sandbox\.mercadopago\.com\.pe/);
   await expect(cli.getByRole('heading', { name: 'Mercado Pago simulado' })).toBeVisible();
 
@@ -169,7 +172,8 @@ test('SC-001 carrito con 2 puestos → "Pagar con Mercado Pago" → resultado ap
   await cabeEnCelulares(cli, 'Resultado del pago');
   await cli.getByRole('link', { name: 'Ver mi pedido' }).click();
   await expect(cli.locator('[data-estado-pago="PAGADO"]').first()).toBeVisible();
-  await expect(cli.getByText('Incluye envío')).toBeVisible();
+  // La pantalla anterior (resultado del pago) queda oculta en el DOM: solo se cuenta lo visible.
+  await expect(cli.getByText('Incluye envío').filter({ visible: true })).toHaveCount(1);
   await expect(cli.getByRole('button', { name: 'Pagar con Mercado Pago' })).toHaveCount(0);
   await cabeEnCelulares(cli, 'Detalle del pedido pagado');
 

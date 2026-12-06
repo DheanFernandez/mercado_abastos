@@ -16,6 +16,7 @@
     "test:infra:down": "docker compose -f docker-compose.test.yml down -v",
     "dev:infra:up": "docker compose -f docker-compose.dev.yml up -d --wait",
     "dev:infra:down": "docker compose -f docker-compose.dev.yml down",
+    "dev:db:clean-tests": "pnpm --filter @mercado/shared build && pnpm --filter api db:clean-tests-local",
     "dev:db:migrate": "pnpm --filter @mercado/shared build && pnpm --filter api db:migrate-local",
     "dev:seed-admin": "pnpm --filter @mercado/shared build && pnpm --filter api db:seed-admin-local",
     "dev:seed-market": "pnpm --filter @mercado/shared build && pnpm --filter api db:seed-mercado-local",

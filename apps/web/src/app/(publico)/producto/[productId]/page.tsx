@@ -14,6 +14,7 @@ import { useCarrito } from '@/lib/carrito/use-carrito';
 import { formatoPrecio } from '@/lib/catalogo/precio';
 import { verProductoPublico } from '@/lib/marketplace/api';
 import { useCarga } from '@/lib/use-carga';
+import { etiquetaPuesto } from '@/lib/nombre-puesto';
 
 function Detalle({ producto }: { producto: ProductoPublico }) {
   const { agregar } = useCarrito();
@@ -72,9 +73,8 @@ function Detalle({ producto }: { producto: ProductoPublico }) {
       <p className="text-sm">
         Vendido por{' '}
         <Link href={`/tienda/${producto.store.stallId}`} className="underline">
-          {producto.store.name}
-        </Link>{' '}
-        ({producto.store.code})
+          {etiquetaPuesto(producto.store)}
+        </Link>
       </p>
       {producto.available ? (
         <div className="flex flex-col gap-3">
@@ -115,7 +115,7 @@ function ProductoPagina() {
     return (
       <Pantalla titulo="Producto no disponible">
         <Alerta tipo="info">Este producto ya no está disponible.</Alerta>
-        <EnlaceBoton href="/">Ver las tiendas</EnlaceBoton>
+        <EnlaceBoton href="/catalogo">Ver el catálogo</EnlaceBoton>
       </Pantalla>
     );
   }

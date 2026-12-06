@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
-import { ADMIN, celular, enlaceDelBuzon, ingresar, sinHmr, unico } from './helpers';
+import { ADMIN, celular, enlaceDelBuzon, ingresar, sinHmr, unico, irA } from './helpers';
 
 // Spec 002, fase 7 (T069): caminos críticos de las historias 1 a 4 en el navegador, a 375 px, y cada
 // pantalla sin desplazamiento horizontal a 360, 375 y 412 px (FR-034, SC-009).
@@ -88,7 +88,7 @@ test.describe.serial('mercado (spec 002) a 375 px', () => {
     await ingresar(admin, ADMIN.email, ADMIN.password);
     await expect(admin).toHaveURL(/\/admin$/); // el inicio del admin es el dashboard (spec 010)
 
-    await admin.getByRole('link', { name: 'Sectores' }).click();
+    await irA(admin, 'Sectores');
     await expect(admin.getByRole('heading', { name: 'Sectores' })).toBeVisible();
     await admin.getByLabel('Nombre del sector').fill(sector);
     await admin.getByRole('button', { name: 'Crear sector' }).click();
@@ -102,7 +102,7 @@ test.describe.serial('mercado (spec 002) a 375 px', () => {
     await cambiarEstado(admin, puestoA, 'ACTIVO');
     await expect(admin.getByText('Activo', { exact: true }).first()).toBeVisible();
 
-    await admin.getByRole('link', { name: 'Puestos' }).click();
+    await irA(admin, 'Puestos');
     await admin.getByLabel('Sector').selectOption({ label: sector });
     const seccion = admin.getByRole('region', { name: sector });
     await expect(seccion.getByText(`N.º 1 · ${codigoA}`)).toBeVisible();
@@ -129,12 +129,12 @@ test.describe.serial('mercado (spec 002) a 375 px', () => {
     await expect(comerciante.getByRole('heading', { name: 'Mi perfil' })).toBeVisible();
 
     // Con un solo puesto, "Mi puesto" lleva directo a él.
-    await comerciante.getByRole('link', { name: 'Mi puesto' }).click();
+    await irA(comerciante, 'Mi puesto');
     await expect(comerciante).toHaveURL(new RegExp(`/mi-puesto/${puestoA}$`));
     await expect(comerciante.getByRole('heading', { name: 'Mi tienda' })).toBeVisible();
     await cabeEnCelulares(comerciante, 'Mi tienda');
 
-    await comerciante.getByLabel('Nombre de la tienda').fill(`Tienda e2e ${u}`);
+    await comerciante.getByLabel('Nombre comercial del puesto').fill(`Tienda e2e ${u}`);
     await comerciante.getByLabel('Descripción (opcional)').fill('Carnes y menudencia');
     // Lunes de 06:00 a 14:00 (valores por defecto al desmarcar "Cerrado").
     await comerciante.getByLabel('Cerrado').first().uncheck();
@@ -180,7 +180,7 @@ test.describe.serial('mercado (spec 002) a 375 px', () => {
     for (const boton of ['Guardar tienda', 'Abrir tienda', 'Cerrar tienda']) {
       await expect(comerciante.getByRole('button', { name: boton })).toHaveCount(0);
     }
-    await expect(comerciante.getByLabel('Nombre de la tienda')).toHaveCount(0);
+    await expect(comerciante.getByLabel('Nombre comercial del puesto')).toHaveCount(0);
     await cabeEnCelulares(comerciante, 'Mi tienda suspendida');
   });
 });

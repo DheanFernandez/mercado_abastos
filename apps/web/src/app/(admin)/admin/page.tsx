@@ -297,7 +297,7 @@ export default function InicioAdmin() {
             </section>
             <section
               aria-label="Ganancia de repartidores"
-              className="flex flex-col justify-center gap-1 rounded-tarjeta border border-borde border-l-[3px] border-l-verde p-4 shadow-tarjeta-verde"
+              className="flex flex-col justify-center gap-1 rounded-tarjeta border border-borde bg-background p-4 shadow-sm"
             >
               <h2 className="text-base font-semibold">Ganancia de repartidores</h2>
               <p className="text-2xl font-semibold tabular-nums" data-testid="kpi-ganancia">

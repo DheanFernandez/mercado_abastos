@@ -5,6 +5,7 @@ import {
   MAX_BUSQUEDA,
   MAX_IDS_LOOKUP,
 } from '../orders/enums.js';
+import { SLUG_CATEGORIA_REGEX } from '../catalog/schemas.js';
 import { longitud, objeto, texto } from '../zod-comun.js';
 
 // Filtros públicos del marketplace y paginación por cursor (research R9).
@@ -20,6 +21,11 @@ const cursor = texto('El cursor')
   .min(1, 'El cursor no es válido.')
   .max(300, 'El cursor no es válido.');
 
+/** Órdenes del catálogo (spec 011). Sin `orden` se usa `nombre`, como antes. */
+export const ORDENES_PRODUCTOS = ['recientes', 'precio_asc', 'precio_desc', 'nombre'] as const;
+export type OrdenProductos = (typeof ORDENES_PRODUCTOS)[number];
+export const ORDEN_PRODUCTOS_DEFECTO: OrdenProductos = 'nombre';
+
 /** Paginación común de listados con cursor. */
 export const paginaSchema = objeto({ after: cursor.optional(), limit: limite });
 
@@ -33,6 +39,14 @@ export const filtrosProductosPublicosSchema = objeto({
     )
     .optional(),
   categoryId: z.uuid({ error: 'La categoría no es un identificador válido.' }).optional(),
+  /** Slug de la categoría (spec 011). */
+  categoria: texto('La categoría')
+    .max(60, 'La categoría no es válida.')
+    .regex(SLUG_CATEGORIA_REGEX, 'La categoría no es válida.')
+    .optional(),
+  orden: z
+    .enum(ORDENES_PRODUCTOS, { error: 'El orden no es válido.' })
+    .default(ORDEN_PRODUCTOS_DEFECTO),
   after: cursor.optional(),
   limit: limite,
 });

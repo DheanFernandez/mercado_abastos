@@ -14,6 +14,18 @@ export interface ResultadoCrear {
   reutilizado: boolean;
 }
 
+export interface ResultadoCotizacion {
+  puestos: {
+    puesto: { puestoId: string; codigo: string; nombre: string; sector: string | null };
+    items: number;
+    subtotalCentimos: number;
+  }[];
+  items: number;
+  subtotalCentimos: number;
+  envioCentimos: number;
+  totalCentimos: number;
+}
+
 export interface ResultadoEstado {
   subpedidoId: string;
   pedidoId: string;
@@ -23,6 +35,8 @@ export interface ResultadoEstado {
 }
 
 export interface FiltroPagina {
+  /** Búsqueda del admin por código (spec 011): ya normalizada ("AYM-AB2"); `null` = sin filtro. */
+  codigo?: string | null;
   despues: CursorFecha | null;
   /** Se piden `limite + 1` filas para saber si hay otra página. */
   limite: number;
@@ -56,7 +70,9 @@ export interface PedidosRepository {
   /** Pedido del cliente (con todos sus subpedidos); `null` si no existe o no es suyo. */
   buscarDeCliente(pedidoId: string, clienteId: string): Promise<PedidoDetalle | null>;
   listarDeCliente(clienteId: string, filtro: FiltroPagina): Promise<PedidoDetalle[]>;
-  /** Todos los pedidos, solo para el admin (lectura). */
+  /** Importes que tendría el pedido con esos ítems, sin reservar stock (spec 011, B5). */
+  cotizar(items: LineaPedido[]): Promise<ResultadoCotizacion>;
+  /** Todos los pedidos, solo para el admin (lectura); con `filtro.codigo`, solo los que coinciden. */
   listarTodos(filtro: FiltroPagina): Promise<PedidoDetalle[]>;
 
   /** Subpedidos de los puestos dados (el comerciante), más recientes primero. */

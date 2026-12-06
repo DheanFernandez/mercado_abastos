@@ -23,6 +23,8 @@ export interface ParadaDetalle {
 
 export interface EntregaDetalle {
   pedidoId: string;
+  /** Código legible AYM-XXXXXX (spec 011). */
+  codigo: string;
   envioCentimos: number;
   asignadoEn: Date;
   entregadoEn: Date | null;
@@ -37,6 +39,7 @@ export interface EntregaDetalle {
 
 export interface DisponibleDetalle {
   pedidoId: string;
+  codigo: string;
   envioCentimos: number;
   pagadoEn: Date;
   paradas: { puestoCodigo: string; puestoNombre: string; sector: string; cantidadItems: number }[];
@@ -50,6 +53,7 @@ export interface ResumenEntregasRepartidor {
 
 export interface PedidoOperativoDetalle {
   pedidoId: string;
+  codigo: string;
   pagadoEn: Date;
   repartidorNombre: string | null;
   envioCentimos: number;

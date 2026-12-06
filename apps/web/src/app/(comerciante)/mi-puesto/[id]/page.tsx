@@ -72,14 +72,14 @@ function EdicionTienda({ puesto, alCambiar }: Props) {
         {error && <Alerta>{error}</Alerta>}
         {ok && <Alerta tipo="ok">Tienda guardada.</Alerta>}
         <Campo
-          etiqueta="Nombre de la tienda"
+          etiqueta="Nombre comercial del puesto"
           value={nombre}
           onChange={(e) => {
             setNombre(e.target.value);
             setOk(false);
           }}
           error={errores.name}
-          ayuda="Entre 2 y 60 caracteres; es lo que verán los clientes."
+          ayuda="Entre 2 y 60 caracteres; es el nombre que verán los clientes junto al código del puesto."
         />
         <div className="flex flex-col gap-1">
           <label htmlFor={idDescripcion} className="text-sm font-semibold">

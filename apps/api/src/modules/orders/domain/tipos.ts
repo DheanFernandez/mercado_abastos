@@ -12,12 +12,24 @@ export interface ItemDePedido {
   subtotalCentimos: number;
 }
 
+/** Hora de cada transición del subpedido (spec 011, B6); `null` si no ocurrió o no hay dato. */
+export interface TiemposSubpedido {
+  aceptadoEn: Date | null;
+  listoEn: Date | null;
+  recogidoEn: Date | null;
+  entregadoEn: Date | null;
+}
+
 export interface SubpedidoDetalle {
   id: string;
   pedidoId: string;
+  /** Código legible del pedido al que pertenece (spec 011). */
+  codigoPedido: string;
   puestoId: string;
   puestoCodigo: string;
   puestoNombre: string;
+  /** Copia fija del sector al crear el pedido (spec 011); `null` en pedidos anteriores sin dato. */
+  puestoSector: string | null;
   estado: EstadoSubpedido;
   subtotalCentimos: number;
   motivo: string | null;
@@ -27,6 +39,7 @@ export interface SubpedidoDetalle {
   /** Monto que el repartidor pagó al puesto al recoger (spec 009); `null` si aún no hay liquidación. */
   montoLiquidadoCentimos: number | null;
   items: ItemDePedido[];
+  tiempos: TiemposSubpedido;
   creadoEn: Date;
   /** `created_at::text` con toda su precisión: clave del cursor de paginación. */
   marca: string;
@@ -34,6 +47,8 @@ export interface SubpedidoDetalle {
 
 export interface PedidoDetalle {
   id: string;
+  /** Código legible AYM-XXXXXX (spec 011). */
+  codigo: string;
   clienteId: string;
   nombreCliente: string;
   /** Σ subtotales + envío. */
@@ -43,6 +58,10 @@ export interface PedidoDetalle {
   estadoPago: EstadoPago;
   /** Hora límite de pago; `null` si el pago no aplica. */
   expiraPagoEn: Date | null;
+  /** Momento en que se pagó; `null` si nunca se pagó. */
+  pagadoEn: Date | null;
+  /** `true` si el servidor cobra con credenciales de prueba de Mercado Pago (spec 011). */
+  sandbox: boolean;
   metodoEntrega: 'RECOJO';
   /** Dirección y referencia de entrega (spec 009); `null` en pedidos anteriores. */
   direccionEntrega: string | null;

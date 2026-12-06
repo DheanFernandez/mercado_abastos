@@ -61,3 +61,33 @@ export async function sinDesplazamientoHorizontal(page: Page) {
   }));
   expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
 }
+
+/** Abre el menú de la cabecera: el panel móvil (≤ 768 px) o el desplegable de la cuenta (escritorio). */
+export async function abrirMenu(page: Page) {
+  const movil = page.getByTestId('menu-movil');
+  if (await movil.isVisible()) await movil.click();
+  else await page.getByTestId('menu-cuenta').click();
+}
+
+/** Cierra la sesión desde la cabecera (abre el menú y pulsa «Salir»). */
+export async function salir(page: Page) {
+  await abrirMenu(page);
+  await page
+    .getByRole('button', { name: 'Salir' })
+    .or(page.getByRole('menuitem', { name: 'Salir' }))
+    .click();
+}
+
+/** Va a una sección con el menú de la cabecera (en móvil, el panel; en escritorio, el enlace de la barra). */
+export async function irA(page: Page, nombre: string, exacto = false) {
+  const movil = page.getByTestId('menu-movil');
+  if (await movil.isVisible()) {
+    await movil.click();
+    await page.getByRole('dialog').getByRole('link', { name: nombre, exact: exacto }).click();
+  } else {
+    await page
+      .getByRole('navigation', { name: 'Principal' })
+      .getByRole('link', { name: nombre, exact: exacto })
+      .click();
+  }
+}

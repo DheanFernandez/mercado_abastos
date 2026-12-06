@@ -233,6 +233,8 @@ export const baseSchema = z.object({
   // Crear pedido: por usuario autenticado (30 cada 15 min) y un tope alto por IP como protección.
   ORDERS_RL_CREAR: limite('30/900'),
   ORDERS_RL_CREAR_IP: limite('300/900'),
+  // Spec 011: cotizar el carrito (lectura), por usuario autenticado: 30 por minuto.
+  ORDERS_RL_COTIZAR: limite('30/60'),
 
   // Spec 008: pago con Mercado Pago Checkout Pro. Los secretos no tienen valor por defecto: con
   // MP_MODO=sandbox, si faltan, el arranque falla (superRefine). `deshabilitado` es solo para desarrollo y

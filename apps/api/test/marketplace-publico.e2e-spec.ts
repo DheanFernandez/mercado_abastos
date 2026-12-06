@@ -164,7 +164,7 @@ describe('marketplace público (H1)', () => {
       ).toContain('Plátano de seda');
     }
     const sinResultados = await get('/marketplace/products?q=zzzzqqqq').expect(200);
-    expect(sinResultados.body).toEqual({ items: [], nextCursor: null });
+    expect(sinResultados.body).toEqual({ items: [], nextCursor: null, total: 0 });
   });
 
   it('FR-002 los comodines % _ y la barra de la búsqueda se tratan como texto', async () => {

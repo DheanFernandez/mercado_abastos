@@ -148,6 +148,14 @@ export const DETALLES_POR_ACCION: Record<AccionAuditoria, z.ZodType> = {
   }),
   CATEGORIA_ACTIVADA: z.strictObject({ nombre: z.string().min(2).max(50) }),
   CATEGORIA_DESACTIVADA: z.strictObject({ nombre: z.string().min(2).max(50) }),
+  // Spec 011: edición de imagen, orden o slug (solo los nombres de los campos cambiados).
+  CATEGORIA_EDITADA: z.strictObject({
+    nombre: z.string().min(2).max(50),
+    campos: z
+      .array(z.enum(['imagen', 'orden', 'slug']))
+      .min(1)
+      .max(3),
+  }),
   PRODUCTO_CREADO: z.strictObject({
     puestoId: uuid,
     nombre: nombreCatalogo,
@@ -185,6 +193,11 @@ export const DETALLES_POR_ACCION: Record<AccionAuditoria, z.ZodType> = {
     totalCentimos: z.number().int().min(1),
     subpedidos: z.number().int().min(1),
     lineas: z.number().int().min(1),
+    // Spec 011: código legible del pedido (AYM-XXXXXX).
+    codigo: z
+      .string()
+      .regex(/^AYM-[2-9A-HJKMNP-TV-Z]{6}$/)
+      .optional(),
   }),
   STOCK_DESCONTADO: z.strictObject({
     puestoId: uuid,

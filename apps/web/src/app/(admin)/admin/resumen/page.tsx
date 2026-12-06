@@ -3,13 +3,13 @@
 import type { PedidoOperativo } from '@mercado/shared';
 import { useState, type ReactNode } from 'react';
 import { Campo } from '@/components/form/campo';
-import { codigoCorto } from '@/components/entregas/tarjeta-entrega';
 import { Alerta, Boton, Cargando, Pantalla } from '@/components/ui/ui';
 import { formatoPrecio } from '@/lib/catalogo/precio';
 import { desbloquearEntrega, liberarAsignacion, verResumen } from '@/lib/entregas/api';
 import { mensajeDeError } from '@/lib/errores';
 import { fechaLima } from '@/lib/formato';
 import { useCarga } from '@/lib/use-carga';
+import { etiquetaPuesto } from '@/lib/nombre-puesto';
 
 /** Día de hoy en Lima (AAAA-MM-DD) y N días antes, para el filtro por defecto. */
 const diaLima = (desfaseDias = 0): string =>
@@ -17,7 +17,7 @@ const diaLima = (desfaseDias = 0): string =>
 
 function Cifra({ etiqueta, valor, prueba }: { etiqueta: string; valor: string; prueba: string }) {
   return (
-    <div className="flex flex-col gap-0.5 rounded-tarjeta border border-borde border-l-[3px] border-l-marca shadow-tarjeta p-3">
+    <div className="flex flex-col gap-0.5 rounded-tarjeta border border-borde bg-background shadow-sm p-3">
       <span className="text-sm text-secundario">{etiqueta}</span>
       <span className="text-lg font-semibold tabular-nums" data-testid={prueba}>
         {valor}
@@ -57,9 +57,11 @@ function FilaOperativa({ pedido, alCambiar }: { pedido: PedidoOperativo; alCambi
   };
 
   return (
-    <li className="flex flex-col gap-2 rounded-tarjeta border border-borde border-l-[3px] border-l-marca shadow-tarjeta p-3 text-sm">
+    <li className="flex flex-col gap-2 rounded-tarjeta border border-borde bg-background shadow-sm p-3 text-sm">
       <p className="flex flex-wrap justify-between gap-2">
-        <span className="font-semibold">Pedido {codigoCorto(pedido.orderId)}</span>
+        <span className="font-semibold">
+          Pedido <span className="font-mono tracking-wider">{pedido.code}</span>
+        </span>
         <span>Pagado {fechaLima(pedido.paidAt)}</span>
       </p>
       <p className="text-secundario">
@@ -177,7 +179,7 @@ export default function PaginaResumen() {
                 {datos.byStall.map((p) => (
                   <li key={p.stallCode} className="flex justify-between gap-3">
                     <span className="min-w-0 break-words">
-                      {p.stallName} ({p.stallCode}) · {p.subOrders}
+                      {etiquetaPuesto({ code: p.stallCode, name: p.stallName })} · {p.subOrders}
                     </span>
                     <span className="shrink-0 tabular-nums">{formatoPrecio(p.settledCents)}</span>
                   </li>

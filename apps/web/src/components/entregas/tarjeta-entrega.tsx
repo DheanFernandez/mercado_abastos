@@ -3,16 +3,14 @@
 import type { EntregaRepartidor } from '@mercado/shared';
 import { useState } from 'react';
 import { Campo } from '@/components/form/campo';
-import { InsigniaEstadoPedido } from '@/components/pedidos/insignia-estado-pedido';
+import { EstadoBadge } from '@/components/ui/estado-badge';
 import { Alerta, Boton } from '@/components/ui/ui';
 import { formatoCantidadTexto } from '@/lib/carrito/cantidad';
 import { formatoPrecio } from '@/lib/catalogo/precio';
 import { entregarPedido, recogerSubpedido } from '@/lib/entregas/api';
 import { ApiError, mensajeDeError } from '@/lib/errores';
 import { fechaLima } from '@/lib/formato';
-
-/** Código corto del pedido para decirlo en voz alta: los últimos 6 caracteres del id. */
-export const codigoCorto = (orderId: string): string => orderId.slice(-6).toUpperCase();
+import { etiquetaPuesto } from '@/lib/nombre-puesto';
 
 /** "PIN incorrecto. Te quedan 3 intentos." */
 function mensajePin(e: unknown): string {
@@ -79,13 +77,15 @@ export function TarjetaEntrega({
 
   return (
     <section
-      aria-label={`Pedido ${codigoCorto(entrega.orderId)}`}
+      aria-label={`Pedido ${entrega.code}`}
       data-estado={entrega.status}
-      className="flex flex-col gap-3 rounded-tarjeta border border-borde border-l-[3px] border-l-verde shadow-tarjeta p-4"
+      className="flex flex-col gap-3 rounded-tarjeta border border-borde bg-background shadow-sm p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">Pedido {codigoCorto(entrega.orderId)}</h2>
-        <InsigniaEstadoPedido estado={entrega.status} />
+        <h2 className="text-lg font-semibold">
+          Pedido <span className="font-mono tracking-wider">{entrega.code}</span>
+        </h2>
+        <EstadoBadge entrada={{ tipo: 'pedido', estado: entrega.status, pago: 'PAGADO' }} />
       </div>
       <p className="flex flex-wrap justify-between gap-2 text-sm text-secundario">
         <span>Tomado {fechaLima(entrega.assignedAt)}</span>
@@ -112,14 +112,14 @@ export function TarjetaEntrega({
           <li
             key={stop.subOrderId}
             data-estado={stop.status}
-            className="flex flex-col gap-2 rounded-tarjeta border border-borde border-l-[3px] border-l-verde shadow-tarjeta p-3"
+            className="flex flex-col gap-2 rounded-tarjeta border border-borde bg-background shadow-sm p-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-semibold break-words">
-                {stop.stallName} ({stop.stallCode})
+                {etiquetaPuesto({ code: stop.stallCode, name: stop.stallName })}
                 {stop.sector ? <span className="font-normal"> · {stop.sector}</span> : null}
               </p>
-              <InsigniaEstadoPedido estado={stop.status} />
+              <EstadoBadge entrada={{ tipo: 'subpedido', estado: stop.status, pago: 'PAGADO' }} />
             </div>
             <ul className="flex flex-col gap-0.5 text-sm">
               {stop.items.map((i) => (
@@ -134,6 +134,7 @@ export function TarjetaEntrega({
             </p>
             {stop.canPickup && (
               <Boton
+                className="h-12 w-full text-base"
                 cargando={enCurso === stop.subOrderId}
                 textoCargando="Registrando…"
                 disabled={enCurso !== null}
@@ -170,6 +171,7 @@ export function TarjetaEntrega({
             ayuda={`El cliente lo ve en su pedido. Te quedan ${entrega.attemptsLeft} intentos.`}
           />
           <Boton
+            className="h-12 w-full text-base"
             cargando={enCurso === 'entregar'}
             textoCargando="Entregando…"
             disabled={enCurso !== null}

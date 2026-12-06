@@ -14,6 +14,8 @@ export interface ParadaDisponible {
 /** Un pedido pagado que nadie ha tomado. Sin datos del cliente ni de pago. */
 export interface PedidoDisponible {
   orderId: string;
+  /** Código legible del pedido AYM-XXXXXX (spec 011). */
+  code: string;
   /** Lo que ganará el repartidor al entregarlo. */
   shippingCents: number;
   paidAt: string;
@@ -43,6 +45,8 @@ export interface ParadaEntrega {
 
 export interface EntregaRepartidor {
   orderId: string;
+  /** Código legible del pedido AYM-XXXXXX (spec 011). */
+  code: string;
   status: EstadoPedido;
   /** Ganancia del repartidor por este pedido. */
   shippingCents: number;
@@ -88,6 +92,8 @@ export interface ResumenRepartidor {
 
 export interface PedidoOperativo {
   orderId: string;
+  /** Código legible del pedido AYM-XXXXXX (spec 011). */
+  code: string;
   paidAt: string;
   courierName: string | null;
   shippingCents: number;

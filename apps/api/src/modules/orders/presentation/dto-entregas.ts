@@ -22,6 +22,7 @@ import type {
 
 export const aDisponibleDto = (d: DisponibleDetalle): PedidoDisponible => ({
   orderId: d.pedidoId,
+  code: d.codigo,
   shippingCents: d.envioCentimos,
   paidAt: d.pagadoEn.toISOString(),
   stops: d.paradas.map((p) => ({
@@ -41,6 +42,7 @@ export function aEntregaDto(
   const activo = esPedidoActivo(estados);
   return {
     orderId: e.pedidoId,
+    code: e.codigo,
     status: derivarEstadoPedido(estados),
     shippingCents: e.envioCentimos,
     assignedAt: e.asignadoEn.toISOString(),
@@ -79,6 +81,7 @@ export const aMisEntregasDto = (
 
 const aOperativoDto = (p: PedidoOperativoDetalle): PedidoOperativo => ({
   orderId: p.pedidoId,
+  code: p.codigo,
   paidAt: p.pagadoEn.toISOString(),
   courierName: p.repartidorNombre,
   shippingCents: p.envioCentimos,

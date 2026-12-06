@@ -6,14 +6,23 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { BotonPagar } from '@/components/pagos/boton-pagar';
 import { InsigniaEstadoPago } from '@/components/pagos/insignia-estado-pago';
 import { Alerta, Boton, Cargando, CargandoPagina, EnlaceBoton, Pantalla } from '@/components/ui/ui';
+import { TicketPedido } from '@/components/pedidos/ticket-pedido';
 import { mensajeDeError } from '@/lib/errores';
 import { verificarPago } from '@/lib/pagos/api';
+import { verMiPedido } from '@/lib/pedidos/api';
+import { useCarga } from '@/lib/use-carga';
 
 /** Cada cuánto se vuelve a preguntar y hasta cuándo (spec 008, decisión 8). */
 const INTERVALO_VERIFICACION_MS = 3_000;
 const ESPERA_MAXIMA_MS = 30_000;
 
 type Fase = 'verificando' | 'esperando' | 'terminado' | 'agotado' | 'error';
+
+/** Ticket del pedido recién pagado (FR-016). Si no se pudo cargar, queda el enlace "Ver mi pedido". */
+function TicketAprobado({ orderId }: { orderId: string }) {
+  const { datos } = useCarga(() => verMiPedido(orderId), `ticket-${orderId}`);
+  return datos ? <TicketPedido pedido={datos} /> : null;
+}
 
 /**
  * "Resultado del pago": a la que vuelve Mercado Pago (o el cliente a mano). NO depende de los parámetros de la URL
@@ -103,7 +112,11 @@ function ResultadoPago() {
             <strong>Pago aprobado.</strong> Recibimos tu pago: los puestos ya pueden preparar tu
             pedido.
           </Alerta>
-          {enlacePedido}
+          <TicketAprobado orderId={orderId} />
+          <div className="flex flex-wrap gap-2">
+            {enlacePedido}
+            <EnlaceBoton href="/catalogo">Seguir comprando</EnlaceBoton>
+          </div>
         </>
       )}
 

@@ -196,3 +196,8 @@ subtotal; capturas e ids de pago de Sandbox (sin tokens) en `docs/evidencias/008
 - **Base**: las migraciones son aditivas salvo el reemplazo de `crear_pedido` y de dos `CHECK`; no se revierten. Si hiciera falta, una migración
   nueva (no una edición de la aplicada).
 - **Mercado Pago**: quitar la URL del webhook en el panel deja de enviar avisos; la pantalla de resultado sigue aplicando pagos por `verificar-pago`.
+
+## Paso manual B7 (spec 011): nombre de la tienda y regreso desde Mercado Pago
+
+El nombre que Mercado Pago muestra en «te llevaremos a …» y el botón «Volver al sitio» se configuran **a mano** en el panel de
+Mercado Pago Developers (no hay código que lo cambie). Pasos y verificación: `specs/011-rediseno-interfaz-web/quickstart.md`, sección 7.

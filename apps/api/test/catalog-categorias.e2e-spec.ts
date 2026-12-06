@@ -33,7 +33,15 @@ describe('categorías (H1)', () => {
       .set(admin.auth)
       .send({ name: '  Frutas  ' })
       .expect(201);
-    expect(res.body).toEqual({ id: expect.any(String), name: 'Frutas', isActive: true });
+    // Spec 011: la categoría ahora incluye slug, imagen y orden.
+    expect(res.body).toEqual({
+      id: expect.any(String),
+      name: 'Frutas',
+      isActive: true,
+      slug: expect.stringMatching(/^frutas/),
+      imageUrl: null,
+      order: expect.any(Number),
+    });
 
     const lista = await request(t.http).get(`${API}/categories`).set(admin.auth).expect(200);
     expect(lista.body).toContainEqual(res.body);
@@ -81,6 +89,14 @@ describe('categorías (H1)', () => {
       .set(admin.auth)
       .send({ isActive: false })
       .expect(200);
+    // Spec 011: la lista va por `order` y, a igual `order`, por nombre; se igualan para comprobar el nombre.
+    for (const c of [zeta, alfa]) {
+      await request(t.http)
+        .patch(`${API}/categories/${c.id}`)
+        .set(admin.auth)
+        .send({ order: 9000 })
+        .expect(200);
+    }
     const res = await request(t.http).get(`${API}/categories`).set(admin.auth).expect(200);
     const nombres = res.body.map((c: { name: string }) => c.name);
     expect(nombres.indexOf(alfa.name)).toBeLessThan(nombres.indexOf(zeta.name));
@@ -95,7 +111,14 @@ describe('categorías (H1)', () => {
       .set(admin.auth)
       .send({ name: 'Frutas frescas' })
       .expect(200);
-    expect(res.body).toEqual({ id: categoria.id, name: 'Frutas frescas', isActive: true });
+    expect(res.body).toEqual({
+      id: categoria.id,
+      name: 'Frutas frescas',
+      isActive: true,
+      slug: expect.any(String),
+      imageUrl: null,
+      order: expect.any(Number),
+    });
     const [registro] = await auditoriaDe(t, 'CATEGORIA_RENOMBRADA', categoria.id);
     expect(registro?.details).toEqual({ antes: 'Fruta', despues: 'Frutas frescas' });
 

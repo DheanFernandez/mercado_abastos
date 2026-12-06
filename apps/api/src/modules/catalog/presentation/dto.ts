@@ -13,6 +13,9 @@ import type { Categoria, Producto } from '../domain/tipos.js';
 export const aCategoriaDto = (categoria: Categoria): CategoriaDto => ({
   id: categoria.id,
   name: categoria.nombre,
+  slug: categoria.slug,
+  imageUrl: categoria.imagenUrl,
+  order: categoria.orden,
   isActive: categoria.activa,
 });
 

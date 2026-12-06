@@ -167,6 +167,7 @@ describe('parseEnv: variables de la spec 001', () => {
       MARKETPLACE_RL_PUBLICO: { max: 120, ventanaSegundos: 60 },
       ORDERS_RL_CREAR: { max: 30, ventanaSegundos: 900 },
       ORDERS_RL_CREAR_IP: { max: 300, ventanaSegundos: 900 },
+      ORDERS_RL_COTIZAR: { max: 30, ventanaSegundos: 60 },
       DB_CONNECT_TIMEOUT_SECONDS: 10,
       DB_IDLE_TIMEOUT_SECONDS: 20,
       DB_MAX_LIFETIME_SECONDS: 1200,

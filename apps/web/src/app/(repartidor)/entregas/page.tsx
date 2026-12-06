@@ -37,7 +37,7 @@ export default function PaginaMisEntregas() {
       descripcion={`Llevas ${activos.length} de ${lista.maxActive} pedidos activos.`}
       ancho="max-w-3xl"
     >
-      <p className="flex flex-wrap justify-between gap-2 rounded-tarjeta border border-borde border-l-[3px] border-l-verde shadow-tarjeta p-3 text-sm">
+      <p className="flex flex-wrap justify-between gap-2 rounded-tarjeta border border-borde bg-background shadow-sm p-3 text-sm">
         <span>Entregados: {lista.deliveredCount}</span>
         <span className="font-semibold" data-testid="ganancia">
           Ganancia: {formatoPrecio(lista.earningsCents)}

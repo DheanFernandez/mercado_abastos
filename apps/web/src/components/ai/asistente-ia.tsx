@@ -170,7 +170,7 @@ export function AsistenteIa() {
                 {respuesta.sugerencias.map((s) => (
                   <li
                     key={s.productId}
-                    className="flex items-center justify-between gap-2 rounded-tarjeta border border-borde border-l-[3px] border-l-verde p-2 text-sm"
+                    className="flex items-center justify-between gap-2 rounded-tarjeta border border-borde bg-background p-2 text-sm"
                   >
                     <div className="flex min-w-0 flex-col">
                       <span className="font-semibold">{s.nombre}</span>

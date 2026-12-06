@@ -1,9 +1,10 @@
 'use client';
 
 import { categoriaSchema, edicionCategoriaSchema, type Categoria } from '@mercado/shared';
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Campo } from '@/components/form/campo';
 import { useFormulario } from '@/components/form/use-formulario';
+import { ImagenConFallback } from '@/components/ui/imagen-con-fallback';
 import { Alerta, Boton, Cargando, Pantalla, Tarjeta } from '@/components/ui/ui';
 import { crearCategoria, editarCategoria, listarCategorias } from '@/lib/catalogo/api';
 import { mensajeDeError } from '@/lib/errores';
@@ -46,37 +47,95 @@ function NuevaCategoria({ alCrear }: { alCrear: () => void }) {
   );
 }
 
-function Renombrar({
+/** Edición de una categoría: nombre, orden e imagen (ruta `/images/categorias/…` o URL https) con vista previa. */
+function EditarCategoria({
   categoria,
   alTerminar,
 }: {
   categoria: Categoria;
   alTerminar: (cambiada: boolean) => void;
 }) {
-  const f = useFormulario(
-    edicionCategoriaSchema,
-    { name: categoria.name },
-    async (datos) => {
-      await editarCategoria(categoria.id, datos);
+  const [nombre, setNombre] = useState(categoria.name);
+  const [orden, setOrden] = useState(String(categoria.order));
+  const [imagen, setImagen] = useState(categoria.imageUrl ?? '');
+  const [errores, setErrores] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+
+  const guardar = async (e: FormEvent) => {
+    e.preventDefault();
+    if (enviando) return;
+    // Solo viaja lo que cambió (la API exige al menos un campo).
+    const cambios: Record<string, unknown> = {};
+    if (nombre.trim() !== categoria.name) cambios.name = nombre;
+    if (orden.trim() !== String(categoria.order)) cambios.order = Number(orden);
+    if (imagen.trim() !== (categoria.imageUrl ?? '')) cambios.imageUrl = imagen.trim() || null;
+    if (Object.keys(cambios).length === 0) return alTerminar(false);
+    const valido = edicionCategoriaSchema.safeParse(cambios);
+    if (!valido.success) {
+      setErrores(
+        Object.fromEntries(
+          valido.error.issues.map((i) => [String(i.path[0] ?? 'name'), i.message]),
+        ),
+      );
+      return;
+    }
+    setErrores({});
+    setEnviando(true);
+    setError(null);
+    try {
+      await editarCategoria(categoria.id, valido.data);
       alTerminar(true);
-    },
-    // Solo si cambió (la API exige al menos un campo).
-    (v) => (v.name.trim() !== categoria.name ? { name: v.name } : {}),
-  );
+    } catch (fallo) {
+      setError(mensajeDeError(fallo));
+      setEnviando(false);
+    }
+  };
+
   return (
-    <form onSubmit={f.enviar} noValidate className="flex flex-col gap-3">
-      {f.error && <Alerta>{f.error}</Alerta>}
+    <form onSubmit={(e) => void guardar(e)} noValidate className="flex flex-col gap-3">
+      {error && <Alerta>{error}</Alerta>}
       <Campo
         etiqueta={`Nombre de ${categoria.name}`}
-        value={f.valores.name}
-        onChange={f.cambiar('name')}
-        error={f.errores.name}
+        value={nombre}
+        onChange={(e) => setNombre(e.target.value)}
+        error={errores.name}
       />
+      <Campo
+        etiqueta={`Orden de ${categoria.name}`}
+        type="number"
+        inputMode="numeric"
+        min={0}
+        max={9999}
+        value={orden}
+        onChange={(e) => setOrden(e.target.value)}
+        error={errores.order}
+        ayuda="Las categorías con número menor salen primero."
+      />
+      <Campo
+        etiqueta={`Imagen de ${categoria.name}`}
+        value={imagen}
+        onChange={(e) => setImagen(e.target.value)}
+        error={errores.imageUrl}
+        placeholder="/images/categorias/frutas.jpg"
+        ayuda="Ruta /images/categorias/… o URL https. Déjala vacía para quitar la imagen."
+      />
+      <div className="flex items-center gap-3">
+        <ImagenConFallback
+          src={imagen.trim() || null}
+          alt={`Vista previa de ${categoria.name}`}
+          inicial={nombre}
+          className="size-16 shrink-0 rounded-full"
+        />
+        <span className="text-sm text-secundario">
+          Vista previa (si no carga, se muestra la inicial).
+        </span>
+      </div>
       <div className="grid grid-cols-2 gap-3">
-        <Boton variante="secundario" onClick={() => alTerminar(false)}>
+        <Boton variante="secundario" disabled={enviando} onClick={() => alTerminar(false)}>
           Cancelar
         </Boton>
-        <Boton type="submit" cargando={f.enviando} textoCargando="Guardando…">
+        <Boton type="submit" cargando={enviando} textoCargando="Guardando…">
           Guardar
         </Boton>
       </div>
@@ -103,9 +162,9 @@ function FilaCategoria({ categoria, alCambiar }: { categoria: Categoria; alCambi
   };
 
   return (
-    <li className="flex flex-col gap-3 rounded-tarjeta border border-borde border-l-[3px] border-l-marca shadow-tarjeta p-3">
+    <li className="flex flex-col gap-3 rounded-tarjeta border border-borde bg-background shadow-sm p-3">
       {editando ? (
-        <Renombrar
+        <EditarCategoria
           categoria={categoria}
           alTerminar={(cambiada) => {
             setEditando(false);
@@ -115,7 +174,16 @@ function FilaCategoria({ categoria, alCambiar }: { categoria: Categoria; alCambi
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2">
+            <ImagenConFallback
+              src={categoria.imageUrl}
+              alt=""
+              inicial={categoria.name}
+              className="size-10 shrink-0 rounded-full"
+            />
             <span className="font-semibold break-words">{categoria.name}</span>
+            <span className="text-xs text-secundario" data-testid="categoria-orden">
+              Orden {categoria.order}
+            </span>
             <span
               className={`inline-flex items-center rounded-control border px-2 py-0.5 text-xs font-semibold ${
                 categoria.isActive
@@ -129,7 +197,7 @@ function FilaCategoria({ categoria, alCambiar }: { categoria: Categoria; alCambi
           {error && <Alerta>{error}</Alerta>}
           <div className="grid grid-cols-2 gap-3">
             <Boton variante="secundario" onClick={() => setEditando(true)}>
-              Renombrar
+              Editar
             </Boton>
             <Boton
               variante="secundario"

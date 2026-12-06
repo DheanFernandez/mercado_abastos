@@ -37,6 +37,7 @@ pnpm lint                    # oxlint (api) y ESLint (web)
 pnpm test                    # pruebas unitarias (Vitest)
 pnpm format                  # Prettier (format:check para solo verificar)
 pnpm --filter api test:e2e   # pruebas de integración/e2e de la API
+pnpm dev:db:clean-tests      # borra de la BD local los datos de las e2e por patrón de nombre (e2e-*@mail.com, «Sector A/B/cat/e2e N», «Frutas e2e/pedidos N»); nunca la semilla
 pnpm dev:seed-market         # sectores, 200 puestos y comerciantes de demostración (Docker local)
 pnpm dev:seed-catalog        # categorías y productos de Frutas (FRU-01, FRU-02); requiere dev:seed-market
 pnpm load:env:up             # entorno local de carga (Docker 54330/63800, API compilada en 4100); luego load:smoke, load:catalogo, load:flujo (tests/load/README.md)
@@ -81,3 +82,8 @@ Comprueba conexiones con `GET /health/ready` (PostgreSQL + Redis).
 
 Next.js 16 tiene cambios incompatibles con versiones anteriores. Antes de tocar `apps/web`, lee
 `apps/web/AGENTS.md` y la guía correspondiente en `node_modules/next/dist/docs/`.
+
+Convenciones del rediseño (spec 011): componentes base en `apps/web/src/components/ui` y tokens en `globals.css`; el
+estado que ve el usuario sale siempre de `estadoVisible()` (`@mercado/shared`) y la etiqueta del puesto de `etiquetaPuesto()` (`apps/web/src/lib/nombre-puesto.ts`, sobre `nombrePuesto()` de `@mercado/shared`); los importes del carrito vienen de `POST /orders/cotizar`, no se suman en el frontend; la auditoría
+tiene 71 acciones (`CATEGORIA_EDITADA` incluida). Capturas: `pnpm --filter web exec playwright test -c playwright.capturas.config.ts capturas-011`
+(API y web en marcha; salida en `docs/evidencias/011/`).

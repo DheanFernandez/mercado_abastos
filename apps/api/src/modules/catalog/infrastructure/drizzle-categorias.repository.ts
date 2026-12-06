@@ -14,6 +14,9 @@ type FilaCategoria = typeof categories.$inferSelect;
 export const aCategoria = (fila: FilaCategoria): Categoria => ({
   id: fila.id,
   nombre: fila.name,
+  slug: fila.slug,
+  imagenUrl: fila.imageUrl,
+  orden: fila.sortOrder,
   activa: fila.isActive,
   creadoEn: fila.createdAt,
   actualizadoEn: fila.updatedAt,
@@ -22,15 +25,35 @@ export const aCategoria = (fila: FilaCategoria): Categoria => ({
 const NOMBRE_EN_USO = {
   categories_name_uidx: () =>
     new ErrorDominio('NOMBRE_EN_USO', 'Ya existe una categoría con ese nombre.'),
+  categories_slug_uidx: () =>
+    new ErrorDominio('NOMBRE_EN_USO', 'Ya existe una categoría con ese identificador (slug).'),
 };
 
 @Injectable()
 export class DrizzleCategoriasRepository implements CategoriasRepository {
   constructor(@Inject(DATABASE) private readonly db: Database) {}
 
-  async insertar(datos: { nombre: string }, tx: DbTx): Promise<Categoria> {
+  async insertar(datos: { nombre: string; slug: string }, tx: DbTx): Promise<Categoria> {
+    // El slug se resuelve con la fila ya bloqueada por el índice único del nombre: se busca el primer libre.
+    let slug = datos.slug;
+    for (let n = 2; n < 100; n++) {
+      const [existe] = await tx
+        .select({ id: categories.id })
+        .from(categories)
+        .where(eq(categories.slug, slug));
+      if (!existe) break;
+      slug = `${datos.slug.slice(0, 55)}-${n}`;
+    }
     try {
-      const [fila] = await tx.insert(categories).values({ name: datos.nombre }).returning();
+      // Al final de la lista: el orden de la nueva categoría es el mayor existente + 10 (tope 9999).
+      const [fila] = await tx
+        .insert(categories)
+        .values({
+          name: datos.nombre,
+          slug,
+          sortOrder: sql`least(coalesce((select max(sort_order) from categories), 0) + 10, 9999)`,
+        })
+        .returning();
       return aCategoria(fila!);
     } catch (error) {
       throw traducirViolacionUnica(error, NOMBRE_EN_USO);
@@ -41,7 +64,7 @@ export class DrizzleCategoriasRepository implements CategoriasRepository {
     const consulta = this.db.select().from(categories);
     const filas = await (
       opciones.soloActivas ? consulta.where(eq(categories.isActive, true)) : consulta
-    ).orderBy(asc(sql`lower(${categories.name})`), asc(categories.id));
+    ).orderBy(asc(categories.sortOrder), asc(sql`lower(${categories.name})`), asc(categories.id));
     return filas.map(aCategoria);
   }
 
@@ -62,7 +85,7 @@ export class DrizzleCategoriasRepository implements CategoriasRepository {
 
   async actualizar(
     id: string,
-    campos: Partial<Pick<Categoria, 'nombre' | 'activa'>>,
+    campos: Partial<Pick<Categoria, 'nombre' | 'activa' | 'slug' | 'imagenUrl' | 'orden'>>,
     tx: DbTx,
   ): Promise<Categoria> {
     try {
@@ -71,6 +94,9 @@ export class DrizzleCategoriasRepository implements CategoriasRepository {
         .set({
           ...(campos.nombre !== undefined && { name: campos.nombre }),
           ...(campos.activa !== undefined && { isActive: campos.activa }),
+          ...(campos.slug !== undefined && { slug: campos.slug }),
+          ...(campos.imagenUrl !== undefined && { imageUrl: campos.imagenUrl }),
+          ...(campos.orden !== undefined && { sortOrder: campos.orden }),
           updatedAt: new Date(),
         })
         .where(eq(categories.id, id))

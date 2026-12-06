@@ -1,0 +1,380 @@
+openapi: 3.1.0
+info:
+  title: Mercado de abastos — API de la spec 011 (rediseño de la interfaz y mejoras de apoyo)
+  version: 1.0.0
+  description: |
+    Endpoint nuevo (`POST /orders/cotizar`) y endpoints existentes que cambian **solo de forma aditiva**: catálogo con `orden`,
+    `categoria` y `total` (el cursor se conserva), categorías con slug/imagen/orden, pedidos con código y tiempos, y filtro por
+    código para el admin. El nombre comercial del puesto es `stores.name` (sin endpoint nuevo). Los demás endpoints de las specs 001–010 no cambian. Un pedido o puesto ajeno responde 404 idéntico al
+    inexistente (RB-01). Errores con el formato uniforme `{ statusCode, code, message, details? }`.
+servers:
+  - url: /api/v1
+security:
+  - bearer: []
+
+paths:
+  /orders/cotizar:
+    post:
+      operationId: cotizarPedido
+      summary: Subtotales por puesto, envío y total del carrito, sin reservar stock (solo CLIENTE)
+      description: |
+        Usa la misma regla de cálculo que la creación del pedido; el total devuelto es el que se cobrará si los
+        precios no cambian entre la cotización y el pedido. No exige `Idempotency-Key` (no escribe). Límite: 30/min por usuario.
+      tags: [orders]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CotizarInput' }
+      responses:
+        '200':
+          description: Cotización
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cotizacion' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '409':
+          description: '`PRODUCTO_NO_DISPONIBLE` o `STOCK_INSUFICIENTE` (mismos errores que la creación)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429': { $ref: '#/components/responses/DemasiadasPeticiones' }
+
+  /marketplace/products:
+    get:
+      operationId: buscarProductos
+      summary: Catálogo público con categoría, búsqueda sin tildes, orden y total, paginado por cursor (caché 60 s)
+      description: |
+        **Retrocompatible** con la spec 005: sin `orden` el resultado es el de siempre (por nombre) y los cursores antiguos siguen
+        valiendo con `orden=nombre`. Se añaden `orden`, `categoria` (slug) y `total`. El cursor es opaco y compuesto
+        (orden + valor + id); todos los órdenes terminan en `id`, así que no hay repetidos ni saltos con valores iguales. Un
+        cursor de otro `orden` o manipulado responde 400. `total` no depende de `orden`, `after` ni `limit`.
+      tags: [marketplace]
+      security: []
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 80 } }
+        - {
+            name: categoryId,
+            in: query,
+            description: Existente (uuid),
+            schema: { type: string, format: uuid },
+          }
+        - {
+            name: categoria,
+            in: query,
+            description: Slug de la categoría (nuevo),
+            schema: { type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$' },
+          }
+        - name: orden
+          in: query
+          schema:
+            { type: string, enum: [recientes, precio_asc, precio_desc, nombre], default: nombre }
+        - {
+            name: after,
+            in: query,
+            description: Cursor opaco de la página anterior,
+            schema: { type: string, maxLength: 300 },
+          }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
+      responses:
+        '200':
+          description: Página de productos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaProductos' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '429': { $ref: '#/components/responses/DemasiadasPeticiones' }
+
+  /marketplace/categories:
+    get:
+      operationId: listarCategoriasPublicas
+      summary: Categorías con al menos un producto visible, ordenadas por `order` (caché 60 s)
+      tags: [marketplace]
+      security: []
+      responses:
+        '200':
+          description: Categorías
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CategoriaPublica' }
+        '429': { $ref: '#/components/responses/DemasiadasPeticiones' }
+
+  /categories/{id}:
+    patch:
+      operationId: editarCategoria
+      summary: Renombrar, activar/desactivar y (nuevo) cambiar imagen y orden (solo ADMIN); invalida la caché
+      tags: [categories]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EdicionCategoria' }
+      responses:
+        '200':
+          description: Categoría editada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Categoria' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: Nombre o slug duplicado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /orders:
+    get:
+      operationId: listarPedidosAdmin
+      summary: Pedidos (solo ADMIN); nuevo filtro `code` por coincidencia exacta o parcial del código
+      tags: [orders]
+      parameters:
+        - name: code
+          in: query
+          description: Se normaliza a mayúsculas; acepta "AYM-AB12CD", "ab12cd" o un prefijo de 3+ caracteres.
+          schema: { type: string, minLength: 3, maxLength: 12 }
+        - { name: after, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
+      responses:
+        '200':
+          description: Pedidos (cada uno con `code`)
+          content:
+            application/json:
+              schema: { type: object }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+
+  /me/orders/{orderId}:
+    get:
+      operationId: verMiPedido
+      summary: Detalle del pedido del cliente con `code`, `store` ampliado y `times` por subpedido
+      description: |
+        Añade `code` al pedido, `stall.sectorName` y `times` a cada subpedido, y `sandbox` (true cuando Mercado Pago está
+        en modo de prueba) para el badge del ticket. El PIN sigue visible solo para el cliente dueño.
+      tags: [me-orders]
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Detalle
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PedidoDetalle' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+
+  responses:
+    Validacion:
+      description: '`VALIDACION`'
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    NoAutenticado:
+      description: '`NO_AUTENTICADO` o `SESION_INVALIDA`'
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Prohibido:
+      description: '`ACCESO_DENEGADO`'
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    NoEncontrado:
+      description: '`NO_ENCONTRADO` (idéntico para ajeno e inexistente)'
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    DemasiadasPeticiones:
+      description: '`DEMASIADAS_PETICIONES`'
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+  schemas:
+    Error:
+      type: object
+      required: [statusCode, code, message]
+      properties:
+        statusCode: { type: integer }
+        code: { type: string }
+        message: { type: string }
+        details: {}
+
+    CotizarInput:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: object
+            required: [productId, quantity]
+            properties:
+              productId: { type: string, format: uuid }
+              quantity:
+                {
+                  type: number,
+                  description: 'Misma regla que al crear: 0.001–100; kilos de 0.25 en 0.25; unidades enteras',
+                }
+
+    TiendaResumen:
+      type: object
+      required: [stallId, code, name, sectorName]
+      properties:
+        stallId: { type: string, format: uuid }
+        code: { type: string }
+        name:
+          {
+            type: string,
+            description: 'Nombre comercial = `stores.name`. Si está vacío o es igual al código, la UI muestra "Puesto <código>"',
+          }
+        sectorName:
+          { type: [string, 'null'], description: Sector del puesto (copia fija en los pedidos) }
+
+    Cotizacion:
+      type: object
+      required: [stalls, itemCount, subtotalCents, shippingCents, totalCents]
+      properties:
+        stalls:
+          type: array
+          items:
+            type: object
+            required: [stall, itemCount, subtotalCents]
+            properties:
+              stall: { $ref: '#/components/schemas/TiendaResumen' }
+              itemCount: { type: integer }
+              subtotalCents: { type: integer }
+        itemCount: { type: integer }
+        subtotalCents: { type: integer }
+        shippingCents: { type: integer, description: Envío fijo vigente (ENVIO_TARIFA_FIJA) }
+        totalCents:
+          {
+            type: integer,
+            description: 'subtotalCents + shippingCents; igual al total del pedido creado',
+          }
+
+    ProductoPublicoResumen:
+      type: object
+      required: [id, name, presentation, saleMode, priceCents, available, imageUrl, category, store]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        presentation: { type: string }
+        saleMode: { type: string, enum: [POR_UNIDAD, POR_KILO] }
+        priceCents: { type: integer }
+        available: { type: boolean }
+        imageUrl: { type: [string, 'null'] }
+        category: { $ref: '#/components/schemas/CategoriaPublica' }
+        store: { $ref: '#/components/schemas/TiendaResumen' }
+
+    PaginaProductos:
+      type: object
+      required: [items, nextCursor, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ProductoPublicoResumen' }
+        nextCursor:
+          { type: [string, 'null'], description: Cursor de la página siguiente; null si no hay más }
+        total:
+          {
+            type: integer,
+            description: Total de productos que cumplen `q` y la categoría (no solo los de esta página); nuevo y aditivo,
+          }
+
+    CategoriaPublica:
+      type: object
+      required: [id, name, slug, imageUrl, order]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        slug: { type: string }
+        imageUrl: { type: [string, 'null'] }
+        order: { type: integer }
+
+    Categoria:
+      allOf:
+        - $ref: '#/components/schemas/CategoriaPublica'
+        - type: object
+          required: [isActive]
+          properties:
+            isActive: { type: boolean }
+
+    EdicionCategoria:
+      type: object
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 2, maxLength: 50 }
+        isActive: { type: boolean }
+        imageUrl:
+          type: [string, 'null']
+          maxLength: 300
+          description: 'Ruta `/images/categorias/…` o URL https; null quita la imagen'
+        order: { type: integer, minimum: 0, maximum: 9999 }
+        slug: { type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$' }
+
+    TiemposSubpedido:
+      type: object
+      required: [acceptedAt, readyAt, pickedUpAt, deliveredAt]
+      properties:
+        acceptedAt: { type: [string, 'null'], format: date-time }
+        readyAt: { type: [string, 'null'], format: date-time }
+        pickedUpAt: { type: [string, 'null'], format: date-time }
+        deliveredAt: { type: [string, 'null'], format: date-time }
+
+    SubpedidoDetalle:
+      type: object
+      required: [id, stall, status, subtotalCents, items, times]
+      properties:
+        id: { type: string, format: uuid }
+        stall: { $ref: '#/components/schemas/TiendaResumen' }
+        status:
+          {
+            type: string,
+            enum: [PENDIENTE, ACEPTADO, LISTO, RECOGIDO, ENTREGADO, CANCELADO, RECHAZADO],
+          }
+        subtotalCents: { type: integer }
+        reason: { type: [string, 'null'] }
+        items: { type: array, items: { type: object } }
+        times: { $ref: '#/components/schemas/TiemposSubpedido' }
+
+    PedidoDetalle:
+      type: object
+      required: [id, code, status, paymentStatus, totalCents, shippingCents, subOrders]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, pattern: '^AYM-[2-9A-HJKMNP-TV-Z]{6}$', example: AYM-7K3QXM }
+        status: { type: string, enum: [PENDIENTE, EN_PROCESO, LISTO, ENTREGADO, CANCELADO] }
+        paymentStatus:
+          type: string
+          enum:
+            [
+              NO_APLICA,
+              PENDIENTE_PAGO,
+              PAGADO,
+              RECHAZADO_PAGO,
+              EXPIRADO,
+              REEMBOLSADO_PARCIAL,
+              REEMBOLSADO,
+            ]
+        totalCents: { type: integer }
+        shippingCents: { type: integer }
+        deliveryAddress: { type: [string, 'null'] }
+        deliveryPin:
+          { type: [string, 'null'], description: Solo para el cliente dueño y con el pedido pagado }
+        paidAt: { type: [string, 'null'], format: date-time }
+        paymentExpiresAt: { type: [string, 'null'], format: date-time }
+        createdAt: { type: string, format: date-time }
+        sandbox:
+          {
+            type: boolean,
+            description: 'true si el pago se hace con credenciales de prueba (badge "Modo de prueba")',
+          }
+        subOrders:
+          type: array
+          items: { $ref: '#/components/schemas/SubpedidoDetalle' }

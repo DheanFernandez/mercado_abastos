@@ -14,6 +14,7 @@ import type {
   FiltroPagina,
   LineaPedido,
   PedidosRepository,
+  ResultadoCotizacion,
   ResultadoCrear,
   ResultadoEstado,
 } from '../application/ports/pedidos.repository.js';
@@ -73,6 +74,46 @@ export class DrizzlePedidosRepository implements PedidosRepository {
                             ${this.config.MP_MODO === 'sandbox'}::boolean, ${direccion}::text) as r`);
       const r = comoObjeto<{ order_id: string; reutilizado: boolean }>(filas[0]?.r);
       return { pedidoId: r.order_id, reutilizado: r.reutilizado };
+    } catch (error) {
+      throw traducirErrorFuncion(error) ?? error;
+    }
+  }
+
+  async cotizar(items: LineaPedido[]): Promise<ResultadoCotizacion> {
+    const carga = JSON.stringify(
+      items.map((i) => ({ product_id: i.productId, quantity: i.quantity })),
+    );
+    try {
+      // `cotizar_pedido` es STABLE: PostgreSQL le impide escribir; no bloquea filas ni reserva stock.
+      const filas = await this.db.execute<{ r: unknown }>(sql`
+        select cotizar_pedido(${carga}::jsonb, ${this.config.ENVIO_TARIFA_FIJA}::bigint) as r`);
+      const r = comoObjeto<{
+        puestos: {
+          stall: { stallId: string; code: string; name: string; sectorName: string | null };
+          itemCount: number;
+          subtotalCents: number;
+        }[];
+        itemCount: number;
+        subtotalCents: number;
+        shippingCents: number;
+        totalCents: number;
+      }>(filas[0]?.r);
+      return {
+        puestos: r.puestos.map((p) => ({
+          puesto: {
+            puestoId: p.stall.stallId,
+            codigo: p.stall.code,
+            nombre: p.stall.name,
+            sector: p.stall.sectorName,
+          },
+          items: p.itemCount,
+          subtotalCentimos: p.subtotalCents,
+        })),
+        items: r.itemCount,
+        subtotalCentimos: r.subtotalCents,
+        envioCentimos: r.shippingCents,
+        totalCentimos: r.totalCents,
+      };
     } catch (error) {
       throw traducirErrorFuncion(error) ?? error;
     }
@@ -138,10 +179,26 @@ export class DrizzlePedidosRepository implements PedidosRepository {
   }
 
   async listarTodos(filtro: FiltroPagina): Promise<PedidoDetalle[]> {
-    const condicion = filtro.despues
-      ? sql`(${orders.createdAt}, ${orders.id}) < (${filtro.despues.marca}::timestamptz, ${filtro.despues.id}::uuid)`
-      : undefined;
-    return this.paginarPedidos(condicion, filtro.limite);
+    const condiciones: SQL[] = [];
+    if (filtro.despues) {
+      condiciones.push(
+        sql`(${orders.createdAt}, ${orders.id}) < (${filtro.despues.marca}::timestamptz, ${filtro.despues.id}::uuid)`,
+      );
+    }
+    if (filtro.codigo) {
+      // El código ya viene normalizado ("AYM-" + hasta 6 símbolos del alfabeto, sin comodines): completo = igualdad,
+      // parcial = contiene.
+      const cuerpo = filtro.codigo.slice(4);
+      condiciones.push(
+        cuerpo.length === 6
+          ? eq(orders.code, filtro.codigo)
+          : sql`${orders.code} LIKE ${'AYM-%' + cuerpo + '%'}`,
+      );
+    }
+    return this.paginarPedidos(
+      condiciones.length > 0 ? and(...condiciones) : undefined,
+      filtro.limite,
+    );
   }
 
   async listarSubpedidosDePuestos(
@@ -220,16 +277,24 @@ export class DrizzlePedidosRepository implements PedidosRepository {
       .orderBy(subOrders.stallCode);
     const detalles = await this.hidratarSubpedidos(
       subs.map((f) => ({ ...f.sub, marca: f.marca })),
-      new Map(pedidos.map((p) => [p.id, { nombre: p.customerName, estadoPago: p.paymentStatus }])),
+      new Map(
+        pedidos.map((p) => [
+          p.id,
+          { nombre: p.customerName, estadoPago: p.paymentStatus, codigo: p.code },
+        ]),
+      ),
     );
     return pedidos.map((p) => ({
       id: p.id,
+      codigo: p.code,
       clienteId: p.customerId,
       nombreCliente: p.customerName,
       totalCentimos: p.totalCents,
       envioCentimos: p.shippingCents,
       estadoPago: p.paymentStatus as EstadoPago,
       expiraPagoEn: p.paymentExpiresAt,
+      pagadoEn: p.paidAt,
+      sandbox: this.config.MP_MODO === 'sandbox',
       metodoEntrega: 'RECOJO',
       direccionEntrega: p.deliveryAddress,
       pinEntrega:
@@ -245,7 +310,7 @@ export class DrizzlePedidosRepository implements PedidosRepository {
 
   private async hidratarSubpedidos(
     subs: FilaSub[],
-    pedidosInfo?: Map<string, { nombre: string; estadoPago: string }>,
+    pedidosInfo?: Map<string, { nombre: string; estadoPago: string; codigo: string }>,
   ): Promise<SubpedidoDetalle[]> {
     if (subs.length === 0) return [];
     const ids = subs.map((s) => s.id);
@@ -262,25 +327,41 @@ export class DrizzlePedidosRepository implements PedidosRepository {
     let clientes = pedidosInfo;
     if (!clientes) {
       const pedidos = await this.db
-        .select({ id: orders.id, nombre: orders.customerName, estadoPago: orders.paymentStatus })
+        .select({
+          id: orders.id,
+          nombre: orders.customerName,
+          estadoPago: orders.paymentStatus,
+          codigo: orders.code,
+        })
         .from(orders)
         .where(inArray(orders.id, [...new Set(subs.map((s) => s.orderId))]));
       clientes = new Map(
-        pedidos.map((p) => [p.id, { nombre: p.nombre, estadoPago: p.estadoPago }]),
+        pedidos.map((p) => [
+          p.id,
+          { nombre: p.nombre, estadoPago: p.estadoPago, codigo: p.codigo },
+        ]),
       );
     }
     return subs.map((s) => ({
       id: s.id,
       pedidoId: s.orderId,
+      codigoPedido: clientes.get(s.orderId)?.codigo ?? '',
       puestoId: s.stallId,
       puestoCodigo: s.stallCode,
       puestoNombre: s.stallName,
+      puestoSector: s.stallSectorName,
       estado: s.status as EstadoSubpedido,
       subtotalCentimos: s.subtotalCents,
       motivo: s.reason,
       nombreCliente: clientes.get(s.orderId)?.nombre ?? '',
       estadoPagoPedido: (clientes.get(s.orderId)?.estadoPago ?? 'NO_APLICA') as EstadoPago,
       montoLiquidadoCentimos: liquidado.get(s.id) ?? null,
+      tiempos: {
+        aceptadoEn: s.acceptedAt,
+        listoEn: s.readyAt,
+        recogidoEn: s.pickedUpAt,
+        entregadoEn: s.deliveredAt,
+      },
       creadoEn: s.createdAt,
       marca: s.marca,
       items: items

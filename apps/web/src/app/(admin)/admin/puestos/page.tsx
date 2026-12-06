@@ -15,7 +15,7 @@ function FilaPuesto({ puesto }: { puesto: PuestoPlano }) {
     <li>
       <Link
         href={`/admin/puestos/${puesto.id}`}
-        className="flex flex-col gap-1 rounded-tarjeta border border-borde border-l-[3px] border-l-marca shadow-tarjeta p-3"
+        className="flex flex-col gap-1 rounded-tarjeta border border-borde bg-background shadow-sm p-3"
       >
         <span className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-semibold">

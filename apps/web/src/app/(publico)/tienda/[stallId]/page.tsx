@@ -27,7 +27,7 @@ function Tienda() {
     return (
       <Pantalla titulo="Tienda no disponible">
         <Alerta tipo="info">Esta tienda no está disponible por ahora.</Alerta>
-        <EnlaceBoton href="/">Ver las tiendas</EnlaceBoton>
+        <EnlaceBoton href="/catalogo">Ver el catálogo</EnlaceBoton>
       </Pantalla>
     );
   }

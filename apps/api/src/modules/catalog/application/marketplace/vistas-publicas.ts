@@ -27,7 +27,19 @@ export class VistasPublicas {
       priceCents: fila.precioCentimos,
       available: estaDisponible(fila.modoVenta, fila.stockMilesimas),
       imageUrl: fila.imagenPrincipal ? this.almacen.urlPublica(fila.imagenPrincipal) : null,
-      store: { stallId: fila.puestoId, code: fila.puestoCodigo, name: fila.tiendaNombre },
+      category: {
+        id: fila.categoria.id,
+        name: fila.categoria.nombre,
+        slug: fila.categoria.slug,
+        imageUrl: fila.categoria.imagenUrl,
+        order: fila.categoria.orden,
+      },
+      store: {
+        stallId: fila.puestoId,
+        code: fila.puestoCodigo,
+        name: fila.tiendaNombre,
+        sectorName: fila.sectorNombre,
+      },
     };
   }
 
@@ -39,7 +51,6 @@ export class VistasPublicas {
         url: this.almacen.urlPublica(i.ruta),
         isPrimary: i.principal,
       })),
-      category: { id: d.categoriaId, name: d.categoriaNombre },
     };
   }
 }

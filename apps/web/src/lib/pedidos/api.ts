@@ -1,4 +1,6 @@
 import type {
+  Cotizacion,
+  CotizarInput,
   CrearPedidoInput,
   EstadoSubpedido,
   PaginaPedidos,
@@ -33,6 +35,13 @@ export const crearPedido = (datos: CrearPedidoInput, claveIdempotencia: string) 
     tiempoLimiteMs: TIEMPO_CREAR_PEDIDO_MS,
   });
 
+/**
+ * Subtotales por puesto, envío y total que tendría el pedido (FR-025). No reserva stock ni exige `Idempotency-Key`.
+ * La pantalla muestra estos importes tal cual: no los recalcula.
+ */
+export const cotizar = (items: CotizarInput['items']) =>
+  api<Cotizacion>('/orders/cotizar', { metodo: 'POST', cuerpo: { items } });
+
 // Cliente
 export const listarMisPedidos = (cursor?: string) =>
   api<PaginaPedidos>(`/me/orders${pagina(cursor)}`);
@@ -53,5 +62,5 @@ export const rechazarSubpedido = (subOrderId: string, motivo: string) =>
 export const marcarSubpedidoListo = (subOrderId: string) => transicion(subOrderId, 'ready');
 
 // Admin (solo lectura)
-export const listarTodosLosPedidos = (cursor?: string) =>
-  api<PaginaPedidos>(`/orders${pagina(cursor)}`);
+export const listarTodosLosPedidos = (cursor?: string, codigo?: string) =>
+  api<PaginaPedidos>(`/orders${pagina(cursor, { code: codigo })}`);

@@ -20,12 +20,14 @@ export function IconoMarca({ className = 'size-8' }: { className?: string }) {
 }
 
 /** Logo completo para la franja negra: icono + "Ayacucho" blanco + "Market" en azul de marca. */
-export function LogoMarca() {
+export function LogoMarca({ tono = 'oscuro' }: { tono?: 'oscuro' | 'claro' }) {
   return (
     <span className="inline-flex items-center gap-2">
       <IconoMarca />
-      <span className="text-lg font-semibold tracking-tight text-white">
-        Ayacucho<span className="text-marca">Market</span>
+      <span
+        className={`text-lg font-extrabold tracking-tight ${tono === 'oscuro' ? 'text-white' : 'text-navy'}`}
+      >
+        Ayacucho<span className={tono === 'oscuro' ? 'text-[#3ba9f5]' : 'text-marca'}>Market</span>
       </span>
     </span>
   );

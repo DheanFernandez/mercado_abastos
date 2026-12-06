@@ -4,7 +4,8 @@ import { formatoCantidadTexto } from '@/lib/carrito/cantidad';
 import { formatoPrecio } from '@/lib/catalogo/precio';
 import { fechaLima } from '@/lib/formato';
 import { InsigniaEstadoPago } from '@/components/pagos/insignia-estado-pago';
-import { InsigniaEstadoPedido } from './insignia-estado-pedido';
+import { EstadoBadge } from '@/components/ui/estado-badge';
+import { etiquetaPuesto } from '@/lib/nombre-puesto';
 
 /**
  * "Reembolsado" en un subpedido (spec 008): el pedido se reembolsó por completo, o se reembolsó este puesto
@@ -29,15 +30,21 @@ export function ResumenSubpedido({
   return (
     <section
       aria-label={`Subpedido de ${subpedido.stall.name}`}
-      className="flex flex-col gap-2 rounded-tarjeta border border-borde border-l-[3px] border-l-verde shadow-tarjeta p-3"
+      className="flex flex-col gap-2 rounded-tarjeta border border-borde bg-background shadow-sm p-3"
       data-estado={subpedido.status}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold break-words">
-          {mostrarPuesto ? `${subpedido.stall.name} (${subpedido.stall.code})` : 'Pedido'}
+          {mostrarPuesto ? etiquetaPuesto(subpedido.stall) : 'Pedido'}
         </h3>
         <span className="flex flex-wrap items-center gap-1">
-          <InsigniaEstadoPedido estado={subpedido.status} />
+          <EstadoBadge
+            entrada={{
+              tipo: 'subpedido',
+              estado: subpedido.status,
+              pago: subpedido.orderPaymentStatus ?? 'PAGADO',
+            }}
+          />
           {subpedidoReembolsado(subpedido) && <InsigniaEstadoPago estado="REEMBOLSADO" />}
         </span>
       </div>
@@ -78,13 +85,27 @@ export function CabeceraPedido({ pedido }: { pedido: Pedido }) {
   return (
     <div className="flex flex-col gap-1">
       <p className="flex flex-wrap items-center justify-between gap-2">
+        <span
+          data-testid="pedido-codigo"
+          className="font-mono text-lg font-extrabold tracking-wider"
+        >
+          {pedido.code}
+        </span>
+      </p>
+      <p className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm text-secundario">
           {fechaLima(pedido.createdAt)}
           {pedido.customerName ? ` · ${pedido.customerName}` : ''}
         </span>
         <span className="flex flex-wrap items-center gap-1">
-          <InsigniaEstadoPedido estado={pedido.status} />
-          <InsigniaEstadoPago estado={pedido.paymentStatus} />
+          <EstadoBadge
+            entrada={{
+              tipo: 'pedido',
+              estado: pedido.status,
+              pago: pedido.paymentStatus,
+              subpedidos: pedido.subOrders.map((x) => x.status),
+            }}
+          />
         </span>
       </p>
       {pedido.shippingCents > 0 && (

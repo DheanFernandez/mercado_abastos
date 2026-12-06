@@ -30,6 +30,10 @@ export const categories = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     name: text('name').notNull(),
+    // Spec 011: identificador legible único (URL del catálogo), imagen opcional y orden de aparición.
+    slug: text('slug').notNull(),
+    imageUrl: text('image_url'),
+    sortOrder: integer('sort_order').notNull().default(100),
     isActive: boolean('is_active').notNull().default(true),
     createdAt: ahora('created_at'),
     updatedAt: ahora('updated_at'),
@@ -39,6 +43,17 @@ export const categories = pgTable(
     check('categories_name_recortado', sql`${t.name} = btrim(${t.name})`),
     // FR-001: nombre único sin distinguir mayúsculas (los espacios extremos ya vienen recortados).
     uniqueIndex('categories_name_uidx').on(sql`lower(${t.name})`),
+    check(
+      'categories_slug_formato',
+      sql`char_length(${t.slug}) between 2 and 60 and ${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`,
+    ),
+    uniqueIndex('categories_slug_uidx').on(t.slug),
+    check(
+      'categories_image_url_longitud',
+      sql`${t.imageUrl} is null or char_length(${t.imageUrl}) <= 300`,
+    ),
+    check('categories_sort_order_rango', sql`${t.sortOrder} between 0 and 9999`),
+    index('categories_orden_idx').on(t.sortOrder, t.name),
   ],
 ).enableRLS();
 

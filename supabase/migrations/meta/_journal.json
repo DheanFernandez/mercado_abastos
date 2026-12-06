@@ -43,6 +43,13 @@
       "when": 1795994884473,
       "tag": "20261129232804_repartidor_entrega",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796442389444,
+      "tag": "20261205034629_rediseno_interfaz",
+      "breakpoints": true
     }
   ]
 }
