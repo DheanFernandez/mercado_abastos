@@ -14,5 +14,8 @@ registro desde el pie.
 | `apps/web/public/images/categorias/abarrotes.jpg`           | Categoría Abarrotes  | pendiente del usuario | pendiente del usuario | pendiente del usuario |
 | `apps/web/public/images/categorias/todas.jpg`               | Categoría «Todas»    | pendiente del usuario | pendiente del usuario | pendiente del usuario |
 | `apps/web/public/images/categorias/frutas-de-temporada.jpg` | Frutas de temporada  | pendiente del usuario | pendiente del usuario | pendiente del usuario |
+| `apps/web/public/images/categorias/verduras.jpg`            | Categoría Verduras   | pendiente del usuario | pendiente del usuario | pendiente del usuario |
 
 Si una imagen falta o no carga, el sitio muestra un fondo de color con un icono (nunca un icono roto).
+
+**Categorías sin imagen todavía:** `carnes` (`/images/categorias/carnes.jpg`) y `lacteos` (`/images/categorias/lacteos.jpg`). Mientras no existan, la tarjeta muestra el fondo de color con el icono de la categoría.
