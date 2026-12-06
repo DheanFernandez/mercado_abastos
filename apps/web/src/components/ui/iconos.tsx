@@ -76,3 +76,9 @@ export const IconoImprimir = (p: Props) => (
     <path d="M7 14h10v7H7z" />
   </Base>
 );
+export const IconoPapelera = (p: Props) => (
+  <Base {...p}>
+    <path d="M4 7h16M10 11v6M14 11v6" />
+    <path d="M6 7l1 13h10l1-13M9 7V4h6v3" />
+  </Base>
+);
