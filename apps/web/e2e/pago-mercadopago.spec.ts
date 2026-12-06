@@ -172,7 +172,8 @@ test('SC-001 carrito con 2 puestos → "Pagar con Mercado Pago" → resultado ap
   await cabeEnCelulares(cli, 'Resultado del pago');
   await cli.getByRole('link', { name: 'Ver mi pedido' }).click();
   await expect(cli.locator('[data-estado-pago="PAGADO"]').first()).toBeVisible();
-  await expect(cli.getByText('Incluye envío')).toBeVisible();
+  // La pantalla anterior (resultado del pago) queda oculta en el DOM: solo se cuenta lo visible.
+  await expect(cli.getByText('Incluye envío').filter({ visible: true })).toHaveCount(1);
   await expect(cli.getByRole('button', { name: 'Pagar con Mercado Pago' })).toHaveCount(0);
   await cabeEnCelulares(cli, 'Detalle del pedido pagado');
 

@@ -179,7 +179,12 @@ test('FR-017 el pedido sin pagar no ofrece cancelar puestos y la impresión del 
   await expect(cli.getByTestId('ticket-pin')).toBeVisible();
   await cli.emulateMedia({ media: 'print' });
   await expect(cli.getByTestId('ticket-codigo')).toBeVisible();
-  await expect(cli.getByTestId('cabecera')).toBeHidden();
-  await expect(cli.getByRole('link', { name: 'Ver mis pedidos' })).toBeHidden();
-  await expect(cli.getByRole('region', { name: /Subpedido de/ })).toBeHidden();
+  // Al imprimir solo queda visible el ticket (las pantallas anteriores quedan ocultas en el DOM: se cuenta lo visible).
+  await expect(cli.getByTestId('cabecera').filter({ visible: true })).toHaveCount(0);
+  await expect(
+    cli.getByRole('link', { name: 'Ver mis pedidos' }).filter({ visible: true }),
+  ).toHaveCount(0);
+  await expect(
+    cli.getByRole('region', { name: /Subpedido de/ }).filter({ visible: true }),
+  ).toHaveCount(0);
 });

@@ -153,17 +153,17 @@ description: 'Tareas de la spec 011: rediseño de la interfaz web y mejoras de a
 
 **Prueba independiente**: pagar con MP simulado y ver el ticket con `AYM-XXXXXX` y el PIN (oculto/mostrable) en < 1 min (e2e T074).
 
-- [ ] T069 [US3] `lib/pedidos/api.ts` y `lib/pagos/use-auto-verificar-pago.ts`: tipos con `code`, `times`, `sandbox`; conservar el polling existente tal cual. `app/(cliente)/pedidos/[orderId]/resultado-pago/page.tsx`: estados "Confirmando tu pago…", aprobado (Ticket), rechazado (mensaje + "Reintentar pago") y pendiente (mensaje + volver más tarde); regreso sin id → redirigir a `/pedidos`.
-- [ ] T070 [US3] `components/pedidos/ticket-pedido.tsx` sobre `ui/ticket.tsx`: "Pedido AYM-XXXXXX" en monoespaciada grande (`data-testid="ticket-codigo"`), badge "Pago aprobado", fecha (`formatearFecha`), entregar en, envío, total; PIN grande con "Mostrar/Ocultar PIN" (`aria-pressed`, `data-testid="ticket-pin"`, oculto por defecto) y el texto "Díselo al repartidor solo cuando recibas tu pedido"; badge "Modo de prueba · sin dinero real" cuando `sandbox`. El PIN solo se pide/renderiza para el cliente dueño.
-- [ ] T071 [P] [US3] `components/pedidos/progreso-puesto.tsx`: por subpedido `Stepper` Pagado → Preparando → Listo → Recogido → Entregado con la hora de cada paso (`orders.paid_at` y `times`), ítems, subtotal y `EstadoBadge`; subpedido cancelado/rechazado con su estado propio; "Cancelar este puesto" como botón secundario de peligro pequeño con `ModalConfirmar`, visible **solo** cuando la regla actual lo permite (misma condición que `components/pedidos/acciones-subpedido.tsx` hoy; no cambiar la regla).
-- [ ] T072 [US3] Reescribir `app/(cliente)/pedidos/[orderId]/page.tsx` en dos columnas (Ticket a la izquierda, "Lo que prepara cada puesto" a la derecha; una columna en móvil) con botones "Ver mis pedidos", "Seguir comprando" y "Guardar ticket" (`window.print()`; `@media print` de T036 deja solo `[data-ticket]`); pedido ajeno/inexistente sigue mostrando el 404 de hoy (RB-01).
-- [ ] T073 [P] [US3] Ajustar `e2e/pago-mercadopago.spec.ts` y `e2e/entrega-repartidor.spec.ts` a los selectores nuevos sin cambiar su verificación (el repartidor sigue sin ver el PIN).
-- [ ] T074 [US3] e2e `apps/web/e2e/rediseno-cliente.spec.ts` (**el flujo completo pedido por la spec**): inicio → categoría → catálogo ordenado → agregar → carrito (resumen con envío) → entrega → MP simulado (`playwright.pagos.config.ts`) → resultado muestra ticket con código `AYM-` y PIN de 4 dígitos en < 60 s → Mis pedidos muestra el código con **una sola** etiqueta (`etiqueta-estado` con count 1 por fila). Incluye `"Mostrar/Ocultar PIN"`, badge de modo de prueba y que "Cancelar este puesto" no aparece donde la regla no lo permite.
-- [ ] T075 [P] [US3] Prueba de impresión: `page.emulateMedia({ media: 'print' })` y comprobar que solo el ticket es visible.
+- [x] T069 [US3] `lib/pedidos/api.ts` y `lib/pagos/use-auto-verificar-pago.ts`: tipos con `code`, `times`, `sandbox`; conservar el polling existente tal cual. `app/(cliente)/pedidos/[orderId]/resultado-pago/page.tsx`: estados "Confirmando tu pago…", aprobado (Ticket), rechazado (mensaje + "Reintentar pago") y pendiente (mensaje + volver más tarde); regreso sin id → redirigir a `/pedidos`.
+- [x] T070 [US3] `components/pedidos/ticket-pedido.tsx` sobre `ui/ticket.tsx`: "Pedido AYM-XXXXXX" en monoespaciada grande (`data-testid="ticket-codigo"`), badge "Pago aprobado", fecha (`formatearFecha`), entregar en, envío, total; PIN grande con "Mostrar/Ocultar PIN" (`aria-pressed`, `data-testid="ticket-pin"`, oculto por defecto) y el texto "Díselo al repartidor solo cuando recibas tu pedido"; badge "Modo de prueba · sin dinero real" cuando `sandbox`. El PIN solo se pide/renderiza para el cliente dueño.
+- [x] T071 [P] [US3] `components/pedidos/progreso-puesto.tsx`: por subpedido `Stepper` Pagado → Preparando → Listo → Recogido → Entregado con la hora de cada paso (`orders.paid_at` y `times`), ítems, subtotal y `EstadoBadge`; subpedido cancelado/rechazado con su estado propio; "Cancelar este puesto" como botón secundario de peligro pequeño con `ModalConfirmar`, visible **solo** cuando la regla actual lo permite (misma condición que `components/pedidos/acciones-subpedido.tsx` hoy; no cambiar la regla).
+- [x] T072 [US3] Reescribir `app/(cliente)/pedidos/[orderId]/page.tsx` en dos columnas (Ticket a la izquierda, "Lo que prepara cada puesto" a la derecha; una columna en móvil) con botones "Ver mis pedidos", "Seguir comprando" y "Guardar ticket" (`window.print()`; `@media print` de T036 deja solo `[data-ticket]`); pedido ajeno/inexistente sigue mostrando el 404 de hoy (RB-01).
+- [x] T073 [P] [US3] Ajustar `e2e/pago-mercadopago.spec.ts` y `e2e/entrega-repartidor.spec.ts` a los selectores nuevos sin cambiar su verificación (el repartidor sigue sin ver el PIN).
+- [x] T074 [US3] e2e `apps/web/e2e/rediseno-cliente.spec.ts` (**el flujo completo pedido por la spec**): inicio → categoría → catálogo ordenado → agregar → carrito (resumen con envío) → entrega → MP simulado (`playwright.pagos.config.ts`) → resultado muestra ticket con código `AYM-` y PIN de 4 dígitos en < 60 s → Mis pedidos muestra el código con **una sola** etiqueta (`etiqueta-estado` con count 1 por fila). Incluye `"Mostrar/Ocultar PIN"`, badge de modo de prueba y que "Cancelar este puesto" no aparece donde la regla no lo permite.
+- [x] T075 [P] [US3] Prueba de impresión: `page.emulateMedia({ media: 'print' })` y comprobar que solo el ticket es visible.
 
 ### Punto de control
 
-- [ ] T076 Lint, typecheck, unitarias, integración y e2e en verde. Commit `feat(011): ticket de confirmación y progreso por puesto`. **Detenerse y esperar revisión.**
+- [x] T076 Lint, typecheck, unitarias, integración y e2e en verde. Commit `feat(011): ticket de confirmación y progreso por puesto`. **Detenerse y esperar revisión.**
 
 ---
 
@@ -173,13 +173,13 @@ description: 'Tareas de la spec 011: rediseño de la interfaz web y mejoras de a
 
 **Prueba independiente**: un pedido pagado aparece en "En curso" con código y exactamente una etiqueta; uno sin pagar muestra cuenta regresiva y "Pagar" en la misma fila.
 
-- [ ] T077 [P] [US4] `components/pedidos/fila-pedido.tsx` (código monoespaciado, fecha, n.º de puestos, **un** `EstadoBadge`, total, flecha; si `PENDIENTE_PAGO`: `components/pagos/contador-expiracion.tsx` + botón "Pagar" con `boton-pagar.tsx` en la misma fila; `data-testid="fila-pedido"`) y `lista-pedidos.tsx` con secciones "En curso" (no terminales según `estadoVisible().terminal`) y "Anteriores".
-- [ ] T078 [US4] Reescribir `app/(cliente)/pedidos/page.tsx` con esqueletos, estado vacío con enlace al catálogo, error con reintento y carga progresiva (cursor existente); quitar las tarjetas grandes y las dos etiquetas simultáneas.
-- [ ] T079 [P] [US4] e2e `apps/web/e2e/rediseno-mis-pedidos.spec.ts`: secciones, una etiqueta por fila (pagado, sin pagar, vencido, reembolsado, entregado), contador y "Pagar" en la fila, vacío con enlace, y que el código coincide con el del detalle.
+- [x] T077 [P] [US4] `components/pedidos/fila-pedido.tsx` (código monoespaciado, fecha, n.º de puestos, **un** `EstadoBadge`, total, flecha; si `PENDIENTE_PAGO`: `components/pagos/contador-expiracion.tsx` + botón "Pagar" con `boton-pagar.tsx` en la misma fila; `data-testid="fila-pedido"`) y `lista-pedidos.tsx` con secciones "En curso" (no terminales según `estadoVisible().terminal`) y "Anteriores".
+- [x] T078 [US4] Reescribir `app/(cliente)/pedidos/page.tsx` con esqueletos, estado vacío con enlace al catálogo, error con reintento y carga progresiva (cursor existente); quitar las tarjetas grandes y las dos etiquetas simultáneas.
+- [x] T079 [P] [US4] e2e `apps/web/e2e/rediseno-mis-pedidos.spec.ts`: secciones, una etiqueta por fila (pagado, sin pagar, vencido, reembolsado, entregado), contador y "Pagar" en la fila, vacío con enlace, y que el código coincide con el del detalle.
 
 ### Punto de control
 
-- [ ] T080 Lint, typecheck, unitarias, integración y e2e en verde. Commit `feat(011): mis pedidos con una sola etiqueta`. **Detenerse y esperar revisión.**
+- [x] T080 Lint, typecheck, unitarias, integración y e2e en verde. Commit `feat(011): mis pedidos con una sola etiqueta`. **Detenerse y esperar revisión.**
 
 ---
 

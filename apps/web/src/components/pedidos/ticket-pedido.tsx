@@ -56,7 +56,7 @@ export function TicketPedido({ pedido }: { pedido: Pedido }) {
     subpedidos: pedido.subOrders.map((s) => s.status),
   });
   return (
-    <Ticket titulo="Tu pedido">
+    <Ticket titulo="Comprobante">
       <div className="flex flex-col items-start gap-2">
         <span className="text-sm text-secundario">Código del pedido</span>
         <p
