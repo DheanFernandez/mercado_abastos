@@ -86,7 +86,7 @@ test('SC-003 inicio → categoría → orden → carrito con envío → Mercado 
   await expect(cli.getByTestId('carrito-contador')).toHaveText('2');
 
   // --- Carrito: el envío y el total se ven antes de continuar ---
-  await cli.goto('/carrito', { waitUntil: 'domcontentloaded' });
+  await cli.getByTestId('nav-carrito').click(); // navegación del cliente: no renueva la sesión de nuevo
   await expect(cli.getByTestId('tarjeta-puesto')).toHaveCount(2);
   await expect(cli.getByTestId('resumen-envio')).toHaveText('S/ 5.00');
   await expect(cli.getByTestId('resumen-total')).toHaveText(/^S\/ \d+\.\d{2}$/);

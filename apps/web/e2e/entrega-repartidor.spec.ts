@@ -93,6 +93,7 @@ async function pedidoPagadoYListo(e: EscenarioUi, cli: Page) {
   const detalle = await e.api.get(`/api/v1/me/orders/${items[0]!.id}`, cabecera(e.cliente.token));
   const pedido = (await detalle.json()) as {
     id: string;
+    code: string;
     subOrders: { id: string; stall: { stallId: string } }[];
   };
   await sim('pago', { pedidoId: pedido.id });
@@ -123,7 +124,7 @@ test('SC-003 repartidor: toma → recoge en 2 puestos → entrega con el PIN del
   const repartidor = await crearRepartidor(e.api);
   const cli = await paginaNueva(browser);
   const pedido = await pedidoPagadoYListo(e, cli);
-  const codigo = pedido.id.slice(-6).toUpperCase();
+  const codigo = pedido.code;
 
   // --- El cliente ve su PIN de 4 dígitos y su dirección en el detalle de su pedido ---
   await cli.goto(`/pedidos/${pedido.id}`, { waitUntil: 'domcontentloaded' });

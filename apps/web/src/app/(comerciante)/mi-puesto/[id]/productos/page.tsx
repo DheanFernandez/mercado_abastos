@@ -33,7 +33,7 @@ function FilaProducto({ puestoId, p }: { puestoId: string; p: ProductoResumen })
     <li>
       <Link
         href={`/mi-puesto/${encodeURIComponent(puestoId)}/productos/${encodeURIComponent(p.id)}`}
-        className="flex items-center gap-3 rounded-tarjeta border border-borde border-l-[3px] border-l-naranja shadow-tarjeta p-3"
+        className="flex items-center gap-3 rounded-tarjeta border border-borde bg-background shadow-sm p-3"
       >
         <MiniaturaProducto url={p.primaryImageUrl} alt={`Foto de ${p.name}`} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">

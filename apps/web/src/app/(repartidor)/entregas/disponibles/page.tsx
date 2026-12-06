@@ -3,7 +3,6 @@
 import type { PedidoDisponible } from '@mercado/shared';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { codigoCorto } from '@/components/entregas/tarjeta-entrega';
 import { Alerta, Boton, Cargando, Pantalla } from '@/components/ui/ui';
 import { formatoPrecio } from '@/lib/catalogo/precio';
 import { listarDisponibles, tomarPedido } from '@/lib/entregas/api';
@@ -22,11 +21,13 @@ function TarjetaDisponible({
   const [enviando, setEnviando] = useState(false);
   return (
     <section
-      aria-label={`Pedido ${codigoCorto(pedido.orderId)}`}
-      className="flex flex-col gap-2 rounded-tarjeta border border-borde border-l-[3px] border-l-verde shadow-tarjeta p-4"
+      aria-label={`Pedido ${pedido.code}`}
+      className="flex flex-col gap-2 rounded-tarjeta border border-borde bg-background shadow-sm p-4"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold">Pedido {codigoCorto(pedido.orderId)}</h2>
+        <h2 className="text-lg font-semibold">
+          Pedido <span className="font-mono tracking-wider">{pedido.code}</span>
+        </h2>
         <span className="font-semibold">Ganas {formatoPrecio(pedido.shippingCents)}</span>
       </div>
       <p className="text-sm text-secundario">Pagado {fechaLima(pedido.paidAt)}</p>
@@ -40,6 +41,7 @@ function TarjetaDisponible({
         ))}
       </ul>
       <Boton
+        className="h-12 w-full text-base"
         cargando={enviando}
         textoCargando="Tomando…"
         onClick={() => {

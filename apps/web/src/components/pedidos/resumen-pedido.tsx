@@ -30,7 +30,7 @@ export function ResumenSubpedido({
   return (
     <section
       aria-label={`Subpedido de ${subpedido.stall.name}`}
-      className="flex flex-col gap-2 rounded-tarjeta border border-borde border-l-[3px] border-l-verde shadow-tarjeta p-3"
+      className="flex flex-col gap-2 rounded-tarjeta border border-borde bg-background shadow-sm p-3"
       data-estado={subpedido.status}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -84,6 +84,14 @@ export function ResumenSubpedido({
 export function CabeceraPedido({ pedido }: { pedido: Pedido }) {
   return (
     <div className="flex flex-col gap-1">
+      <p className="flex flex-wrap items-center justify-between gap-2">
+        <span
+          data-testid="pedido-codigo"
+          className="font-mono text-lg font-extrabold tracking-wider"
+        >
+          {pedido.code}
+        </span>
+      </p>
       <p className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm text-secundario">
           {fechaLima(pedido.createdAt)}

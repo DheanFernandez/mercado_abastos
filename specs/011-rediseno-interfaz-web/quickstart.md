@@ -93,5 +93,5 @@ El slug de la migración se deriva del nombre, y un nombre corrupto produce un s
 `/health/ready`.
 **B7 (manual, no es código)**: en el panel de Mercado Pago Developers → tu aplicación, configurar el **nombre de la tienda/negocio** que
 se muestra en "te llevaremos a …", y comprobar con un pago de Sandbox que el botón "Volver al sitio" lleva a
-`https://ayacuchomarket.com/pedidos/<id>/resultado-pago`. En Render verificar `APP_WEB_URL=https://ayacuchomarket.com` (sin ruta).
+`https://ayacuchomarket.com/pedidos/<id>/resultado-pago`. En Render verificar `FRONT_URL_PAGO_RESULTADO=https://ayacuchomarket.com/pedidos` (la API añade `/<pedido>/resultado-pago`) y `APP_WEB_URL=https://ayacuchomarket.com` (sin ruta). **No se automatiza**: es un paso del panel de Mercado Pago, hecho por la persona responsable (decisión del usuario, 2026-12-06).
 Con `localhost` MP rechaza `auto_return` y no hay redirección automática: es lo esperado en desarrollo.

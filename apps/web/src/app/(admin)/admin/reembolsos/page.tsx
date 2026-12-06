@@ -58,7 +58,7 @@ function FilaReembolso({
   return (
     <li
       data-estado-reembolso={reembolso.estado}
-      className="flex flex-col gap-2 rounded-tarjeta border border-borde border-l-[3px] border-l-marca shadow-tarjeta p-3"
+      className="flex flex-col gap-2 rounded-tarjeta border border-borde bg-background shadow-sm p-3"
     >
       <p className="flex flex-wrap items-baseline justify-between gap-2 font-semibold">
         <span className="min-w-0 break-words">{TIPO[reembolso.tipo]}</span>

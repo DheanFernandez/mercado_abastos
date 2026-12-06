@@ -62,5 +62,5 @@ export const rechazarSubpedido = (subOrderId: string, motivo: string) =>
 export const marcarSubpedidoListo = (subOrderId: string) => transicion(subOrderId, 'ready');
 
 // Admin (solo lectura)
-export const listarTodosLosPedidos = (cursor?: string) =>
-  api<PaginaPedidos>(`/orders${pagina(cursor)}`);
+export const listarTodosLosPedidos = (cursor?: string, codigo?: string) =>
+  api<PaginaPedidos>(`/orders${pagina(cursor, { code: codigo })}`);

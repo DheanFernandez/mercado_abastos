@@ -28,6 +28,7 @@ export default defineConfig({
     'rediseno-carrito.spec.ts',
     'rediseno-cliente.spec.ts',
     'rediseno-mis-pedidos.spec.ts',
+    'rediseno-roles.spec.ts',
   ],
   outputDir: path.join(os.tmpdir(), 'mercado-playwright-pagos'),
   timeout: 120_000,

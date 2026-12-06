@@ -12,9 +12,6 @@ import { ApiError, mensajeDeError } from '@/lib/errores';
 import { fechaLima } from '@/lib/formato';
 import { etiquetaPuesto } from '@/lib/nombre-puesto';
 
-/** Código corto del pedido para decirlo en voz alta: los últimos 6 caracteres del id. */
-export const codigoCorto = (orderId: string): string => orderId.slice(-6).toUpperCase();
-
 /** "PIN incorrecto. Te quedan 3 intentos." */
 function mensajePin(e: unknown): string {
   if (e instanceof ApiError && e.codigo === 'PIN_INCORRECTO') {
@@ -80,12 +77,14 @@ export function TarjetaEntrega({
 
   return (
     <section
-      aria-label={`Pedido ${codigoCorto(entrega.orderId)}`}
+      aria-label={`Pedido ${entrega.code}`}
       data-estado={entrega.status}
-      className="flex flex-col gap-3 rounded-tarjeta border border-borde border-l-[3px] border-l-verde shadow-tarjeta p-4"
+      className="flex flex-col gap-3 rounded-tarjeta border border-borde bg-background shadow-sm p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">Pedido {codigoCorto(entrega.orderId)}</h2>
+        <h2 className="text-lg font-semibold">
+          Pedido <span className="font-mono tracking-wider">{entrega.code}</span>
+        </h2>
         <EstadoBadge entrada={{ tipo: 'pedido', estado: entrega.status, pago: 'PAGADO' }} />
       </div>
       <p className="flex flex-wrap justify-between gap-2 text-sm text-secundario">
@@ -113,7 +112,7 @@ export function TarjetaEntrega({
           <li
             key={stop.subOrderId}
             data-estado={stop.status}
-            className="flex flex-col gap-2 rounded-tarjeta border border-borde border-l-[3px] border-l-verde shadow-tarjeta p-3"
+            className="flex flex-col gap-2 rounded-tarjeta border border-borde bg-background shadow-sm p-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-semibold break-words">
@@ -135,6 +134,7 @@ export function TarjetaEntrega({
             </p>
             {stop.canPickup && (
               <Boton
+                className="h-12 w-full text-base"
                 cargando={enCurso === stop.subOrderId}
                 textoCargando="Registrando…"
                 disabled={enCurso !== null}
@@ -171,6 +171,7 @@ export function TarjetaEntrega({
             ayuda={`El cliente lo ve en su pedido. Te quedan ${entrega.attemptsLeft} intentos.`}
           />
           <Boton
+            className="h-12 w-full text-base"
             cargando={enCurso === 'entregar'}
             textoCargando="Entregando…"
             disabled={enCurso !== null}

@@ -134,7 +134,7 @@ test.describe.serial('mercado (spec 002) a 375 px', () => {
     await expect(comerciante.getByRole('heading', { name: 'Mi tienda' })).toBeVisible();
     await cabeEnCelulares(comerciante, 'Mi tienda');
 
-    await comerciante.getByLabel('Nombre de la tienda').fill(`Tienda e2e ${u}`);
+    await comerciante.getByLabel('Nombre comercial del puesto').fill(`Tienda e2e ${u}`);
     await comerciante.getByLabel('Descripción (opcional)').fill('Carnes y menudencia');
     // Lunes de 06:00 a 14:00 (valores por defecto al desmarcar "Cerrado").
     await comerciante.getByLabel('Cerrado').first().uncheck();
@@ -180,7 +180,7 @@ test.describe.serial('mercado (spec 002) a 375 px', () => {
     for (const boton of ['Guardar tienda', 'Abrir tienda', 'Cerrar tienda']) {
       await expect(comerciante.getByRole('button', { name: boton })).toHaveCount(0);
     }
-    await expect(comerciante.getByLabel('Nombre de la tienda')).toHaveCount(0);
+    await expect(comerciante.getByLabel('Nombre comercial del puesto')).toHaveCount(0);
     await cabeEnCelulares(comerciante, 'Mi tienda suspendida');
   });
 });

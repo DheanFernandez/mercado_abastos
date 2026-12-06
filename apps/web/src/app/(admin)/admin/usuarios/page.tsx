@@ -86,7 +86,7 @@ export default function PaginaUsuarios() {
               <li key={u.id}>
                 <Link
                   href={`/admin/usuarios/${u.id}`}
-                  className="flex flex-col gap-1 rounded-tarjeta border border-borde border-l-[3px] border-l-marca shadow-tarjeta p-3"
+                  className="flex flex-col gap-1 rounded-tarjeta border border-borde bg-background shadow-sm p-3"
                 >
                   <span className="font-semibold">{u.name}</span>
                   <span className="break-all text-sm text-secundario">{u.email}</span>
