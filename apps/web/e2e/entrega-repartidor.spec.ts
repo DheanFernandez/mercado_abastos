@@ -9,6 +9,7 @@ import { ADMIN, ingresar } from './helpers';
 import {
   CLAVE,
   DIRECCION,
+  botonPagarEntrega,
   cabeEnCelulares,
   crearRepartidor,
   lineaGuardada,
@@ -79,12 +80,12 @@ async function pedidoPagadoYListo(e: EscenarioUi, cli: Page) {
   ]);
   await entrar(cli, e.cliente.email, CLAVE);
   await cli.goto('/carrito', { waitUntil: 'domcontentloaded' });
-  await cli.getByRole('button', { name: 'Confirmar pedido' }).click();
+  await cli.getByRole('button', { name: 'Continuar' }).click();
   // La dirección y referencia es obligatoria: sin ella no se confirma.
-  await cli.getByRole('button', { name: 'Sí, confirmar' }).click();
+  await botonPagarEntrega(cli).click();
   await expect(cli.getByText(/Escribe tu dirección y una referencia/)).toBeVisible();
   await cli.getByLabel('Dirección y referencia').fill(DIRECCION);
-  await cli.getByRole('button', { name: 'Sí, confirmar' }).click();
+  await botonPagarEntrega(cli).click();
   await cli.waitForURL(/sandbox\.mercadopago\.com\.pe/);
 
   const lista = await e.api.get('/api/v1/me/orders', cabecera(e.cliente.token));

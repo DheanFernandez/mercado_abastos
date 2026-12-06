@@ -13,6 +13,10 @@ import { ADMIN, celular, enlaceDelBuzon, unico } from './helpers';
 export const CLAVE = 'clave-e2e-pedidos-1';
 /** Dirección y referencia de entrega que se escribe al confirmar el pedido (spec 009). */
 export const DIRECCION = 'Jr. Los Olivos 123, casa verde';
+
+/** «Pagar con Mercado Pago · S/ X» del paso Entrega del carrito (spec 011): el monto va en el nombre del botón. */
+export const botonPagarEntrega = (page: Page) =>
+  page.getByRole('button', { name: /^Pagar con Mercado Pago/ });
 const WEB = process.env.WEB_URL ?? 'http://localhost:3000';
 
 export interface Sesion {

@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { ingresar, sinHmr } from './helpers';
 import {
   CLAVE,
+  botonPagarEntrega,
   lineaGuardada,
   pedidosDelCliente,
   precargarCarrito,
@@ -53,12 +54,12 @@ test('SC-001 pedido en 3 toques desde el carrito', async ({ browser }) => {
     );
   });
   await page.goto('/carrito', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByTestId('total-carrito')).toHaveText('S/ 5.75'); // 1,75 + 4,00
+  await expect(page.getByTestId('resumen-subtotal')).toHaveText('S/ 5.75'); // 1,75 + 4,00
 
   // Toque 1 → toque 2 → se ve el pedido (sin tocar nada más ni escribir datos).
-  await page.getByRole('button', { name: 'Confirmar pedido' }).click();
+  await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByLabel('Dirección y referencia').fill(DIRECCION);
-  await page.getByRole('button', { name: 'Sí, confirmar' }).click();
+  await botonPagarEntrega(page).click();
   await expect(page).toHaveURL(/\/pedidos\/[0-9a-f-]{36}$/);
   await expect(page.getByRole('heading', { name: 'Tu pedido' })).toBeVisible();
   await expect(page.getByText('S/ 5.75').first()).toBeVisible();

@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { ADMIN, abrirMenu, ingresar, sinHmr, irA } from './helpers';
 import {
   CLAVE,
+  botonPagarEntrega,
   cabeEnCelulares,
   captura,
   contarToques,
@@ -83,39 +84,42 @@ test('SC-009 tienda → carrito con 2 puestos → pedido → el comerciante acep
   // --- Carrito: dos puestos, −/+ de 0,25 kg, subtotales y total en soles ---
   await expect(cli.getByTestId('carrito-contador')).toHaveText('2');
   await cli.getByTestId('nav-carrito').click();
-  await expect(cli.getByRole('heading', { name: 'Tu carrito' })).toBeVisible();
-  await expect(cli.getByTestId('subtotal-puesto')).toHaveCount(2);
+  await expect(cli.getByRole('heading', { name: 'Mi carrito' })).toBeVisible();
+  await expect(cli.getByTestId('tarjeta-puesto')).toHaveCount(2);
   await cli.getByRole('button', { name: `Agregar 0,25 kg de ${e.platano.nombre}` }).click();
   await expect(cli.getByText('0,50 kg')).toBeVisible();
-  await expect(cli.getByTestId('subtotal-puesto').first()).toHaveText('S/ 1.75');
-  await expect(cli.getByTestId('subtotal-puesto').last()).toHaveText('S/ 4.00');
-  await expect(cli.getByTestId('total-carrito')).toHaveText('S/ 5.75');
+  // Sin sesión no hay cotización: el envío y el total se ven al ingresar.
+  await expect(cli.getByTestId('resumen-total')).toHaveText('—');
 
   // El carrito sobrevive a recargar la página.
   await cli.reload({ waitUntil: 'domcontentloaded' });
-  await expect(cli.getByTestId('subtotal-puesto')).toHaveCount(2);
-  await expect(cli.getByTestId('total-carrito')).toHaveText('S/ 5.75');
+  await expect(cli.getByTestId('tarjeta-puesto')).toHaveCount(2);
+  await expect(cli.getByText('0,50 kg')).toBeVisible();
 
-  // --- Sin sesión, confirmar lleva a ingresar y vuelve con el carrito intacto ---
-  await cli.getByRole('link', { name: 'Ingresar para confirmar' }).click();
+  // --- Sin sesión, continuar lleva a ingresar y vuelve con el carrito intacto ---
+  await cli.getByRole('link', { name: 'Ingresar para continuar' }).click();
   await expect(cli.getByRole('heading', { name: 'Ingresar' })).toBeVisible();
   await cli.getByLabel('Email').filter({ visible: true }).fill(e.cliente.email);
   await cli.getByLabel('Contraseña', { exact: true }).filter({ visible: true }).fill(CLAVE);
   await cli.getByRole('button', { name: 'Ingresar' }).click();
   // Solo la ruta: la URL de ingreso (`/ingresar?siguiente=/carrito`) también termina en «/carrito».
   await expect(cli).toHaveURL((url) => url.pathname === '/carrito');
-  await expect(cli.getByRole('heading', { name: 'Tu carrito' })).toBeVisible();
-  await expect(cli.getByTestId('total-carrito')).toHaveText('S/ 5.75');
-  await expect(cli.getByTestId('subtotal-puesto')).toHaveCount(2);
+  await expect(cli.getByRole('heading', { name: 'Mi carrito' })).toBeVisible();
+  await expect(cli.getByTestId('resumen-subtotal')).toHaveText('S/ 5.75');
+  await expect(cli.getByTestId('subtotal-puesto').first()).toHaveText('S/ 1.75');
+  await expect(cli.getByTestId('subtotal-puesto').last()).toHaveText('S/ 4.00');
   await cabeEnCelulares(cli, 'Carrito');
   await captura(cli, '05-carrito');
 
   // --- Confirmar: dos toques y se ve el pedido ---
-  await cli.getByRole('button', { name: 'Confirmar pedido' }).click();
-  await expect(cli.getByText('Vas a pedir en 2 puestos por un total de S/ 5.75.')).toBeVisible();
+  await cli.getByRole('button', { name: 'Continuar' }).click();
+  await expect(cli.getByRole('heading', { name: 'Entrega' })).toBeVisible();
+  await expect(cli.getByTestId('resumen-productos')).toHaveText('2');
+  await expect(cli.getByTestId('resumen-puestos')).toHaveText('2');
+  await expect(cli.getByTestId('resumen-subtotal')).toHaveText('S/ 5.75');
   await captura(cli, '06-confirmar');
   await cli.getByLabel('Dirección y referencia').fill(DIRECCION);
-  await cli.getByRole('button', { name: 'Sí, confirmar' }).click();
+  await botonPagarEntrega(cli).click();
   await expect(cli).toHaveURL(/\/pedidos\/[0-9a-f-]{36}$/);
   await expect(cli.getByRole('heading', { name: 'Tu pedido' })).toBeVisible();
   // SC-002: la compra de 2 puestos, desde abrir la tienda hasta el pedido creado, tarda menos de 3 minutos.
@@ -216,12 +220,10 @@ test('un producto sin stock suficiente muestra el 409 con los productos afectado
   await ingresar(cli, e.cliente.email, CLAVE);
   await expect(cli).toHaveURL(/\/perfil$/);
   await cli.goto('/carrito', { waitUntil: 'domcontentloaded' });
-  await expect(cli.getByTestId('total-carrito')).toHaveText('S/ 4.88');
 
-  // El servidor recalcula y responde 409; solo el mango queda marcado.
-  await cli.getByRole('button', { name: 'Confirmar pedido' }).click();
-  await cli.getByLabel('Dirección y referencia').fill(DIRECCION);
-  await cli.getByRole('button', { name: 'Sí, confirmar' }).click();
+  // La cotización del servidor responde 409 (hay 0,500 kg): solo el mango queda marcado y no se puede continuar.
+  await expect(cli.getByRole('button', { name: 'Continuar' })).toBeDisabled();
+  await expect(cli.getByTestId('resumen-total')).toHaveText('—');
   const filaMango = cli.locator(`li[data-producto="${e.mango.id}"]`);
   await expect(filaMango).toHaveAttribute('data-afectado', 'true');
   await expect(filaMango.getByText(/Solo hay 0,50 kg disponible/)).toBeVisible();
@@ -242,7 +244,8 @@ test('un producto sin stock suficiente muestra el 409 con los productos afectado
   await menos.click();
   await expect(filaMango).not.toHaveAttribute('data-afectado', 'true');
   await menos.click();
-  await expect(cli.getByTestId('total-carrito')).toHaveText('S/ 2.88');
+  await expect(cli.getByTestId('resumen-subtotal')).toHaveText('S/ 2.88');
+  await expect(cli.getByRole('button', { name: 'Continuar' })).toBeEnabled();
 
   // Mientras se envía, el botón de confirmar queda deshabilitado y solo sale una petición.
   let peticiones = 0;
@@ -253,9 +256,9 @@ test('un producto sin stock suficiente muestra el 409 con los productos afectado
     }
     await route.continue();
   });
-  await cli.getByRole('button', { name: 'Confirmar pedido' }).click();
+  await cli.getByRole('button', { name: 'Continuar' }).click();
   await cli.getByLabel('Dirección y referencia').fill(DIRECCION);
-  await cli.getByRole('button', { name: 'Sí, confirmar' }).click();
+  await botonPagarEntrega(cli).click();
   await expect(cli.getByRole('button', { name: 'Enviando pedido…' })).toBeDisabled();
   await expect(cli).toHaveURL(/\/pedidos\/[0-9a-f-]{36}$/);
   expect(peticiones).toBe(1);
