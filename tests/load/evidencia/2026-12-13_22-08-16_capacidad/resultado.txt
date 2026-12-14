@@ -1,0 +1,1747 @@
+=== capacidad · INICIO 2026-12-13 22:08:24 ===
+$ K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_EXPORT=tests/load/evidencia/2026-12-13_22-08-16_capacidad/reporte.html K6_WEB_DASHBOARD_OPEN=false k6 run -e BASE_URL=http://localhost:4100 -e EVIDENCIA_DIR=tests/load/evidencia/2026-12-13_22-08-16_capacidad --out csv=tests/load/evidencia/2026-12-13_22-08-16_capacidad/metricas.csv tests/load/capacidad.js
+
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: tests/load/capacidad.js
+ web dashboard: http://127.0.0.1:5665
+        output: csv (tests/load/evidencia/2026-12-13_22-08-16_capacidad/metricas.csv)
+
+     scenarios: (100.00%) 5 scenarios, 2500 max VUs, 5m5s max duration (incl. graceful stop):
+              * e100: 100.00 iterations/s for 1m0s (maxVUs: 50-200, gracefulStop: 5s)
+              * e300: 300.00 iterations/s for 1m0s (maxVUs: 100-300, startTime: 1m0s, gracefulStop: 5s)
+              * e600: 600.00 iterations/s for 1m0s (maxVUs: 200-600, startTime: 2m0s, gracefulStop: 5s)
+              * e1000: 1000.00 iterations/s for 1m0s (maxVUs: 334-1000, startTime: 3m0s, gracefulStop: 5s)
+              * e1500: 1500.00 iterations/s for 1m0s (maxVUs: 500-1500, startTime: 4m0s, gracefulStop: 5s)
+
+
+running (0m00.7s), 0001/0834 VUs, 58 complete and 0 interrupted iterations
+e100    [   1% ] 001/050 VUs  0m00.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m59.4s      
+e600  • [   0% ] waiting      1m59.4s      
+e1000 • [   0% ] waiting      2m59.4s      
+e1500 • [   0% ] waiting      3m59.4s      
+
+running (0m01.7s), 0001/0834 VUs, 158 complete and 0 interrupted iterations
+e100    [   3% ] 001/050 VUs  0m01.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m58.4s      
+e600  • [   0% ] waiting      1m58.4s      
+e1000 • [   0% ] waiting      2m58.4s      
+e1500 • [   0% ] waiting      3m58.4s      
+
+running (0m02.7s), 0001/0834 VUs, 258 complete and 0 interrupted iterations
+e100    [   4% ] 001/050 VUs  0m02.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m57.4s      
+e600  • [   0% ] waiting      1m57.4s      
+e1000 • [   0% ] waiting      2m57.4s      
+e1500 • [   0% ] waiting      3m57.4s      
+
+running (0m03.7s), 0004/0834 VUs, 356 complete and 0 interrupted iterations
+e100    [   6% ] 004/050 VUs  0m03.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m56.4s      
+e600  • [   0% ] waiting      1m56.4s      
+e1000 • [   0% ] waiting      2m56.4s      
+e1500 • [   0% ] waiting      3m56.4s      
+
+running (0m04.7s), 0000/0834 VUs, 459 complete and 0 interrupted iterations
+e100    [   8% ] 000/050 VUs  0m04.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m55.4s      
+e600  • [   0% ] waiting      1m55.4s      
+e1000 • [   0% ] waiting      2m55.4s      
+e1500 • [   0% ] waiting      3m55.4s      
+
+running (0m05.7s), 0000/0834 VUs, 559 complete and 0 interrupted iterations
+e100    [   9% ] 000/050 VUs  0m05.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m54.4s      
+e600  • [   0% ] waiting      1m54.4s      
+e1000 • [   0% ] waiting      2m54.4s      
+e1500 • [   0% ] waiting      3m54.4s      
+
+running (0m06.7s), 0001/0834 VUs, 658 complete and 0 interrupted iterations
+e100    [  11% ] 001/050 VUs  0m06.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m53.4s      
+e600  • [   0% ] waiting      1m53.4s      
+e1000 • [   0% ] waiting      2m53.4s      
+e1500 • [   0% ] waiting      3m53.4s      
+
+running (0m07.7s), 0001/0834 VUs, 758 complete and 0 interrupted iterations
+e100    [  13% ] 001/050 VUs  0m07.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m52.4s      
+e600  • [   0% ] waiting      1m52.4s      
+e1000 • [   0% ] waiting      2m52.4s      
+e1500 • [   0% ] waiting      3m52.4s      
+
+running (0m08.7s), 0000/0834 VUs, 859 complete and 0 interrupted iterations
+e100    [  14% ] 000/050 VUs  0m08.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m51.4s      
+e600  • [   0% ] waiting      1m51.4s      
+e1000 • [   0% ] waiting      2m51.4s      
+e1500 • [   0% ] waiting      3m51.4s      
+
+running (0m09.7s), 0001/0834 VUs, 958 complete and 0 interrupted iterations
+e100    [  16% ] 001/050 VUs  0m09.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m50.4s      
+e600  • [   0% ] waiting      1m50.4s      
+e1000 • [   0% ] waiting      2m50.4s      
+e1500 • [   0% ] waiting      3m50.4s      
+
+running (0m10.7s), 0000/0834 VUs, 1059 complete and 0 interrupted iterations
+e100    [  18% ] 000/050 VUs  0m10.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m49.4s      
+e600  • [   0% ] waiting      1m49.4s      
+e1000 • [   0% ] waiting      2m49.4s      
+e1500 • [   0% ] waiting      3m49.4s      
+
+running (0m11.7s), 0001/0834 VUs, 1158 complete and 0 interrupted iterations
+e100    [  19% ] 001/050 VUs  0m11.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m48.4s      
+e600  • [   0% ] waiting      1m48.4s      
+e1000 • [   0% ] waiting      2m48.4s      
+e1500 • [   0% ] waiting      3m48.4s      
+
+running (0m12.7s), 0001/0834 VUs, 1258 complete and 0 interrupted iterations
+e100    [  21% ] 001/050 VUs  0m12.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m47.4s      
+e600  • [   0% ] waiting      1m47.4s      
+e1000 • [   0% ] waiting      2m47.4s      
+e1500 • [   0% ] waiting      3m47.4s      
+
+running (0m13.7s), 0002/0834 VUs, 1358 complete and 0 interrupted iterations
+e100    [  23% ] 002/050 VUs  0m13.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m46.4s      
+e600  • [   0% ] waiting      1m46.4s      
+e1000 • [   0% ] waiting      2m46.4s      
+e1500 • [   0% ] waiting      3m46.4s      
+
+running (0m14.7s), 0002/0834 VUs, 1457 complete and 0 interrupted iterations
+e100    [  24% ] 002/050 VUs  0m14.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m45.4s      
+e600  • [   0% ] waiting      1m45.4s      
+e1000 • [   0% ] waiting      2m45.4s      
+e1500 • [   0% ] waiting      3m45.4s      
+
+running (0m15.7s), 0001/0834 VUs, 1558 complete and 0 interrupted iterations
+e100    [  26% ] 001/050 VUs  0m15.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m44.4s      
+e600  • [   0% ] waiting      1m44.4s      
+e1000 • [   0% ] waiting      2m44.4s      
+e1500 • [   0% ] waiting      3m44.4s      
+
+running (0m16.7s), 0001/0834 VUs, 1658 complete and 0 interrupted iterations
+e100    [  28% ] 001/050 VUs  0m16.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m43.4s      
+e600  • [   0% ] waiting      1m43.4s      
+e1000 • [   0% ] waiting      2m43.4s      
+e1500 • [   0% ] waiting      3m43.4s      
+
+running (0m17.7s), 0001/0834 VUs, 1758 complete and 0 interrupted iterations
+e100    [  29% ] 001/050 VUs  0m17.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m42.4s      
+e600  • [   0% ] waiting      1m42.4s      
+e1000 • [   0% ] waiting      2m42.4s      
+e1500 • [   0% ] waiting      3m42.4s      
+
+running (0m18.7s), 0001/0834 VUs, 1858 complete and 0 interrupted iterations
+e100    [  31% ] 001/050 VUs  0m18.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m41.4s      
+e600  • [   0% ] waiting      1m41.4s      
+e1000 • [   0% ] waiting      2m41.4s      
+e1500 • [   0% ] waiting      3m41.4s      
+
+running (0m19.7s), 0002/0834 VUs, 1957 complete and 0 interrupted iterations
+e100    [  33% ] 002/050 VUs  0m19.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m40.4s      
+e600  • [   0% ] waiting      1m40.4s      
+e1000 • [   0% ] waiting      2m40.4s      
+e1500 • [   0% ] waiting      3m40.4s      
+
+running (0m20.7s), 0001/0834 VUs, 2058 complete and 0 interrupted iterations
+e100    [  34% ] 001/050 VUs  0m20.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m39.4s      
+e600  • [   0% ] waiting      1m39.4s      
+e1000 • [   0% ] waiting      2m39.4s      
+e1500 • [   0% ] waiting      3m39.4s      
+
+running (0m21.7s), 0000/0834 VUs, 2159 complete and 0 interrupted iterations
+e100    [  36% ] 000/050 VUs  0m21.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m38.4s      
+e600  • [   0% ] waiting      1m38.4s      
+e1000 • [   0% ] waiting      2m38.4s      
+e1500 • [   0% ] waiting      3m38.4s      
+
+running (0m22.7s), 0000/0834 VUs, 2259 complete and 0 interrupted iterations
+e100    [  38% ] 000/050 VUs  0m22.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m37.4s      
+e600  • [   0% ] waiting      1m37.4s      
+e1000 • [   0% ] waiting      2m37.4s      
+e1500 • [   0% ] waiting      3m37.4s      
+
+running (0m23.7s), 0001/0834 VUs, 2358 complete and 0 interrupted iterations
+e100    [  39% ] 001/050 VUs  0m23.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m36.4s      
+e600  • [   0% ] waiting      1m36.4s      
+e1000 • [   0% ] waiting      2m36.4s      
+e1500 • [   0% ] waiting      3m36.4s      
+
+running (0m24.7s), 0000/0834 VUs, 2459 complete and 0 interrupted iterations
+e100    [  41% ] 000/050 VUs  0m24.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m35.4s      
+e600  • [   0% ] waiting      1m35.4s      
+e1000 • [   0% ] waiting      2m35.4s      
+e1500 • [   0% ] waiting      3m35.4s      
+
+running (0m25.7s), 0001/0834 VUs, 2558 complete and 0 interrupted iterations
+e100    [  43% ] 001/050 VUs  0m25.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m34.4s      
+e600  • [   0% ] waiting      1m34.4s      
+e1000 • [   0% ] waiting      2m34.4s      
+e1500 • [   0% ] waiting      3m34.4s      
+
+running (0m26.7s), 0002/0834 VUs, 2658 complete and 0 interrupted iterations
+e100    [  44% ] 002/050 VUs  0m26.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m33.4s      
+e600  • [   0% ] waiting      1m33.4s      
+e1000 • [   0% ] waiting      2m33.4s      
+e1500 • [   0% ] waiting      3m33.4s      
+
+running (0m27.7s), 0001/0834 VUs, 2758 complete and 0 interrupted iterations
+e100    [  46% ] 001/050 VUs  0m27.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m32.4s      
+e600  • [   0% ] waiting      1m32.4s      
+e1000 • [   0% ] waiting      2m32.4s      
+e1500 • [   0% ] waiting      3m32.4s      
+
+running (0m28.7s), 0000/0834 VUs, 2859 complete and 0 interrupted iterations
+e100    [  48% ] 000/050 VUs  0m28.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m31.4s      
+e600  • [   0% ] waiting      1m31.4s      
+e1000 • [   0% ] waiting      2m31.4s      
+e1500 • [   0% ] waiting      3m31.4s      
+
+running (0m29.7s), 0002/0834 VUs, 2957 complete and 0 interrupted iterations
+e100    [  49% ] 002/050 VUs  0m29.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m30.4s      
+e600  • [   0% ] waiting      1m30.4s      
+e1000 • [   0% ] waiting      2m30.4s      
+e1500 • [   0% ] waiting      3m30.4s      
+
+running (0m30.7s), 0001/0834 VUs, 3058 complete and 0 interrupted iterations
+e100    [  51% ] 001/050 VUs  0m30.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m29.4s      
+e600  • [   0% ] waiting      1m29.4s      
+e1000 • [   0% ] waiting      2m29.4s      
+e1500 • [   0% ] waiting      3m29.4s      
+
+running (0m31.7s), 0001/0834 VUs, 3158 complete and 0 interrupted iterations
+e100    [  53% ] 001/050 VUs  0m31.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m28.4s      
+e600  • [   0% ] waiting      1m28.4s      
+e1000 • [   0% ] waiting      2m28.4s      
+e1500 • [   0% ] waiting      3m28.4s      
+
+running (0m32.7s), 0001/0834 VUs, 3258 complete and 0 interrupted iterations
+e100    [  54% ] 001/050 VUs  0m32.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m27.4s      
+e600  • [   0% ] waiting      1m27.4s      
+e1000 • [   0% ] waiting      2m27.4s      
+e1500 • [   0% ] waiting      3m27.4s      
+
+running (0m33.7s), 0000/0834 VUs, 3359 complete and 0 interrupted iterations
+e100    [  56% ] 000/050 VUs  0m33.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m26.4s      
+e600  • [   0% ] waiting      1m26.4s      
+e1000 • [   0% ] waiting      2m26.4s      
+e1500 • [   0% ] waiting      3m26.4s      
+
+running (0m34.7s), 0001/0834 VUs, 3458 complete and 0 interrupted iterations
+e100    [  58% ] 001/050 VUs  0m34.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m25.4s      
+e600  • [   0% ] waiting      1m25.4s      
+e1000 • [   0% ] waiting      2m25.4s      
+e1500 • [   0% ] waiting      3m25.4s      
+
+running (0m35.7s), 0001/0834 VUs, 3558 complete and 0 interrupted iterations
+e100    [  59% ] 001/050 VUs  0m35.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m24.4s      
+e600  • [   0% ] waiting      1m24.4s      
+e1000 • [   0% ] waiting      2m24.4s      
+e1500 • [   0% ] waiting      3m24.4s      
+
+running (0m36.7s), 0000/0834 VUs, 3659 complete and 0 interrupted iterations
+e100    [  61% ] 000/050 VUs  0m36.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m23.4s      
+e600  • [   0% ] waiting      1m23.4s      
+e1000 • [   0% ] waiting      2m23.4s      
+e1500 • [   0% ] waiting      3m23.4s      
+
+running (0m37.7s), 0000/0834 VUs, 3759 complete and 0 interrupted iterations
+e100    [  63% ] 000/050 VUs  0m37.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m22.4s      
+e600  • [   0% ] waiting      1m22.4s      
+e1000 • [   0% ] waiting      2m22.4s      
+e1500 • [   0% ] waiting      3m22.4s      
+
+running (0m38.7s), 0000/0834 VUs, 3859 complete and 0 interrupted iterations
+e100    [  64% ] 000/050 VUs  0m38.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m21.4s      
+e600  • [   0% ] waiting      1m21.4s      
+e1000 • [   0% ] waiting      2m21.4s      
+e1500 • [   0% ] waiting      3m21.4s      
+
+running (0m39.7s), 0001/0834 VUs, 3958 complete and 0 interrupted iterations
+e100    [  66% ] 001/050 VUs  0m39.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m20.4s      
+e600  • [   0% ] waiting      1m20.4s      
+e1000 • [   0% ] waiting      2m20.4s      
+e1500 • [   0% ] waiting      3m20.4s      
+
+running (0m40.7s), 0000/0834 VUs, 4059 complete and 0 interrupted iterations
+e100    [  68% ] 000/050 VUs  0m40.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m19.4s      
+e600  • [   0% ] waiting      1m19.4s      
+e1000 • [   0% ] waiting      2m19.4s      
+e1500 • [   0% ] waiting      3m19.4s      
+
+running (0m41.7s), 0000/0834 VUs, 4159 complete and 0 interrupted iterations
+e100    [  69% ] 000/050 VUs  0m41.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m18.4s      
+e600  • [   0% ] waiting      1m18.4s      
+e1000 • [   0% ] waiting      2m18.4s      
+e1500 • [   0% ] waiting      3m18.4s      
+
+running (0m42.7s), 0001/0834 VUs, 4258 complete and 0 interrupted iterations
+e100    [  71% ] 001/050 VUs  0m42.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m17.4s      
+e600  • [   0% ] waiting      1m17.4s      
+e1000 • [   0% ] waiting      2m17.4s      
+e1500 • [   0% ] waiting      3m17.4s      
+
+running (0m43.7s), 0001/0834 VUs, 4358 complete and 0 interrupted iterations
+e100    [  73% ] 001/050 VUs  0m43.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m16.4s      
+e600  • [   0% ] waiting      1m16.4s      
+e1000 • [   0% ] waiting      2m16.4s      
+e1500 • [   0% ] waiting      3m16.4s      
+
+running (0m44.7s), 0003/0834 VUs, 4456 complete and 0 interrupted iterations
+e100    [  74% ] 003/050 VUs  0m44.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m15.4s      
+e600  • [   0% ] waiting      1m15.4s      
+e1000 • [   0% ] waiting      2m15.4s      
+e1500 • [   0% ] waiting      3m15.4s      
+
+running (0m45.7s), 0001/0834 VUs, 4558 complete and 0 interrupted iterations
+e100    [  76% ] 001/050 VUs  0m45.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m14.4s      
+e600  • [   0% ] waiting      1m14.4s      
+e1000 • [   0% ] waiting      2m14.4s      
+e1500 • [   0% ] waiting      3m14.4s      
+
+running (0m46.7s), 0001/0834 VUs, 4658 complete and 0 interrupted iterations
+e100    [  78% ] 001/050 VUs  0m46.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m13.4s      
+e600  • [   0% ] waiting      1m13.4s      
+e1000 • [   0% ] waiting      2m13.4s      
+e1500 • [   0% ] waiting      3m13.4s      
+
+running (0m47.7s), 0001/0834 VUs, 4758 complete and 0 interrupted iterations
+e100    [  79% ] 001/050 VUs  0m47.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m12.4s      
+e600  • [   0% ] waiting      1m12.4s      
+e1000 • [   0% ] waiting      2m12.4s      
+e1500 • [   0% ] waiting      3m12.4s      
+
+running (0m48.7s), 0001/0834 VUs, 4858 complete and 0 interrupted iterations
+e100    [  81% ] 001/050 VUs  0m48.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m11.4s      
+e600  • [   0% ] waiting      1m11.4s      
+e1000 • [   0% ] waiting      2m11.4s      
+e1500 • [   0% ] waiting      3m11.4s      
+
+running (0m49.7s), 0000/0834 VUs, 4959 complete and 0 interrupted iterations
+e100    [  83% ] 000/050 VUs  0m49.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m10.4s      
+e600  • [   0% ] waiting      1m10.4s      
+e1000 • [   0% ] waiting      2m10.4s      
+e1500 • [   0% ] waiting      3m10.4s      
+
+running (0m50.7s), 0000/0834 VUs, 5059 complete and 0 interrupted iterations
+e100    [  84% ] 000/050 VUs  0m50.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m09.4s      
+e600  • [   0% ] waiting      1m09.4s      
+e1000 • [   0% ] waiting      2m09.4s      
+e1500 • [   0% ] waiting      3m09.4s      
+
+running (0m51.7s), 0001/0834 VUs, 5158 complete and 0 interrupted iterations
+e100    [  86% ] 001/050 VUs  0m51.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m08.4s      
+e600  • [   0% ] waiting      1m08.4s      
+e1000 • [   0% ] waiting      2m08.4s      
+e1500 • [   0% ] waiting      3m08.4s      
+
+running (0m52.7s), 0000/0834 VUs, 5259 complete and 0 interrupted iterations
+e100    [  88% ] 000/050 VUs  0m52.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m07.4s      
+e600  • [   0% ] waiting      1m07.4s      
+e1000 • [   0% ] waiting      2m07.4s      
+e1500 • [   0% ] waiting      3m07.4s      
+
+running (0m53.7s), 0001/0834 VUs, 5358 complete and 0 interrupted iterations
+e100    [  89% ] 001/050 VUs  0m53.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m06.4s      
+e600  • [   0% ] waiting      1m06.4s      
+e1000 • [   0% ] waiting      2m06.4s      
+e1500 • [   0% ] waiting      3m06.4s      
+
+running (0m54.7s), 0000/0834 VUs, 5459 complete and 0 interrupted iterations
+e100    [  91% ] 000/050 VUs  0m54.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m05.4s      
+e600  • [   0% ] waiting      1m05.4s      
+e1000 • [   0% ] waiting      2m05.4s      
+e1500 • [   0% ] waiting      3m05.4s      
+
+running (0m55.7s), 0000/0834 VUs, 5559 complete and 0 interrupted iterations
+e100    [  93% ] 000/050 VUs  0m55.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m04.4s      
+e600  • [   0% ] waiting      1m04.4s      
+e1000 • [   0% ] waiting      2m04.4s      
+e1500 • [   0% ] waiting      3m04.4s      
+
+running (0m56.7s), 0001/0834 VUs, 5658 complete and 0 interrupted iterations
+e100    [  94% ] 001/050 VUs  0m56.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m03.4s      
+e600  • [   0% ] waiting      1m03.4s      
+e1000 • [   0% ] waiting      2m03.4s      
+e1500 • [   0% ] waiting      3m03.4s      
+
+running (0m57.7s), 0001/0834 VUs, 5758 complete and 0 interrupted iterations
+e100    [  96% ] 001/050 VUs  0m57.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m02.4s      
+e600  • [   0% ] waiting      1m02.4s      
+e1000 • [   0% ] waiting      2m02.4s      
+e1500 • [   0% ] waiting      3m02.4s      
+
+running (0m58.7s), 0000/0834 VUs, 5859 complete and 0 interrupted iterations
+e100    [  98% ] 000/050 VUs  0m58.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m01.4s      
+e600  • [   0% ] waiting      1m01.4s      
+e1000 • [   0% ] waiting      2m01.4s      
+e1500 • [   0% ] waiting      3m01.4s      
+
+running (0m59.7s), 0002/0834 VUs, 5957 complete and 0 interrupted iterations
+e100    [  99% ] 002/050 VUs  0m59.6s/1m0s  100.00 iters/s
+e300  • [   0% ] waiting      0m00.4s      
+e600  • [   0% ] waiting      1m00.4s      
+e1000 • [   0% ] waiting      2m00.4s      
+e1500 • [   0% ] waiting      3m00.4s      
+
+running (1m00.7s), 0002/0834 VUs, 6174 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [   1% ] 002/100 VUs  0m00.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m59.4s      
+e1000 • [   0% ] waiting      1m59.4s      
+e1500 • [   0% ] waiting      2m59.4s      
+
+running (1m01.7s), 0003/0834 VUs, 6473 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [   3% ] 003/100 VUs  0m01.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m58.4s      
+e1000 • [   0% ] waiting      1m58.4s      
+e1500 • [   0% ] waiting      2m58.4s      
+
+running (1m02.7s), 0002/0834 VUs, 6774 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [   4% ] 002/100 VUs  0m02.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m57.4s      
+e1000 • [   0% ] waiting      1m57.4s      
+e1500 • [   0% ] waiting      2m57.4s      
+
+running (1m03.7s), 0003/0834 VUs, 7073 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [   6% ] 003/100 VUs  0m03.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m56.4s      
+e1000 • [   0% ] waiting      1m56.4s      
+e1500 • [   0% ] waiting      2m56.4s      
+
+running (1m04.7s), 0002/0834 VUs, 7374 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [   8% ] 002/100 VUs  0m04.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m55.4s      
+e1000 • [   0% ] waiting      1m55.4s      
+e1500 • [   0% ] waiting      2m55.4s      
+
+running (1m05.7s), 0001/0834 VUs, 7675 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [   9% ] 001/100 VUs  0m05.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m54.4s      
+e1000 • [   0% ] waiting      1m54.4s      
+e1500 • [   0% ] waiting      2m54.4s      
+
+running (1m06.7s), 0001/0834 VUs, 7975 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  11% ] 001/100 VUs  0m06.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m53.4s      
+e1000 • [   0% ] waiting      1m53.4s      
+e1500 • [   0% ] waiting      2m53.4s      
+
+running (1m07.7s), 0003/0834 VUs, 8273 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  13% ] 003/100 VUs  0m07.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m52.4s      
+e1000 • [   0% ] waiting      1m52.4s      
+e1500 • [   0% ] waiting      2m52.4s      
+
+running (1m08.7s), 0001/0834 VUs, 8575 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  14% ] 001/100 VUs  0m08.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m51.4s      
+e1000 • [   0% ] waiting      1m51.4s      
+e1500 • [   0% ] waiting      2m51.4s      
+
+running (1m09.7s), 0003/0834 VUs, 8873 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  16% ] 003/100 VUs  0m09.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m50.4s      
+e1000 • [   0% ] waiting      1m50.4s      
+e1500 • [   0% ] waiting      2m50.4s      
+
+running (1m10.7s), 0003/0834 VUs, 9173 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  18% ] 003/100 VUs  0m10.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m49.4s      
+e1000 • [   0% ] waiting      1m49.4s      
+e1500 • [   0% ] waiting      2m49.4s      
+
+running (1m11.7s), 0001/0834 VUs, 9475 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  19% ] 001/100 VUs  0m11.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m48.4s      
+e1000 • [   0% ] waiting      1m48.4s      
+e1500 • [   0% ] waiting      2m48.4s      
+
+running (1m12.7s), 0002/0834 VUs, 9774 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  21% ] 002/100 VUs  0m12.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m47.4s      
+e1000 • [   0% ] waiting      1m47.4s      
+e1500 • [   0% ] waiting      2m47.4s      
+
+running (1m13.7s), 0002/0834 VUs, 10074 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  23% ] 002/100 VUs  0m13.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m46.4s      
+e1000 • [   0% ] waiting      1m46.4s      
+e1500 • [   0% ] waiting      2m46.4s      
+
+running (1m14.7s), 0034/0834 VUs, 10344 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  24% ] 034/100 VUs  0m14.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m45.4s      
+e1000 • [   0% ] waiting      1m45.4s      
+e1500 • [   0% ] waiting      2m45.4s      
+
+running (1m15.7s), 0002/0834 VUs, 10674 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  26% ] 002/100 VUs  0m15.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m44.4s      
+e1000 • [   0% ] waiting      1m44.4s      
+e1500 • [   0% ] waiting      2m44.4s      
+
+running (1m16.7s), 0001/0834 VUs, 10975 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  28% ] 001/100 VUs  0m16.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m43.4s      
+e1000 • [   0% ] waiting      1m43.4s      
+e1500 • [   0% ] waiting      2m43.4s      
+
+running (1m17.7s), 0002/0834 VUs, 11274 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  29% ] 002/100 VUs  0m17.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m42.4s      
+e1000 • [   0% ] waiting      1m42.4s      
+e1500 • [   0% ] waiting      2m42.4s      
+
+running (1m18.7s), 0004/0834 VUs, 11572 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  31% ] 004/100 VUs  0m18.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m41.4s      
+e1000 • [   0% ] waiting      1m41.4s      
+e1500 • [   0% ] waiting      2m41.4s      
+
+running (1m19.7s), 0001/0834 VUs, 11875 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  33% ] 001/100 VUs  0m19.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m40.4s      
+e1000 • [   0% ] waiting      1m40.4s      
+e1500 • [   0% ] waiting      2m40.4s      
+
+running (1m20.7s), 0004/0834 VUs, 12172 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  34% ] 004/100 VUs  0m20.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m39.4s      
+e1000 • [   0% ] waiting      1m39.4s      
+e1500 • [   0% ] waiting      2m39.4s      
+
+running (1m21.7s), 0001/0834 VUs, 12475 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  36% ] 001/100 VUs  0m21.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m38.4s      
+e1000 • [   0% ] waiting      1m38.4s      
+e1500 • [   0% ] waiting      2m38.4s      
+
+running (1m22.7s), 0072/0834 VUs, 12702 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  38% ] 072/100 VUs  0m22.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m37.4s      
+e1000 • [   0% ] waiting      1m37.4s      
+e1500 • [   0% ] waiting      2m37.4s      
+
+running (1m23.7s), 0002/0834 VUs, 13074 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  39% ] 002/100 VUs  0m23.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m36.4s      
+e1000 • [   0% ] waiting      1m36.4s      
+e1500 • [   0% ] waiting      2m36.4s      
+
+running (1m24.7s), 0021/0834 VUs, 13355 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  41% ] 021/100 VUs  0m24.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m35.4s      
+e1000 • [   0% ] waiting      1m35.4s      
+e1500 • [   0% ] waiting      2m35.4s      
+
+running (1m25.7s), 0015/0834 VUs, 13660 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  43% ] 015/100 VUs  0m25.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m34.4s      
+e1000 • [   0% ] waiting      1m34.4s      
+e1500 • [   0% ] waiting      2m34.4s      
+
+running (1m26.7s), 0002/0834 VUs, 13974 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  44% ] 002/100 VUs  0m26.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m33.4s      
+e1000 • [   0% ] waiting      1m33.4s      
+e1500 • [   0% ] waiting      2m33.4s      
+
+running (1m27.7s), 0002/0834 VUs, 14274 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  46% ] 002/100 VUs  0m27.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m32.4s      
+e1000 • [   0% ] waiting      1m32.4s      
+e1500 • [   0% ] waiting      2m32.4s      
+
+running (1m28.7s), 0100/0835 VUs, 14476 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  48% ] 100/101 VUs  0m28.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m31.4s      
+e1000 • [   0% ] waiting      1m31.4s      
+e1500 • [   0% ] waiting      2m31.4s      
+
+running (1m29.7s), 0115/0849 VUs, 14715 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  49% ] 115/115 VUs  0m29.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m30.4s      
+e1000 • [   0% ] waiting      1m30.4s      
+e1500 • [   0% ] waiting      2m30.4s      
+
+running (1m30.7s), 0007/0855 VUs, 15087 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  51% ] 007/121 VUs  0m30.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m29.4s      
+e1000 • [   0% ] waiting      1m29.4s      
+e1500 • [   0% ] waiting      2m29.4s      
+
+running (1m31.7s), 0002/0855 VUs, 15393 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  53% ] 002/121 VUs  0m31.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m28.4s      
+e1000 • [   0% ] waiting      1m28.4s      
+e1500 • [   0% ] waiting      2m28.4s      
+
+running (1m32.7s), 0001/0855 VUs, 15694 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  54% ] 001/121 VUs  0m32.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m27.4s      
+e1000 • [   0% ] waiting      1m27.4s      
+e1500 • [   0% ] waiting      2m27.4s      
+
+running (1m33.7s), 0002/0855 VUs, 15993 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  56% ] 002/121 VUs  0m33.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m26.4s      
+e1000 • [   0% ] waiting      1m26.4s      
+e1500 • [   0% ] waiting      2m26.4s      
+
+running (1m34.7s), 0000/0855 VUs, 16295 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  58% ] 000/121 VUs  0m34.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m25.4s      
+e1000 • [   0% ] waiting      1m25.4s      
+e1500 • [   0% ] waiting      2m25.4s      
+
+running (1m35.7s), 0002/0855 VUs, 16593 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  59% ] 002/121 VUs  0m35.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m24.4s      
+e1000 • [   0% ] waiting      1m24.4s      
+e1500 • [   0% ] waiting      2m24.4s      
+
+running (1m36.7s), 0002/0855 VUs, 16893 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  61% ] 002/121 VUs  0m36.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m23.4s      
+e1000 • [   0% ] waiting      1m23.4s      
+e1500 • [   0% ] waiting      2m23.4s      
+
+running (1m37.7s), 0001/0855 VUs, 17194 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  63% ] 001/121 VUs  0m37.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m22.4s      
+e1000 • [   0% ] waiting      1m22.4s      
+e1500 • [   0% ] waiting      2m22.4s      
+
+running (1m38.7s), 0011/0855 VUs, 17486 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  64% ] 011/121 VUs  0m38.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m21.4s      
+e1000 • [   0% ] waiting      1m21.4s      
+e1500 • [   0% ] waiting      2m21.4s      
+
+running (1m39.7s), 0050/0855 VUs, 17747 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  66% ] 050/121 VUs  0m39.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m20.4s      
+e1000 • [   0% ] waiting      1m20.4s      
+e1500 • [   0% ] waiting      2m20.4s      
+
+running (1m40.7s), 0059/0855 VUs, 18038 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  68% ] 059/121 VUs  0m40.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m19.4s      
+e1000 • [   0% ] waiting      1m19.4s      
+e1500 • [   0% ] waiting      2m19.4s      
+
+running (1m41.7s), 0008/0855 VUs, 18392 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  69% ] 008/121 VUs  0m41.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m18.4s      
+e1000 • [   0% ] waiting      1m18.4s      
+e1500 • [   0% ] waiting      2m18.4s      
+
+running (1m42.7s), 0101/0855 VUs, 18570 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  71% ] 101/121 VUs  0m42.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m17.4s      
+e1000 • [   0% ] waiting      1m17.4s      
+e1500 • [   0% ] waiting      2m17.4s      
+
+running (1m43.7s), 0008/0865 VUs, 18959 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  73% ] 008/131 VUs  0m43.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m16.4s      
+e1000 • [   0% ] waiting      1m16.4s      
+e1500 • [   0% ] waiting      2m16.4s      
+
+running (1m44.7s), 0021/0865 VUs, 19242 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  74% ] 021/131 VUs  0m44.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m15.4s      
+e1000 • [   0% ] waiting      1m15.4s      
+e1500 • [   0% ] waiting      2m15.4s      
+
+running (1m45.7s), 0001/0865 VUs, 19561 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  76% ] 001/131 VUs  0m45.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m14.4s      
+e1000 • [   0% ] waiting      1m14.4s      
+e1500 • [   0% ] waiting      2m14.4s      
+
+running (1m46.7s), 0007/0865 VUs, 19856 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  78% ] 007/131 VUs  0m46.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m13.4s      
+e1000 • [   0% ] waiting      1m13.4s      
+e1500 • [   0% ] waiting      2m13.4s      
+
+running (1m47.7s), 0003/0865 VUs, 20158 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  79% ] 003/131 VUs  0m47.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m12.4s      
+e1000 • [   0% ] waiting      1m12.4s      
+e1500 • [   0% ] waiting      2m12.4s      
+
+running (1m48.7s), 0001/0865 VUs, 20461 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  81% ] 001/131 VUs  0m48.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m11.4s      
+e1000 • [   0% ] waiting      1m11.4s      
+e1500 • [   0% ] waiting      2m11.4s      
+
+running (1m49.7s), 0081/0865 VUs, 20693 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  83% ] 081/131 VUs  0m49.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m10.4s      
+e1000 • [   0% ] waiting      1m10.4s      
+e1500 • [   0% ] waiting      2m10.4s      
+
+running (1m50.7s), 0051/0866 VUs, 21009 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  84% ] 051/132 VUs  0m50.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m09.4s      
+e1000 • [   0% ] waiting      1m09.4s      
+e1500 • [   0% ] waiting      2m09.4s      
+
+running (1m51.7s), 0003/0871 VUs, 21318 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  86% ] 003/137 VUs  0m51.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m08.4s      
+e1000 • [   0% ] waiting      1m08.4s      
+e1500 • [   0% ] waiting      2m08.4s      
+
+running (1m52.7s), 0002/0871 VUs, 21619 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  88% ] 002/137 VUs  0m52.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m07.4s      
+e1000 • [   0% ] waiting      1m07.4s      
+e1500 • [   0% ] waiting      2m07.4s      
+
+running (1m53.7s), 0002/0871 VUs, 21919 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  89% ] 002/137 VUs  0m53.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m06.4s      
+e1000 • [   0% ] waiting      1m06.4s      
+e1500 • [   0% ] waiting      2m06.4s      
+
+running (1m54.7s), 0001/0871 VUs, 22222 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  91% ] 001/137 VUs  0m54.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m05.4s      
+e1000 • [   0% ] waiting      1m05.4s      
+e1500 • [   0% ] waiting      2m05.4s      
+
+running (1m55.7s), 0011/0871 VUs, 22511 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  93% ] 011/137 VUs  0m55.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m04.4s      
+e1000 • [   0% ] waiting      1m04.4s      
+e1500 • [   0% ] waiting      2m04.4s      
+
+running (1m56.7s), 0001/0871 VUs, 22820 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  94% ] 001/137 VUs  0m56.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m03.4s      
+e1000 • [   0% ] waiting      1m03.4s      
+e1500 • [   0% ] waiting      2m03.4s      
+
+running (1m57.7s), 0003/0871 VUs, 23118 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  96% ] 003/137 VUs  0m57.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m02.4s      
+e1000 • [   0% ] waiting      1m02.4s      
+e1500 • [   0% ] waiting      2m02.4s      
+
+running (1m58.7s), 0003/0871 VUs, 23418 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  98% ] 003/137 VUs  0m58.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m01.4s      
+e1000 • [   0% ] waiting      1m01.4s      
+e1500 • [   0% ] waiting      2m01.4s      
+
+running (1m59.7s), 0011/0871 VUs, 23710 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300    [  99% ] 011/137 VUs  0m59.6s/1m0s  300.00 iters/s
+e600  • [   0% ] waiting      0m00.4s      
+e1000 • [   0% ] waiting      1m00.4s      
+e1500 • [   0% ] waiting      2m00.4s      
+
+running (2m00.7s), 0307/0915 VUs, 23799 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ↓ [ 100% ] 138/138 VUs  1m0s          300.00 iters/s
+e600    [   1% ] 241/242 VUs  0m00.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m59.4s      
+e1500 • [   0% ] waiting      1m59.4s      
+
+running (2m01.7s), 0348/0994 VUs, 24044 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ↓ [ 100% ] 138/138 VUs  1m0s          300.00 iters/s
+e600    [   3% ] 319/321 VUs  0m01.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m58.4s      
+e1500 • [   0% ] waiting      1m58.4s      
+
+running (2m02.7s), 0410/1073 VUs, 24330 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ↓ [ 100% ] 138/138 VUs  1m0s          300.00 iters/s
+e600    [   4% ] 393/400 VUs  0m02.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m57.4s      
+e1500 • [   0% ] waiting      1m57.4s      
+
+running (2m03.7s), 0488/1157 VUs, 24663 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ↓ [ 100% ] 138/138 VUs  1m0s          300.00 iters/s
+e600    [   6% ] 481/484 VUs  0m03.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m56.4s      
+e1500 • [   0% ] waiting      1m56.4s      
+
+running (2m04.7s), 0559/1234 VUs, 25014 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [   8% ] 559/561 VUs  0m04.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m55.4s      
+e1500 • [   0% ] waiting      1m55.4s      
+time="2026-12-13T22:10:30-05:00" level=warning msg="Insufficient VUs, reached 600 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=e600
+
+running (2m05.7s), 0600/1273 VUs, 25444 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [   9% ] 600/600 VUs  0m05.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m54.4s      
+e1500 • [   0% ] waiting      1m54.4s      
+
+running (2m06.7s), 0600/1273 VUs, 25831 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  11% ] 600/600 VUs  0m06.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m53.4s      
+e1500 • [   0% ] waiting      1m53.4s      
+
+running (2m07.7s), 0591/1273 VUs, 26368 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  13% ] 591/600 VUs  0m07.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m52.4s      
+e1500 • [   0% ] waiting      1m52.4s      
+
+running (2m08.7s), 0587/1273 VUs, 26923 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  14% ] 587/600 VUs  0m08.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m51.4s      
+e1500 • [   0% ] waiting      1m51.4s      
+
+running (2m09.7s), 0598/1273 VUs, 27344 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  16% ] 598/600 VUs  0m09.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m50.4s      
+e1500 • [   0% ] waiting      1m50.4s      
+
+running (2m10.7s), 0595/1273 VUs, 27629 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  18% ] 595/600 VUs  0m10.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m49.4s      
+e1500 • [   0% ] waiting      1m49.4s      
+
+running (2m11.7s), 0594/1273 VUs, 28096 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  19% ] 594/600 VUs  0m11.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m48.4s      
+e1500 • [   0% ] waiting      1m48.4s      
+
+running (2m12.7s), 0600/1273 VUs, 28503 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  21% ] 600/600 VUs  0m12.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m47.4s      
+e1500 • [   0% ] waiting      1m47.4s      
+
+running (2m13.7s), 0596/1273 VUs, 28920 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  23% ] 596/600 VUs  0m13.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m46.4s      
+e1500 • [   0% ] waiting      1m46.4s      
+
+running (2m14.7s), 0597/1273 VUs, 29214 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  24% ] 597/600 VUs  0m14.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m45.4s      
+e1500 • [   0% ] waiting      1m45.4s      
+
+running (2m15.7s), 0600/1273 VUs, 29385 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  26% ] 600/600 VUs  0m15.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m44.4s      
+e1500 • [   0% ] waiting      1m44.4s      
+
+running (2m16.7s), 0599/1273 VUs, 29740 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  28% ] 599/600 VUs  0m16.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m43.4s      
+e1500 • [   0% ] waiting      1m43.4s      
+
+running (2m17.7s), 0595/1273 VUs, 30313 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  29% ] 595/600 VUs  0m17.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m42.4s      
+e1500 • [   0% ] waiting      1m42.4s      
+
+running (2m18.7s), 0585/1273 VUs, 30865 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  31% ] 585/600 VUs  0m18.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m41.4s      
+e1500 • [   0% ] waiting      1m41.4s      
+
+running (2m19.7s), 0600/1273 VUs, 31395 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  33% ] 600/600 VUs  0m19.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m40.4s      
+e1500 • [   0% ] waiting      1m40.4s      
+
+running (2m20.7s), 0597/1273 VUs, 31819 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  34% ] 597/600 VUs  0m20.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m39.4s      
+e1500 • [   0% ] waiting      1m39.4s      
+
+running (2m21.7s), 0584/1273 VUs, 32282 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  36% ] 584/600 VUs  0m21.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m38.4s      
+e1500 • [   0% ] waiting      1m38.4s      
+
+running (2m22.7s), 0574/1273 VUs, 32892 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  38% ] 574/600 VUs  0m22.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m37.4s      
+e1500 • [   0% ] waiting      1m37.4s      
+
+running (2m23.7s), 0558/1273 VUs, 33466 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  39% ] 558/600 VUs  0m23.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m36.4s      
+e1500 • [   0% ] waiting      1m36.4s      
+
+running (2m24.7s), 0563/1273 VUs, 34021 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  41% ] 563/600 VUs  0m24.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m35.4s      
+e1500 • [   0% ] waiting      1m35.4s      
+
+running (2m25.7s), 0593/1273 VUs, 34303 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  43% ] 593/600 VUs  0m25.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m34.4s      
+e1500 • [   0% ] waiting      1m34.4s      
+
+running (2m26.7s), 0592/1273 VUs, 34655 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  44% ] 592/600 VUs  0m26.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m33.4s      
+e1500 • [   0% ] waiting      1m33.4s      
+
+running (2m27.7s), 0600/1273 VUs, 35206 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  46% ] 600/600 VUs  0m27.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m32.4s      
+e1500 • [   0% ] waiting      1m32.4s      
+
+running (2m28.7s), 0599/1273 VUs, 35615 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  48% ] 599/600 VUs  0m28.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m31.4s      
+e1500 • [   0% ] waiting      1m31.4s      
+
+running (2m29.7s), 0599/1273 VUs, 35989 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  49% ] 599/600 VUs  0m29.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m30.4s      
+e1500 • [   0% ] waiting      1m30.4s      
+
+running (2m30.7s), 0597/1273 VUs, 36403 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  51% ] 597/600 VUs  0m30.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m29.4s      
+e1500 • [   0% ] waiting      1m29.4s      
+
+running (2m31.7s), 0597/1273 VUs, 36680 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  53% ] 597/600 VUs  0m31.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m28.4s      
+e1500 • [   0% ] waiting      1m28.4s      
+
+running (2m32.7s), 0598/1273 VUs, 37014 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  54% ] 598/600 VUs  0m32.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m27.4s      
+e1500 • [   0% ] waiting      1m27.4s      
+
+running (2m33.7s), 0597/1273 VUs, 37403 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  56% ] 597/600 VUs  0m33.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m26.4s      
+e1500 • [   0% ] waiting      1m26.4s      
+
+running (2m34.7s), 0596/1273 VUs, 37827 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  58% ] 596/600 VUs  0m34.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m25.4s      
+e1500 • [   0% ] waiting      1m25.4s      
+
+running (2m35.7s), 0593/1273 VUs, 38348 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  59% ] 593/600 VUs  0m35.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m24.4s      
+e1500 • [   0% ] waiting      1m24.4s      
+
+running (2m36.7s), 0597/1273 VUs, 38697 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  61% ] 597/600 VUs  0m36.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m23.4s      
+e1500 • [   0% ] waiting      1m23.4s      
+
+running (2m37.7s), 0600/1273 VUs, 39107 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  63% ] 600/600 VUs  0m37.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m22.4s      
+e1500 • [   0% ] waiting      1m22.4s      
+
+running (2m38.7s), 0558/1273 VUs, 39687 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  64% ] 558/600 VUs  0m38.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m21.4s      
+e1500 • [   0% ] waiting      1m21.4s      
+
+running (2m39.7s), 0595/1273 VUs, 40133 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  66% ] 595/600 VUs  0m39.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m20.4s      
+e1500 • [   0% ] waiting      1m20.4s      
+
+running (2m40.7s), 0600/1273 VUs, 40628 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  68% ] 600/600 VUs  0m40.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m19.4s      
+e1500 • [   0% ] waiting      1m19.4s      
+
+running (2m41.7s), 0579/1273 VUs, 41219 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  69% ] 578/600 VUs  0m41.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m18.4s      
+e1500 • [   0% ] waiting      1m18.4s      
+
+running (2m42.7s), 0597/1273 VUs, 41713 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  71% ] 597/600 VUs  0m42.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m17.4s      
+e1500 • [   0% ] waiting      1m17.4s      
+
+running (2m43.7s), 0566/1273 VUs, 42254 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  73% ] 566/600 VUs  0m43.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m16.4s      
+e1500 • [   0% ] waiting      1m16.4s      
+
+running (2m44.7s), 0599/1273 VUs, 42759 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  74% ] 599/600 VUs  0m44.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m15.4s      
+e1500 • [   0% ] waiting      1m15.4s      
+
+running (2m45.7s), 0596/1273 VUs, 43293 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  76% ] 596/600 VUs  0m45.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m14.4s      
+e1500 • [   0% ] waiting      1m14.4s      
+
+running (2m46.7s), 0596/1273 VUs, 43813 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  78% ] 596/600 VUs  0m46.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m13.4s      
+e1500 • [   0% ] waiting      1m13.4s      
+
+running (2m47.7s), 0589/1273 VUs, 44344 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  79% ] 589/600 VUs  0m47.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m12.4s      
+e1500 • [   0% ] waiting      1m12.4s      
+
+running (2m48.7s), 0599/1273 VUs, 44867 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  81% ] 599/600 VUs  0m48.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m11.4s      
+e1500 • [   0% ] waiting      1m11.4s      
+
+running (2m49.7s), 0600/1273 VUs, 45145 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  83% ] 600/600 VUs  0m49.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m10.4s      
+e1500 • [   0% ] waiting      1m10.4s      
+
+running (2m50.7s), 0595/1273 VUs, 45482 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  84% ] 595/600 VUs  0m50.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m09.4s      
+e1500 • [   0% ] waiting      1m09.4s      
+
+running (2m51.7s), 0590/1273 VUs, 46062 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  86% ] 590/600 VUs  0m51.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m08.4s      
+e1500 • [   0% ] waiting      1m08.4s      
+
+running (2m52.7s), 0595/1273 VUs, 46616 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  88% ] 595/600 VUs  0m52.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m07.4s      
+e1500 • [   0% ] waiting      1m07.4s      
+
+running (2m53.7s), 0596/1273 VUs, 47163 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  89% ] 596/600 VUs  0m53.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m06.4s      
+e1500 • [   0% ] waiting      1m06.4s      
+
+running (2m54.7s), 0598/1273 VUs, 47584 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  91% ] 598/600 VUs  0m54.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m05.4s      
+e1500 • [   0% ] waiting      1m05.4s      
+
+running (2m55.7s), 0589/1273 VUs, 48161 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  93% ] 589/600 VUs  0m55.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m04.4s      
+e1500 • [   0% ] waiting      1m04.4s      
+
+running (2m56.8s), 0600/1273 VUs, 48676 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  94% ] 600/600 VUs  0m56.6s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m03.3s      
+e1500 • [   0% ] waiting      1m03.3s      
+
+running (2m57.7s), 0600/1273 VUs, 49028 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  96% ] 600/600 VUs  0m57.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m02.4s      
+e1500 • [   0% ] waiting      1m02.4s      
+
+running (2m58.7s), 0593/1273 VUs, 49395 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  98% ] 593/600 VUs  0m58.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m01.4s      
+e1500 • [   0% ] waiting      1m01.4s      
+
+running (2m59.7s), 0600/1273 VUs, 49812 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs  1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs  1m0s          300.00 iters/s
+e600    [  99% ] 600/600 VUs  0m59.5s/1m0s  600.00 iters/s
+e1000 • [   0% ] waiting      0m00.4s      
+e1500 • [   0% ] waiting      1m00.4s      
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=09c2a4d1-02e9-42da-ba1f-00d611a49a90\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/5ceee2bc-711c-409b-9241-947dcabfc580/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=papa\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/2b4ad4fc-3f70-4831-88b6-1fd3772b6d8d\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=tomate\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=papa\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/2b4ad4fc-3f70-4831-88b6-1fd3772b6d8d\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/3285da17-b759-41b7-a406-2caa1c802795\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=3d193bd6-cbab-4901-9c10-58fe2614ed04\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=e7433d57-da2d-43e8-92a2-ab73d4aec9a3\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/9eca4bd4-a026-469b-af39-9ea931678604\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/9ec47516-2800-47ac-9cbb-ce9f181cf35c\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/70e8c1dc-b5c0-48f7-942f-c972b58c3c1e\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/2899ff0f-c4b5-464a-b3a9-ff76b2f53182\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/52d20f3f-3dfc-4dd7-a1d2-b8124b3b432a/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=09c2a4d1-02e9-42da-ba1f-00d611a49a90\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=3d193bd6-cbab-4901-9c10-58fe2614ed04\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/3e094268-6c14-49e8-ba6a-9eb7a111afcb/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/2b4ad4fc-3f70-4831-88b6-1fd3772b6d8d\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/a6684208-e33a-4343-bcae-1a7fd06cf030\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=3bd73b9f-f2e9-42d1-8542-0f415755bc91\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/c5f3081a-c8a2-4ad1-b4b6-a50debb3be63\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=e7433d57-da2d-43e8-92a2-ab73d4aec9a3\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/00dc0e53-0f64-4105-b4f1-0bf95ff9c792\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=limon\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=3d193bd6-cbab-4901-9c10-58fe2614ed04\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=3bd73b9f-f2e9-42d1-8542-0f415755bc91\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/06c9fa64-fe03-44ac-903c-9e649a89f9bb\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/c5f3081a-c8a2-4ad1-b4b6-a50debb3be63\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/df676ef0-487f-4d37-aea3-93db7bd4ae8f\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/3e094268-6c14-49e8-ba6a-9eb7a111afcb/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/28529358-3286-42c9-aa45-a3163c1ca0af/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=pla\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/e540f088-c02b-450a-bd6c-2e08ef560126/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/1a0b64ec-d651-45ac-a323-6ab46b406c81\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/324135f2-48fc-4b71-b36f-1fda7239de5a\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/2b309bc2-14ae-42dc-a38e-e0cea1931ba4\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/4f8f086d-d398-47d5-8b62-fde2fc6dbfe3\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/0631e05f-ad62-4ed6-855f-3404d44c3452\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/0631e05f-ad62-4ed6-855f-3404d44c3452\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/a415833f-13c9-4467-8e31-1444d3b4e90c\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/23986fca-5247-44ea-a727-066fb6358877/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/70e8c1dc-b5c0-48f7-942f-c972b58c3c1e\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/207c4c3a-4753-41da-999f-0d7d31545809/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=09c2a4d1-02e9-42da-ba1f-00d611a49a90\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/06c9fa64-fe03-44ac-903c-9e649a89f9bb\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=cebolla\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=arroz\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=queso\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=cebolla\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=papa\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/714c4827-1db1-4c43-a151-4c5aa64688d1\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/4f8f086d-d398-47d5-8b62-fde2fc6dbfe3\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/52d20f3f-3dfc-4dd7-a1d2-b8124b3b432a/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/ea5ba317-198e-48ea-8e26-a1d4d52ee78a\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/da89c7f7-9af9-408a-9e49-e8c25d447973\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=3bd73b9f-f2e9-42d1-8542-0f415755bc91\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/28529358-3286-42c9-aa45-a3163c1ca0af/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/30cb5676-6f5c-4427-89b7-1c6f1cbb210f\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=3d193bd6-cbab-4901-9c10-58fe2614ed04\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/1a0b64ec-d651-45ac-a323-6ab46b406c81\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/2b4ad4fc-3f70-4831-88b6-1fd3772b6d8d\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/6f21e1c9-3b29-48b1-8baa-44cccb92e335\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/3ae45322-1642-46d3-a446-46177c50dda4/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/86c4f23f-a69a-4ad7-a056-525265e40765\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/5e2f9b00-17ac-4ba4-92e9-f0befb673d36\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/63dda720-ca45-4497-b65b-dff7bae78acb\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/807a3d00-175c-484f-ab2e-5439c7c33c63/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=papa\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=pla\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/2b309bc2-14ae-42dc-a38e-e0cea1931ba4\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/e540f088-c02b-450a-bd6c-2e08ef560126/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=limon\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/207c4c3a-4753-41da-999f-0d7d31545809/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/ea5ba317-198e-48ea-8e26-a1d4d52ee78a\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/3285da17-b759-41b7-a406-2caa1c802795\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=arroz\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/00dc0e53-0f64-4105-b4f1-0bf95ff9c792\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/fdec9bd9-bdbc-4670-b971-2d6f19e866c5/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=arroz\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/d1fab5d2-8a24-469d-9d19-7f861073033c\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+
+running (3m00.7s), 0863/1284 VUs, 50169 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs    1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs    1m0s          300.00 iters/s
+e600  ↓ [ 100% ] 599/600 VUs    1m0s          600.00 iters/s
+e1000   [   1% ] 0280/0345 VUs  0m00.6s/1m0s  1000.00 iters/s
+e1500 • [   0% ] waiting        0m59.4s      
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/2aef6137-8e47-499b-8ae4-5cb7317bbf9a\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/63dda720-ca45-4497-b65b-dff7bae78acb\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/63dda720-ca45-4497-b65b-dff7bae78acb\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/70e8c1dc-b5c0-48f7-942f-c972b58c3c1e\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=cebolla\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/3fa494ea-60c9-4a55-be8d-82dda1d12434\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=cebolla\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=arroz\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=3bd73b9f-f2e9-42d1-8542-0f415755bc91\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=pla\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/8488fbb5-6ea5-439f-9d37-23810eaf068c\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/06c9fa64-fe03-44ac-903c-9e649a89f9bb\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=e7433d57-da2d-43e8-92a2-ab73d4aec9a3\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=limon\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/52d20f3f-3dfc-4dd7-a1d2-b8124b3b432a/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/2edd4596-34c2-4d3f-af1b-25d4df0ee557\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/4f8f086d-d398-47d5-8b62-fde2fc6dbfe3\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=papa\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/fa7044e4-5192-4020-8855-0e28a8022a81/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/7066a1f9-59db-4d89-b622-87a0ec42f3a5\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=3bd73b9f-f2e9-42d1-8542-0f415755bc91\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/2aef6137-8e47-499b-8ae4-5cb7317bbf9a\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=09c2a4d1-02e9-42da-ba1f-00d611a49a90\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/714c4827-1db1-4c43-a151-4c5aa64688d1\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/0fa67994-69a3-4c52-b7ae-063d31bdf9bb/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/0fa67994-69a3-4c52-b7ae-063d31bdf9bb/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/30cb5676-6f5c-4427-89b7-1c6f1cbb210f\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/da89c7f7-9af9-408a-9e49-e8c25d447973\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/7066a1f9-59db-4d89-b622-87a0ec42f3a5\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=09c2a4d1-02e9-42da-ba1f-00d611a49a90\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/fdec9bd9-bdbc-4670-b971-2d6f19e866c5/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/fb00d616-c65d-4b6e-9331-f8eb4c5a67ed\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=09c2a4d1-02e9-42da-ba1f-00d611a49a90\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=3d193bd6-cbab-4901-9c10-58fe2614ed04\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/2b309bc2-14ae-42dc-a38e-e0cea1931ba4\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/8fdac015-3df8-4866-9627-7db8c2f8f74e\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/1035ae45-fbfa-4c88-9156-10bbb00dcf9c/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/ea5ba317-198e-48ea-8e26-a1d4d52ee78a\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/5ceee2bc-711c-409b-9241-947dcabfc580/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=pla\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=queso\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/29c14df9-2ecc-4516-a1c7-c1b86f14b476\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/28529358-3286-42c9-aa45-a3163c1ca0af/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=e7433d57-da2d-43e8-92a2-ab73d4aec9a3\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=arroz\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=3bd73b9f-f2e9-42d1-8542-0f415755bc91\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=arroz\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=09c2a4d1-02e9-42da-ba1f-00d611a49a90\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=cebolla\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=e7433d57-da2d-43e8-92a2-ab73d4aec9a3\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/7066a1f9-59db-4d89-b622-87a0ec42f3a5\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/23986fca-5247-44ea-a727-066fb6358877/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:25-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=arroz\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/df676ef0-487f-4d37-aea3-93db7bd4ae8f\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=tomate\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/5ceee2bc-711c-409b-9241-947dcabfc580/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/579d9aa1-1782-47bf-baf1-45e5409a3e86\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/d2422a03-efbf-4eec-a750-6cd5ee1cae9c\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=e7433d57-da2d-43e8-92a2-ab73d4aec9a3\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/6f21e1c9-3b29-48b1-8baa-44cccb92e335\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/da89c7f7-9af9-408a-9e49-e8c25d447973\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=e7433d57-da2d-43e8-92a2-ab73d4aec9a3\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=tomate\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=3bd73b9f-f2e9-42d1-8542-0f415755bc91\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/decf7caa-ee04-4b4b-b703-9e7a24dc694c/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/fa7044e4-5192-4020-8855-0e28a8022a81/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/1a0b64ec-d651-45ac-a323-6ab46b406c81\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/d2422a03-efbf-4eec-a750-6cd5ee1cae9c\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=arroz\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/28529358-3286-42c9-aa45-a3163c1ca0af/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/30cb5676-6f5c-4427-89b7-1c6f1cbb210f\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/2899ff0f-c4b5-464a-b3a9-ff76b2f53182\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=09c2a4d1-02e9-42da-ba1f-00d611a49a90\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/2b4ad4fc-3f70-4831-88b6-1fd3772b6d8d\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/2d3c78a9-6eaa-4307-8cdc-5328495ca57b/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/8488fbb5-6ea5-439f-9d37-23810eaf068c\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/595b9036-9650-4e79-af46-234895585b7d\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=tomate\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/c5f3081a-c8a2-4ad1-b4b6-a50debb3be63\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/fb00d616-c65d-4b6e-9331-f8eb4c5a67ed\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/93c596de-e54b-4b5c-9dec-c83e39b3d2fd/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=e7433d57-da2d-43e8-92a2-ab73d4aec9a3\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&q=cebolla\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=09c2a4d1-02e9-42da-ba1f-00d611a49a90\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/fdec9bd9-bdbc-4670-b971-2d6f19e866c5/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/ea068e41-40f0-4aae-964a-d308778f9e5a/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/324135f2-48fc-4b71-b36f-1fda7239de5a\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=09c2a4d1-02e9-42da-ba1f-00d611a49a90\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/0fa67994-69a3-4c52-b7ae-063d31bdf9bb/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/c546392b-fc29-45c5-8762-55559dbbc1e3\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=3d193bd6-cbab-4901-9c10-58fe2614ed04\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products?limit=20&categoryId=09c2a4d1-02e9-42da-ba1f-00d611a49a90\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/categories\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/stores/66017dab-244f-4fa5-8ef3-5db2ed374be4/products?limit=20\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+time="2026-12-13T22:11:26-05:00" level=warning msg="Request Failed" error="Get \"http://localhost:4100/api/v1/marketplace/products/c5f3081a-c8a2-4ad1-b4b6-a50debb3be63\": dial tcp 127.0.0.1:4100: connectex: No connection could be made because the target machine actively refused it."
+
+running (3m01.7s), 1019/1385 VUs, 50681 complete and 0 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs    1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs    1m0s          300.00 iters/s
+e600  ↓ [ 100% ] 599/600 VUs    1m0s          600.00 iters/s
+e1000   [   3% ] 0445/0446 VUs  0m01.6s/1m0s  1000.00 iters/s
+e1500 • [   0% ] waiting        0m58.4s      
+     ✗ catalogo: 200
+      ↳  99% — ✓ 50307 / ✗ 389
+
+     checks.........................: 99.23% ✓ 50307      ✗ 389   
+     data_received..................: 207 MB 1.1 MB/s
+     data_sent......................: 6.1 MB 33 kB/s
+     dropped_iterations.............: 9922   54.488277/s
+     ✓ { scenario:e100 }............: 0      0/s
+     ✓ { scenario:e1000 }...........: 440    2.416332/s
+     ✓ { scenario:e1500 }...........: 0      0/s
+     ✓ { scenario:e300 }............: 164    0.900633/s
+     ✓ { scenario:e600 }............: 9318   51.171313/s
+     http_req_blocked...............: avg=356.58µs min=0s      med=0s      max=181.42ms p(90)=0s       p(95)=0s       p(99)=2.59ms  
+     http_req_connecting............: avg=339.05µs min=0s      med=0s      max=181.42ms p(90)=0s       p(95)=0s       p(99)=1.91ms  
+     http_req_duration..............: avg=664.06ms min=0s      med=22.95ms max=8.07s    p(90)=4.19s    p(95)=6.02s    p(99)=7.45s   
+       { expected_response:true }...: avg=669.19ms min=0s      med=23.17ms max=8.07s    p(90)=4.23s    p(95)=6.03s    p(99)=7.45s   
+     ✓ { scenario:e100 }............: avg=7.89ms   min=530.5µs med=5.22ms  max=134.97ms p(90)=14.04ms  p(95)=18.97ms  p(99)=39.11ms 
+     ✗ { scenario:e1000 }...........: avg=238.19ms min=0s      med=0s      max=1.23s    p(90)=770.7ms  p(95)=879.94ms p(99)=1.22s   
+     ✓ { scenario:e1500 }...........: avg=0s       min=0s      med=0s      max=0s       p(90)=0s       p(95)=0s       p(99)=0s      
+     ✓ { scenario:e300 }............: avg=54.28ms  min=0s      med=10.18ms max=4.15s    p(90)=113.27ms p(95)=272.26ms p(99)=820.91ms
+     ✗ { scenario:e600 }............: avg=1.24s    min=7.14ms  med=35.41ms max=8.07s    p(90)=6.01s    p(95)=6.68s    p(99)=7.57s   
+     http_req_failed................: 0.76%  ✓ 389        ✗ 50311 
+     ✓ { scenario:e100 }............: 0.00%  ✓ 0          ✗ 6000  
+     ✗ { scenario:e1000 }...........: 53.36% ✓ 389        ✗ 340   
+     ✓ { scenario:e1500 }...........: 0.00%  ✓ 0          ✗ 0     
+     ✓ { scenario:e300 }............: 0.00%  ✓ 0          ✗ 17865 
+     ✓ { scenario:e600 }............: 0.00%  ✓ 0          ✗ 26102 
+     http_req_receiving.............: avg=146.08µs min=0s      med=0s      max=87.35ms  p(90)=543.5µs  p(95)=590.09µs p(99)=1.53ms  
+     http_req_sending...............: avg=47.3µs   min=0s      med=0s      max=76.08ms  p(90)=0s       p(95)=0s       p(99)=726.5µs 
+     http_req_tls_handshaking.......: avg=0s       min=0s      med=0s      max=0s       p(90)=0s       p(95)=0s       p(99)=0s      
+     http_req_waiting...............: avg=663.86ms min=0s      med=22.8ms  max=8.07s    p(90)=4.19s    p(95)=6.02s    p(99)=7.45s   
+     http_reqs......................: 50700  278.427297/s
+     ✓ { scenario:e100 }............: 6000   32.949976/s
+     ✓ { scenario:e1000 }...........: 729    4.003422/s
+     ✗ { scenario:e1500 }...........: 0      0/s
+     ✓ { scenario:e300 }............: 17865  98.108553/s
+     ✓ { scenario:e600 }............: 26102  143.343379/s
+     iteration_duration.............: avg=665.21ms min=0s      med=23.55ms max=8.07s    p(90)=4.19s    p(95)=6.02s    p(99)=7.45s   
+     iterations.....................: 50696  278.40533/s
+     vus............................: 1016   min=0        max=1016
+     vus_max........................: 1385   min=834      max=1385
+     x_cache_hit....................: 40082  220.116822/s
+     x_cache_miss...................: 566    3.108281/s
+=== Capacidad por escalón (criterio: ≥ 95 % del ritmo, < 1 % errores, p95 < 500 ms) ===
+   100 req/s | logrado   100.0 req/s | p95     19.0 ms | p99     39.1 ms | errores   0.00 % | descartadas      0 | OK
+   300 req/s | logrado   297.8 req/s | p95    272.3 ms | p99    820.9 ms | errores   0.00 % | descartadas    164 | OK
+   600 req/s | logrado   435.0 req/s | p95   6682.5 ms | p99   7578.6 ms | errores   0.00 % | descartadas   9318 | NO
+  1000 req/s | logrado    12.2 req/s | p95    879.9 ms | p99   1220.8 ms | errores  53.36 % | descartadas    440 | NO
+  1500 req/s | no se ejecutó (prueba abortada antes)
+CAPACIDAD MÁXIMA SOSTENIDA: 300 req/s
+
+running (3m02.1s), 0000/1388 VUs, 50696 complete and 1022 interrupted iterations
+e100  ✓ [ 100% ] 000/050 VUs    1m0s          100.00 iters/s
+e300  ✓ [ 100% ] 000/139 VUs    1m0s          300.00 iters/s
+e600  ✗ [ 100% ] 574/600 VUs    1m0s          600.00 iters/s
+e1000 ✗ [   3% ] 0448/0449 VUs  0m01.6s/1m0s  1000.00 iters/s
+e1500 • [   0% ] waiting        0m58.0s      
+time="2026-12-13T22:11:27-05:00" level=error msg="thresholds on metrics 'http_req_duration{scenario:e1000}, http_req_duration{scenario:e600}, http_req_failed{scenario:e1000}' were crossed; at least one has abortOnFail enabled, stopping test prematurely"
+
+=== capacidad · FIN 2026-12-13 22:11:27 · duración 183 s · código de salida de k6: 99 (algún umbral NO se cumplió) ===

@@ -1,0 +1,80 @@
+RESUMEN DE LA PRUEBA DE CARGA: 15 000 USUARIOS CON LLEGADA ESCALONADA
+AyacuchoMarket · entorno LOCAL (Docker + API compilada) · spec 012
+=====================================================================
+
+FECHA Y HORA
+  Prueba de capacidad:      13/12/2026, 22:08:24 → 22:11:27 (183 s)
+  Prueba de 15 000 usuarios: 13/12/2026, 22:13:08 → 22:18:55 (347 s)
+  Commit: 6dbb810cfb70c886307eeef4aa1b949ce04ea153 (rama fix/011-pin-entrega)
+
+EQUIPO
+  Portátil Intel Core i7-1255U (10 núcleos, 12 hilos), 23,7 GB de RAM (unos 10 GB libres)
+  Windows 11 Home 10.0.26300 · Docker Desktop 29.8.0 sobre WSL2 (12 CPU, 11,5 GB)
+  PostgreSQL 17.11 y Redis 7.4.11 en Docker · API NestJS: UN solo proceso de Node 24.13.1
+  k6 v2.4.0 en el MISMO equipo que el sistema (comparten CPU y RAM)
+  Caché del catálogo en Redis activa (TTL de 60 s)
+
+ESCENARIO
+  15 000 usuarios llegan de forma escalonada en 5 min 30 s (k6 ramping-arrival-rate):
+    0 → 50 llegadas/s en 30 s, 50/s durante 4 min 30 s, 50 → 0/s en 30 s
+    Cuenta: 750 + 13 500 + 750 = 15 000 sesiones
+  Cada usuario navega 5 páginas: categorías → tiendas → un listado → detalle de un producto
+  → otro listado, con pausas aleatorias de 2 a 5 s entre páginas (unos 14 s por sesión).
+
+RESULTADOS (números reales de k6, cruzados con el log de la API)
+  Sesiones planificadas:                   15 000
+  Sesiones completadas (sesiones_completadas): 14 732  (98,2 %)
+  Sesiones descartadas (dropped_iterations):      267  (1,8 %)
+  Peticiones HTTP totales:                 73 664
+  Rendimiento medio:                       213,6 req/s (unas 250 req/s en la meseta)
+  Usuarios simultáneos máximos (VUs):      722 activos (724 creados)
+  Latencia mediana / p95 / p99 / máxima:   5,4 ms / 46,4 ms / 147,8 ms / 939 ms
+  Errores HTTP:                            0,00 % (0 de 73 664)
+  Checks:                                  100 % (73 660 de 73 660)
+  La API registró 73 663 peticiones en el rango, TODAS con 200 (0 de 4xx, 0 de 5xx, 0 de 429).
+  La diferencia de 1 es la petición a /health del calentamiento, que la API no registra.
+  CPU del equipo: máximo 47 % en una muestra · RAM libre mínima: 10,2 GB
+
+UMBRALES
+  http_req_failed < 1 %             0,00 %       CUMPLE
+  p(95) < 500 ms                    46,4 ms      CUMPLE
+  p(99) < 1 500 ms                  147,8 ms     CUMPLE
+  checks > 99 %                     100 %        CUMPLE
+  dropped_iterations < 150          267          NO CUMPLE
+  Resultado global de k6: código de salida 99 (un umbral no se cumplió).
+
+POR QUÉ SE DESCARTARON 267 SESIONES (análisis de metricas.csv.gz)
+  Se preasignaron 500 VUs, pero la meseta necesitó unos 720. k6 creó los 224 restantes
+  DURANTE la prueba, y mientras los creaba no pudo abrir algunas sesiones a tiempo.
+  Los 267 descartes ocurrieron solo entre los segundos 20 y 150, justo mientras vus_max
+  subía de 500 a 724. En esos tramos la API respondía con un p95 de entre 25 y 350 ms.
+  Desde el segundo 150 (VUs ya creados) hasta el final: 0 descartes.
+  Es una limitación del generador de carga (k6), no de la API: no hubo ni un error.
+  Corrección propuesta, no aplicada: preAllocatedVUs = 800 (≥ el pico de 724) y repetir.
+
+CAPACIDAD MÁXIMA MEDIDA (load:capacidad, escalones de 1 min)
+  Criterio: ≥ 95 % del ritmo pedido, < 1 % de errores y p95 < 500 ms.
+    100 req/s → 100,0 logradas · p95 19 ms    · 0 % errores    · OK
+    300 req/s → 297,8 logradas · p95 272 ms   · 0 % errores    · OK
+    600 req/s → 435,0 logradas · p95 6 683 ms · 0 % errores    · NO (saturada)
+   1000 req/s → se abortó a los 1,6 s: 53 % de errores ("connection refused": Windows
+                rechazó conexiones nuevas porque Node no daba abasto; la API NO se cayó,
+                siguió respondiendo /health/ready = ok)
+   1500 req/s → no se ejecutó (aborto automático al pasar del 5 % de errores)
+  CAPACIDAD MÁXIMA SOSTENIDA: 300 req/s con p95 < 500 ms. Techo de UN proceso de Node:
+  unas 435 req/s. La CPU total del equipo no pasó del 49 %: el límite es el hilo único
+  de Node, no la máquina. Con varias réplicas de la API la capacidad crecería.
+
+CONCLUSIÓN
+  El sistema atendió 14 732 sesiones de usuario en 5 min 30 s, con hasta 722 usuarios
+  navegando a la vez, sin un solo error y con p95 = 46 ms. La prueba no pasa en k6 por
+  267 sesiones que k6 no llegó a lanzar mientras creaba VUs; la API no rechazó ninguna.
+  La carga de la prueba (unas 250 req/s) quedó por debajo de la capacidad medida de
+  una instancia (300 req/s cumpliendo el p95; unas 435 req/s de techo).
+
+EVIDENCIA
+  tests/load/evidencia/2026-12-13_22-08-16_capacidad/
+  tests/load/evidencia/2026-12-13_22-12-52_usuarios-15k/
+  En cada carpeta: resultado.txt, resumen.json, reporte.html (abrir en el navegador),
+  metricas.csv.gz, docker_stats.txt, sistema.txt, api_log_resumen.txt y comando.txt
+  (la de capacidad también trae capacidad.txt).
