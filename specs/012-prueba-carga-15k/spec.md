@@ -28,12 +28,12 @@ y medir la **capacidad máxima sostenida** (req/s) de una instancia de la API.
 
 ### Umbrales
 
-| Métrica | Umbral |
-|---|---|
-| `http_req_failed` | rate < 1 % |
+| Métrica                                | Umbral                            |
+| -------------------------------------- | --------------------------------- |
+| `http_req_failed`                      | rate < 1 %                        |
 | `http_req_duration{endpoint:catalogo}` | p(95) < 500 ms y p(99) < 1 500 ms |
-| `checks` | rate > 99 % |
-| `dropped_iterations` | count < 150 (1 % de 15 000) |
+| `checks`                               | rate > 99 %                       |
+| `dropped_iterations`                   | count < 150 (1 % de 15 000)       |
 
 ## Escenario 2 — `capacidad.js` (`pnpm load:capacidad`)
 

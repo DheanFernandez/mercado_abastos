@@ -42,6 +42,7 @@ export default sesion;
 
 export function handleSummary(data) {
   const salida = resumen('usuarios-15k-rapido', data);
-  if (__ENV.EVIDENCIA_DIR) salida[`${__ENV.EVIDENCIA_DIR}/resumen.json`] = JSON.stringify(data, null, 2);
+  if (__ENV.EVIDENCIA_DIR)
+    salida[`${__ENV.EVIDENCIA_DIR}/resumen.json`] = JSON.stringify(data, null, 2);
   return salida;
 }
