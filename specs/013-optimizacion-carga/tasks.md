@@ -17,4 +17,4 @@
 - [x] T014 Pruebas finales con cluster de 4 + Fastify + ajustes: `capacidad`, `usuarios-15k`, `usuarios-15k-rapido`
 - [x] T015 `RESUMEN_PRUEBA_15000.txt` con todas las ejecuciones (las afectadas por el calor, aparte)
 - [ ] T016 Revisión del usuario de los cambios de autenticación con Fastify (`cookies.ts`) y del adaptador HTTP (CLAUDE.md)
-- [ ] T017 E2E de Playwright (no se ejecutaron por el límite de tiempo de la sesión)
+- [x] T017 E2E principales de Playwright (auth, mercado, compra-multivendedor, rediseno-inicio-catalogo): 21/21

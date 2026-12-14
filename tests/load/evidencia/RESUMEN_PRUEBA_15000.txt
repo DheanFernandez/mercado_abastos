@@ -136,7 +136,8 @@ Actualizado: 14/12/2026, 00:40. Todos los números salen de las carpetas de evid
     Tras corregir: 71 archivos, 889 pruebas, todas en verde.
   Además, comprobado a mano sobre el cluster con Fastify: Swagger (/api/docs) 200, el documento OpenAPI
   publica register y login, 404 con el formato uniforme y no-store, JSON mal formado → 400 VALIDACION.
-  NO se ejecutaron las E2E de Playwright (límite de tiempo de la sesión). Quedan pendientes.
+  E2E principales de Playwright (auth, mercado, compra-multivendedor, rediseno-inicio-catalogo), con la
+  API por defecto (Express): 21 de 21 en verde (14/12, 00:41).
   Pendiente de revisión del usuario: el manejo de cookies de sesión con Fastify (cookies.ts) y el adaptador
   HTTP, porque tocan autenticación (CLAUDE.md).
 
