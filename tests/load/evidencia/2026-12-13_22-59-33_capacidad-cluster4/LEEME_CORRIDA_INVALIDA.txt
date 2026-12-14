@@ -1,0 +1,1 @@
+INVALIDA: PowerShell partió ESCALONES por las comas y k6 corrió 1 iteración sin escenarios. Se repitió en la carpeta siguiente (capacidad-cluster4).

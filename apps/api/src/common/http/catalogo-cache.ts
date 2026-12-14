@@ -28,6 +28,10 @@ export class CatalogoCache {
   constructor(
     @Inject(REDIS_ACELERACION) private readonly redis: Redis,
     readonly activa: boolean = true,
+    /** LOG_REQUESTS: `false` no escribe una línea HIT/MISS por petición (solo pruebas de carga locales). */
+    readonly registrarAciertos: boolean = true,
+    /** CATALOGO_HIT_CRUDO: `true` envía el JSON guardado tal cual, sin parse + stringify (solo carga local). */
+    readonly hitCrudo: boolean = false,
   ) {}
 
   /** `null` = no hay valor (o Redis no responde). */

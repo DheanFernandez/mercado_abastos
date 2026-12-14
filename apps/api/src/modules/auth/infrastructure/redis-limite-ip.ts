@@ -50,6 +50,9 @@ const VARIABLE: Record<AccionLimitada, ClaveLimite> = {
 
 const PERMITIDO: ResultadoLimite = { permitido: true, reintentarEnSegundos: 0 };
 
+/** Cliente con el comando `limiteIp` registrado por defineCommand (RL_EVALSHA). */
+type RedisConLimite = Redis & { limiteIp(clave: string, ventanaMs: number): Promise<unknown> };
+
 /**
  * Límites por IP en Redis (FR-011, research R5): claves `rl:{accion}:{ip}`. Si Redis falla, el
  * límite se desactiva (degradación aceptada en el plan): el bloqueo por email sigue protegiendo.
@@ -58,20 +61,35 @@ const PERMITIDO: ResultadoLimite = { permitido: true, reintentarEnSegundos: 0 };
 export class RedisLimiteIp implements LimiteIp {
   private readonly logger = new Logger(RedisLimiteIp.name);
 
+  /** RL_EVALSHA=true (solo carga local): el script se registra una vez y viaja como EVALSHA (40 bytes). */
+  private readonly evalsha: boolean;
+
   constructor(
     @Inject(REDIS_ACELERACION) private readonly redis: Redis,
-    @Inject(APP_CONFIG) private readonly config: Pick<AppConfig, ClaveLimite>,
-  ) {}
+    @Inject(APP_CONFIG)
+    private readonly config: Pick<AppConfig, ClaveLimite> & Partial<Pick<AppConfig, 'RL_EVALSHA'>>,
+  ) {
+    this.evalsha = config.RL_EVALSHA === true;
+    // defineCommand usa EVALSHA y, si Redis no tiene el script (NOSCRIPT), lo reenvía con EVAL.
+    if (
+      this.evalsha &&
+      typeof (redis as unknown as { limiteIp?: unknown }).limiteIp !== 'function'
+    ) {
+      redis.defineCommand('limiteIp', { numberOfKeys: 1, lua: SCRIPT_LIMITE });
+    }
+  }
 
   async consumir(accion: AccionLimitada, clave: string): Promise<ResultadoLimite> {
     const { max, ventanaSegundos } = this.config[VARIABLE[accion]];
     try {
-      const [n, ttl] = (await this.redis.eval(
-        SCRIPT_LIMITE,
-        1,
-        `rl:${accion}:${clave}`,
-        ventanaSegundos * 1000,
-      )) as [number, number];
+      const [n, ttl] = (
+        this.evalsha
+          ? await (this.redis as RedisConLimite).limiteIp(
+              `rl:${accion}:${clave}`,
+              ventanaSegundos * 1000,
+            )
+          : await this.redis.eval(SCRIPT_LIMITE, 1, `rl:${accion}:${clave}`, ventanaSegundos * 1000)
+      ) as [number, number];
       return n <= max
         ? PERMITIDO
         : { permitido: false, reintentarEnSegundos: Math.max(1, Math.ceil(ttl / 1000)) };

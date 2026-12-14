@@ -12,7 +12,12 @@ import { CatalogoCache } from './catalogo-cache.js';
     {
       provide: CatalogoCache,
       useFactory: (redis: Redis, config: AppConfig) =>
-        new CatalogoCache(redis, config.CATALOGO_CACHE),
+        new CatalogoCache(
+          redis,
+          config.CATALOGO_CACHE,
+          config.LOG_REQUESTS,
+          config.CATALOGO_HIT_CRUDO,
+        ),
       inject: [REDIS_ACELERACION, APP_CONFIG],
     },
   ],

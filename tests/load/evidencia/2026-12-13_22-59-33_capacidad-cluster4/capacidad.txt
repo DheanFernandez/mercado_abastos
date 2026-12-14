@@ -1,0 +1,4 @@
+
+=== Capacidad por escalón (criterio: ≥ 95 % del ritmo, < 1 % errores, p95 < 500 ms) ===
+
+CAPACIDAD MÁXIMA SOSTENIDA: ningún escalón cumplió

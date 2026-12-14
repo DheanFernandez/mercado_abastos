@@ -1,0 +1,8 @@
+docker stats --no-stream cada 5 s · capacidad · inicio 2026-12-13 22:59:39
+
+=== 2026-12-13 22:59:42 · CPU equipo 29 % · RAM libre 11.0 GB ===
+NAME                              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O         BLOCK I/O        PIDS
+mercado-abastos-load-redis-1      1.07%     14.22MiB / 11.52GiB   0.12%     315MB / 2.1GB   31MB / 0B        6
+mercado-abastos-load-postgres-1   5.99%     48.21MiB / 11.52GiB   0.41%     163MB / 174MB   42.4MB / 668kB   8
+
+Fin 2026-12-13 22:59:44 · CPU máxima del equipo en una muestra: 29 % · RAM libre mínima: 10.5 GB

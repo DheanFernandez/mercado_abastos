@@ -1,0 +1,66 @@
+Evidencia: tests/load/evidencia/2026-12-13_23-56-06_capacidad-sonda-1proc
+Generado: 2026-12-13 23:56:06
+
+== Equipo ==
+CPU: 12th Gen Intel(R) Core(TM) i7-1255U · 12 hilos lógicos
+Núcleos físicos: 10 · Hilos: 12 · MHz máx: 1700
+RAM total: 23.7 GB · RAM libre al empezar: 10.9 GB
+Windows: Microsoft Windows 11 Home Single Language 10.0.26300 (build 26300)
+
+== Versiones ==
+k6: k6.exe v2.4.0 (commit/dd9395906d, go1.26.11, windows/amd64)
+Node (API y orquestador): v24.13.1
+Docker: cliente 29.8.0 · servidor 29.8.0
+Docker (VM WSL2): CPUs=12 Mem=12369666048 Kernel=6.18.33.2-microsoft-standard-WSL2 SO=Docker Desktop
+PostgreSQL: PostgreSQL 17.11 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+PostgreSQL max_connections: 100
+Redis: Redis server v=7.4.11 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=40ff01a501d8e4b6
+
+== Contenedores ==
+NAME                              IMAGE                PORTS                       STATUS
+mercado-abastos-load-postgres-1   postgres:17-alpine   127.0.0.1:54330->5432/tcp   Up 2 hours (healthy)
+mercado-abastos-load-redis-1      redis:7-alpine       127.0.0.1:63800->6379/tcp   Up 2 hours (healthy)
+
+== API ==
+BASE_URL: http://localhost:4100 · UN proceso Node (node apps/api/dist/main.js), sin cluster · .env.load: CATALOGO_CACHE=on MARKETPLACE_RL_PUBLICO=1000000/60
+Health: {"status":"ok","checks":{"database":{"status":"ok","latencyMs":1},"redis":{"status":"ok","latencyMs":1}}}
+
+== Git ==
+Commit (git rev-parse HEAD): 3ff955bc4de0728c3bbc8bff8c3db022810ec6c9
+Rama: 013-optimizacion-carga
+Archivos sin commit (git status --short):
+M .env.load.example
+ M apps/api/package.json
+ M apps/api/src/app.setup.ts
+ M apps/api/src/common/http/cache-publica.ts
+ M apps/api/src/common/http/catalogo-cache.module.ts
+ M apps/api/src/common/http/catalogo-cache.ts
+ M apps/api/src/common/http/http-exception.filter.ts
+ M apps/api/src/config/env.schema.ts
+ M apps/api/src/database/database.module.ts
+ M apps/api/src/main.ts
+ M apps/api/src/modules/auth/infrastructure/redis-limite-ip.ts
+ M apps/api/src/modules/auth/presentation/cookies.ts
+ M apps/api/src/redis/redis.module.ts
+ M apps/api/src/scripts/servidor-e2e-pagos.ts
+ M apps/api/test/setup/test-app.ts
+ M package.json
+ M pnpm-lock.yaml
+ M tests/load/capacidad.js
+ M tests/load/ejecutar-con-evidencia.mjs
+?? apps/api/src/common/http/respuesta-http.ts
+?? apps/api/src/common/logging/salida-asincrona.ts
+?? apps/web/playwright-report-general/
+?? apps/web/playwright-report-pagos/
+?? docs/informe/
+?? scripts/load-cluster.mjs
+?? specs/013-optimizacion-carga/
+?? tests/load/evidencia/2026-12-13_22-47-40_capacidad-base/
+?? tests/load/evidencia/2026-12-13_22-53-29_capacidad-perfil-1proc/
+?? tests/load/evidencia/2026-12-13_22-56-06_capacidad-cluster4-none/
+?? tests/load/evidencia/2026-12-13_22-57-50_capacidad-cluster4-rr/
+?? tests/load/evidencia/2026-12-13_22-59-33_capacidad-cluster4/
+?? tests/load/evidencia/2026-12-13_23-00-10_capacidad-cluster4/
+?? tests/load/evidencia/2026-12-13_23-05-40_capacidad-cluster2/
+?? tests/load/evidencia/2026-12-13_23-29-30_capacidad-c4-sin-ajustes/
+?? tests/load/evidencia/2026-12-13_23-32-17_capacidad-p1-sin-ajustes/

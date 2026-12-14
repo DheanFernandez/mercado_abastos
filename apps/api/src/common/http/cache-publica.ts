@@ -10,6 +10,7 @@ import {
 import type { Request, Response } from 'express';
 import { from, of, switchMap, tap, type Observable } from 'rxjs';
 import { CatalogoCache } from './catalogo-cache.js';
+import { ponerCabecera } from './respuesta-http.js';
 
 /** `Cache-Control` de los GET públicos del catálogo: CDN 60 s y 120 s más sirviendo copia vieja mientras revalida. */
 export const CACHE_CONTROL_PUBLICO = 'public, s-maxage=60, stale-while-revalidate=120';
@@ -58,26 +59,32 @@ export class CachePublicaInterceptor implements NestInterceptor {
 
     // CATALOGO_CACHE=off: ni lee ni escribe en Redis ni cambia el Cache-Control (solo pruebas de carga).
     if (!this.cache.activa) {
-      res.setHeader(CABECERA_CACHE, 'BYPASS');
+      ponerCabecera(res, CABECERA_CACHE, 'BYPASS');
       return next.handle();
     }
 
     const publicar = (estado: 'HIT' | 'MISS') => {
-      res.setHeader('Cache-Control', CACHE_CONTROL_PUBLICO);
-      res.setHeader(CABECERA_CACHE, estado);
+      ponerCabecera(res, 'Cache-Control', CACHE_CONTROL_PUBLICO);
+      ponerCabecera(res, CABECERA_CACHE, estado);
     };
 
     return from(this.cache.leer(clave)).pipe(
       switchMap((guardado) => {
         if (guardado !== null) {
           publicar('HIT');
-          this.logger.log(`HIT ${clave}`);
+          if (this.cache.registrarAciertos) this.logger.log(`HIT ${clave}`);
+          if (this.cache.hitCrudo) {
+            // El texto guardado ya es JSON (JSON.stringify del cuerpo): se envía tal cual, con el mismo
+            // Content-Type que pondría res.json(). Ahorra un JSON.parse y un JSON.stringify por acierto.
+            ponerCabecera(res, 'Content-Type', 'application/json; charset=utf-8');
+            return of(guardado);
+          }
           return of(JSON.parse(guardado) as unknown);
         }
         return next.handle().pipe(
           tap((cuerpo) => {
             publicar('MISS');
-            this.logger.log(`MISS ${clave}`);
+            if (this.cache.registrarAciertos) this.logger.log(`MISS ${clave}`);
             void this.cache.guardar(clave, JSON.stringify(cuerpo));
           }),
         );

@@ -11,6 +11,7 @@ import { ErrorDominio } from '../domain/error-dominio.js';
 import { MENSAJE_ACCESO_DENEGADO } from '../domain/mensajes.js';
 import { redactSecrets } from '../redact.js';
 import { AppException } from './app-exception.js';
+import { cabecerasEnviadas, enviarJson, ponerCabecera } from './respuesta-http.js';
 
 export const PREFIJO_API = '/api/v1';
 
@@ -47,26 +48,27 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const http = host.switchToHttp();
     const res = http.getResponse<Response>();
     const req = http.getRequest<Request>();
-    if (res.headersSent) return;
+    if (cabecerasEnviadas(res)) return;
 
     const url = req.originalUrl ?? req.url ?? '';
     if (exception instanceof HttpException && !url.startsWith(PREFIJO_API)) {
       const cuerpo = exception.getResponse();
-      res
-        .status(exception.getStatus())
-        .json(
-          typeof cuerpo === 'string'
-            ? { statusCode: exception.getStatus(), message: cuerpo }
-            : cuerpo,
-        );
+      enviarJson(
+        res,
+        exception.getStatus(),
+        typeof cuerpo === 'string'
+          ? { statusCode: exception.getStatus(), message: cuerpo }
+          : cuerpo,
+      );
       return;
     }
 
     const body = this.cuerpo(exception);
     if (exception instanceof AppException) {
-      for (const [nombre, valor] of Object.entries(exception.headers)) res.setHeader(nombre, valor);
+      for (const [nombre, valor] of Object.entries(exception.headers))
+        ponerCabecera(res, nombre, valor);
     }
-    res.status(body.statusCode).json(body);
+    enviarJson(res, body.statusCode, body);
   }
 
   private cuerpo(exception: unknown): ErrorResponse {

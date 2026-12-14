@@ -1,0 +1,7 @@
+
+=== Capacidad por escalón (criterio: ≥ 95 % del ritmo, < 1 % errores, p95 < 500 ms) ===
+  1500 req/s | logrado  1480.5 req/s | p95    133.3 ms | p99   1157.2 ms | errores   0.00 % | descartadas   1170 | OK
+  2000 req/s | logrado   900.5 req/s | p95    190.5 ms | p99    373.5 ms | errores   0.00 % | descartadas      0 | NO
+  2500 req/s | no se ejecutó (prueba abortada antes)
+  3000 req/s | no se ejecutó (prueba abortada antes)
+CAPACIDAD MÁXIMA SOSTENIDA: 1500 req/s

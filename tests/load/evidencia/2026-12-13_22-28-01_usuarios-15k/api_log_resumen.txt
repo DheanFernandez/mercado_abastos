@@ -1,0 +1,21 @@
+Fuente: tests/load/resultados/api.log (líneas [HTTP] del middleware de registro; /health no se registra)
+Rango de la prueba: 2026-12-13 22:28:10 → 2026-12-13 22:33:54
+
+Peticiones registradas por la API en el rango: 74998
+  200: 74998
+  otras 2xx/3xx: 0
+  4xx: 0  (de ellas 429: 0)
+  5xx: 0
+Detalle por código: {"200":74998}
+Líneas [HTTP] fuera del rango (arranque u otras pruebas): 0
+Líneas WARN/ERROR no HTTP en todo el log: 0
+
+Peticiones según k6 (http_reqs, incluye /health del calentamiento, que la API no registra): 74999
+Diferencia k6 − API: 1
+
+Por ruta (ids normalizados):
+     22552  /api/v1/marketplace/products
+     15000  /api/v1/marketplace/categories
+     15000  /api/v1/marketplace/stores
+     14999  /api/v1/marketplace/products/:id
+      7447  /api/v1/marketplace/stores/:id/products

@@ -25,12 +25,38 @@ export function ponerCookieRefresh(
   venceEn: Date,
   ahora: Date,
 ): void {
-  res.cookie(nombreCookieRefresh(config), refreshToken, {
-    ...opciones(config),
-    maxAge: Math.max(0, venceEn.getTime() - ahora.getTime()),
-  });
+  const maxAgeMs = Math.max(0, venceEn.getTime() - ahora.getTime());
+  const fastify = respuestaFastify(res);
+  if (fastify) {
+    // @fastify/cookie (HTTP_ADAPTER=fastify, solo carga local): maxAge en SEGUNDOS. Se añade la misma fecha
+    // Expires que pone Express para que la cabecera Set-Cookie sea equivalente.
+    fastify.setCookie(nombreCookieRefresh(config), refreshToken, {
+      ...opciones(config),
+      maxAge: Math.floor(maxAgeMs / 1000), // entero, como lo serializa Express
+      expires: new Date(Date.now() + maxAgeMs),
+    });
+    return;
+  }
+  res.cookie(nombreCookieRefresh(config), refreshToken, { ...opciones(config), maxAge: maxAgeMs });
 }
 
 export function borrarCookieRefresh(res: Response, config: Pick<AppConfig, 'COOKIE_SECURE'>): void {
+  const fastify = respuestaFastify(res);
+  if (fastify) {
+    fastify.clearCookie(nombreCookieRefresh(config), opciones(config));
+    return;
+  }
   res.clearCookie(nombreCookieRefresh(config), opciones(config));
+}
+
+interface RespuestaFastifyCookies {
+  setCookie(nombre: string, valor: string, opciones: object): unknown;
+  clearCookie(nombre: string, opciones: object): unknown;
+}
+
+/** La respuesta de Fastify (con @fastify/cookie) tiene `setCookie`; la de Express, no. */
+function respuestaFastify(res: unknown): RespuestaFastifyCookies | null {
+  return typeof (res as Partial<RespuestaFastifyCookies>).setCookie === 'function'
+    ? (res as RespuestaFastifyCookies)
+    : null;
 }

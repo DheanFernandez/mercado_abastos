@@ -1,0 +1,48 @@
+=== capacidad · INICIO 2026-12-13 22:59:39 ===
+$ K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_EXPORT=tests/load/evidencia/2026-12-13_22-59-33_capacidad-cluster4/reporte.html K6_WEB_DASHBOARD_OPEN=false k6 run -e BASE_URL=http://localhost:4100 -e EVIDENCIA_DIR=tests/load/evidencia/2026-12-13_22-59-33_capacidad-cluster4 -e "ESCALONES=1000 1500 2000 2500" --out csv=tests/load/evidencia/2026-12-13_22-59-33_capacidad-cluster4/metricas.csv tests/load/capacidad.js
+
+time="2026-12-13T22:59:41-05:00" level=warning msg="`scenarios` was explicitly set to an empty value, running the script with 1 iteration in 1 VU"
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: tests/load/capacidad.js
+ web dashboard: http://127.0.0.1:5665
+        output: csv (tests/load/evidencia/2026-12-13_22-59-33_capacidad-cluster4/metricas.csv)
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 10m30s max duration (incl. graceful stop):
+              * default: 1 iterations for each of 1 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+time="2026-12-13T22:59:41-05:00" level=warning msg="The test run was short, report generation was skipped (not enough data)"
+     ✓ catalogo: 200
+
+     checks.........................: 100.00% ✓ 1         ✗ 0
+     data_received..................: 31 kB   124 kB/s
+     data_sent......................: 471 B   1.9 kB/s
+     http_req_blocked...............: avg=1ms      min=0s      med=0s      max=3.97ms  p(90)=2.8ms    p(95)=3.38ms   p(99)=3.85ms  
+     http_req_connecting............: avg=459.61µs min=0s      med=0s      max=1.25ms  p(90)=1.17ms   p(95)=1.21ms   p(99)=1.24ms  
+     http_req_duration..............: avg=47.79ms  min=22.04ms med=45.82ms max=82.01ms p(90)=69.83ms  p(95)=75.92ms  p(99)=80.79ms 
+       { expected_response:true }...: avg=47.79ms  min=22.04ms med=45.82ms max=82.01ms p(90)=69.83ms  p(95)=75.92ms  p(99)=80.79ms 
+     http_req_failed................: 0.00%   ✓ 0         ✗ 5
+     http_req_receiving.............: avg=106.64µs min=0s      med=0s      max=533.2µs p(90)=319.92µs p(95)=426.55µs p(99)=511.87µs
+     http_req_sending...............: avg=0s       min=0s      med=0s      max=0s      p(90)=0s       p(95)=0s       p(99)=0s      
+     http_req_tls_handshaking.......: avg=0s       min=0s      med=0s      max=0s      p(90)=0s       p(95)=0s       p(99)=0s      
+     http_req_waiting...............: avg=47.69ms  min=22.04ms med=45.82ms max=82.01ms p(90)=69.62ms  p(95)=75.82ms  p(99)=80.77ms 
+     http_reqs......................: 5       19.951359/s
+     iteration_duration.............: avg=39.12ms  min=39.12ms med=39.12ms max=39.12ms p(90)=39.12ms  p(95)=39.12ms  p(99)=39.12ms 
+     iterations.....................: 1       3.990272/s
+     x_cache_hit....................: 1       3.990272/s
+=== Capacidad por escalón (criterio: ≥ 95 % del ritmo, < 1 % errores, p95 < 500 ms) ===
+
+CAPACIDAD MÁXIMA SOSTENIDA: ningún escalón cumplió
+
+running (00m00.3s), 0/1 VUs, 1 complete and 0 interrupted iterations
+default ✓ [ 100% ] 1 VUs  00m00.0s/10m0s  1/1 iters, 1 per VU
+
+=== capacidad · FIN 2026-12-13 22:59:42 · duración 2 s · código de salida de k6: 0 (todos los umbrales cumplidos) ===
+=== CPU máxima del equipo en una muestra: 29 % ===

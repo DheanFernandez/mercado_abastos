@@ -41,9 +41,16 @@ function registrarErrores(cliente: Redis, nombre: string): void {
   });
 }
 
-/** Conecta en cuanto se crea: sin cola offline, un cliente sin conectar rechazaría todo. */
-export function crearClienteAceleracion(url: string): Redis {
-  const cliente = new Redis(url, OPCIONES_ACELERACION);
+/**
+ * Conecta en cuanto se crea: sin cola offline, un cliente sin conectar rechazaría todo.
+ * `autoPipelining` (REDIS_AUTO_PIPELINING, solo pruebas de carga locales) agrupa en una sola escritura al
+ * socket los comandos emitidos en el mismo ciclo del event loop; no cambia los timeouts ni el respaldo.
+ */
+export function crearClienteAceleracion(url: string, autoPipelining = false): Redis {
+  const cliente = new Redis(url, {
+    ...OPCIONES_ACELERACION,
+    ...(autoPipelining && { enableAutoPipelining: true }),
+  });
   registrarErrores(cliente, 'aceleración');
   return cliente;
 }
@@ -76,7 +83,8 @@ async function cerrar(cliente: Redis): Promise<void> {
     {
       provide: REDIS_ACELERACION,
       inject: [APP_CONFIG],
-      useFactory: (config: AppConfig): Redis => crearClienteAceleracion(config.REDIS_URL),
+      useFactory: (config: AppConfig): Redis =>
+        crearClienteAceleracion(config.REDIS_URL, config.REDIS_AUTO_PIPELINING),
     },
   ],
   exports: [REDIS, REDIS_ACELERACION],
