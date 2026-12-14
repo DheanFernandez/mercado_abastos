@@ -1,0 +1,13 @@
+Comando pnpm: pnpm load:usuarios-15k-rapido
+Script de package.json: node scripts/load-cluster.mjs && node tests/load/ejecutar-con-evidencia.mjs usuarios-15k-rapido --etiqueta=cluster
+Orquestador: node tests/load/ejecutar-con-evidencia.mjs usuarios-15k-rapido
+Directorio de trabajo: D:\mercado_abastos
+
+Comando k6 exacto (variables de entorno + línea):
+K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_EXPORT=tests/load/evidencia/2026-12-14_00-34-12_usuarios-15k-rapido-cluster/reporte.html K6_WEB_DASHBOARD_OPEN=false k6 run -e BASE_URL=http://localhost:4100 -e EVIDENCIA_DIR=tests/load/evidencia/2026-12-14_00-34-12_usuarios-15k-rapido-cluster --address localhost:6565 --out csv=tests/load/evidencia/2026-12-14_00-34-12_usuarios-15k-rapido-cluster/metricas.csv tests/load/usuarios-15k-rapido.js
+
+PowerShell equivalente:
+$env:K6_WEB_DASHBOARD='true'; $env:K6_WEB_DASHBOARD_EXPORT='tests/load/evidencia/2026-12-14_00-34-12_usuarios-15k-rapido-cluster/reporte.html'; $env:K6_WEB_DASHBOARD_OPEN='false'; k6 run -e BASE_URL=http://localhost:4100 -e EVIDENCIA_DIR=tests/load/evidencia/2026-12-14_00-34-12_usuarios-15k-rapido-cluster --address localhost:6565 --out csv=tests/load/evidencia/2026-12-14_00-34-12_usuarios-15k-rapido-cluster/metricas.csv tests/load/usuarios-15k-rapido.js
+
+Muestreo: docker stats --no-stream cada 5 s (docker_stats.txt)
+Compresión: metricas.csv -> metricas.csv.gz (zlib gzip, Node)

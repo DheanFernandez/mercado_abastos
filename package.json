@@ -37,7 +37,11 @@
     "load:comparar": "node scripts/load-comparar.mjs",
     "load:flujo": "node scripts/load-k6.mjs flujo-cliente",
     "load:capacidad": "node scripts/load-env.mjs api --cache=on && node tests/load/ejecutar-con-evidencia.mjs capacidad",
-    "load:usuarios-15k": "node scripts/load-env.mjs api --cache=on && node tests/load/ejecutar-con-evidencia.mjs usuarios-15k"
+    "load:usuarios-15k": "node scripts/load-env.mjs api --cache=on && node tests/load/ejecutar-con-evidencia.mjs usuarios-15k",
+    "load:cluster": "node scripts/load-cluster.mjs",
+    "load:capacidad:cluster": "node scripts/load-cluster.mjs && node tests/load/ejecutar-con-evidencia.mjs capacidad --etiqueta=cluster",
+    "load:usuarios-15k:cluster": "node scripts/load-cluster.mjs && node tests/load/ejecutar-con-evidencia.mjs usuarios-15k --etiqueta=cluster",
+    "load:usuarios-15k-rapido": "node scripts/load-cluster.mjs && node tests/load/ejecutar-con-evidencia.mjs usuarios-15k-rapido --etiqueta=cluster"
   },
   "devDependencies": {
     "prettier": "^3.4.2"

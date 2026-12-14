@@ -136,7 +136,7 @@ async function main(): Promise<void> {
   const app = moduleRef.createNestApplication<NestExpressApplication>({
     logger: new LoggerSeguro(),
   });
-  configurarApp(app, config);
+  await configurarApp(app, config);
   const sql = app.get<Sql>(PG_CLIENT);
 
   // Panel de control de la prueba: hace de "Mercado Pago" (solo en este servidor).

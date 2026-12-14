@@ -31,11 +31,23 @@ import { createGzip } from 'node:zlib';
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const COMPOSE = join(RAIZ, 'docker-compose.load.yml');
 const API_LOG = join(RAIZ, 'tests', 'load', 'resultados', 'api.log');
-const [, , nombre] = process.argv;
+const [, , nombre, ...resto] = process.argv;
 if (!nombre || !existsSync(join(RAIZ, 'tests', 'load', `${nombre}.js`))) {
-  console.error('Uso: node tests/load/ejecutar-con-evidencia.mjs <capacidad|usuarios-15k>');
+  console.error(
+    'Uso: node tests/load/ejecutar-con-evidencia.mjs <capacidad|usuarios-15k|...> [--etiqueta=x] [-e CLAVE=valor ...]',
+  );
   process.exit(1);
 }
+// --etiqueta=x se añade al nombre de la carpeta; los -e CLAVE=valor pasan tal cual a k6.
+const etiqueta = resto.findLast((a) => a.startsWith('--etiqueta='))?.split('=')[1] ?? '';
+const extraK6 = [];
+for (let i = 0; i < resto.length; i++) {
+  if (resto[i] === '-e' && resto[i + 1]) extraK6.push('-e', resto[++i]);
+}
+// Parada de seguridad: CPU del equipo ≥ CPU_LIMITE % en CPU_MUESTRAS muestras seguidas (cada 5 s) → se
+// detiene k6 por su API REST (localhost:6565), que termina ordenadamente y escribe el resumen.
+const CPU_LIMITE = Number(process.env.CPU_LIMITE ?? 95);
+const CPU_MUESTRAS = Number(process.env.CPU_MUESTRAS ?? 6);
 
 const dos = (n) => String(n).padStart(2, '0');
 const fechaHora = (d = new Date()) =>
@@ -43,7 +55,7 @@ const fechaHora = (d = new Date()) =>
 const hora = (d = new Date()) => fechaHora(d).slice(11);
 
 const inicioCarpeta = new Date();
-const carpetaNombre = `${fechaHora(inicioCarpeta).replace(' ', '_').replace(/:/g, '-')}_${nombre}`;
+const carpetaNombre = `${fechaHora(inicioCarpeta).replace(' ', '_').replace(/:/g, '-')}_${nombre}${etiqueta ? `-${etiqueta}` : ''}`;
 const DIR = join(RAIZ, 'tests', 'load', 'evidencia', carpetaNombre);
 const DIR_REL = relative(RAIZ, DIR).replace(/\\/g, '/');
 mkdirSync(DIR, { recursive: true });
@@ -63,21 +75,66 @@ const BASE_URL = `http://localhost:${env.PORT ?? '4100'}`;
 // ---------- sistema.txt ----------
 function salida(cmd, args) {
   try {
-    return execFileSync(cmd, args, { cwd: RAIZ, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+    return execFileSync(cmd, args, {
+      cwd: RAIZ,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim();
   } catch (e) {
     return `(no disponible: ${String(e.message).split('\n')[0]})`;
   }
 }
 const ps = (comando) => salida('powershell', ['-NoProfile', '-Command', comando]);
+/** Cómo corre la API: scripts/load-cluster.mjs deja api.info.json; si su pid no es el de api.pid, es un solo proceso. */
+function modoApi() {
+  const dirRes = join(RAIZ, 'tests', 'load', 'resultados');
+  try {
+    const pid = readFileSync(join(dirRes, 'api.pid'), 'utf8').trim();
+    const info = JSON.parse(readFileSync(join(dirRes, 'api.info.json'), 'utf8'));
+    if (String(info.pid) === pid) {
+      return `CLUSTER node:cluster · ${info.workers} workers (pids ${info.workerPids.join(', ')}) · política ${info.politica} · variables: ${JSON.stringify(info.variables)}`;
+    }
+  } catch {
+    /* sin cluster */
+  }
+  // La API de un proceso hereda el entorno de quien la lanza, y --env-file no sobrescribe lo que ya está en él:
+  // una variable del entorno gana a .env.load (se marca con «(entorno)»).
+  const flags = [
+    'CATALOGO_CACHE',
+    'HTTP_ADAPTER',
+    'LOG_REQUESTS',
+    'LOG_ASYNC',
+    'DB_POOL_MAX',
+    'MARKETPLACE_RL_PUBLICO',
+  ]
+    .filter((k) => process.env[k] !== undefined || env[k] !== undefined)
+    .map((k) =>
+      process.env[k] !== undefined ? `${k}=${process.env[k]} (entorno)` : `${k}=${env[k]}`,
+    )
+    .join(' ');
+  return `UN proceso Node (node apps/api/dist/main.js), sin cluster · variables: ${flags}`;
+}
+// Rendimiento de la CPU ANTES de empezar (3 muestras de 1 s): % de la frecuencia nominal, total y núcleo más rápido.
+const rendimientoAntes = ps(
+  "$s=(Get-Counter '\\Información del procesador(*)\\% de rendimiento del procesador' -SampleInterval 1 -MaxSamples 3).CounterSamples; " +
+    "$t=$s | Where-Object { $_.InstanceName -eq '_total' }; $c=$s | Where-Object { $_.InstanceName -notlike '*_total*' }; " +
+    "'total ' + [int]($t | Measure-Object CookedValue -Average).Average + ' % - nucleo mas rapido ' + [int]($c | Measure-Object CookedValue -Maximum).Maximum + ' % (100 % = 1700 MHz nominales)'",
+);
 const sistema = [
   `Evidencia: ${DIR_REL}`,
   `Generado: ${fechaHora()}`,
   '',
   '== Equipo ==',
   `CPU: ${os.cpus()[0]?.model.trim()} · ${os.cpus().length} hilos lógicos`,
-  ps('$p=Get-CimInstance Win32_Processor; "Núcleos físicos: " + $p.NumberOfCores + " · Hilos: " + $p.NumberOfLogicalProcessors + " · MHz máx: " + $p.MaxClockSpeed'),
+  ps(
+    '$p=Get-CimInstance Win32_Processor; "Núcleos físicos: " + $p.NumberOfCores + " · Hilos: " + $p.NumberOfLogicalProcessors + " · MHz máx: " + $p.MaxClockSpeed',
+  ),
   `RAM total: ${(os.totalmem() / 1024 ** 3).toFixed(1)} GB · RAM libre al empezar: ${(os.freemem() / 1024 ** 3).toFixed(1)} GB`,
-  ps('$o=Get-CimInstance Win32_OperatingSystem; "Windows: " + $o.Caption + " " + $o.Version + " (build " + $o.BuildNumber + ")"'),
+  ps(
+    '$o=Get-CimInstance Win32_OperatingSystem; "Windows: " + $o.Caption + " " + $o.Version + " (build " + $o.BuildNumber + ")"',
+  ),
+  '',
+  `Rendimiento de la CPU antes de empezar: ${rendimientoAntes}`,
   '',
   '== Versiones ==',
   `k6: ${salida('k6', ['version'])}`,
@@ -89,10 +146,17 @@ const sistema = [
   `Redis: ${salida('docker', ['compose', '-f', COMPOSE, 'exec', '-T', 'redis', 'redis-server', '--version'])}`,
   '',
   '== Contenedores ==',
-  salida('docker', ['compose', '-f', COMPOSE, 'ps', '--format', 'table {{.Name}}\t{{.Image}}\t{{.Ports}}\t{{.Status}}']),
+  salida('docker', [
+    'compose',
+    '-f',
+    COMPOSE,
+    'ps',
+    '--format',
+    'table {{.Name}}\t{{.Image}}\t{{.Ports}}\t{{.Status}}',
+  ]),
   '',
   '== API ==',
-  `BASE_URL: ${BASE_URL} · un proceso Node (node apps/api/dist/main.js), sin cluster · CATALOGO_CACHE=${env.CATALOGO_CACHE ?? 'on'}`,
+  `BASE_URL: ${BASE_URL} · ${modoApi()}`,
   `Health: ${salida('curl', ['-s', `${BASE_URL}/health/ready`])}`,
   '',
   '== Git ==',
@@ -109,6 +173,9 @@ writeFileSync(STATS, `docker stats --no-stream cada 5 s · ${nombre} · inicio $
 let muestreando = true;
 let cpuPrevia = os.cpus().map((c) => c.times);
 let cpuMax = 0;
+let cpuAltaSeguida = 0;
+let paradaPorCpu = '';
+let procesoK6 = null;
 let ramLibreMin = os.freemem();
 const cpusEquipo = () => {
   const ahora = os.cpus().map((c) => c.times);
@@ -128,7 +195,12 @@ const muestraDocker = () =>
   new Promise((resolve) =>
     execFile(
       'docker',
-      ['stats', '--no-stream', '--format', 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}\t{{.NetIO}}\t{{.BlockIO}}\t{{.PIDs}}'],
+      [
+        'stats',
+        '--no-stream',
+        '--format',
+        'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}\t{{.NetIO}}\t{{.BlockIO}}\t{{.PIDs}}',
+      ],
       { encoding: 'utf8' },
       (err, out) => resolve(err ? `(error: ${err.message.split('\n')[0]})` : out.trim()),
     ),
@@ -145,6 +217,29 @@ const bucleStats = (async () => {
       STATS,
       `\n=== ${fechaHora()} · CPU equipo ${cpu.toFixed(0)} % · RAM libre ${(libre / 1024 ** 3).toFixed(1)} GB ===\n${docker}\n`,
     );
+    cpuAltaSeguida = cpu >= CPU_LIMITE ? cpuAltaSeguida + 1 : 0;
+    if (cpuAltaSeguida >= CPU_MUESTRAS && !paradaPorCpu) {
+      paradaPorCpu = `CPU ≥ ${CPU_LIMITE} % en ${CPU_MUESTRAS} muestras seguidas (${fechaHora()})`;
+      appendFileSync(STATS, `\n!!! PARADA DE SEGURIDAD: ${paradaPorCpu}. Se detiene k6.\n`);
+      console.log(`\n!!! PARADA DE SEGURIDAD: ${paradaPorCpu}. Se detiene k6.`);
+      fetch('http://localhost:6565/v1/status', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          data: { type: 'status', id: 'default', attributes: { stopped: true } },
+        }),
+      })
+        .then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        })
+        .catch((e) => {
+          appendFileSync(
+            STATS,
+            `(no se pudo detener k6 por REST: ${e.message}; se termina el proceso)\n`,
+          );
+          procesoK6?.kill();
+        });
+    }
     const espera = 5000 - (Date.now() - t0);
     if (espera > 0 && muestreando) await new Promise((r) => setTimeout(r, espera));
   }
@@ -158,6 +253,9 @@ const k6Args = [
   `BASE_URL=${BASE_URL}`,
   '-e',
   `EVIDENCIA_DIR=${DIR_REL}`,
+  '--address',
+  'localhost:6565', // API REST de k6 (en v2 viene desactivada): la usa la parada de seguridad
+  ...extraK6,
   '--out',
   `csv=${csvRel}`,
   `tests/load/${nombre}.js`,
@@ -196,14 +294,51 @@ writeFileSync(
   ].join('\n') + '\n',
 );
 
+// Frecuencia real de la CPU (detecta limitación térmica o de energía): typeperf cada 5 s → cpu_rendimiento.csv.
+// "% de rendimiento del procesador" > 100 = turbo; < 100 = por debajo de la frecuencia nominal (nombres de Windows en español).
+const CONTADORES = [
+  '\\Información del procesador(_Total)\\% de rendimiento del procesador',
+  '\\Información del procesador(_Total)\\Frecuencia del procesador',
+  '\\Procesador(_Total)\\% de tiempo de procesador',
+];
+const typeperf = spawn(
+  'typeperf',
+  [...CONTADORES, '-si', '5', '-o', archivo('cpu_rendimiento.csv'), '-y'],
+  {
+    stdio: 'ignore',
+  },
+);
+typeperf.on('error', () => {});
+function resumenRendimiento() {
+  try {
+    const filas = readFileSync(archivo('cpu_rendimiento.csv'), 'utf8')
+      .trim()
+      .split(/\r?\n/)
+      .slice(1);
+    const valores = filas
+      .map((l) => l.split('","').map((c) => Number(c.replace(/"/g, '').replace(',', '.'))))
+      .filter((c) => c.length >= 4 && !Number.isNaN(c[1]));
+    if (valores.length === 0) return '(sin datos de typeperf)';
+    const rend = valores.map((c) => c[1]);
+    const mhz = valores.map((c) => c[2]);
+    const prom = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+    return `% rendimiento CPU: medio ${prom(rend).toFixed(0)} %, mínimo ${Math.min(...rend).toFixed(0)} %, máximo ${Math.max(...rend).toFixed(0)} % · frecuencia media ${prom(mhz).toFixed(0)} MHz (nominal 1700)`;
+  } catch {
+    return '(sin datos de typeperf)';
+  }
+}
+
 const RESULTADO = archivo('resultado.txt');
 const tee = createWriteStream(RESULTADO);
 const inicio = new Date();
-tee.write(`=== ${nombre} · INICIO ${fechaHora(inicio)} ===\n$ ${lineaK6}\n\n`);
+tee.write(
+  `=== ${nombre} · INICIO ${fechaHora(inicio)} · CPU antes de empezar: ${rendimientoAntes} ===\n$ ${lineaK6}\n\n`,
+);
 console.log(`Evidencia en ${DIR_REL}\nInicio ${fechaHora(inicio)}`);
 
 const codigo = await new Promise((resolve) => {
   const hijo = spawn('k6', k6Args, { cwd: RAIZ, env: { ...process.env, ...k6Env } });
+  procesoK6 = hijo;
   for (const flujo of [hijo.stdout, hijo.stderr]) {
     flujo.on('data', (b) => {
       process.stdout.write(b);
@@ -219,10 +354,15 @@ const codigo = await new Promise((resolve) => {
 const fin = new Date();
 muestreando = false;
 await bucleStats;
+typeperf.kill();
+await new Promise((r) => setTimeout(r, 500));
+const rendimiento = resumenRendimiento();
 const duracionS = Math.round((fin - inicio) / 1000);
 tee.write(
   `\n=== ${nombre} · FIN ${fechaHora(fin)} · duración ${duracionS} s · código de salida de k6: ${codigo}` +
-    `${codigo === 0 ? ' (todos los umbrales cumplidos)' : codigo === 99 ? ' (algún umbral NO se cumplió)' : ''} ===\n`,
+    `${codigo === 0 ? ' (todos los umbrales cumplidos)' : codigo === 99 ? ' (algún umbral NO se cumplió)' : ''} ===\n` +
+    (paradaPorCpu ? `=== PARADA DE SEGURIDAD: ${paradaPorCpu} ===\n` : '') +
+    `=== CPU máxima del equipo en una muestra: ${cpuMax.toFixed(0)} % · ${rendimiento} ===\n`,
 );
 await new Promise((r) => tee.end(r));
 appendFileSync(
@@ -245,9 +385,11 @@ function resumenLog() {
   if (!existsSync(API_LOG)) return `No existe ${API_LOG}`;
   const desde = Math.floor(inicio.getTime() / 1000) * 1000;
   const hasta = Math.ceil(fin.getTime() / 1000) * 1000;
-  const RE = /(\d{2})\/(\d{2})\/(\d{4}),\s+(\d{1,2}):(\d{2}):(\d{2})\s+\w+\s+\[HTTP\] (\w+) (\S+) (\d{3}) (\d+)ms/;
+  const RE =
+    /\[Nest\] (\d+)\s+-\s+(\d{2})\/(\d{2})\/(\d{4}),\s+(\d{1,2}):(\d{2}):(\d{2})\s+\w+\s+\[HTTP\] (\w+) (\S+) (\d{3}) (\d+)ms/;
   const porEstado = {};
   const porRuta = {};
+  const porPid = {};
   let total = 0;
   let fuera = 0;
   let avisos = 0;
@@ -255,17 +397,21 @@ function resumenLog() {
     if (/\bWARN\b|\bERROR\b/.test(linea) && !linea.includes('[HTTP]')) avisos++;
     const m = RE.exec(linea);
     if (!m) continue;
-    const t = new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +m[6]).getTime();
+    const t = new Date(+m[4], +m[3] - 1, +m[2], +m[5], +m[6], +m[7]).getTime();
     if (t < desde || t > hasta) {
       fuera++;
       continue;
     }
     total++;
-    porEstado[m[9]] = (porEstado[m[9]] ?? 0) + 1;
-    const ruta = m[8].replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, ':id');
+    porEstado[m[10]] = (porEstado[m[10]] ?? 0) + 1;
+    porPid[m[1]] = (porPid[m[1]] ?? 0) + 1;
+    const ruta = m[9].replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, ':id');
     porRuta[ruta] = (porRuta[ruta] ?? 0) + 1;
   }
-  const cuenta = (f) => Object.entries(porEstado).filter(([c]) => f(+c)).reduce((s, [, n]) => s + n, 0);
+  const cuenta = (f) =>
+    Object.entries(porEstado)
+      .filter(([c]) => f(+c))
+      .reduce((s, [, n]) => s + n, 0);
   let k6Reqs = '?';
   try {
     const r = JSON.parse(readFileSync(archivo('resumen.json'), 'utf8'));
@@ -289,6 +435,14 @@ function resumenLog() {
     `Peticiones según k6 (http_reqs, incluye /health del calentamiento, que la API no registra): ${k6Reqs}`,
     `Diferencia k6 − API: ${typeof k6Reqs === 'number' ? k6Reqs - total : '?'}`,
     '',
+    'Por proceso (pid de Nest; con cluster, un pid por worker):',
+    ...Object.entries(porPid)
+      .sort((a, b) => b[1] - a[1])
+      .map(
+        ([p, n]) =>
+          `  pid ${p.padEnd(7)} ${String(n).padStart(8)}  (${total ? ((n / total) * 100).toFixed(1) : 0} %)`,
+      ),
+    total === 0 ? '  (sin líneas [HTTP]: LOG_REQUESTS=false desactiva el log por petición)' : '',
     'Por ruta (ids normalizados):',
     ...Object.entries(porRuta)
       .sort((a, b) => b[1] - a[1])
@@ -297,9 +451,20 @@ function resumenLog() {
 }
 writeFileSync(archivo('api_log_resumen.txt'), resumenLog() + '\n');
 
-const faltan = ['resultado.txt', 'resumen.json', 'reporte.html', 'metricas.csv.gz', 'docker_stats.txt', 'sistema.txt', 'api_log_resumen.txt', 'comando.txt'].filter(
-  (f) => !existsSync(archivo(f)),
-);
+const faltan = [
+  'resultado.txt',
+  'resumen.json',
+  'reporte.html',
+  'metricas.csv.gz',
+  'docker_stats.txt',
+  'sistema.txt',
+  'api_log_resumen.txt',
+  'comando.txt',
+].filter((f) => !existsSync(archivo(f)));
 console.log(`\nFin ${fechaHora(fin)} (${duracionS} s) · k6 salió con ${codigo}`);
-console.log(faltan.length ? `FALTAN en la evidencia: ${faltan.join(', ')}` : `Evidencia completa en ${DIR_REL}`);
+console.log(
+  faltan.length
+    ? `FALTAN en la evidencia: ${faltan.join(', ')}`
+    : `Evidencia completa en ${DIR_REL}`,
+);
 process.exit(codigo === 0 ? 0 : codigo);

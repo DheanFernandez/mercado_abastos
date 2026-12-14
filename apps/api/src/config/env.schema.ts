@@ -59,6 +59,16 @@ const entero = (porDefecto: number, minimo: number, message = `debe ser un enter
     z.coerce.number({ error: message }).int(message).min(minimo, message).default(porDefecto),
   );
 
+/** Interruptor `true`/`false` con valor por defecto (vacío = por defecto). */
+const siNo = (porDefecto: boolean) =>
+  z.preprocess(
+    (value) => (value === '' || value === undefined ? undefined : value),
+    z
+      .enum(['true', 'false'], { error: 'debe ser true o false' })
+      .default(porDefecto ? 'true' : 'false')
+      .transform((value) => value === 'true'),
+  );
+
 /** Límite por IP con el formato "peticiones/segundos" (p. ej. "20/900"). */
 const limite = (porDefecto: string) =>
   z.preprocess(
@@ -290,6 +300,26 @@ export const baseSchema = z.object({
   // Milisegundos; 0 = no se envía. Es un parámetro de arranque: actívalo solo tras comprobar que tu
   // pooler lo acepta (el directo de Supabase sí).
   DB_STATEMENT_TIMEOUT_MS: entero(0, 0),
+
+  // ---- Ajustes para las pruebas de carga LOCALES (spec 013, .env.load). Por defecto, todo igual que antes:
+  // en Render no se definen y la API se comporta exactamente como hasta ahora. ----
+  // Conexiones del pool de PostgreSQL por proceso (con el cluster local: workers × pool ≤ ~80 de 100).
+  DB_POOL_MAX: entero(10, 1),
+  // `false` quita la línea de log por petición ([HTTP]) y las de HIT/MISS de la caché del catálogo.
+  LOG_REQUESTS: siNo(true),
+  // `true` escribe stdout en segundo plano (pino.destination asíncrono) en vez de con escrituras síncronas.
+  LOG_ASYNC: siNo(false),
+  // `true` agrupa en una sola escritura los comandos Redis del mismo ciclo (ioredis enableAutoPipelining).
+  REDIS_AUTO_PIPELINING: siNo(false),
+  // `true`: el límite por IP usa EVALSHA (script registrado) en vez de enviar el Lua completo en cada petición.
+  RL_EVALSHA: siNo(false),
+  // `true`: un acierto de la caché del catálogo se envía tal cual (texto JSON guardado), sin parse + stringify.
+  CATALOGO_HIT_CRUDO: siNo(false),
+  // Adaptador HTTP de NestJS. `fastify` solo para las pruebas de carga locales.
+  HTTP_ADAPTER: z.preprocess(
+    (value) => (value === '' || value === undefined ? undefined : value),
+    z.enum(['express', 'fastify'], { error: 'debe ser express o fastify' }).default('express'),
+  ),
 });
 
 const DEV_WEB_URL = 'http://localhost:3000';

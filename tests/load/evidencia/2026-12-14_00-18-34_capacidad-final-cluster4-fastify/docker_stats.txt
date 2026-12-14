@@ -1,0 +1,167 @@
+docker stats --no-stream cada 5 s · capacidad · inicio 2026-12-14 00:18:49
+
+=== 2026-12-14 00:18:51 · CPU equipo 72 % · RAM libre 10.0 GB ===
+NAME                              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+mercado-abastos-dev-postgres-1    0.00%     24.6MiB / 11.52GiB    0.21%     5.45kB / 20.1kB   4.96MB / 750kB    6
+mercado-abastos-dev-redis-1       20.18%    5.492MiB / 11.52GiB   0.05%     1.69kB / 126B     8.18MB / 94.2kB   6
+mercado-abastos-load-redis-1      23.92%    14.89MiB / 11.52GiB   0.13%     980MB / 7.12GB    31MB / 0B         6
+mercado-abastos-load-postgres-1   672.47%   174.6MiB / 11.52GiB   1.48%     546MB / 636MB     42.8MB / 934kB    50
+mercado-abastos-test-postgres-1   11.61%    168.5MiB / 11.52GiB   1.43%     74.4MB / 101MB    27.2MB / 8.19kB   6
+mercado-abastos-test-redis-1      9.15%     6.375MiB / 11.52GiB   0.05%     22.2MB / 28.6MB   4.1kB / 0B        6
+
+=== 2026-12-14 00:18:57 · CPU equipo 99 % · RAM libre 9.5 GB ===
+NAME                              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+mercado-abastos-dev-postgres-1    10.93%    25.27MiB / 11.52GiB   0.21%     5.45kB / 20.1kB   4.96MB / 750kB    6
+mercado-abastos-dev-redis-1       16.11%    4.762MiB / 11.52GiB   0.04%     1.69kB / 126B     8.18MB / 94.2kB   6
+mercado-abastos-load-redis-1      30.89%    14.73MiB / 11.52GiB   0.12%     984MB / 7.14GB    31MB / 0B         6
+mercado-abastos-load-postgres-1   281.30%   183.2MiB / 11.52GiB   1.55%     549MB / 640MB     42.8MB / 934kB    46
+mercado-abastos-test-postgres-1   11.60%    168.9MiB / 11.52GiB   1.43%     74.4MB / 101MB    27.2MB / 8.19kB   6
+mercado-abastos-test-redis-1      1.58%     6.645MiB / 11.52GiB   0.06%     22.2MB / 28.6MB   4.1kB / 0B        6
+
+=== 2026-12-14 00:19:02 · CPU equipo 99 % · RAM libre 9.4 GB ===
+NAME                              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+mercado-abastos-dev-postgres-1    0.00%     25.05MiB / 11.52GiB   0.21%     5.45kB / 20.1kB   4.96MB / 750kB    6
+mercado-abastos-dev-redis-1       1.65%     5.117MiB / 11.52GiB   0.04%     1.69kB / 126B     8.18MB / 94.2kB   6
+mercado-abastos-load-redis-1      29.49%    14.97MiB / 11.52GiB   0.13%     985MB / 7.17GB    31MB / 0B         6
+mercado-abastos-load-postgres-1   330.13%   183.9MiB / 11.52GiB   1.56%     551MB / 641MB     42.8MB / 934kB    46
+mercado-abastos-test-postgres-1   6.01%     173.1MiB / 11.52GiB   1.47%     74.4MB / 101MB    27.2MB / 8.19kB   12
+mercado-abastos-test-redis-1      1.18%     6.227MiB / 11.52GiB   0.05%     22.2MB / 28.6MB   4.1kB / 0B        6
+
+=== 2026-12-14 00:19:06 · CPU equipo 95 % · RAM libre 9.3 GB ===
+NAME                              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+mercado-abastos-dev-postgres-1    0.00%     25.02MiB / 11.52GiB   0.21%     5.45kB / 20.1kB   4.96MB / 750kB    6
+mercado-abastos-dev-redis-1       9.23%     4.66MiB / 11.52GiB    0.04%     1.69kB / 126B     8.18MB / 94.2kB   6
+mercado-abastos-load-redis-1      32.22%    14.7MiB / 11.52GiB    0.12%     987MB / 7.2GB     31MB / 0B         6
+mercado-abastos-load-postgres-1   264.69%   183.4MiB / 11.52GiB   1.55%     553MB / 643MB     42.8MB / 934kB    46
+mercado-abastos-test-postgres-1   12.76%    168.9MiB / 11.52GiB   1.43%     74.4MB / 101MB    27.2MB / 8.19kB   6
+mercado-abastos-test-redis-1      10.14%    6.383MiB / 11.52GiB   0.05%     22.2MB / 28.6MB   4.1kB / 0B        6
+
+=== 2026-12-14 00:19:11 · CPU equipo 95 % · RAM libre 9.2 GB ===
+NAME                              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+mercado-abastos-dev-postgres-1    0.00%     25.12MiB / 11.52GiB   0.21%     5.45kB / 20.1kB   4.96MB / 750kB    6
+mercado-abastos-dev-redis-1       0.99%     5.289MiB / 11.52GiB   0.04%     1.69kB / 126B     8.18MB / 94.2kB   6
+mercado-abastos-load-redis-1      26.04%    14.45MiB / 11.52GiB   0.12%     989MB / 7.23GB    31MB / 0B         6
+mercado-abastos-load-postgres-1   204.53%   183.6MiB / 11.52GiB   1.56%     555MB / 646MB     42.8MB / 934kB    46
+mercado-abastos-test-postgres-1   0.01%     168.6MiB / 11.52GiB   1.43%     74.4MB / 101MB    27.2MB / 8.19kB   6
+mercado-abastos-test-redis-1      8.03%     10.41MiB / 11.52GiB   0.09%     22.2MB / 28.6MB   4.1kB / 0B        12
+
+=== 2026-12-14 00:19:16 · CPU equipo 92 % · RAM libre 9.1 GB ===
+NAME                              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+mercado-abastos-dev-postgres-1    0.00%     25.08MiB / 11.52GiB   0.21%     5.45kB / 20.1kB   4.96MB / 750kB    6
+mercado-abastos-dev-redis-1       2.34%     8.031MiB / 11.52GiB   0.07%     1.69kB / 126B     8.18MB / 94.2kB   11
+mercado-abastos-load-redis-1      24.58%    14.76MiB / 11.52GiB   0.13%     991MB / 7.26GB    31MB / 0B         6
+mercado-abastos-load-postgres-1   186.68%   183.7MiB / 11.52GiB   1.56%     557MB / 648MB     42.8MB / 934kB    46
+mercado-abastos-test-postgres-1   0.00%     169MiB / 11.52GiB     1.43%     74.4MB / 101MB    27.2MB / 8.19kB   6
+mercado-abastos-test-redis-1      9.04%     6.18MiB / 11.52GiB    0.05%     22.2MB / 28.6MB   4.1kB / 0B        6
+
+=== 2026-12-14 00:19:21 · CPU equipo 91 % · RAM libre 9.0 GB ===
+NAME                              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+mercado-abastos-dev-postgres-1    0.00%     25.29MiB / 11.52GiB   0.21%     5.45kB / 20.1kB   4.96MB / 750kB    6
+mercado-abastos-dev-redis-1       10.14%    4.746MiB / 11.52GiB   0.04%     1.69kB / 126B     8.18MB / 94.2kB   6
+mercado-abastos-load-redis-1      31.86%    14.08MiB / 11.52GiB   0.12%     993MB / 7.28GB    31MB / 0B         6
+mercado-abastos-load-postgres-1   198.71%   183.4MiB / 11.52GiB   1.55%     559MB / 650MB     42.8MB / 934kB    46
+mercado-abastos-test-postgres-1   9.20%     168.9MiB / 11.52GiB   1.43%     74.4MB / 101MB    27.2MB / 8.19kB   6
+mercado-abastos-test-redis-1      0.93%     6.664MiB / 11.52GiB   0.06%     22.2MB / 28.6MB   4.1kB / 0B        6
+
+=== 2026-12-14 00:19:26 · CPU equipo 91 % · RAM libre 8.9 GB ===
+NAME                              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+mercado-abastos-dev-postgres-1    11.03%    24.92MiB / 11.52GiB   0.21%     5.45kB / 20.1kB   4.96MB / 750kB    6
+mercado-abastos-dev-redis-1       11.40%    5.391MiB / 11.52GiB   0.05%     1.69kB / 126B     8.18MB / 94.2kB   6
+mercado-abastos-load-redis-1      22.70%    14.4MiB / 11.52GiB    0.12%     994MB / 7.31GB    31MB / 0B         6
+mercado-abastos-load-postgres-1   239.33%   184.6MiB / 11.52GiB   1.57%     562MB / 652MB     42.8MB / 934kB    46
+mercado-abastos-test-postgres-1   0.00%     168.8MiB / 11.52GiB   1.43%     74.4MB / 101MB    27.2MB / 8.19kB   6
+mercado-abastos-test-redis-1      1.47%     6.828MiB / 11.52GiB   0.06%     22.2MB / 28.6MB   4.1kB / 0B        6
+
+=== 2026-12-14 00:19:32 · CPU equipo 89 % · RAM libre 8.9 GB ===
+NAME                              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+mercado-abastos-dev-postgres-1    0.00%     25MiB / 11.52GiB      0.21%     5.45kB / 20.1kB   4.96MB / 750kB    6
+mercado-abastos-dev-redis-1       7.25%     5.32MiB / 11.52GiB    0.05%     1.69kB / 126B     8.18MB / 94.2kB   6
+mercado-abastos-load-redis-1      29.80%    14.29MiB / 11.52GiB   0.12%     996MB / 7.34GB    31MB / 0B         6
+mercado-abastos-load-postgres-1   182.96%   183.8MiB / 11.52GiB   1.56%     564MB / 654MB     42.8MB / 934kB    46
+mercado-abastos-test-postgres-1   11.87%    168.9MiB / 11.52GiB   1.43%     74.4MB / 101MB    27.2MB / 8.19kB   6
+mercado-abastos-test-redis-1      1.06%     6.695MiB / 11.52GiB   0.06%     22.2MB / 28.6MB   4.1kB / 0B        6
+
+=== 2026-12-14 00:19:36 · CPU equipo 92 % · RAM libre 8.9 GB ===
+NAME                              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+mercado-abastos-dev-postgres-1    4.32%     29.12MiB / 11.52GiB   0.25%     5.45kB / 20.1kB   4.96MB / 750kB    12
+mercado-abastos-dev-redis-1       7.54%     5.523MiB / 11.52GiB   0.05%     1.69kB / 126B     8.18MB / 94.2kB   6
+mercado-abastos-load-redis-1      28.73%    14.7MiB / 11.52GiB    0.12%     998MB / 7.37GB    31MB / 0B         6
+mercado-abastos-load-postgres-1   209.02%   184.2MiB / 11.52GiB   1.56%     566MB / 656MB     42.8MB / 934kB    46
+mercado-abastos-test-postgres-1   11.15%    168.4MiB / 11.52GiB   1.43%     74.4MB / 101MB    27.2MB / 8.19kB   6
+mercado-abastos-test-redis-1      0.90%     6.375MiB / 11.52GiB   0.05%     22.2MB / 28.6MB   4.1kB / 0B        6
+
+=== 2026-12-14 00:19:41 · CPU equipo 95 % · RAM libre 8.9 GB ===
+NAME                              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+mercado-abastos-dev-postgres-1    0.00%     24.75MiB / 11.52GiB   0.21%     5.45kB / 20.1kB   4.96MB / 750kB    6
+mercado-abastos-dev-redis-1       0.82%     5.219MiB / 11.52GiB   0.04%     1.69kB / 126B     8.18MB / 94.2kB   6
+mercado-abastos-load-redis-1      23.67%    14.18MiB / 11.52GiB   0.12%     1e+03MB / 7.4GB   31MB / 0B         6
+mercado-abastos-load-postgres-1   232.53%   183.2MiB / 11.52GiB   1.55%     568MB / 658MB     42.8MB / 934kB    46
+mercado-abastos-test-postgres-1   0.01%     168.8MiB / 11.52GiB   1.43%     74.4MB / 101MB    27.2MB / 8.19kB   6
+mercado-abastos-test-redis-1      14.37%    6.062MiB / 11.52GiB   0.05%     22.2MB / 28.6MB   4.1kB / 0B        6
+
+=== 2026-12-14 00:19:47 · CPU equipo 94 % · RAM libre 8.9 GB ===
+NAME                              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+mercado-abastos-dev-postgres-1    12.61%    24.66MiB / 11.52GiB   0.21%     5.45kB / 20.1kB   4.96MB / 750kB    6
+mercado-abastos-dev-redis-1       7.72%     5.426MiB / 11.52GiB   0.05%     1.69kB / 126B     8.18MB / 94.2kB   6
+mercado-abastos-load-redis-1      27.15%    18.2MiB / 11.52GiB    0.15%     1GB / 7.42GB      31MB / 0B         12
+mercado-abastos-load-postgres-1   275.78%   185.1MiB / 11.52GiB   1.57%     570MB / 660MB     42.8MB / 934kB    46
+mercado-abastos-test-postgres-1   0.00%     168.7MiB / 11.52GiB   1.43%     74.4MB / 101MB    27.2MB / 8.19kB   6
+mercado-abastos-test-redis-1      2.95%     6.336MiB / 11.52GiB   0.05%     22.2MB / 28.6MB   4.1kB / 0B        6
+
+=== 2026-12-14 00:19:52 · CPU equipo 99 % · RAM libre 8.9 GB ===
+NAME                              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+mercado-abastos-dev-postgres-1    0.00%     25.09MiB / 11.52GiB   0.21%     5.45kB / 20.1kB   4.96MB / 750kB    6
+mercado-abastos-dev-redis-1       10.37%    5.047MiB / 11.52GiB   0.04%     1.69kB / 126B     8.18MB / 94.2kB   6
+mercado-abastos-load-redis-1      36.24%    14.58MiB / 11.52GiB   0.12%     1GB / 7.46GB      31MB / 0B         6
+mercado-abastos-load-postgres-1   550.98%   190.4MiB / 11.52GiB   1.61%     573MB / 663MB     42.8MB / 934kB    46
+mercado-abastos-test-postgres-1   14.42%    168.9MiB / 11.52GiB   1.43%     74.4MB / 101MB    27.2MB / 8.19kB   6
+mercado-abastos-test-redis-1      11.30%    6.336MiB / 11.52GiB   0.05%     22.2MB / 28.6MB   4.1kB / 0B        6
+
+=== 2026-12-14 00:19:57 · CPU equipo 99 % · RAM libre 8.8 GB ===
+NAME                              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+mercado-abastos-dev-postgres-1    0.00%     25.19MiB / 11.52GiB   0.21%     5.45kB / 20.1kB   4.96MB / 750kB    6
+mercado-abastos-dev-redis-1       1.09%     5.059MiB / 11.52GiB   0.04%     1.69kB / 126B     8.18MB / 94.2kB   6
+mercado-abastos-load-redis-1      15.46%    14.47MiB / 11.52GiB   0.12%     1.01GB / 7.49GB   31MB / 0B         6
+mercado-abastos-load-postgres-1   433.15%   193.5MiB / 11.52GiB   1.64%     575MB / 666MB     42.8MB / 934kB    46
+mercado-abastos-test-postgres-1   4.57%     168.9MiB / 11.52GiB   1.43%     74.4MB / 101MB    27.2MB / 8.19kB   6
+mercado-abastos-test-redis-1      9.04%     6.594MiB / 11.52GiB   0.06%     22.2MB / 28.6MB   4.1kB / 0B        6
+
+=== 2026-12-14 00:20:02 · CPU equipo 98 % · RAM libre 8.8 GB ===
+NAME                              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+mercado-abastos-dev-postgres-1    13.42%    25.04MiB / 11.52GiB   0.21%     5.45kB / 20.1kB   4.96MB / 750kB    6
+mercado-abastos-dev-redis-1       14.72%    4.75MiB / 11.52GiB    0.04%     1.69kB / 126B     8.18MB / 94.2kB   6
+mercado-abastos-load-redis-1      27.49%    14.09MiB / 11.52GiB   0.12%     1.01GB / 7.53GB   31MB / 0B         6
+mercado-abastos-load-postgres-1   335.15%   192.5MiB / 11.52GiB   1.63%     578MB / 669MB     42.8MB / 934kB    46
+mercado-abastos-test-postgres-1   0.00%     169.1MiB / 11.52GiB   1.43%     74.4MB / 101MB    27.2MB / 8.19kB   6
+mercado-abastos-test-redis-1      0.86%     6.125MiB / 11.52GiB   0.05%     22.2MB / 28.6MB   4.1kB / 0B        6
+
+=== 2026-12-14 00:20:07 · CPU equipo 99 % · RAM libre 8.7 GB ===
+NAME                              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+mercado-abastos-dev-postgres-1    0.00%     25.06MiB / 11.52GiB   0.21%     5.45kB / 20.1kB   4.96MB / 750kB    6
+mercado-abastos-dev-redis-1       23.02%    5.516MiB / 11.52GiB   0.05%     1.69kB / 126B     8.18MB / 94.2kB   6
+mercado-abastos-load-redis-1      30.72%    14.99MiB / 11.52GiB   0.13%     1.01GB / 7.57GB   31MB / 0B         6
+mercado-abastos-load-postgres-1   528.11%   194.8MiB / 11.52GiB   1.65%     581MB / 671MB     42.8MB / 934kB    46
+mercado-abastos-test-postgres-1   12.68%    173.1MiB / 11.52GiB   1.47%     74.4MB / 101MB    27.2MB / 8.19kB   11
+mercado-abastos-test-redis-1      1.88%     6.23MiB / 11.52GiB    0.05%     22.2MB / 28.6MB   4.1kB / 0B        6
+
+=== 2026-12-14 00:20:12 · CPU equipo 99 % · RAM libre 8.7 GB ===
+NAME                              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+mercado-abastos-dev-postgres-1    9.03%     25.27MiB / 11.52GiB   0.21%     5.45kB / 20.1kB   4.96MB / 750kB    6
+mercado-abastos-dev-redis-1       1.69%     5.324MiB / 11.52GiB   0.05%     1.69kB / 126B     8.18MB / 94.2kB   6
+mercado-abastos-load-redis-1      26.29%    13.95MiB / 11.52GiB   0.12%     1.01GB / 7.59GB   31MB / 0B         6
+mercado-abastos-load-postgres-1   298.85%   193.1MiB / 11.52GiB   1.64%     583MB / 674MB     42.8MB / 934kB    46
+mercado-abastos-test-postgres-1   12.98%    168.5MiB / 11.52GiB   1.43%     74.4MB / 101MB    27.2MB / 8.19kB   6
+mercado-abastos-test-redis-1      1.16%     6.539MiB / 11.52GiB   0.06%     22.2MB / 28.6MB   4.1kB / 0B        6
+
+=== 2026-12-14 00:20:17 · CPU equipo 99 % · RAM libre 8.6 GB ===
+NAME                              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+mercado-abastos-dev-postgres-1    0.00%     24.64MiB / 11.52GiB   0.21%     5.45kB / 20.1kB   4.96MB / 750kB    6
+mercado-abastos-dev-redis-1       1.24%     5.172MiB / 11.52GiB   0.04%     1.69kB / 126B     8.18MB / 94.2kB   6
+mercado-abastos-load-redis-1      21.93%    14.8MiB / 11.52GiB    0.13%     1.01GB / 7.64GB   31MB / 0B         6
+mercado-abastos-load-postgres-1   386.54%   192.8MiB / 11.52GiB   1.63%     586MB / 677MB     42.8MB / 934kB    46
+mercado-abastos-test-postgres-1   16.53%    168.3MiB / 11.52GiB   1.43%     74.4MB / 101MB    27.2MB / 8.19kB   6
+mercado-abastos-test-redis-1      8.23%     5.895MiB / 11.52GiB   0.05%     22.2MB / 28.6MB   4.1kB / 0B        6
+
+!!! PARADA DE SEGURIDAD: CPU ≥ 95 % en 6 muestras seguidas (2026-12-14 00:20:17). Se detiene k6.
+
+Fin 2026-12-14 00:20:19 · CPU máxima del equipo en una muestra: 99 % · RAM libre mínima: 8.6 GB

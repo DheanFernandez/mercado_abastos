@@ -1,0 +1,27 @@
+Fuente: tests/load/resultados/api.log (líneas [HTTP] del middleware de registro; /health no se registra)
+Rango de la prueba: 2026-12-13 22:56:14 → 2026-12-13 22:57:15
+
+Peticiones registradas por la API en el rango: 60005
+  200: 60005
+  otras 2xx/3xx: 0
+  4xx: 0  (de ellas 429: 0)
+  5xx: 0
+Detalle por código: {"200":60005}
+Líneas [HTTP] fuera del rango (arranque u otras pruebas): 0
+Líneas WARN/ERROR no HTTP en todo el log: 0
+
+Peticiones según k6 (http_reqs, incluye /health del calentamiento, que la API no registra): 60006
+Diferencia k6 − API: 1
+
+Por proceso (pid de Nest; con cluster, un pid por worker):
+  pid 17020      19026  (31.7 %)
+  pid 29156      16220  (27.0 %)
+  pid 3084       13322  (22.2 %)
+  pid 13652      11437  (19.1 %)
+
+Por ruta (ids normalizados):
+     18001  /api/v1/marketplace/products
+     12056  /api/v1/marketplace/products/:id
+     11987  /api/v1/marketplace/categories
+     11931  /api/v1/marketplace/stores
+      6030  /api/v1/marketplace/stores/:id/products

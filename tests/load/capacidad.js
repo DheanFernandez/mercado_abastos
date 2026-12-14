@@ -9,7 +9,11 @@ import http from 'k6/http';
 import { check } from 'k6';
 import { BASE_URL, calentar, get, guardarContraProduccion, json, resumen } from './lib/comun.js';
 
-const ESCALONES = [100, 300, 600, 1000, 1500];
+// Escalones configurables (-e ESCALONES=500,1000,2000) para medir el cluster por encima de 1 500 req/s.
+const ESCALONES = String(__ENV.ESCALONES || '100,300,600,1000,1500')
+  .split(/[,\s]+/)
+  .map((s) => Number(s.trim()))
+  .filter((n) => n > 0);
 const DURACION_S = 60;
 guardarContraProduccion(2000, ESCALONES.length * DURACION_S);
 
@@ -81,9 +85,15 @@ export default function (d) {
       'GET productos por categoria',
     );
   else if (q < 0.7)
-    res = get(`/api/v1/marketplace/products?limit=20&q=${elegir(d.busquedas)}`, 'GET productos busqueda');
+    res = get(
+      `/api/v1/marketplace/products?limit=20&q=${elegir(d.busquedas)}`,
+      'GET productos busqueda',
+    );
   else if (q < 0.8)
-    res = get(`/api/v1/marketplace/stores/${elegir(d.tiendas)}/products?limit=20`, 'GET productos de tienda');
+    res = get(
+      `/api/v1/marketplace/stores/${elegir(d.tiendas)}/products?limit=20`,
+      'GET productos de tienda',
+    );
   else res = get(`/api/v1/marketplace/products/${elegir(d.productos)}`, 'GET detalle producto');
   check(res, { 'catalogo: 200': (r) => r.status === 200 });
 }

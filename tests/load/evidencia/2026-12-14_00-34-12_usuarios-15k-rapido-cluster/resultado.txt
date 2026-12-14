@@ -1,0 +1,463 @@
+=== usuarios-15k-rapido · INICIO 2026-12-14 00:34:31 · CPU antes de empezar: total 61 % - nucleo mas rapido 69 % (100 % = 1700 MHz nominales) ===
+$ K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_EXPORT=tests/load/evidencia/2026-12-14_00-34-12_usuarios-15k-rapido-cluster/reporte.html K6_WEB_DASHBOARD_OPEN=false k6 run -e BASE_URL=http://localhost:4100 -e EVIDENCIA_DIR=tests/load/evidencia/2026-12-14_00-34-12_usuarios-15k-rapido-cluster --address localhost:6565 --out csv=tests/load/evidencia/2026-12-14_00-34-12_usuarios-15k-rapido-cluster/metricas.csv tests/load/usuarios-15k-rapido.js
+
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: tests/load/usuarios-15k-rapido.js
+ web dashboard: http://127.0.0.1:5665
+        output: csv (tests/load/evidencia/2026-12-14_00-34-12_usuarios-15k-rapido-cluster/metricas.csv)
+
+     scenarios: (100.00%) 1 scenario, 3000 max VUs, 3m0s max duration (incl. graceful stop):
+              * usuarios_rapido: Up to 143.00 iterations/s for 2m0s over 3 stages (maxVUs: 2200-3000, gracefulStop: 1m0s)
+
+
+running (0m00.5s), 0000/2200 VUs, 0 complete and 0 interrupted iterations
+usuarios_rapido   [   0% ] 0000/2200 VUs  0m00.4s/2m0s  002.18 iters/s
+
+running (0m01.5s), 0008/2200 VUs, 0 complete and 0 interrupted iterations
+usuarios_rapido   [   1% ] 0008/2200 VUs  0m01.4s/2m0s  012.73 iters/s
+
+running (0m02.5s), 0025/2200 VUs, 0 complete and 0 interrupted iterations
+usuarios_rapido   [   2% ] 0025/2200 VUs  0m02.4s/2m0s  022.05 iters/s
+
+running (0m03.5s), 0052/2200 VUs, 0 complete and 0 interrupted iterations
+usuarios_rapido   [   3% ] 0052/2200 VUs  0m03.4s/2m0s  031.64 iters/s
+
+running (0m04.5s), 0088/2200 VUs, 0 complete and 0 interrupted iterations
+usuarios_rapido   [   4% ] 0088/2200 VUs  0m04.4s/2m0s  041.08 iters/s
+
+running (0m05.5s), 0134/2200 VUs, 0 complete and 0 interrupted iterations
+usuarios_rapido   [   4% ] 0134/2200 VUs  0m05.4s/2m0s  050.64 iters/s
+
+running (0m06.5s), 0190/2200 VUs, 0 complete and 0 interrupted iterations
+usuarios_rapido   [   5% ] 0190/2200 VUs  0m06.4s/2m0s  060.27 iters/s
+
+running (0m07.5s), 0255/2200 VUs, 0 complete and 0 interrupted iterations
+usuarios_rapido   [   6% ] 0255/2200 VUs  0m07.4s/2m0s  069.80 iters/s
+
+running (0m08.5s), 0329/2200 VUs, 0 complete and 0 interrupted iterations
+usuarios_rapido   [   7% ] 0329/2200 VUs  0m08.4s/2m0s  079.26 iters/s
+
+running (0m09.5s), 0413/2200 VUs, 0 complete and 0 interrupted iterations
+usuarios_rapido   [   8% ] 0414/2200 VUs  0m09.4s/2m0s  088.90 iters/s
+
+running (0m10.5s), 0507/2200 VUs, 0 complete and 0 interrupted iterations
+usuarios_rapido   [   9% ] 0507/2200 VUs  0m10.4s/2m0s  098.37 iters/s
+
+running (0m11.5s), 0610/2200 VUs, 0 complete and 0 interrupted iterations
+usuarios_rapido   [   9% ] 0610/2200 VUs  0m11.4s/2m0s  107.89 iters/s
+
+running (0m12.5s), 0723/2200 VUs, 0 complete and 0 interrupted iterations
+usuarios_rapido   [  10% ] 0723/2200 VUs  0m12.4s/2m0s  117.45 iters/s
+
+running (0m13.5s), 0842/2200 VUs, 3 complete and 0 interrupted iterations
+usuarios_rapido   [  11% ] 0842/2200 VUs  0m13.4s/2m0s  126.97 iters/s
+
+running (0m14.5s), 0972/2200 VUs, 5 complete and 0 interrupted iterations
+usuarios_rapido   [  12% ] 0972/2200 VUs  0m14.4s/2m0s  136.52 iters/s
+
+running (0m15.5s), 1097/2200 VUs, 21 complete and 0 interrupted iterations
+usuarios_rapido   [  13% ] 1097/2200 VUs  0m15.4s/2m0s  143.00 iters/s
+
+running (0m16.5s), 1224/2200 VUs, 37 complete and 0 interrupted iterations
+usuarios_rapido   [  14% ] 1224/2200 VUs  0m16.4s/2m0s  143.00 iters/s
+
+running (0m17.5s), 1343/2200 VUs, 61 complete and 0 interrupted iterations
+usuarios_rapido   [  14% ] 1343/2200 VUs  0m17.4s/2m0s  143.00 iters/s
+
+running (0m18.5s), 1446/2200 VUs, 101 complete and 0 interrupted iterations
+usuarios_rapido   [  15% ] 1446/2200 VUs  0m18.4s/2m0s  143.00 iters/s
+
+running (0m19.5s), 1542/2200 VUs, 148 complete and 0 interrupted iterations
+usuarios_rapido   [  16% ] 1542/2200 VUs  0m19.4s/2m0s  143.00 iters/s
+
+running (0m20.5s), 1632/2200 VUs, 201 complete and 0 interrupted iterations
+usuarios_rapido   [  17% ] 1632/2200 VUs  0m20.4s/2m0s  143.00 iters/s
+
+running (0m21.5s), 1701/2200 VUs, 275 complete and 0 interrupted iterations
+usuarios_rapido   [  18% ] 1701/2200 VUs  0m21.4s/2m0s  143.00 iters/s
+
+running (0m22.5s), 1775/2200 VUs, 344 complete and 0 interrupted iterations
+usuarios_rapido   [  19% ] 1775/2200 VUs  0m22.4s/2m0s  143.00 iters/s
+
+running (0m23.5s), 1827/2200 VUs, 435 complete and 0 interrupted iterations
+usuarios_rapido   [  19% ] 1827/2200 VUs  0m23.4s/2m0s  143.00 iters/s
+
+running (0m24.5s), 1894/2200 VUs, 511 complete and 0 interrupted iterations
+usuarios_rapido   [  20% ] 1894/2200 VUs  0m24.4s/2m0s  143.00 iters/s
+
+running (0m25.5s), 1918/2200 VUs, 630 complete and 0 interrupted iterations
+usuarios_rapido   [  21% ] 1918/2200 VUs  0m25.4s/2m0s  143.00 iters/s
+
+running (0m26.5s), 1954/2200 VUs, 737 complete and 0 interrupted iterations
+usuarios_rapido   [  22% ] 1954/2200 VUs  0m26.4s/2m0s  143.00 iters/s
+
+running (0m27.5s), 1979/2200 VUs, 855 complete and 0 interrupted iterations
+usuarios_rapido   [  23% ] 1979/2200 VUs  0m27.4s/2m0s  143.00 iters/s
+
+running (0m28.5s), 1988/2200 VUs, 989 complete and 0 interrupted iterations
+usuarios_rapido   [  24% ] 1988/2200 VUs  0m28.4s/2m0s  143.00 iters/s
+
+running (0m29.5s), 2009/2200 VUs, 1111 complete and 0 interrupted iterations
+usuarios_rapido   [  24% ] 2009/2200 VUs  0m29.4s/2m0s  143.00 iters/s
+
+running (0m30.5s), 1992/2200 VUs, 1271 complete and 0 interrupted iterations
+usuarios_rapido   [  25% ] 1992/2200 VUs  0m30.4s/2m0s  143.00 iters/s
+
+running (0m31.5s), 1997/2200 VUs, 1409 complete and 0 interrupted iterations
+usuarios_rapido   [  26% ] 1997/2200 VUs  0m31.4s/2m0s  143.00 iters/s
+
+running (0m32.5s), 2014/2200 VUs, 1535 complete and 0 interrupted iterations
+usuarios_rapido   [  27% ] 2014/2200 VUs  0m32.4s/2m0s  143.00 iters/s
+
+running (0m33.5s), 2003/2200 VUs, 1689 complete and 0 interrupted iterations
+usuarios_rapido   [  28% ] 2003/2200 VUs  0m33.4s/2m0s  143.00 iters/s
+
+running (0m34.5s), 2007/2200 VUs, 1828 complete and 0 interrupted iterations
+usuarios_rapido   [  29% ] 2007/2200 VUs  0m34.4s/2m0s  143.00 iters/s
+
+running (0m35.5s), 2008/2200 VUs, 1970 complete and 0 interrupted iterations
+usuarios_rapido   [  29% ] 2008/2200 VUs  0m35.4s/2m0s  143.00 iters/s
+
+running (0m36.5s), 1996/2200 VUs, 2125 complete and 0 interrupted iterations
+usuarios_rapido   [  30% ] 1996/2200 VUs  0m36.4s/2m0s  143.00 iters/s
+
+running (0m37.5s), 2008/2200 VUs, 2256 complete and 0 interrupted iterations
+usuarios_rapido   [  31% ] 2008/2200 VUs  0m37.4s/2m0s  143.00 iters/s
+
+running (0m38.5s), 1992/2200 VUs, 2415 complete and 0 interrupted iterations
+usuarios_rapido   [  32% ] 1992/2200 VUs  0m38.4s/2m0s  143.00 iters/s
+
+running (0m39.5s), 1999/2200 VUs, 2551 complete and 0 interrupted iterations
+usuarios_rapido   [  33% ] 1999/2200 VUs  0m39.4s/2m0s  143.00 iters/s
+
+running (0m40.5s), 1992/2200 VUs, 2701 complete and 0 interrupted iterations
+usuarios_rapido   [  34% ] 1992/2200 VUs  0m40.4s/2m0s  143.00 iters/s
+
+running (0m41.5s), 1995/2200 VUs, 2841 complete and 0 interrupted iterations
+usuarios_rapido   [  34% ] 1995/2200 VUs  0m41.4s/2m0s  143.00 iters/s
+
+running (0m42.5s), 2006/2200 VUs, 2973 complete and 0 interrupted iterations
+usuarios_rapido   [  35% ] 2006/2200 VUs  0m42.4s/2m0s  143.00 iters/s
+
+running (0m43.5s), 2012/2200 VUs, 3110 complete and 0 interrupted iterations
+usuarios_rapido   [  36% ] 2012/2200 VUs  0m43.4s/2m0s  143.00 iters/s
+
+running (0m44.5s), 2016/2200 VUs, 3249 complete and 0 interrupted iterations
+usuarios_rapido   [  37% ] 2016/2200 VUs  0m44.4s/2m0s  143.00 iters/s
+
+running (0m45.5s), 2018/2200 VUs, 3390 complete and 0 interrupted iterations
+usuarios_rapido   [  38% ] 2018/2200 VUs  0m45.4s/2m0s  143.00 iters/s
+
+running (0m46.5s), 2025/2200 VUs, 3526 complete and 0 interrupted iterations
+usuarios_rapido   [  39% ] 2025/2200 VUs  0m46.4s/2m0s  143.00 iters/s
+
+running (0m47.5s), 2020/2200 VUs, 3674 complete and 0 interrupted iterations
+usuarios_rapido   [  39% ] 2020/2200 VUs  0m47.4s/2m0s  143.00 iters/s
+
+running (0m48.5s), 2017/2200 VUs, 3820 complete and 0 interrupted iterations
+usuarios_rapido   [  40% ] 2017/2200 VUs  0m48.4s/2m0s  143.00 iters/s
+
+running (0m49.5s), 2009/2200 VUs, 3971 complete and 0 interrupted iterations
+usuarios_rapido   [  41% ] 2009/2200 VUs  0m49.4s/2m0s  143.00 iters/s
+
+running (0m50.5s), 2011/2200 VUs, 4112 complete and 0 interrupted iterations
+usuarios_rapido   [  42% ] 2011/2200 VUs  0m50.4s/2m0s  143.00 iters/s
+
+running (0m51.5s), 2005/2200 VUs, 4261 complete and 0 interrupted iterations
+usuarios_rapido   [  43% ] 2005/2200 VUs  0m51.4s/2m0s  143.00 iters/s
+
+running (0m52.5s), 2011/2200 VUs, 4398 complete and 0 interrupted iterations
+usuarios_rapido   [  44% ] 2011/2200 VUs  0m52.4s/2m0s  143.00 iters/s
+
+running (0m53.5s), 2011/2200 VUs, 4541 complete and 0 interrupted iterations
+usuarios_rapido   [  44% ] 2011/2200 VUs  0m53.4s/2m0s  143.00 iters/s
+
+running (0m54.5s), 2017/2200 VUs, 4678 complete and 0 interrupted iterations
+usuarios_rapido   [  45% ] 2017/2200 VUs  0m54.4s/2m0s  143.00 iters/s
+
+running (0m55.5s), 2020/2200 VUs, 4818 complete and 0 interrupted iterations
+usuarios_rapido   [  46% ] 2020/2200 VUs  0m55.4s/2m0s  143.00 iters/s
+
+running (0m56.5s), 2008/2200 VUs, 4973 complete and 0 interrupted iterations
+usuarios_rapido   [  47% ] 2008/2200 VUs  0m56.4s/2m0s  143.00 iters/s
+
+running (0m57.5s), 2017/2200 VUs, 5107 complete and 0 interrupted iterations
+usuarios_rapido   [  48% ] 2017/2200 VUs  0m57.4s/2m0s  143.00 iters/s
+
+running (0m58.5s), 1997/2200 VUs, 5270 complete and 0 interrupted iterations
+usuarios_rapido   [  49% ] 1997/2200 VUs  0m58.4s/2m0s  143.00 iters/s
+
+running (0m59.5s), 2001/2200 VUs, 5409 complete and 0 interrupted iterations
+usuarios_rapido   [  49% ] 2001/2200 VUs  0m59.4s/2m0s  143.00 iters/s
+
+running (1m00.5s), 2006/2200 VUs, 5547 complete and 0 interrupted iterations
+usuarios_rapido   [  50% ] 2006/2200 VUs  1m00.4s/2m0s  143.00 iters/s
+
+running (1m01.5s), 2008/2200 VUs, 5688 complete and 0 interrupted iterations
+usuarios_rapido   [  51% ] 2008/2200 VUs  1m01.4s/2m0s  143.00 iters/s
+
+running (1m02.5s), 2008/2200 VUs, 5831 complete and 0 interrupted iterations
+usuarios_rapido   [  52% ] 2008/2200 VUs  1m02.4s/2m0s  143.00 iters/s
+
+running (1m03.5s), 2016/2200 VUs, 5966 complete and 0 interrupted iterations
+usuarios_rapido   [  53% ] 2016/2200 VUs  1m03.4s/2m0s  143.00 iters/s
+
+running (1m04.5s), 2010/2200 VUs, 6115 complete and 0 interrupted iterations
+usuarios_rapido   [  54% ] 2010/2200 VUs  1m04.4s/2m0s  143.00 iters/s
+
+running (1m05.5s), 2027/2200 VUs, 6241 complete and 0 interrupted iterations
+usuarios_rapido   [  54% ] 2027/2200 VUs  1m05.4s/2m0s  143.00 iters/s
+
+running (1m06.5s), 2045/2200 VUs, 6366 complete and 0 interrupted iterations
+usuarios_rapido   [  55% ] 2045/2200 VUs  1m06.4s/2m0s  143.00 iters/s
+
+running (1m07.5s), 2017/2200 VUs, 6537 complete and 0 interrupted iterations
+usuarios_rapido   [  56% ] 2017/2200 VUs  1m07.4s/2m0s  143.00 iters/s
+
+running (1m08.5s), 2016/2200 VUs, 6681 complete and 0 interrupted iterations
+usuarios_rapido   [  57% ] 2016/2200 VUs  1m08.4s/2m0s  143.00 iters/s
+
+running (1m09.5s), 2006/2200 VUs, 6834 complete and 0 interrupted iterations
+usuarios_rapido   [  58% ] 2006/2200 VUs  1m09.4s/2m0s  143.00 iters/s
+
+running (1m10.5s), 1987/2200 VUs, 6996 complete and 0 interrupted iterations
+usuarios_rapido   [  59% ] 1987/2200 VUs  1m10.4s/2m0s  143.00 iters/s
+
+running (1m11.5s), 1985/2200 VUs, 7141 complete and 0 interrupted iterations
+usuarios_rapido   [  59% ] 1985/2200 VUs  1m11.4s/2m0s  143.00 iters/s
+
+running (1m12.5s), 1989/2200 VUs, 7280 complete and 0 interrupted iterations
+usuarios_rapido   [  60% ] 1989/2200 VUs  1m12.4s/2m0s  143.00 iters/s
+
+running (1m13.5s), 1999/2200 VUs, 7413 complete and 0 interrupted iterations
+usuarios_rapido   [  61% ] 1999/2200 VUs  1m13.4s/2m0s  143.00 iters/s
+
+running (1m14.5s), 1989/2200 VUs, 7566 complete and 0 interrupted iterations
+usuarios_rapido   [  62% ] 1989/2200 VUs  1m14.4s/2m0s  143.00 iters/s
+
+running (1m15.5s), 2001/2200 VUs, 7697 complete and 0 interrupted iterations
+usuarios_rapido   [  63% ] 2001/2200 VUs  1m15.4s/2m0s  143.00 iters/s
+
+running (1m16.5s), 2018/2200 VUs, 7823 complete and 0 interrupted iterations
+usuarios_rapido   [  64% ] 2018/2200 VUs  1m16.4s/2m0s  143.00 iters/s
+
+running (1m17.5s), 2019/2200 VUs, 7965 complete and 0 interrupted iterations
+usuarios_rapido   [  64% ] 2019/2200 VUs  1m17.4s/2m0s  143.00 iters/s
+
+running (1m18.5s), 2026/2200 VUs, 8101 complete and 0 interrupted iterations
+usuarios_rapido   [  65% ] 2026/2200 VUs  1m18.4s/2m0s  143.00 iters/s
+
+running (1m19.5s), 2026/2200 VUs, 8244 complete and 0 interrupted iterations
+usuarios_rapido   [  66% ] 2026/2200 VUs  1m19.4s/2m0s  143.00 iters/s
+
+running (1m20.5s), 2010/2200 VUs, 8403 complete and 0 interrupted iterations
+usuarios_rapido   [  67% ] 2010/2200 VUs  1m20.4s/2m0s  143.00 iters/s
+
+running (1m21.5s), 2013/2200 VUs, 8543 complete and 0 interrupted iterations
+usuarios_rapido   [  68% ] 2013/2200 VUs  1m21.4s/2m0s  143.00 iters/s
+
+running (1m22.5s), 1998/2200 VUs, 8701 complete and 0 interrupted iterations
+usuarios_rapido   [  69% ] 1998/2200 VUs  1m22.4s/2m0s  143.00 iters/s
+
+running (1m23.5s), 2003/2200 VUs, 8839 complete and 0 interrupted iterations
+usuarios_rapido   [  69% ] 2003/2200 VUs  1m23.4s/2m0s  143.00 iters/s
+
+running (1m24.5s), 2004/2200 VUs, 8981 complete and 0 interrupted iterations
+usuarios_rapido   [  70% ] 2004/2200 VUs  1m24.4s/2m0s  143.00 iters/s
+
+running (1m25.5s), 2030/2200 VUs, 9098 complete and 0 interrupted iterations
+usuarios_rapido   [  71% ] 2030/2200 VUs  1m25.4s/2m0s  143.00 iters/s
+
+running (1m26.5s), 2029/2200 VUs, 9242 complete and 0 interrupted iterations
+usuarios_rapido   [  72% ] 2029/2200 VUs  1m26.4s/2m0s  143.00 iters/s
+
+running (1m27.5s), 2010/2200 VUs, 9404 complete and 0 interrupted iterations
+usuarios_rapido   [  73% ] 2010/2200 VUs  1m27.4s/2m0s  143.00 iters/s
+
+running (1m28.5s), 2010/2200 VUs, 9547 complete and 0 interrupted iterations
+usuarios_rapido   [  74% ] 2010/2200 VUs  1m28.4s/2m0s  143.00 iters/s
+
+running (1m29.5s), 2028/2200 VUs, 9672 complete and 0 interrupted iterations
+usuarios_rapido   [  74% ] 2028/2200 VUs  1m29.4s/2m0s  143.00 iters/s
+
+running (1m30.5s), 2019/2200 VUs, 9824 complete and 0 interrupted iterations
+usuarios_rapido   [  75% ] 2019/2200 VUs  1m30.4s/2m0s  143.00 iters/s
+
+running (1m31.5s), 1997/2200 VUs, 9989 complete and 0 interrupted iterations
+usuarios_rapido   [  76% ] 1997/2200 VUs  1m31.4s/2m0s  143.00 iters/s
+
+running (1m32.5s), 2004/2200 VUs, 10125 complete and 0 interrupted iterations
+usuarios_rapido   [  77% ] 2004/2200 VUs  1m32.4s/2m0s  143.00 iters/s
+
+running (1m33.5s), 1999/2200 VUs, 10273 complete and 0 interrupted iterations
+usuarios_rapido   [  78% ] 1999/2200 VUs  1m33.4s/2m0s  143.00 iters/s
+
+running (1m34.5s), 2014/2200 VUs, 10401 complete and 0 interrupted iterations
+usuarios_rapido   [  79% ] 2014/2200 VUs  1m34.4s/2m0s  143.00 iters/s
+
+running (1m35.5s), 2007/2200 VUs, 10551 complete and 0 interrupted iterations
+usuarios_rapido   [  79% ] 2007/2200 VUs  1m35.4s/2m0s  143.00 iters/s
+
+running (1m36.5s), 2003/2200 VUs, 10698 complete and 0 interrupted iterations
+usuarios_rapido   [  80% ] 2003/2200 VUs  1m36.4s/2m0s  143.00 iters/s
+
+running (1m37.5s), 2003/2200 VUs, 10841 complete and 0 interrupted iterations
+usuarios_rapido   [  81% ] 2003/2200 VUs  1m37.4s/2m0s  143.00 iters/s
+
+running (1m38.5s), 2002/2200 VUs, 10985 complete and 0 interrupted iterations
+usuarios_rapido   [  82% ] 2002/2200 VUs  1m38.4s/2m0s  143.00 iters/s
+
+running (1m39.5s), 2015/2200 VUs, 11115 complete and 0 interrupted iterations
+usuarios_rapido   [  83% ] 2015/2200 VUs  1m39.4s/2m0s  143.00 iters/s
+
+running (1m40.5s), 2014/2200 VUs, 11259 complete and 0 interrupted iterations
+usuarios_rapido   [  84% ] 2014/2200 VUs  1m40.4s/2m0s  143.00 iters/s
+
+running (1m41.5s), 2007/2200 VUs, 11409 complete and 0 interrupted iterations
+usuarios_rapido   [  84% ] 2007/2200 VUs  1m41.4s/2m0s  143.00 iters/s
+
+running (1m42.5s), 1998/2200 VUs, 11561 complete and 0 interrupted iterations
+usuarios_rapido   [  85% ] 1998/2200 VUs  1m42.4s/2m0s  143.00 iters/s
+
+running (1m43.5s), 1993/2200 VUs, 11709 complete and 0 interrupted iterations
+usuarios_rapido   [  86% ] 1993/2200 VUs  1m43.4s/2m0s  143.00 iters/s
+
+running (1m44.5s), 1997/2200 VUs, 11848 complete and 0 interrupted iterations
+usuarios_rapido   [  87% ] 1997/2200 VUs  1m44.4s/2m0s  143.00 iters/s
+
+running (1m45.5s), 1995/2200 VUs, 11992 complete and 0 interrupted iterations
+usuarios_rapido   [  88% ] 1995/2200 VUs  1m45.4s/2m0s  139.97 iters/s
+
+running (1m46.5s), 2001/2200 VUs, 12121 complete and 0 interrupted iterations
+usuarios_rapido   [  89% ] 2001/2200 VUs  1m46.4s/2m0s  130.45 iters/s
+
+running (1m47.5s), 1977/2200 VUs, 12271 complete and 0 interrupted iterations
+usuarios_rapido   [  89% ] 1977/2200 VUs  1m47.4s/2m0s  120.89 iters/s
+
+running (1m48.5s), 1957/2200 VUs, 12407 complete and 0 interrupted iterations
+usuarios_rapido   [  90% ] 1957/2200 VUs  1m48.4s/2m0s  111.37 iters/s
+
+running (1m49.5s), 1935/2200 VUs, 12536 complete and 0 interrupted iterations
+usuarios_rapido   [  91% ] 1935/2200 VUs  1m49.4s/2m0s  101.80 iters/s
+
+running (1m50.5s), 1882/2200 VUs, 12686 complete and 0 interrupted iterations
+usuarios_rapido   [  92% ] 1882/2200 VUs  1m50.4s/2m0s  092.27 iters/s
+
+running (1m51.5s), 1834/2200 VUs, 12821 complete and 0 interrupted iterations
+usuarios_rapido   [  93% ] 1834/2200 VUs  1m51.4s/2m0s  082.79 iters/s
+
+running (1m52.5s), 1768/2200 VUs, 12965 complete and 0 interrupted iterations
+usuarios_rapido   [  94% ] 1768/2200 VUs  1m52.4s/2m0s  073.26 iters/s
+
+running (1m53.5s), 1677/2200 VUs, 13125 complete and 0 interrupted iterations
+usuarios_rapido   [  94% ] 1677/2200 VUs  1m53.4s/2m0s  063.65 iters/s
+
+running (1m54.5s), 1591/2200 VUs, 13270 complete and 0 interrupted iterations
+usuarios_rapido   [  95% ] 1591/2200 VUs  1m54.4s/2m0s  054.10 iters/s
+
+running (1m55.5s), 1500/2200 VUs, 13410 complete and 0 interrupted iterations
+usuarios_rapido   [  96% ] 1500/2200 VUs  1m55.4s/2m0s  044.64 iters/s
+
+running (1m56.5s), 1387/2200 VUs, 13563 complete and 0 interrupted iterations
+usuarios_rapido   [  97% ] 1387/2200 VUs  1m56.4s/2m0s  035.07 iters/s
+
+running (1m57.5s), 1257/2200 VUs, 13723 complete and 0 interrupted iterations
+usuarios_rapido   [  98% ] 1257/2200 VUs  1m57.4s/2m0s  025.65 iters/s
+
+running (1m58.5s), 1145/2200 VUs, 13856 complete and 0 interrupted iterations
+usuarios_rapido   [  99% ] 1145/2200 VUs  1m58.4s/2m0s  016.04 iters/s
+
+running (1m59.5s), 1032/2200 VUs, 13980 complete and 0 interrupted iterations
+usuarios_rapido   [  99% ] 1032/2200 VUs  1m59.4s/2m0s  006.87 iters/s
+
+running (2m00.5s), 0896/2200 VUs, 14118 complete and 0 interrupted iterations
+usuarios_rapido ↓ [ 100% ] 0953/2200 VUs  2m0s  002.18 iters/s
+
+running (2m01.5s), 0764/2200 VUs, 14250 complete and 0 interrupted iterations
+usuarios_rapido ↓ [ 100% ] 0953/2200 VUs  2m0s  002.18 iters/s
+
+running (2m02.5s), 0667/2200 VUs, 14347 complete and 0 interrupted iterations
+usuarios_rapido ↓ [ 100% ] 0953/2200 VUs  2m0s  002.18 iters/s
+
+running (2m03.5s), 0555/2200 VUs, 14459 complete and 0 interrupted iterations
+usuarios_rapido ↓ [ 100% ] 0953/2200 VUs  2m0s  002.18 iters/s
+
+running (2m04.5s), 0465/2200 VUs, 14549 complete and 0 interrupted iterations
+usuarios_rapido ↓ [ 100% ] 0953/2200 VUs  2m0s  002.18 iters/s
+
+running (2m05.5s), 0376/2200 VUs, 14638 complete and 0 interrupted iterations
+usuarios_rapido ↓ [ 100% ] 0953/2200 VUs  2m0s  002.18 iters/s
+
+running (2m06.5s), 0292/2200 VUs, 14722 complete and 0 interrupted iterations
+usuarios_rapido ↓ [ 100% ] 0953/2200 VUs  2m0s  002.18 iters/s
+
+running (2m07.5s), 0212/2200 VUs, 14802 complete and 0 interrupted iterations
+usuarios_rapido ↓ [ 100% ] 0953/2200 VUs  2m0s  002.18 iters/s
+
+running (2m08.5s), 0152/2200 VUs, 14862 complete and 0 interrupted iterations
+usuarios_rapido ↓ [ 100% ] 0953/2200 VUs  2m0s  002.18 iters/s
+
+running (2m09.5s), 0104/2200 VUs, 14910 complete and 0 interrupted iterations
+usuarios_rapido ↓ [ 100% ] 0953/2200 VUs  2m0s  002.18 iters/s
+
+running (2m10.5s), 0059/2200 VUs, 14955 complete and 0 interrupted iterations
+usuarios_rapido ↓ [ 100% ] 0953/2200 VUs  2m0s  002.18 iters/s
+
+running (2m11.5s), 0035/2200 VUs, 14979 complete and 0 interrupted iterations
+usuarios_rapido ↓ [ 100% ] 0953/2200 VUs  2m0s  002.18 iters/s
+
+running (2m12.5s), 0016/2200 VUs, 14998 complete and 0 interrupted iterations
+usuarios_rapido ↓ [ 100% ] 0953/2200 VUs  2m0s  002.18 iters/s
+
+running (2m13.5s), 0005/2200 VUs, 15009 complete and 0 interrupted iterations
+usuarios_rapido ↓ [ 100% ] 0953/2200 VUs  2m0s  002.18 iters/s
+
+running (2m14.5s), 0001/2200 VUs, 15013 complete and 0 interrupted iterations
+usuarios_rapido ↓ [ 100% ] 0953/2200 VUs  2m0s  002.18 iters/s
+     █ sesion
+
+       ✓ categorias: 200
+       ✓ tiendas: 200
+       ✓ productos por categoria: 200
+       ✓ busqueda: 200
+       ✓ productos de tienda: 200
+       ✓ productos: 200
+       ✓ detalle: 200
+
+   ✓ checks.........................: 100.00% ✓ 75000      ✗ 0     
+     data_received..................: 302 MB  2.2 MB/s
+     data_sent......................: 8.8 MB  66 kB/s
+   ✓ dropped_iterations.............: 0       0/s
+     group_duration.................: avg=14.04s   min=8.73s   med=14.05s max=19.23s   p(90)=16.28s  p(95)=16.89s   p(99)=17.88s 
+     http_req_blocked...............: avg=31.9µs   min=0s      med=0s     max=14.77ms  p(90)=0s      p(95)=0s       p(99)=1.07ms 
+     http_req_connecting............: avg=26.38µs  min=0s      med=0s     max=14.27ms  p(90)=0s      p(95)=0s       p(99)=1.06ms 
+     http_req_duration..............: avg=8.62ms   min=510.8µs med=5.91ms max=266.54ms p(90)=15.32ms p(95)=20.76ms  p(99)=46.41ms
+     ✓ { endpoint:catalogo }........: avg=8.62ms   min=510.8µs med=5.91ms max=266.54ms p(90)=15.32ms p(95)=20.75ms  p(99)=46.38ms
+       { expected_response:true }...: avg=8.62ms   min=510.8µs med=5.91ms max=266.54ms p(90)=15.32ms p(95)=20.76ms  p(99)=46.41ms
+   ✓ http_req_failed................: 0.00%   ✓ 0          ✗ 75004 
+     http_req_receiving.............: avg=103.81µs min=0s      med=0s     max=6.32ms   p(90)=532.9µs p(95)=556.79µs p(99)=1.01ms 
+     http_req_sending...............: avg=9.34µs   min=0s      med=0s     max=11.7ms   p(90)=0s      p(95)=0s       p(99)=518µs  
+     http_req_tls_handshaking.......: avg=0s       min=0s      med=0s     max=0s       p(90)=0s      p(95)=0s       p(99)=0s     
+     http_req_waiting...............: avg=8.51ms   min=510.8µs med=5.82ms max=266.54ms p(90)=15.18ms p(95)=20.61ms  p(99)=46.22ms
+     http_reqs......................: 75004   556.405867/s
+     iteration_duration.............: avg=14.02s   min=0s      med=14.04s max=19.23s   p(90)=16.28s  p(95)=16.89s   p(99)=17.88s 
+     iterations.....................: 15014   111.379096/s
+   ✓ sesiones_completadas...........: 15000   111.275239/s
+   ✓ sesiones_sobrantes.............: 14      0.103857/s
+     vus............................: 1       min=0        max=2044
+     vus_max........................: 2200    min=2200     max=2200
+     x_cache_hit....................: 59910   444.433303/s
+     x_cache_miss...................: 90      0.667651/s
+running (2m14.8s), 0000/2200 VUs, 15014 complete and 0 interrupted iterations
+usuarios_rapido ✓ [ 100% ] 0000/2200 VUs  2m0s  002.18 iters/s
+
+=== usuarios-15k-rapido · FIN 2026-12-14 00:36:47 · duración 136 s · código de salida de k6: 0 (todos los umbrales cumplidos) ===
+=== CPU máxima del equipo en una muestra: 83 % · % rendimiento CPU: medio 85 %, mínimo 0 %, máximo 96 % · frecuencia media 1362 MHz (nominal 1700) ===

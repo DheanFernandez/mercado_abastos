@@ -22,7 +22,8 @@ export type Database = PostgresJsDatabase<typeof schema>;
       // postgres.js no abre conexiones hasta la primera consulta.
       useFactory: (config: AppConfig): Sql =>
         postgres(config.DATABASE_URL, {
-          max: 10,
+          // DB_POOL_MAX: 10 por defecto (igual que antes); configurable para el cluster de carga local.
+          max: config.DB_POOL_MAX,
           // Una conexión muerta (el pooler la cerró por inactividad, Render despertó) debe fallar rápido y no
           // dejar la petición colgada: se cierran las inactivas antes que el pooler, se renuevan las viejas y
           // el keep-alive TCP detecta las caídas.

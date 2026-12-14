@@ -36,7 +36,7 @@ describe('Health (e2e)', () => {
       .compile();
 
     app = moduleFixture.createNestApplication<NestExpressApplication>();
-    configurarApp(app as NestExpressApplication, config);
+    await configurarApp(app as NestExpressApplication, config);
     await app.init();
   });
 

@@ -4,10 +4,11 @@ import type { Server } from 'node:http';
 import type { LogLevel, Type } from '@nestjs/common';
 import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Redis } from 'ioredis';
 import type { Sql } from 'postgres';
 import { AppModule } from '../../src/app.module.js';
-import { configurarApp } from '../../src/app.setup.js';
+import { configurarApp, crearAdaptadorHttp } from '../../src/app.setup.js';
 import { LoggerSeguro } from '../../src/common/logging/logger-seguro.js';
 import { APP_CONFIG } from '../../src/config/config.module.js';
 import { parseEnv, type AppConfig } from '../../src/config/env.schema.js';
@@ -154,11 +155,21 @@ export async function crearAppPrueba(opciones: OpcionesAppPrueba = {}): Promise<
 
   const moduleRef = await builder.compile();
   const logs: string[] = [];
-  const app = moduleRef.createNestApplication<NestExpressApplication>({
-    logger: opciones.capturarLogs ? new LoggerCaptura(logs) : ['error'],
-  });
-  configurarApp(app, config);
+  const logger = opciones.capturarLogs ? new LoggerCaptura(logs) : (['error'] as LogLevel[]);
+  // HTTP_ADAPTER=fastify corre la misma batería contra el adaptador de las pruebas de carga (spec 013).
+  const adaptador = crearAdaptadorHttp(config);
+  const app = (
+    adaptador
+      ? moduleRef.createNestApplication<NestFastifyApplication>(adaptador, {
+          logger,
+          bodyParser: false,
+        })
+      : moduleRef.createNestApplication<NestExpressApplication>({ logger })
+  ) as NestExpressApplication;
+  await configurarApp(app, config);
   await app.init();
+  if (adaptador)
+    await (app as unknown as NestFastifyApplication).getHttpAdapter().getInstance().ready();
 
   const sql = app.get<Sql>(PG_CLIENT);
   return {

@@ -1,80 +1,165 @@
-RESUMEN DE LA PRUEBA DE CARGA: 15 000 USUARIOS CON LLEGADA ESCALONADA
-AyacuchoMarket · entorno LOCAL (Docker + API compilada) · spec 012
-=====================================================================
+RESUMEN DE LAS PRUEBAS DE CARGA: 15 000 USUARIOS Y CAPACIDAD MÁXIMA EN LOCAL
+AyacuchoMarket · entorno LOCAL (Docker + API compilada) · specs 012 y 013
+Actualizado: 14/12/2026, 00:40. Todos los números salen de las carpetas de evidencia listadas al final.
+================================================================================================
 
-FECHA Y HORA
-  Prueba de capacidad:      13/12/2026, 22:08:24 → 22:11:27 (183 s)
-  Prueba de 15 000 usuarios: 13/12/2026, 22:13:08 → 22:18:55 (347 s)
-  Commit: 6dbb810cfb70c886307eeef4aa1b949ce04ea153 (rama fix/011-pin-entrega)
+1. RESULTADO PRINCIPAL
+------------------------------------------------------------------------------------------------
+  15 000 usuarios en 5 minutos (14/12, 00:24:59 → 00:30:42):
+    15 000 sesiones completadas, 0 descartadas, 75 004 peticiones, 0 errores,
+    p95 = 74 ms, p99 = 328 ms, hasta 745 usuarios navegando a la vez. TODOS LOS UMBRALES CUMPLEN.
+  15 000 usuarios en 2 minutos (14/12, 00:34:31 → 00:36:47):
+    15 000 sesiones completadas, 0 descartadas, 75 004 peticiones, 0 errores,
+    p95 = 21 ms, p99 = 46 ms, hasta 2 044 usuarios navegando a la vez. TODOS LOS UMBRALES CUMPLEN.
+  En las dos, la API registró 75 003 peticiones, TODAS con 200 (0 de 4xx, 0 de 5xx, 0 de 429).
+  La diferencia de 1 con k6 es la petición a /health del calentamiento, que la API no registra.
+  Reparto entre los 4 workers: 25,2 / 25,0 / 25,0 / 24,8 % (5 min) y 25,0 / 25,0 / 25,0 / 25,0 % (2 min).
 
-EQUIPO
-  Portátil Intel Core i7-1255U (10 núcleos, 12 hilos), 23,7 GB de RAM (unos 10 GB libres)
-  Windows 11 Home 10.0.26300 · Docker Desktop 29.8.0 sobre WSL2 (12 CPU, 11,5 GB)
-  PostgreSQL 17.11 y Redis 7.4.11 en Docker · API NestJS: UN solo proceso de Node 24.13.1
-  k6 v2.4.0 en el MISMO equipo que el sistema (comparten CPU y RAM)
-  Caché del catálogo en Redis activa (TTL de 60 s)
+  Capacidad máxima medida (peticiones de catálogo, criterio: ≥ 95 % del ritmo pedido, < 1 % de errores,
+  p95 < 500 ms): 1 750 req/s sostenidas durante 1 minuto con 0 errores y p95 = 196 ms
+  (1 proceso con Fastify y todos los ajustes). Antes de las optimizaciones: 1 000 req/s.
 
-ESCENARIO
-  15 000 usuarios llegan de forma escalonada en 5 min 30 s (k6 ramping-arrival-rate):
-    0 → 50 llegadas/s en 30 s, 50/s durante 4 min 30 s, 50 → 0/s en 30 s
-    Cuenta: 750 + 13 500 + 750 = 15 000 sesiones
-  Cada usuario navega 5 páginas: categorías → tiendas → un listado → detalle de un producto
-  → otro listado, con pausas aleatorias de 2 a 5 s entre páginas (unos 14 s por sesión).
+2. EQUIPO
+------------------------------------------------------------------------------------------------
+  Portátil Intel Core i7-1255U (10 núcleos, 12 hilos, 15 W), 23,7 GB de RAM (10–11 GB libres al empezar)
+  Windows 11 Home 10.0.26300 · Docker 29.8.0 sobre WSL2 (12 CPU, 11,5 GB)
+  PostgreSQL 17.11 (max_connections 100) y Redis 7.4 en Docker · Node 24.13.1 · k6 v2.4.0
+  k6 corre en el MISMO equipo que el sistema: comparten CPU y RAM.
+  Caché del catálogo en Redis activa (TTL 60 s). Límite por IP del catálogo subido solo en .env.load.
+  Commit de las corridas de la spec 013: 3ff955b + los cambios de esta rama (013-optimizacion-carga).
 
-RESULTADOS (números reales de k6, cruzados con el log de la API)
-  Sesiones planificadas:                   15 000
-  Sesiones completadas (sesiones_completadas): 14 732  (98,2 %)
-  Sesiones descartadas (dropped_iterations):      267  (1,8 %)
-  Peticiones HTTP totales:                 73 664
-  Rendimiento medio:                       213,6 req/s (unas 250 req/s en la meseta)
-  Usuarios simultáneos máximos (VUs):      722 activos (724 creados)
-  Latencia mediana / p95 / p99 / máxima:   5,4 ms / 46,4 ms / 147,8 ms / 939 ms
-  Errores HTTP:                            0,00 % (0 de 73 664)
-  Checks:                                  100 % (73 660 de 73 660)
-  La API registró 73 663 peticiones en el rango, TODAS con 200 (0 de 4xx, 0 de 5xx, 0 de 429).
-  La diferencia de 1 es la petición a /health del calentamiento, que la API no registra.
-  CPU del equipo: máximo 47 % en una muestra · RAM libre mínima: 10,2 GB
+3. ESCENARIOS
+------------------------------------------------------------------------------------------------
+  usuarios-15k (k6 ramping-arrival-rate): 0 → 50 llegadas/s en 30 s, 50/s durante 4 min 30 s,
+    50 → 0/s en 31 s. Se planifican 15 025 y un tope deja exactamente 15 000 sesiones
+    (las sobrantes terminan sin peticiones y se cuentan aparte en sesiones_sobrantes).
+    preAllocatedVUs 800, maxVUs 2 000.
+  usuarios-15k-rapido: 0 → 143 llegadas/s en 15 s, 143/s durante 90 s, 143 → 0 en 15 s.
+    Mismo tope de 15 000. preAllocatedVUs 2 200, maxVUs 3 000.
+  Cada sesión navega 5 páginas: categorías → tiendas → un listado (general, por categoría,
+    búsqueda o por tienda) → detalle de un producto → otro listado, con pausas de 2 a 5 s.
+  capacidad: escalones de 1 minuto a ritmo constante (constant-arrival-rate) contra el catálogo;
+    se aborta si los errores pasan del 5 %.
+  Umbrales de las pruebas de 15 000: errores < 1 %, p95 < 500 ms, p99 < 1 500 ms, checks > 99 %,
+    dropped_iterations < 150.
 
-UMBRALES
-  http_req_failed < 1 %             0,00 %       CUMPLE
-  p(95) < 500 ms                    46,4 ms      CUMPLE
-  p(99) < 1 500 ms                  147,8 ms     CUMPLE
-  checks > 99 %                     100 %        CUMPLE
-  dropped_iterations < 150          267          NO CUMPLE
-  Resultado global de k6: código de salida 99 (un umbral no se cumplió).
+4. CONFIGURACIÓN FINAL (solo en el entorno de carga; producción no cambia)
+------------------------------------------------------------------------------------------------
+  API en cluster: scripts/load-cluster.mjs, node:cluster con 4 workers, política rr (round-robin),
+    pool de 10 conexiones por worker (40 en total, de 100 de PostgreSQL). No hizo falta nginx.
+  Ajustes en .env.load (cada uno detrás de una variable; su valor por defecto es el comportamiento
+  de siempre, y en Render no se definen):
+    HTTP_ADAPTER=fastify          adaptador HTTP Fastify en vez de Express
+    LOG_REQUESTS=false            sin línea de log por petición (true en las pruebas de 15 000, para cruzar con k6)
+    LOG_ASYNC=true                stdout asíncrono (pino.destination)
+    DB_POOL_MAX=10                pool de PostgreSQL por proceso
+    REDIS_AUTO_PIPELINING=true    agrupa comandos Redis
+    RL_EVALSHA=true               límite por IP con EVALSHA (no reenvía el script Lua en cada GET)
+    CATALOGO_HIT_CRUDO=true       acierto de caché enviado sin volver a serializar el JSON
 
-POR QUÉ SE DESCARTARON 267 SESIONES (análisis de metricas.csv.gz)
-  Se preasignaron 500 VUs, pero la meseta necesitó unos 720. k6 creó los 224 restantes
-  DURANTE la prueba, y mientras los creaba no pudo abrir algunas sesiones a tiempo.
-  Los 267 descartes ocurrieron solo entre los segundos 20 y 150, justo mientras vus_max
-  subía de 500 a 724. En esos tramos la API respondía con un p95 de entre 25 y 350 ms.
-  Desde el segundo 150 (VUs ya creados) hasta el final: 0 descartes.
-  Es una limitación del generador de carga (k6), no de la API: no hubo ni un error.
-  Corrección propuesta, no aplicada: preAllocatedVUs = 800 (≥ el pico de 724) y repetir.
+5. TABLA A · PRUEBAS DE 15 000 USUARIOS (todas válidas)
+------------------------------------------------------------------------------------------------
+  Ejecución                 Config.                      Sesiones Desc. Petic.  req/s  VUs máx p95     p99      Errores CPU máx Umbrales
+  22:13 original            1 proceso, Express, 500 VUs  14 732   267   73 664  213,6  722     46,5 ms 147,8 ms 0 %     47 %    NO (267 desc. > 150)
+  22:28 VUs corregidos      1 proceso, Express, 800 VUs  14 999   0     74 999  218,6  726     18,0 ms  28,8 ms 0 %     45 %    SÍ
+  00:25 cluster + ajustes   4 workers, Fastify + ajustes 15 000   0     75 004  219,6  745     74,3 ms 327,5 ms 0 %     57 %    SÍ
+  00:34 15 000 en 2 min     4 workers, Fastify + ajustes 15 000   0     75 004  556,4  2 044   20,8 ms  46,4 ms 0 %     83 %    SÍ
 
-CAPACIDAD MÁXIMA MEDIDA (load:capacidad, escalones de 1 min)
-  Criterio: ≥ 95 % del ritmo pedido, < 1 % de errores y p95 < 500 ms.
-    100 req/s → 100,0 logradas · p95 19 ms    · 0 % errores    · OK
-    300 req/s → 297,8 logradas · p95 272 ms   · 0 % errores    · OK
-    600 req/s → 435,0 logradas · p95 6 683 ms · 0 % errores    · NO (saturada)
-   1000 req/s → se abortó a los 1,6 s: 53 % de errores ("connection refused": Windows
-                rechazó conexiones nuevas porque Node no daba abasto; la API NO se cayó,
-                siguió respondiendo /health/ready = ok)
-   1500 req/s → no se ejecutó (aborto automático al pasar del 5 % de errores)
-  CAPACIDAD MÁXIMA SOSTENIDA: 300 req/s con p95 < 500 ms. Techo de UN proceso de Node:
-  unas 435 req/s. La CPU total del equipo no pasó del 49 %: el límite es el hilo único
-  de Node, no la máquina. Con varias réplicas de la API la capacidad crecería.
+  req/s = media de toda la prueba, rampas incluidas. VUs máx = usuarios navegando a la vez.
+  CPU máx = la mayor muestra de uso de CPU de todo el equipo (k6 incluido).
+  22:13: los 267 descartes fueron de k6 al crear VUs durante la prueba (no de la API: 0 errores).
+  22:28: 14 999 porque la rampa de bajada perdía 1 sesión por redondeo; corregido después con el tope exacto.
+  00:25: el p95 (74 ms) es mayor que el de las 22:28 (18 ms). Esta corrida se hizo con la CPU a frecuencia
+         reducida (ver sección 7) y con el log por petición activo. No se separó cuánto pesa cada cosa.
 
-CONCLUSIÓN
-  El sistema atendió 14 732 sesiones de usuario en 5 min 30 s, con hasta 722 usuarios
-  navegando a la vez, sin un solo error y con p95 = 46 ms. La prueba no pasa en k6 por
-  267 sesiones que k6 no llegó a lanzar mientras creaba VUs; la API no rechazó ninguna.
-  La carga de la prueba (unas 250 req/s) quedó por debajo de la capacidad medida de
-  una instancia (300 req/s cumpliendo el p95; unas 435 req/s de techo).
+6. TABLA B · CAPACIDAD (ejecuciones válidas)
+------------------------------------------------------------------------------------------------
+  Ejecución                    Configuración                        Sostenida  Máx. lograda  p95 (sostenida) Errores CPU máx Rend. CPU medio
+  22:08 capacidad              1 proceso, Express, sin ajustes (*)  300        435           272 ms          0 % (**) 49 %   no medido
+  22:47 capacidad-base         1 proceso, Express, sin ajustes      1 000      1 155         116 ms          0 %     79 %    no medido
+  22:56 cluster4-none          4 workers (none), Express, sin aj.   1 000      solo 1 000    102 ms          0 %     98 %    no medido
+  22:57 cluster4-rr            4 workers (rr), Express, sin aj.     1 000      solo 1 000    110 ms          0 %     97 %    no medido
+  23:00 cluster4               4 workers (rr), Express, sin aj.     1 000      1 529         87 ms           0 %     100 %   no medido
+  23:05 cluster2               2 workers (rr), Express, sin aj.     1 000      1 100         131 ms          0 %     91 %    no medido
+  00:04 p1-optimizado-fastify  1 proceso, Fastify + ajustes         1 750      1 901         196 ms          0 %     86 %    78 %
+  00:18 final-cluster4-fastify 4 workers (rr), Fastify + ajustes    1 500      (***)         133 ms          0 %     99 %    74 %
 
-EVIDENCIA
-  tests/load/evidencia/2026-12-13_22-08-16_capacidad/
-  tests/load/evidencia/2026-12-13_22-12-52_usuarios-15k/
-  En cada carpeta: resultado.txt, resumen.json, reporte.html (abrir en el navegador),
-  metricas.csv.gz, docker_stats.txt, sistema.txt, api_log_resumen.txt y comando.txt
-  (la de capacidad también trae capacidad.txt).
+  (*)   Primera corrida, con el entorno recién levantado. No se usa como línea base.
+  (**)  0 % hasta 600 req/s; al pedir 1 000 req/s Windows rechazó conexiones (53 % de errores) y k6 abortó.
+  (***) La parada de seguridad (CPU ≥ 95 % durante 30 s) cortó el escalón de 2 000 req/s a los ~30 s.
+  23:00: 1 500 req/s dio 1 492 logradas con p95 de 609 ms (por encima de 500). La CPU llegó al 100 % y la
+         parada de seguridad no funcionó (la API REST de k6 v2 está apagada por defecto). Se corrigió después:
+         la parada sí actuó a las 00:20.
+  Rend. CPU medio = frecuencia real frente a la nominal (100 % = 1 700 MHz). Con turbo pasa de 100 %.
+  Reparto entre workers con rr: 26,5 / 25,1 / 24,7 / 23,7 % (con none: 31,7 / 27,0 / 22,2 / 19,1 %).
+  6 y 8 workers no se probaron: con 4 la CPU ya llegaba al 100 %.
+
+  MEJORA (1 proceso, que es la comparación más limpia):
+    Línea base, equipo fresco (22:47):                    1 000 req/s sostenidas
+    Línea base, mismo estado térmico que el final (23:56): no sostuvo 1 000 (836 logradas, p95 5,9 s)
+    Fastify + todos los ajustes (00:04):                  1 750 req/s sostenidas, p95 196 ms
+    → +75 % frente a la línea base fresca; unas 2,1 veces la línea base en el mismo estado térmico.
+  Con la CPU limitada, el cluster de 4 workers (1 500 sostenidas) no superó a 1 proceso optimizado:
+  4 workers + k6 + Docker en 12 hilos de un procesador de 15 W llegan antes al 95 % de CPU.
+
+7. EJECUCIONES AFECTADAS POR EL CALOR (aparte; no se usan para comparar)
+------------------------------------------------------------------------------------------------
+  23:29 c4-sin-ajustes  4 workers, Express, sin ajustes: 1 000 req/s → 977 logradas, p95 799 ms; parada
+                        de seguridad. Rendimiento CPU medio 73 %.
+  23:32 p1-sin-ajustes  1 proceso, Express, sin ajustes: ~830 req/s como máximo, p95 de 5,9 s a 1 000.
+                        Rendimiento CPU medio 79 %.
+  23:56 sonda-1proc     1 proceso, Express, sin ajustes, tras pasar Windows a "Máximo rendimiento":
+                        836 req/s, p95 5,9 s. Rendimiento CPU medio 82 %.
+  Explicación: con la misma configuración que dio 1 000 req/s con p95 de 116 ms a las 22:47, a partir de
+  las 23:29 la API no sostuvo 1 000. Los contenedores usaban 0–7 % de CPU cada uno y el código por defecto
+  no había cambiado de comportamiento (lo confirman las pruebas). Un núcleo al 100 % no subía de turbo:
+  23:37, 79–96 % de la frecuencia nominal; 23:49, 63–74 % en el núcleo más rápido. El procesador estaba
+  limitado por temperatura o potencia. No se pudo leer la temperatura (Windows lo niega sin administrador).
+  IMPORTANTE: las corridas finales (00:04 en adelante) también se hicieron con la CPU por debajo de su
+  frecuencia nominal (rendimiento medio 74–85 %; antes de empezar, el núcleo más rápido marcaba 125 %, 93 %,
+  80 % y 69 %). Sus números son reales pero con el equipo limitado: con el procesador fresco la capacidad
+  probablemente sería mayor (no medido).
+
+  Corrida inválida: 2026-12-13_22-59-33_capacidad-cluster4 (PowerShell partió la lista de escalones por las
+  comas y k6 hizo una sola iteración). Tiene LEEME_CORRIDA_INVALIDA.txt.
+  Corrida con perfilador (22:53, perfil-1proc): 933,7 req/s con --cpu-prof activo. Solo sirvió para el perfil
+  de CPU, no como medida de capacidad.
+
+8. PRUEBAS DEL CÓDIGO
+------------------------------------------------------------------------------------------------
+  Unitarias de la API: 80 archivos, 475 pruebas, todas en verde.
+  Integración de la API con Express (el de producción): 71 archivos, 889 pruebas, todas en verde.
+  Integración con HTTP_ADAPTER=fastify: la primera vez fallaron 6 de 889. Dos causas, corregidas:
+    - configurarApp decidía por la variable y no por el adaptador real de la app (una prueba crea su propia
+      app Express);
+    - Fastify cortaba con 414 una ruta de 5 000 caracteres antes del guard (maxParamLength 500 → 16 384).
+    Tras corregir: 71 archivos, 889 pruebas, todas en verde.
+  Además, comprobado a mano sobre el cluster con Fastify: Swagger (/api/docs) 200, el documento OpenAPI
+  publica register y login, 404 con el formato uniforme y no-store, JSON mal formado → 400 VALIDACION.
+  NO se ejecutaron las E2E de Playwright (límite de tiempo de la sesión). Quedan pendientes.
+  Pendiente de revisión del usuario: el manejo de cookies de sesión con Fastify (cookies.ts) y el adaptador
+  HTTP, porque tocan autenticación (CLAUDE.md).
+
+9. EVIDENCIA (cada carpeta: resultado.txt, resumen.json, reporte.html, metricas.csv.gz, docker_stats.txt,
+   sistema.txt, api_log_resumen.txt y comando.txt; las de 2026-12-13 23:29 en adelante, también
+   cpu_rendimiento.csv; las de capacidad, capacidad.txt)
+------------------------------------------------------------------------------------------------
+  Pruebas de 15 000:
+    2026-12-13_22-12-52_usuarios-15k
+    2026-12-13_22-28-01_usuarios-15k
+    2026-12-14_00-24-44_usuarios-15k-cluster
+    2026-12-14_00-34-12_usuarios-15k-rapido-cluster
+  Capacidad:
+    2026-12-13_22-08-16_capacidad
+    2026-12-13_22-47-40_capacidad-base
+    2026-12-13_22-53-29_capacidad-perfil-1proc
+    2026-12-13_22-56-06_capacidad-cluster4-none
+    2026-12-13_22-57-50_capacidad-cluster4-rr
+    2026-12-13_22-59-33_capacidad-cluster4            (inválida)
+    2026-12-13_23-00-10_capacidad-cluster4
+    2026-12-13_23-05-40_capacidad-cluster2
+    2026-12-13_23-29-30_capacidad-c4-sin-ajustes      (afectada por el calor)
+    2026-12-13_23-32-17_capacidad-p1-sin-ajustes      (afectada por el calor)
+    2026-12-13_23-56-06_capacidad-sonda-1proc         (afectada por el calor)
+    2026-12-14_00-04-06_capacidad-p1-optimizado-fastify (ver NOTA_ADAPTADOR.txt)
+    2026-12-14_00-18-34_capacidad-final-cluster4-fastify

@@ -1,0 +1,14 @@
+NOTA SOBRE ESTA CORRIDA (añadida después, el 14/12/2026)
+
+Esta corrida usó Fastify (HTTP_ADAPTER=fastify), aunque sistema.txt diga "HTTP_ADAPTER=express".
+
+Se lanzó desde PowerShell así:
+  $env:HTTP_ADAPTER='fastify'; pnpm load:capacidad --etiqueta=p1-optimizado-fastify -e "ESCALONES=1000,1250,1500,1750,2000"
+
+scripts/load-env.mjs arranca la API con el entorno de quien la lanza ({ ...process.env }) y con
+--env-file=.env.load, y --env-file no sobrescribe una variable que ya está en el entorno. Por eso la API
+corrió con Fastify. La línea de sistema.txt solo leía .env.load (que entonces tenía HTTP_ADAPTER=express).
+Desde esta corrida, ejecutar-con-evidencia.mjs muestra también las variables del entorno, marcadas «(entorno)».
+
+El resto de ajustes salió de .env.load: LOG_REQUESTS=false, LOG_ASYNC=true, DB_POOL_MAX=10,
+REDIS_AUTO_PIPELINING=true, RL_EVALSHA=true, CATALOGO_HIT_CRUDO=true, CATALOGO_CACHE=on.

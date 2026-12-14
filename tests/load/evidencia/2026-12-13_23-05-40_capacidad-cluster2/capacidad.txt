@@ -1,0 +1,7 @@
+
+=== Capacidad por escalón (criterio: ≥ 95 % del ritmo, < 1 % errores, p95 < 500 ms) ===
+  1000 req/s | logrado   999.5 req/s | p95    130.8 ms | p99    641.2 ms | errores   0.00 % | descartadas     34 | OK
+  1250 req/s | logrado  1100.0 req/s | p95   5496.8 ms | p99   6103.4 ms | errores   0.00 % | descartadas   8931 | NO
+  1500 req/s | logrado  1061.4 req/s | p95   6760.3 ms | p99   7581.4 ms | errores   0.00 % | descartadas  25814 | NO
+  1750 req/s | logrado  1050.6 req/s | p95   7760.1 ms | p99   8851.2 ms | errores   0.00 % | descartadas  41965 | NO
+CAPACIDAD MÁXIMA SOSTENIDA: 1000 req/s

@@ -1,0 +1,13 @@
+Comando pnpm: pnpm load:capacidad:cluster
+Script de package.json: node scripts/load-cluster.mjs && node tests/load/ejecutar-con-evidencia.mjs capacidad --etiqueta=cluster "--etiqueta=cluster2" "-e" "ESCALONES=1000,1250,1500,1750"
+Orquestador: node tests/load/ejecutar-con-evidencia.mjs capacidad
+Directorio de trabajo: D:\mercado_abastos
+
+Comando k6 exacto (variables de entorno + línea):
+K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_EXPORT=tests/load/evidencia/2026-12-13_23-05-40_capacidad-cluster2/reporte.html K6_WEB_DASHBOARD_OPEN=false k6 run -e BASE_URL=http://localhost:4100 -e EVIDENCIA_DIR=tests/load/evidencia/2026-12-13_23-05-40_capacidad-cluster2 --address localhost:6565 -e ESCALONES=1000,1250,1500,1750 --out csv=tests/load/evidencia/2026-12-13_23-05-40_capacidad-cluster2/metricas.csv tests/load/capacidad.js
+
+PowerShell equivalente:
+$env:K6_WEB_DASHBOARD='true'; $env:K6_WEB_DASHBOARD_EXPORT='tests/load/evidencia/2026-12-13_23-05-40_capacidad-cluster2/reporte.html'; $env:K6_WEB_DASHBOARD_OPEN='false'; k6 run -e BASE_URL=http://localhost:4100 -e EVIDENCIA_DIR=tests/load/evidencia/2026-12-13_23-05-40_capacidad-cluster2 --address localhost:6565 -e ESCALONES=1000,1250,1500,1750 --out csv=tests/load/evidencia/2026-12-13_23-05-40_capacidad-cluster2/metricas.csv tests/load/capacidad.js
+
+Muestreo: docker stats --no-stream cada 5 s (docker_stats.txt)
+Compresión: metricas.csv -> metricas.csv.gz (zlib gzip, Node)
