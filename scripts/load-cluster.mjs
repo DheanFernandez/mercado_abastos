@@ -49,6 +49,7 @@ if (process.argv.includes('--primario')) {
     [
       'CATALOGO_CACHE',
       'HTTP_ADAPTER',
+      'ENTORNO_CARGA',
       'LOG_REQUESTS',
       'DB_POOL_MAX',
       'REDIS_COMMAND_TIMEOUT_MS',

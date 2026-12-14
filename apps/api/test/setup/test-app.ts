@@ -156,7 +156,8 @@ export async function crearAppPrueba(opciones: OpcionesAppPrueba = {}): Promise<
   const moduleRef = await builder.compile();
   const logs: string[] = [];
   const logger = opciones.capturarLogs ? new LoggerCaptura(logs) : (['error'] as LogLevel[]);
-  // HTTP_ADAPTER=fastify corre la misma batería contra el adaptador de las pruebas de carga (spec 013).
+  // HTTP_ADAPTER=fastify ENTORNO_CARGA=true corre la misma batería contra el adaptador de las pruebas de carga
+  // (spec 013; sin la marca, parseEnv rechaza fastify: FR-001).
   const adaptador = crearAdaptadorHttp(config);
   const app = (
     adaptador

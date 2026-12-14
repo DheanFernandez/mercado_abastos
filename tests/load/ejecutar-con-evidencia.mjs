@@ -102,6 +102,7 @@ function modoApi() {
   const flags = [
     'CATALOGO_CACHE',
     'HTTP_ADAPTER',
+    'ENTORNO_CARGA',
     'LOG_REQUESTS',
     'LOG_ASYNC',
     'DB_POOL_MAX',

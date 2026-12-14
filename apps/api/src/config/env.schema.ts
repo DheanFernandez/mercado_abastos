@@ -315,11 +315,13 @@ export const baseSchema = z.object({
   RL_EVALSHA: siNo(false),
   // `true`: un acierto de la caché del catálogo se envía tal cual (texto JSON guardado), sin parse + stringify.
   CATALOGO_HIT_CRUDO: siNo(false),
-  // Adaptador HTTP de NestJS. `fastify` solo para las pruebas de carga locales.
+  // Adaptador HTTP de NestJS. `fastify` solo para las pruebas de carga locales y exige ENTORNO_CARGA=true (FR-001).
   HTTP_ADAPTER: z.preprocess(
     (value) => (value === '' || value === undefined ? undefined : value),
     z.enum(['express', 'fastify'], { error: 'debe ser express o fastify' }).default('express'),
   ),
+  // Declara el entorno de carga local (.env.load). No puede deducirse de NODE_ENV: ese entorno corre con development.
+  ENTORNO_CARGA: siNo(false),
 });
 
 const DEV_WEB_URL = 'http://localhost:3000';
@@ -394,6 +396,16 @@ export const envSchema = baseSchema
         code: 'custom',
         path: ['FRONT_URL_PAGO_RESULTADO'],
         message: 'debe terminar en /pedidos',
+      });
+    }
+    // Spec 013, FR-001: Fastify solo en el entorno de carga local, que se declara con ENTORNO_CARGA=true.
+    if (env.HTTP_ADAPTER === 'fastify' && !env.ENTORNO_CARGA) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['HTTP_ADAPTER'],
+        message:
+          'fastify solo se permite en el entorno de carga local, que se declara con ENTORNO_CARGA=true ' +
+          '(lo trae .env.load); en cualquier otro entorno quita HTTP_ADAPTER o usa express',
       });
     }
     if (env.EMAIL_PROVIDER === 'brevo') {

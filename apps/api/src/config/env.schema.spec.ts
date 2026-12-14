@@ -88,6 +88,52 @@ describe('parseEnv: CATALOGO_CACHE (pruebas de carga)', () => {
   });
 });
 
+describe('parseEnv: HTTP_ADAPTER y ENTORNO_CARGA (spec 013)', () => {
+  const MENSAJE_FASTIFY =
+    'HTTP_ADAPTER: fastify solo se permite en el entorno de carga local, que se declara con ENTORNO_CARGA=true ' +
+    '(lo trae .env.load); en cualquier otro entorno quita HTTP_ADAPTER o usa express';
+
+  it('FR-001 HTTP_ADAPTER=fastify sin ENTORNO_CARGA=true no arranca y el error explica por qué', () => {
+    for (const marca of [undefined, '', 'false']) {
+      expect(
+        problemsFor({ ...valid, HTTP_ADAPTER: 'fastify', ENTORNO_CARGA: marca }).problems,
+      ).toEqual([MENSAJE_FASTIFY]);
+    }
+    // También como el entorno de carga real (NODE_ENV=development) y en producción.
+    for (const NODE_ENV of ['development', 'production']) {
+      expect(problemsFor({ ...valid, NODE_ENV, HTTP_ADAPTER: 'fastify' }).problems).toContain(
+        MENSAJE_FASTIFY,
+      );
+    }
+  });
+
+  it('FR-001 HTTP_ADAPTER=fastify con ENTORNO_CARGA=true arranca con Fastify', () => {
+    const config = parseEnv({
+      ...valid,
+      NODE_ENV: 'development',
+      HTTP_ADAPTER: 'fastify',
+      ENTORNO_CARGA: 'true',
+    });
+    expect(config.HTTP_ADAPTER).toBe('fastify');
+    expect(config.ENTORNO_CARGA).toBe(true);
+  });
+
+  it('FR-001 con HTTP_ADAPTER=express o sin la variable arranca con Express, con o sin la marca', () => {
+    for (const HTTP_ADAPTER of [undefined, '', 'express']) {
+      for (const ENTORNO_CARGA of [undefined, '', 'false', 'true']) {
+        expect(parseEnv({ ...valid, HTTP_ADAPTER, ENTORNO_CARGA }).HTTP_ADAPTER).toBe('express');
+      }
+    }
+    expect(parseEnv(valid).ENTORNO_CARGA).toBe(false);
+  });
+
+  it('FR-001 ENTORNO_CARGA solo admite true o false', () => {
+    expect(problemsFor({ ...valid, ENTORNO_CARGA: 'si' }).problems).toEqual([
+      'ENTORNO_CARGA: debe ser true o false',
+    ]);
+  });
+});
+
 describe('parseEnv: almacenamiento de imágenes (spec 003)', () => {
   const produccion = {
     ...valid,
